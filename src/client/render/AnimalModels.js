@@ -268,11 +268,11 @@ const REAR_GRIP_Y = -0.074; // 방아쇠울 바로 아래(손잡이 위쪽)
 const REAR_TARGET_X = 0.022;
 // 왼손(앞몸통): 손바닥이 위, 손가락이 오른쪽으로 감싼다. 앞몸통 아래면 바로 밀착.
 const FRONT_PALM = new THREE.Vector3(0, 1, 0);
-const FRONT_FINGERS = new THREE.Vector3(0.9, 0, 0.45); // 손가락이 오른쪽·살짝 뒤로 → 팔이 화면 왼쪽 아래에서 들어온다 (참고 그림)
+const FRONT_FINGERS = new THREE.Vector3(0.6, 0, -0.8); // 손가락이 앞·오른쪽 → 팔뚝이 뒤(카메라 쪽)·아래로
 const FRONT_TARGET = new THREE.Vector3(0.012, -0.030, -0.205); // x 0 = 총 바로 아래, y = 아래면 -0.013 에서 8mm 아래
 // 팔뚝이 화면에서 내려가는 방향 (view 좌표): 아래 + 바깥 + 살짝 뒤
 const REAR_ARM_DOWN = new THREE.Vector3(0.62, -0.68, 0.38); // 손잡이에서 아래·뒤(카메라 쪽)·바깥으로 — 화면 오른쪽 아래에서 팔이 들어와 손잡이를 쥠
-const FRONT_ARM_DOWN = new THREE.Vector3(-0.7, -0.65, 0.2); // 앞손 팔뚝: 화면 왼쪽 아래로 (참고 그림) // 화면 왼쪽 아래에서 팔이 들어와 앞몸통을 받침 (참고 그림)
+const FRONT_ARM_DOWN = new THREE.Vector3(-0.25, -0.75, 0.6); // 앞손 팔뚝: 총 아래에서 화면 아래로 (참고 그림)
 
 export function createViewModel(kind) {
   const g = new THREE.Group();
