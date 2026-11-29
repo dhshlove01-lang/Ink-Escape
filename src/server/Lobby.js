@@ -1,6 +1,7 @@
 import { ROLE, ANIMALS } from '../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../shared/map/maps.js';
 import { msg } from '../shared/i18n/strings.js';
+import { AI_TAGGER_ID, AI_LEVELS } from './ai/AiTagger.js';
 
 // 로비: 참가자, 역할(먼저 누른 사람 우선), 동물, 설정. 경기 로직은 모른다 (SRP).
 
@@ -11,7 +12,7 @@ export class Lobby {
   constructor() {
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
-    this.settings = { matchSeconds: 600, mapId: 'palace' }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜)
+    this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal' }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
   }
 
   get full() {
@@ -73,28 +74,34 @@ export class Lobby {
     const sec = Number(s.matchSeconds);
     if ([180, 300, 600].includes(sec)) this.settings.matchSeconds = sec;
     if (s.mapId && PLAYABLE_MAP_IDS.includes(s.mapId)) this.settings.mapId = s.mapId;
+    if (s.aiLevel && AI_LEVELS.includes(s.aiLevel)) this.settings.aiLevel = s.aiLevel;
     return null;
   }
 
+  // 술래 자리가 비어 AI 술래가 맡게 되는가 (2026-11-29 사용자): 술래를 누른 사람이 없고,
+  // '랜덤'을 누른 사람이 술래가 될 수도 없을 때(혼자이거나 모두 플레이어를 눌렀을 때)
+  aiTagger() {
+    const list = [...this.members.values()];
+    if (list.some((m) => m.role === ROLE.TAGGER)) return false;
+    const randoms = list.filter((m) => m.role === ROLE.RANDOM || m.role === ROLE.NONE);
+    return !(randoms.length && list.length >= 2);
+  }
+
   // 랜덤을 누른 사람들을 남은 자리에 배정한다. 결과: { taggerId, players:[...] } 또는 { error }
+  // 술래 자리가 비면 AI 술래 (roster.ai = { level })
   resolveRoster(rng = Math.random) {
     const list = [...this.members.values()];
-    if (list.length < 2) return { error: msg('err.needTwo') };
-    let tagger = list.find((m) => m.role === ROLE.TAGGER);
+    if (!list.length) return { error: msg('err.needPlayer') };
+    const ai = this.aiTagger();
+    let tagger = list.find((m) => m.role === ROLE.TAGGER) || null;
     const randoms = list.filter((m) => m.role === ROLE.RANDOM || m.role === ROLE.NONE);
-    if (!tagger) {
-      if (!randoms.length) return { error: msg('err.noTagger') };
-      tagger = randoms.splice(Math.floor(rng() * randoms.length), 1)[0];
-    }
+    if (!tagger && !ai) tagger = randoms.splice(Math.floor(rng() * randoms.length), 1)[0];
     const players = list.filter((m) => m !== tagger && (m.role === ROLE.PLAYER || randoms.includes(m)));
     if (players.length < 1) return { error: msg('err.needPlayer') };
     if (players.length > MAX_PLAYERS) return { error: msg('err.maxPlayers') };
-    return {
-      taggerId: tagger.id,
-      taggerName: tagger.name,
-      taggerAnimal: tagger.animal,
-      players: players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })),
-    };
+    const base = { players: players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })) };
+    if (ai) return { ...base, taggerId: AI_TAGGER_ID, taggerName: 'AI', taggerAnimal: 'devil', ai: { level: this.settings.aiLevel } };
+    return { ...base, taggerId: tagger.id, taggerName: tagger.name, taggerAnimal: tagger.animal };
   }
 
   view() {
@@ -102,6 +109,7 @@ export class Lobby {
       ownerId: this.ownerId,
       settings: this.settings,
       allReady: this.allReady(),
+      aiTagger: this.aiTagger(),
       members: [...this.members.values()],
     };
   }

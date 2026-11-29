@@ -1,5 +1,6 @@
 import { Emitter } from '../Emitter.js';
 import { EV, MSG } from '../../shared/protocol.js';
+import { t } from '../i18n.js';
 
 // 클라이언트가 보는 경기 상태. 방장이 보낸 스냅샷·이벤트를 쌓고, 보간된 위치를 돌려준다.
 // 술래 화면과 플레이어 화면이 같은 세션을 본다.
@@ -65,7 +66,9 @@ export class GameSession extends Emitter {
 
   nameOf(id) {
     const p = this.roster.players.find((x) => x.id === id);
-    return p ? p.name : this.roster.taggerName;
+    if (p) return p.name;
+    if (this.roster.ai) return t('ai.taggerName', { level: t('ai.level.' + this.roster.ai.level) }); // AI 술래
+    return this.roster.taggerName;
   }
 
   animalOf(id) {

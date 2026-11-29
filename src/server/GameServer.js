@@ -8,13 +8,15 @@ import { msg as say } from '../shared/i18n/strings.js';
 // 어떤 통신 수단으로 들어온 Link 인지는 모른다 (DIP).
 
 export class GameServer {
-  constructor({ balance, judge, paletteLength, createMap, solo = false, now = () => performance.now() }) {
+  // savedDrawings(): 이 PC 에 저장된 사람 술래 그림 (AI 술래가 같이 씀 — 클라이언트 DrawingStore 를 main.js 가 넣어 준다)
+  constructor({ balance, judge, paletteLength, createMap, solo = false, now = () => performance.now(), savedDrawings = () => [] }) {
     this.b = balance;
     this.judge = judge;
     this.paletteLength = paletteLength;
     this.createMap = createMap;
     this.solo = solo;
     this.now = now;
+    this.savedDrawings = savedDrawings;
     this.links = new Map();
     this.lobby = new Lobby();
     this.match = null;
@@ -103,6 +105,7 @@ export class GameServer {
       roster,
       solo: this.solo,
       settings: this.lobby.settings,
+      savedDrawings: roster.ai ? this.savedDrawings() : [],
       out: { emit: (msg) => this.broadcast(msg), sendTo: (cid, msg) => this.send(cid, msg) },
     });
     for (const cid of this.links.keys()) {

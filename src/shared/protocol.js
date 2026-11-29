@@ -63,6 +63,7 @@ export const EV = {
 
 export const ROLE = { TAGGER: 'tagger', PLAYER: 'player', RANDOM: 'random', NONE: 'none' };
 export const ANIMALS = ['shiba', 'bear', 'rabbit', 'cat', 'devil'];
+export const AI_LEVELS = ['easy', 'normal', 'hard']; // AI 술래 난이도 (로비에서 방장이 고름)
 // 캐릭터 이름은 번역 사전의 animal.키 (client/i18n.js 의 t('animal.' + 키))
 
 export const PSTATE = { ALIVE: 0, DEAD: 1, ESCAPED: 2, OUT: 3 };

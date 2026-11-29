@@ -6,6 +6,7 @@ import { SpawnSystem } from './systems/SpawnSystem.js';
 import { NavigationSystem, MonsterSystem, ProjectileSystem, GrenadeSystem, PlayerLifeSystem } from './systems/MonsterSystem.js';
 import { ClockSystem, InkSystem, StatusSystem, EscapeSystem, VictorySystem } from './systems/core.js';
 import { SupplySystem } from './systems/SupplySystem.js';
+import { AiTagger } from './ai/AiTagger.js';
 import { hitsPerSec, monsterDmgMult } from '../shared/augmentMath.js';
 import { msg } from '../shared/i18n/strings.js';
 
@@ -13,7 +14,7 @@ import { msg } from '../shared/i18n/strings.js';
 // 방장 PC 에서만 돈다 (방장 권한 구조).
 
 export class Match {
-  constructor({ balance, map, judge, paletteLength, roster, solo, settings, rng = Math.random, out }) {
+  constructor({ balance, map, judge, paletteLength, roster, solo, settings, rng = Math.random, out, savedDrawings = [] }) {
     this.b = balance;
     this.map = map;
     this.solo = solo;
@@ -56,6 +57,8 @@ export class Match {
       new EscapeSystem(),
       new VictorySystem(),
     ];
+    // 술래 자리가 비었으면 AI 술래 (소환 시스템 바로 앞에서 요청 → 같은 틱에 대기열로)
+    if (roster.ai) this.systems.splice(this.systems.indexOf(this.spawner), 0, new AiTagger({ balance, level: roster.ai.level, saved: savedDrawings, rng }));
   }
 
   nextId() {

@@ -6,7 +6,7 @@ import { BALANCE } from './balance.js';
 // - BALANCE 객체를 그 자리에서 고친다 (게임 코드는 모두 같은 객체를 받으므로 그대로 따라간다).
 
 // 옵션 창에서 빼는 것: 그림 판정·통신 같은 전문 값, 판 시간(로비에서 3·5·10분으로 고름)
-export const EDITABLE = (path) => !/^(judge|net)\./.test(path) && path !== 'match.seconds';
+export const EDITABLE = (path) => !/^(judge|net|ai)\./.test(path) && path !== 'match.seconds'; // AI 술래 난이도 값은 로비에서 고르는 쉬움·보통·어려움으로
 
 export const DEFAULTS = structuredClone(BALANCE);
 const KEY = 'ink.rules.v1';

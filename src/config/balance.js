@@ -162,6 +162,21 @@ export const BALANCE = {
     comboRangeMult: 1.3,
   },
 
+  // AI 술래 (2026-11-29): 로비에서 술래 자리가 비면 AI 가 맡고, 방장이 난이도를 고른다.
+  //  firstSec 첫 소환까지 · gapSec 소환 간격[최소, 최대] · bossMinSec 이 시각부터 보스 · bossChance 보스가 준비됐을 때 쓸 확률
+  //  smart 0~1: 가장 약한 플레이어를 노리고 그 앞길에 소환하는 정도 (0 = 아무나·아무 데나) · near 노리는 플레이어와의 거리[최소, 최대](m)
+  //  frenzyGap 문이 열린 뒤(잉크 무제한) 간격 배율 · saveForBoss 보스를 쓰기로 했으면 일반 소환을 멈추고 잉크를 모은다
+  ai: {
+    levels: {
+      easy: { firstSec: 20, gapSec: [30, 40], bossMinSec: 240, bossChance: 0.3, smart: 0, near: [11, 17], frenzyGap: 0.7, saveForBoss: false },
+      normal: { firstSec: 12, gapSec: [12, 18], bossMinSec: 150, bossChance: 0.6, smart: 0.5, near: [9.5, 15], frenzyGap: 0.55, saveForBoss: true },
+      hard: { firstSec: 7, gapSec: [6, 10], bossMinSec: 90, bossChance: 0.9, smart: 1, near: [8.5, 12], frenzyGap: 0.4, saveForBoss: true },
+    },
+    retrySec: 2,      // 소환이 거절되면(잉크 부족·자리 없음) 다시 해 볼 때까지
+    placeTries: 20,   // 소환 자리 찾기 시도 수
+    savedShare: 0.4,  // 저장된 사람 그림이 있으면 이 확률로 그것을 쓴다
+  },
+
   net: {
     tickHz: 30,
     snapHz: 15,

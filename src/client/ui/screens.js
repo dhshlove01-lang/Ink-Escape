@@ -2,7 +2,7 @@ import { el, icon } from './dom.js';
 import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
-import { ANIMALS, ROLE, MSG } from '../../shared/protocol.js';
+import { ANIMALS, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
@@ -240,6 +240,7 @@ export class LobbyView {
     this.memberList = el('div', { class: 'members' });
     this.animalGrid = el('div', { class: 'animal-btns' });
     this.roleRow = el('div', { class: 'role-btns role-3' });
+    this.aiBox = el('div', { class: 'ai-box' }); // 술래 자리가 비면: AI 술래 안내 + 난이도
     this.timeRow = el('div', { class: 'role-btns time-btns' });
     this.mapRow = el('div', { class: 'role-btns map-btns' });
     this.rulesLine = el('div', { class: 'lobby-rules' }); // 방장이 옵션 창에서 바꾼 규칙 (마우스를 올리면 목록)
@@ -254,7 +255,7 @@ export class LobbyView {
           el('aside', { class: 'lobby-side' },
             (this.h3Members = el('h3', {}, t('lobby.members'))), this.memberList,
             (this.h3Char = el('h3', {}, t('lobby.character'))), this.animalGrid,
-            (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow,
+            (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow, this.aiBox,
             (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
             (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow, this.rulesLine,
             this.actionRow,
@@ -323,6 +324,17 @@ export class LobbyView {
           ]),
     );
 
+    // AI 술래 (2026-11-29): 술래 자리가 비어 있으면 AI 가 맡는다 — 안내 + 난이도(방장만)
+    const ai = !this.solo && state.aiTagger;
+    this.aiBox.hidden = !ai;
+    this.aiBox.replaceChildren(...(ai
+      ? [
+          el('p', { class: 'muted' }, t('lobby.aiTagger')),
+          el('div', { class: 'role-btns time-btns' }, ...AI_LEVELS.map((lv) =>
+            el('button', { class: 'btn small' + ((state.settings.aiLevel || 'normal') === lv ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, aiLevel: lv }) }, t('ai.level.' + lv)))),
+        ]
+      : []));
+
     // 맵 고르기 (방장만) — 고른 맵은 로비 대기실 배경과 이번 판 전장에 같이 적용
     this.mapRow.replaceChildren(...PLAYABLE_MAP_IDS.map((id) =>
       el('button', {
@@ -351,7 +363,7 @@ export class LobbyView {
       this.actionRow.replaceChildren(el('button', { class: 'btn primary big', onclick: () => send({ t: MSG.START }) }, t('lobby.start')));
       this.note.textContent = t('lobby.soloNote');
     } else if (owner) {
-      const allReady = !!others.length && readyN === others.length;
+      const allReady = readyN === others.length && (others.length > 0 || !!state.aiTagger); // 혼자 + AI 술래면 바로 시작
       this.actionRow.replaceChildren(
         el('button', { class: 'btn primary big' + (allReady ? ' glow' : ''), onclick: () => send({ t: MSG.START }) }, allReady ? t('lobby.start') : t('lobby.startWaiting')),
       );

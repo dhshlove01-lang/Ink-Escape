@@ -18,6 +18,7 @@ import { loadImages, url } from './client/render/Images.js';
 import { UpdateWatcher } from './client/UpdateWatcher.js';
 import { mountPerfOverlay } from './client/ui/PerfOverlay.js';
 import { gfx } from './client/render/GraphicsSettings.js';
+import { DrawingStore } from './client/state/DrawingStore.js';
 
 // 새 배포 감지 (서비스 워커 등록·배포 전용 주소는 index.html 이 한다)
 // 성능 표시 (F3)
@@ -44,7 +45,7 @@ const app = new App({
   attributes: ATTRIBUTES,
   judge,
   createMap,
-  createServer: ({ solo }) => new GameServer({ balance: BALANCE, judge, paletteLength: PALETTE.length, createMap, solo }),
+  createServer: ({ solo }) => new GameServer({ balance: BALANCE, judge, paletteLength: PALETTE.length, createMap, solo, savedDrawings: () => DrawingStore.load() }),
   network: {
     randomRoomCode: PeerNetwork.randomRoomCode,
     hostRoom: PeerNetwork.hostRoom,

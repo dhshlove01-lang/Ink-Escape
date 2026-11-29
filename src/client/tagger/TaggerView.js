@@ -1,3 +1,4 @@
+import { DrawingStore } from '../state/DrawingStore.js';
 import { el, fmtTime, Banner, toast, icon } from '../ui/dom.js';
 import { MSG, EV, PSTATE } from '../../shared/protocol.js';
 import { DrawingPad, BRUSHES } from './DrawingPad.js';
@@ -387,6 +388,7 @@ export class TaggerView {
     }
     this.banner.show(t('tagger.spawnSoon', { icons: r.reason }), { kind: 'info', ms: 1800 });
     const sent = this.lastSent;
+    if (sent?.strokes) DrawingStore.save(sent.strokes); // AI 술래도 쓰게 이 PC 에 저장 (2026-11-29)
     if (sent?.fromPad) {
       this.pushRecall(sent.strokes);
       this.pad.clear();

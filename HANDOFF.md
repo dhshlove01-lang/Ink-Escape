@@ -100,18 +100,17 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-### AI 술래 (2026-11-29 사용자: 봇·AI 술래부터 → AI 술래 먼저)
-- 사용자 결정: **AI 술래 먼저**(봇 플레이어는 나중) · 그림 = **미리 만든 그림 10장 + 사람이 술래로 그린 그림을 이 PC 에 저장해 AI 도 씀** · 난이도 **쉬움·보통·어려움**(방장이 로비에서) · **술래 자리가 비면 AI** (혼자서도 방 만들고 바로 시작).
-- 설계(SOLID): 서버 시스템 하나 `server/ai/AiTagger.js` 가 사람 술래처럼 `SpawnSystem.request` 로 소환 요청(검사·잉크·보스 대기 그대로). 그림 `shared/ai/presetDrawings.js`. 난이도 수치 `balance.js ai`. 로비 `resolveRoster` 가 술래 없으면 AI. 저장 그림은 클라이언트 `DrawingStore`(localStorage) → `main.js` 가 GameServer 에 주입.
-- [ ] 그림 [ ] AI 시스템 [ ] 로비·설정·UI·번역 [ ] 그림 저장 [ ] 시험·화면 [ ] 기록
+### 술래 따라가기 카메라를 배틀그라운드 관전처럼 (2026-11-29 사용자 요청 — 다음에 바로)
+- 술래가 플레이어 카드를 누르면 나오는 "머리 위 따라가기" 카메라 → 그 캐릭터 뒤 어깨 너머에서 보는 3인칭 관전 시점, 마우스를 움직이면 화면이 돈다.
+- [ ] 시작 전 확인할 것 정리 → [ ] 구현 → [ ] 기록
 
 ## 다음 할 일 (우선순위)
 
 0-1. **성능 남은 것** (2026-11-29 분석, 하기 전에 물어볼 것. 그림자 주기·컨텍스트 비우기·HUD 는 완료): 작은 소품 그림자 끄기, 경기 중 로비 무대(멈추기만 함) 없애기 ④ 캔버스 MSAA + 후처리 MSAA 이중(총 오버레이가 캔버스 MSAA 를 쓰므로 끄려면 오버레이를 rtScene 안에 그려야 함) ⑤ 정적 맵 `matrixAutoUpdate` ⑥ 작은 버그: `TaggerCam.resize` 가 `gfx.scale` 무시, `CharacterStage.dispose` 가 라이브러리와 같이 쓰는 지오메트리·재질까지 dispose, `ModelLibrary` 불러오기 실패 시 waiters 안 지움.
 0. **아트 방향 (선 없이 자연스러운 다크 마왕 방)** — 1·2·3단계 완료(2026-11-28, 위 기록). 남은 건 **4단계 형태·밀도(3D 에셋: 모서리 깎인 기와·난간·계단, 사슬·해골 더미, 원경 창밖 하늘)**. `docs/art_direction_dark_palace.md` 참고.
-1. 보급 카드 (3분마다 10장 중 3장) — 기획안 10장
+1. ~~보급 카드~~ — 2026-11-26 완료(작업 기록). **봇 플레이어**(AI 술래는 2026-11-29 완료): 사람 술래 + 빈 플레이어 자리를 봇이 채움
 2. 핑 기준 방장 자동 선택 + 방장 이전
-3. 봇 플레이어 / AI 술래 (갤러리 그림 사용), 연습 모드
+3. 소리: 효과음 교체·배경음악 (사용자와 의논한 우선순위 4번)
 4. 명예 투표 + 그림 갤러리 (이때 Firebase 같은 저장소 검토)
 5. 무기 레이어 (칼 휘두르기·총 쏘기)
 6. 맵 3 (한밤의 미술실, 한밤의 책상 위) — 지금 궁전·미로 성채 2개
@@ -172,6 +171,18 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · AI 술래 (술래 자리가 비면 AI · 쉬움/보통/어려움 · 미리 만든 그림 10장 + 내 그림 저장)
+- **사용자 결정**: AI 술래 먼저(봇 플레이어는 나중), 그림은 미리 만든 그림 + 사람 그림 저장, 난이도 3단계(방장), 술래 자리가 비면 AI.
+- **어디**
+  - `server/ai/AiTagger.js` (경기 시스템 하나, `Match` 가 `roster.ai` 일 때 소환 시스템 앞에 끼움): 사람처럼 `SpawnSystem.request` 로 요청만 → 잉크·보스 대기·소환 금지 반경·판정은 사람과 똑같이. 노릴 사람(아무나 / smart 면 HP 가장 낮은 사람의 앞길 ±72°), 자리(near 거리, 모든 플레이어에서 금지 반경+0.5), 그림(저장 그림 40% / 미리 만든 그림, 보스는 큰 그림 4종), 속성 무작위. 보스는 쓸 수 있게 될 때마다 한 번 굴려 정하고, `saveForBoss`(보통·어려움)면 그동안 잉크를 모은다. 보급 카드는 고르지 않음(시간 지나면 무작위).
+  - 난이도 수치 `config/balance.js ai.levels` (옵션 창에서는 뺌 — `balanceStore.EDITABLE`). 목록 `shared/protocol.js AI_LEVELS`.
+  - 그림 `shared/ai/presetDrawings.js` 10장(덩어리·박쥐·가시공·문어·뿔악마·유령·거미·용·눈알·덩치) — 판정: 비행 2·돌진 2·원거리 5.
+  - `server/Lobby.js`: `aiTagger()`(술래를 누른 사람이 없고, 혼자이거나 '랜덤'이 없을 때) → `resolveRoster` 가 `taggerId 'ai'`, `ai: { level }`. 혼자서도 방 만들고 시작 가능. `settings.aiLevel`. `view().aiTagger`.
+  - `server/GameServer.js` `savedDrawings()` 주입 → `main.js` 가 `client/state/DrawingStore.js`(localStorage, 최근 30장) 를 넘긴다. `TaggerView` 가 소환 성공한 그림을 저장.
+  - 화면: 로비 역할 아래 `ai-box`(안내 + 난이도 버튼, 방장만 누름), 혼자+AI 면 시작 버튼 바로 활성. `GameSession.nameOf('ai')` = "AI 술래 (어려움)". 번역 ko·en.
+- **검증**: 새 시험 `tests/ai.test.mjs`(그림 10장 판정, 로비 AI 조건, 소환·금지 반경, 저장 그림 사용) → `npm test` 34/34. 10분 모의(1인/3인): 쉬움 17/17, 보통 22/36~48, 어려움 18(보스5)/35(보스6) — 실제 해 보고 `ai.levels` 조정. 브라우저: 혼자 방 만들기 → AI 안내·난이도, 시작 → AI 가 몬스터 소환, 오류 없음.
+- **남은 것**: 봇 플레이어. 원격 참가자가 그린 그림은 그 사람 PC 에 저장(방장 AI 는 방장 PC 그림만 씀).
 
 ### 2026-11-29 · 미로에서 궁전 물건 빼기 (맵끼리 물건 겹치지 않게)
 - 사용자 선택: 고딕 기둥·벽 장식 패널·천장 무늬. `config/themes.js` 미로: `tex.ceiling` 없음, `models.pillar` 없음(→ 돌벽 텍스처 돌기둥, SceneBuilder 기본), `arch: null`.
