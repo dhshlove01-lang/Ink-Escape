@@ -32,6 +32,8 @@ export class NavigationSystem {
   }
 }
 
+const STUCK = { ratio: 0.25, sec: 0.5, detourSec: 2.5 }; // 몬스터 막힘 → 우회 (길찾기 동작 값이라 여기 둔다)
+
 export class MonsterSystem {
   constructor({ nav }) {
     this.nav = nav;
@@ -76,9 +78,12 @@ export class MonsterSystem {
           mon.rangedReadyAt = m.time + mb.rangedCd;
           m.fireProjectile(mon, tgt);
         }
-        // 이동: 보이면 곧장, 안 보이면 길 따라
+        // 이동: 몸 폭으로 곧장 갈 수 있으면 곧장, 아니면 길 따라 (길찾기 표는 벽·소품 칸을 피해 돌아간다).
+        // 2026-11-29: 예전엔 가는 선 하나(시야)로만 봐서 큰 보스가 통·상자·벽 모서리 앞에서 제자리걸음했다.
+        //  막혀서 거의 못 움직이면(STUCK) 잠깐(detourSec) 길 따라가기로 돌린다.
+        const straight = dist < 1.5 || (m.time >= (mon.detourUntil || 0) && los && m.map.clearPath(mon.x, mon.z, tgt.x, tgt.z, s.radius));
         let dir = null;
-        if (los || dist < 1.5) dir = dist > 0.01 ? { x: dx / dist, z: dz / dist } : null;
+        if (straight) dir = dist > 0.01 ? { x: dx / dist, z: dz / dist } : null;
         else {
           const f = this.nav.field(tgt.id);
           const step = f && f.next(Math.floor(mon.x / CELL), Math.floor(mon.z / CELL));
@@ -86,7 +91,7 @@ export class MonsterSystem {
             const sx = (step[0] + 0.5) * CELL - mon.x, sz = (step[1] + 0.5) * CELL - mon.z;
             const sl = Math.hypot(sx, sz) || 1;
             dir = { x: sx / sl, z: sz / sl };
-          }
+          } else if (dist > 0.01) dir = { x: dx / dist, z: dz / dist }; // 같은 칸·길 없음: 곧장
         }
         const stop = s.ranged && los ? Math.min(s.ranged * 0.6, dist) : 0; // 원거리형은 거리를 둔다
         if (dir && dist > Math.max(s.reach * 0.7, stop)) {
@@ -108,6 +113,16 @@ export class MonsterSystem {
       }
 
       const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius);
+      // 막힘 감지: 가려는 거리의 STUCK.ratio 도 못 갔으면 쌓고, STUCK.sec 넘게 쌓이면 잠깐 길 따라가기
+      const want = Math.hypot(vx, vz) * dt;
+      if (want > 1e-4 && mon.dashUntil <= m.time) {
+        const got = Math.hypot(pos.x - mon.x, pos.z - mon.z);
+        mon.stuckT = got < want * STUCK.ratio ? (mon.stuckT || 0) + dt : 0;
+        if (mon.stuckT > STUCK.sec) {
+          mon.detourUntil = m.time + STUCK.detourSec;
+          mon.stuckT = 0;
+        }
+      }
       mon.x = pos.x;
       mon.z = pos.z;
 

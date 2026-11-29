@@ -51,7 +51,7 @@ export const THEMES = {
     rune: false,
     banner: true,
     models: { pillar: 'arch_pillar_ornate', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
-    arch: { panel: 'arch_wall_molding', rafter: 'ceil_rafter_module' },
+    arch: { panel: 'arch_wall_molding' }, // 천장 아치 들보(서까래)는 미로에 안 어울려 뺌 (2026-11-29 사용자) — 궁전에만
   },
 };
 

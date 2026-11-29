@@ -188,6 +188,26 @@ export class GameMap {
     return this.raycast(ax, az, bx - ax, bz - az, d) >= d - 0.05;
   }
 
+  // 몸 반지름 r 인 것이 a → b 로 곧장 걸어갈 수 있나 (2026-11-29: 큰 보스가 벽 모서리·통·상자에 막혀 제자리걸음하던 것).
+  // 가운데·양 옆 가장자리 세 줄로 벽을 보고, 길 위 소품(둥근 것·상자)을 몸 폭만큼 넓혀 본다. 높이 낮은 소품도 막는다(몬스터는 땅에서 움직인다).
+  clearPath(ax, az, bx, bz, r) {
+    const dx = bx - ax, dz = bz - az;
+    const d = Math.hypot(dx, dz);
+    if (d < 1e-6) return true;
+    const ux = dx / d, uz = dz / d;
+    const side = r * 0.9;
+    for (const o of [0, -side, side]) {
+      const sx = ax - uz * o, sz = az + ux * o;
+      if (this.raycast(sx, sz, dx, dz, d) < d - 0.05) return false;
+    }
+    for (const p of this.solids) {
+      const pr = p.solid.r !== undefined ? p.solid.r : Math.hypot(p.solid.hx, p.solid.hz);
+      const t = Math.max(0, Math.min(d, (p.x - ax) * ux + (p.z - az) * uz)); // 선분 위 가장 가까운 점
+      if (Math.hypot(ax + ux * t - p.x, az + uz * t - p.z) < pr + r * 0.95) return false;
+    }
+    return true;
+  }
+
   // 열린 문 칸(또는 맵 밖)에 들어왔나
   inOpenDoor(x, z) {
     if (this.openDoor < 0) return false;
