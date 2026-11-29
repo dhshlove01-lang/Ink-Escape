@@ -6,8 +6,11 @@ import { KickSpring } from './GunFeel.js';
 
 // 공통 총 1종: 30발, 예비 탄약 무한, 재장전 1초. 발사 판정(히트스캔)은 주입된 raycast 가 한다.
 
-const VIEW_POS = [0.36, -0.30, -0.42]; // 손·총 위치 (카메라 기준) — 오른쪽 아래에서 조준점 쪽으로 (IMG_1240 구도)
-const AIM_DIST = 15; // 총신이 화면 가운데 이 거리(m)의 점을 겨눈다
+// 손·총 위치 (카메라 기준). 2026-11-29 사용자 참고 그림: 오른쪽 아래에서 화면 가운데를 겨누는 큰 총 +
+// 손잡이를 쥔 손이 화면 오른쪽 아래에 보이게 (예전 y -0.30 은 손잡이·손이 화면 밖이었다)
+const VIEW_POS = [0.31, -0.13, -0.47];
+const VIEW_ROLL = 0.16; // 총을 살짝 눕힘(캔트, rad) — 총 오른쪽 면·손잡이 쥔 손이 보이게 (손이 총몸 아래 가려지지 않게)
+const AIM_DIST = 1.4; // 총신이 화면 가운데 이 거리(m)의 점을 겨눈다 — 가까울수록 총이 화면 안쪽으로 비스듬히 (참고 그림처럼 오른쪽 아래→가운데 대각선)
 
 
 // 총구 번쩍임 크기 배율 (2026-11-27 사용자 지시: 반으로)
@@ -46,7 +49,7 @@ export class Weapon {
     this.vmScene.add(rim);
     this.view = createViewModel(animal);
     this.view.position.set(...VIEW_POS);
-    this.view.scale.setScalar(1.15); // IMG_1240 처럼 총·손을 크게 (총몸 앞~중간이 묵직하게)
+    this.view.scale.setScalar(1.4); // 참고 그림처럼 총·손을 크게 (총몸이 화면 오른쪽 아래를 묵직하게 채움)
     this.vmScene.add(this.view);
     const flashTex = texture('vfx.muzzle') || (() => {
       const c = document.createElement('canvas');
@@ -202,7 +205,7 @@ export class Weapon {
     const bob = moving ? Math.sin(this.bobT) * 0.012 : 0;
     const dip = this.reloading ? Math.sin(((this.reloadUntil - now) / reloadSec(this.b, this.getAug())) * Math.PI) * 0.25 : 0;
     this.view.position.set(VIEW_POS[0] + Math.cos(this.bobT * 0.5) * (moving ? 0.008 : 0), VIEW_POS[1] + bob - dip + kp.y, VIEW_POS[2] + kp.z);
-    this.view.rotation.set(kr.x + dip * 0.8, 0, kr.z); // 킥백: 뒤로·위로 밀리고 총구 들림·비틀림 → 스프링으로 복귀
+    this.view.rotation.set(kr.x + dip * 0.8, 0, VIEW_ROLL + kr.z); // 킥백: 뒤로·위로 밀리고 총구 들림·비틀림 → 스프링으로 복귀
     this.placeFlash();
     // 총구 불꽃은 한 번의 사격에 55ms 남짓, 그 사이 부풀었다 줄어든다
     this.flashT = Math.max(0, this.flashT - dt);

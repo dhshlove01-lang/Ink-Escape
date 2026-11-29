@@ -94,8 +94,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-2026-11-29 1인칭 총 각도·총 잡는 손 자연스럽게 (Claude 작업 중) — 사용자가 참고 그림(오른쪽 아래에서 화면 가운데를 겨누는 큰 총 + 손잡이를 쥔 손)과 지금 화면을 비교해 줌. `Weapon.js` VIEW_POS·회전, `AnimalModels.createViewModel` 손·팔.
-- [ ] 지금 모습 캡처  - [ ] 총 각도·크기  - [ ] 손·팔  - [ ] 검증·기록
+(없음)
 
 ## 다음 할 일 (우선순위)
 
@@ -161,6 +160,14 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · 1인칭 총 각도·손잡이 쥔 손 (사용자 참고 그림 구도)
+- **무엇을**: 사용자가 참고 그림(오른쪽 아래에서 화면 가운데를 겨누는 큰 총 + 손잡이를 쥔 손 하나)과 지금 화면(총이 작고 낮음, 왼팔 원통이 화면 가운데를 가림, 쥔 손은 화면 밖)을 비교해 줌.
+- **원인**: 손잡이·오른손이 화면 아래 밖(뷰 y -0.30 → 투영 y -1.27), 총신이 15m 앞 가운데를 겨눠 거의 정면으로 보여 짧아 보임, 왼손 팔뚝이 화면 가운데를 가로지름, 곰·토끼·고양이는 손목 실측 자리가 손 위쪽이라 팔뚝이 손잡이 위에서 개머리판 뒤로 뻗음.
+- **어디**
+  - `src/client/player/Weapon.js`: `VIEW_POS [0.31,-0.13,-0.47]`(올려서 손잡이·손이 화면 오른쪽 아래에), `view.scale 1.4`(총이 크게), `AIM_DIST 1.4`(총신이 1.4m 앞 가운데를 겨눔 → 오른쪽 아래→가운데 대각선), 새 `VIEW_ROLL 0.16`(살짝 캔트 — 쥔 손이 총몸 아래 가려지지 않게, 킥백 비틀림에 더해짐).
+  - `src/client/render/AnimalModels.js`: `SHOW_FRONT_HAND = false`(앞몸통 받치는 왼손 숨김 — 참고 그림처럼 쥔 손 하나, true 면 다시 보임), `REAR_TARGET_X 0.060→0.022`(손을 손잡이 쪽으로 — 쥐는 모양이 보이게), `REAR_ARM_DOWN (0.62,-0.68,0.38)`(팔뚝이 화면 오른쪽 아래로), 오른팔은 손목 실측점 대신 **손바닥 홈(`rig.grip`)에서 시작**하고 손목 축을 섞지 않음(`placeArm(..., axisMix 0)`) → 4종 모두 같은 방향.
+- **검증**: 뷰모델만 띄우는 실험 페이지(게임 `Weapon`·`createViewModel` 그대로, 디버그 측면 카메라)로 반복 조정, 4종(시바·곰·토끼·고양이) 같은 구도 확인 `art/style/viewmodel/2026-11-29_four_animals.jpg`, 실제 게임 전/후 `art/style/viewmodel/2026-11-29_before_after.jpg`. `npm test` 통과, smoke `errors: []`·`monsters: 1`.
 
 ### 2026-11-29 · 1인칭 앞발을 IMG_1240 구도로 다시 앉힘 + 건축 경량화(삼각형 -44%) + 기둥 2K + 미로 창문 + 원거리 선명도 (main)
 - **앞발 재작성 (`src/client/render/AnimalModels.js`)**
