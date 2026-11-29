@@ -94,7 +94,8 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음) — 2026-11-29 앞발 IMG_1240 구도·건축 경량화·원거리 선명도 작업을 끝냈다(아래 기록).
+2026-11-29 1인칭 총 각도·총 잡는 손 자연스럽게 (Claude 작업 중) — 사용자가 참고 그림(오른쪽 아래에서 화면 가운데를 겨누는 큰 총 + 손잡이를 쥔 손)과 지금 화면을 비교해 줌. `Weapon.js` VIEW_POS·회전, `AnimalModels.createViewModel` 손·팔.
+- [ ] 지금 모습 캡처  - [ ] 총 각도·크기  - [ ] 손·팔  - [ ] 검증·기록
 
 ## 다음 할 일 (우선순위)
 
