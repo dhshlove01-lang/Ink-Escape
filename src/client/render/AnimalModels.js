@@ -229,7 +229,9 @@ function primitiveAnimal(kind, { gun = true } = {}) {
 //  두 프레임이 겹치도록 손을 한 번에 돌린다 → 손가락·손바닥·손목이 따로 놀지 않는다.
 //  팔뚝은 손과 **같은 그룹(fist)** 안에서 wrist→armDir 로 그린다 → 손목에서 절대 꺾이지 않는다.
 //  두 손은 총의 자식이 아니라 view 의 자식이고, 총이 움직이면 poseHands() 가 총의 행렬로 다시 앉힌다.
-const SHOW_FRONT_HAND = false; // 앞몸통 받치는 왼손 (true 면 다시 보임)
+// 2026-11-29 사용자 참고 그림(2번째): 총을 가까이 크게, 손잡이·개머리판·뒷손은 화면 밖, 앞손만 보인다.
+const SHOW_FRONT_HAND = true; // 앞몸통 받치는 왼손
+const SHOW_REAR_HAND = false; // 손잡이 쥔 오른손 (총이 가까워 화면 밖이라 숨김 — true 면 다시 보임)
 const GUN_SCALE = 0.78; // 총 모델(가장 긴 변 0.62m) → 화면 크기
 const GRIP_VIEW = new THREE.Vector3(-0.05, -0.105, -0.005); // 손잡이가 놓이는 화면 자리 (view 기준 m)
 // 총 실측 기본값 — 모델이 grip/gripTilt/handguard 를 알려주기 전(임시 총)에 쓰는 값
@@ -263,11 +265,11 @@ const REAR_GRIP_Y = -0.074; // 방아쇠울 바로 아래(손잡이 위쪽)
 const REAR_TARGET_X = 0.022;
 // 왼손(앞몸통): 손바닥이 위, 손가락이 오른쪽으로 감싼다. 앞몸통 아래면 바로 밀착.
 const FRONT_PALM = new THREE.Vector3(0, 1, 0);
-const FRONT_FINGERS = new THREE.Vector3(0.95, 0, -0.31);
+const FRONT_FINGERS = new THREE.Vector3(0.9, 0, 0.45); // 손가락이 오른쪽·살짝 뒤로 → 팔이 화면 왼쪽 아래에서 들어온다 (참고 그림)
 const FRONT_TARGET = new THREE.Vector3(0.012, -0.030, -0.205); // x 0 = 총 바로 아래, y = 아래면 -0.013 에서 8mm 아래
 // 팔뚝이 화면에서 내려가는 방향 (view 좌표): 아래 + 바깥 + 살짝 뒤
 const REAR_ARM_DOWN = new THREE.Vector3(0.62, -0.68, 0.38); // 손잡이에서 아래·뒤(카메라 쪽)·바깥으로 — 화면 오른쪽 아래에서 팔이 들어와 손잡이를 쥠
-const FRONT_ARM_DOWN = new THREE.Vector3(-0.16, -0.96, 0.22);
+const FRONT_ARM_DOWN = new THREE.Vector3(-0.7, -0.65, 0.2); // 앞손 팔뚝: 화면 왼쪽 아래로 (참고 그림) // 화면 왼쪽 아래에서 팔이 들어와 앞몸통을 받침 (참고 그림)
 
 export function createViewModel(kind) {
   const g = new THREE.Group();
@@ -302,8 +304,8 @@ export function createViewModel(kind) {
   };
   const rear = makeHand(); // 오른발 (방아쇠·손잡이)
   const front = makeHand(); // 왼발 (앞몸통 받침)
-  // 왼손은 보이지 않게 (2026-11-29 사용자 참고 그림 = 손잡이 쥔 손 하나. 왼팔이 화면 가운데를 가렸다)
   front.root.visible = SHOW_FRONT_HAND;
+  rear.root.visible = SHOW_REAR_HAND;
 
   // 손 프레임 겹치기: 손 로컬 (bar=손가락×손바닥, fingers, palm) → 총 쪽 (A, F, P)
   //   목표에서 손가락·손바닥은 서로 수직으로 정리하고, 막대축 A = 손가락 × 손바닥.

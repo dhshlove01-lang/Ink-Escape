@@ -98,9 +98,9 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 사용자 결정: 앞손(왼손)이 총 앞부분을 **아래에서 받침**, 팔은 화면 왼쪽 아래에서 들어옴 · 총은 **참고 그림만큼 가까이**(손잡이·개머리판·뒷손은 화면 오른쪽 아래 밖) · 총구는 **지금처럼 화면 가운데 겨냥** · 총 낙서 무늬는 사용자가 나중에 모델로 줌.
 - [x] 뒷손(손잡이 쥔 오른손) 숨기고 앞손 보이게 (`AnimalModels.js` `SHOW_REAR_HAND=false`, `SHOW_FRONT_HAND=true`)
 - [x] 총 자리·크기·겨누는 거리를 `Weapon.vm` 인스턴스 값으로 (콘솔에서 바로 맞춰 볼 수 있게). 후보 구도: pos (0.28,-0.24,-0.26) · scale 2.0 · aimDist 1.1 · roll 0.35
-- [ ] 앞손 팔뚝이 화면 왼쪽 아래에서 들어오게 (`FRONT_ARM_DOWN`), 4종 확인
-- [ ] 임시 `?vm=` 주소 조정 코드 지우기 (`Weapon.js` TMPVM)
-- [ ] `npm test`, 작업 기록
+- [x] 확정 구도: `VIEW_POS (0.28,-0.24,-0.26)` · `VIEW_SCALE 2.0` · `AIM_DIST 1.1` · `VIEW_ROLL 0.35`
+- [x] 앞손 팔뚝이 화면 왼쪽 아래에서 들어오게 (`FRONT_FINGERS (0.9,0,0.45)`, `FRONT_ARM_DOWN (-0.7,-0.65,0.2)`), 시바·곰·토끼·고양이 4종 확인, 사격 불꽃이 화면 가운데
+- [x] `npm test` 27/27
 
 ### ⚠ 피클(다른 AI)이 하다 만 작업 — 되돌리지 말 것 (2026-11-29 사용자 전달)
 - 피클이 **게임 최적화 + 1인칭 팔뚝 각도**를 고치다가 토큰이 끝나 저장소에 올리지 못했다 (GitHub 에 피클의 미완성 변경은 없음, 마지막 피클 커밋 `d9ee94f`).
@@ -114,7 +114,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ### 대기실 발판을 마왕 앞 발판(`prop_pad` GLB)으로 (2026-11-29 사용자 요청)
 - 모든 캐릭터 단상. 노랑(내 캐릭터)·초록(READY) 빛 테두리는 유지 (사용자 결정).
-- [ ] `CharacterStage.js` 단상 → `prop_pad` (실패하면 지금 원기둥 단상)
+- [x] `CharacterStage.js` 단상 → `placeModel('prop_pad')` (지름 `PAD_W 1.9`, 윗면 `PAD_TOP` = 맵 발판 비율 0.44m, 못 받으면 예전 원기둥). 캐릭터 발·테두리·낙서·이름표 높이를 `PAD_TOP` 기준으로. 윗면 노란 빛(glow)은 약하게(발판 무늬가 바래서)
 
 ## 다음 할 일 (우선순위)
 

@@ -19,6 +19,10 @@ import { MENU_FPS } from '../../config/graphics.js';
 // 화면(screens.js)은 setCharacters 로 누가 서는지만 알려준다.
 
 const FOV = 38;
+// 캐릭터 단상 = 궁전 왕좌 앞 발판과 같은 모델(prop_pad, 2026-11-29 사용자 요청). 지름 PAD_W 에 맞춰 줄이고,
+// 윗면 높이 PAD_TOP 에 캐릭터 발·빛 테두리·바닥 낙서를 올린다 (맵 발판: 지름 3m · 높이 0.69m → 같은 비율)
+const PAD_W = 1.9;
+const PAD_TOP = 0.69 * (PAD_W / 3);
 const ROLE_ICON = { [ROLE.TAGGER]: '👁', [ROLE.PLAYER]: '🔫', [ROLE.RANDOM]: '🎲' };
 
 export class CharacterStage {
@@ -158,7 +162,7 @@ export class CharacterStage {
 
   addFigure(id) {
     const bodyHolder = new THREE.Group();
-    const pad = new THREE.Group();
+    const padOld = new THREE.Group(); // 모델을 못 받을 때 쓰는 원기둥 단상
     const padTop = new THREE.Mesh(
       new THREE.CylinderGeometry(0.74, 0.82, 0.2, 28),
       new THREE.MeshStandardMaterial({ color: 0x4b4557, roughness: 0.92, metalness: 0.05 }),
@@ -174,17 +178,25 @@ export class CharacterStage {
       new THREE.MeshBasicMaterial({ color: 0xf0bd1e, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.205;
+    ring.position.y = PAD_TOP + 0.005;
     const glow = new THREE.Mesh(
       new THREE.CircleGeometry(0.8, 32),
       new THREE.MeshBasicMaterial({ color: 0xf0bd1e, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending }),
     );
     glow.rotation.x = -Math.PI / 2;
-    glow.position.y = 0.208;
+    glow.position.y = PAD_TOP + 0.008;
     padTop.receiveShadow = padLip.receiveShadow = true; // 발밑 그림자가 단상에 떨어진다
-    pad.add(padTop, padLip, ring, glow);
+    padOld.add(padTop, padLip);
+    padOld.scale.y = PAD_TOP / 0.2;
+    const padModel = placeModel('prop_pad', {
+      fallback: padOld,
+      fit: { x: PAD_W, z: PAD_W, y: PAD_TOP },
+      decorate: (m) => m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }),
+    });
+    const pad = new THREE.Group();
+    pad.add(padModel, ring, glow);
     this.scene.add(pad);
-    bodyHolder.position.y = 0.2;
+    bodyHolder.position.y = PAD_TOP;
     bodyHolder.rotation.y = Math.PI; // 모델은 -Z 를 보게 만들어져 있다 → 무대 카메라(+Z) 쪽으로 돌린다
     const sway = new THREE.Group();
     sway.add(bodyHolder);
@@ -300,7 +312,7 @@ export class CharacterStage {
       f.yaw = -c * 0.06;
       f.pad.position.set(f.x, 0, f.z);
       f.sway.position.set(f.x, 0, f.z);
-      f.doodle.mesh.position.set(f.x + 0.05, 0.214, f.z + 0.4); // 단상 윗면 앞쪽 (발 앞)
+      f.doodle.mesh.position.set(f.x + 0.05, PAD_TOP + 0.014, f.z + 0.4); // 단상 윗면 앞쪽 (발 앞)
     });
     this.frame(n);
   }
@@ -389,9 +401,10 @@ export class CharacterStage {
       // 단상 링: 내 캐릭터는 노랗게, READY 는 초록으로 은은히
       const on = f.ringTarget || 0;
       f.ring.material.opacity += ((on ? 0.55 + Math.sin(t * 3 + ph) * 0.15 : 0.12) - f.ring.material.opacity) * Math.min(1, dt * 6);
-      f.glow.material.opacity += ((on ? 0.16 : 0.05) - f.glow.material.opacity) * Math.min(1, dt * 6);
+      // 발판 윗면 빛은 약하게 — 세면 발판(prop_pad) 무늬가 하얗게 바랜다
+      f.glow.material.opacity += ((on ? 0.05 : 0.015) - f.glow.material.opacity) * Math.min(1, dt * 6);
       if (f.plate) {
-        f.plate.position.set(f.x, 0.2 + bob + f.plateY + f.plate.scale.y / 2, f.z); // plateY = 아랫변
+        f.plate.position.set(f.x, PAD_TOP + bob + f.plateY + f.plate.scale.y / 2, f.z); // plateY = 아랫변
         f.plate.material.opacity = 1;
       }
     }

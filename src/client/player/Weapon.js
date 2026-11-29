@@ -6,11 +6,12 @@ import { KickSpring } from './GunFeel.js';
 
 // 공통 총 1종: 30발, 예비 탄약 무한, 재장전 1초. 발사 판정(히트스캔)은 주입된 raycast 가 한다.
 
-// 손·총 위치 (카메라 기준). 2026-11-29 사용자 참고 그림: 오른쪽 아래에서 화면 가운데를 겨누는 큰 총 +
-// 손잡이를 쥔 손이 화면 오른쪽 아래에 보이게 (예전 y -0.30 은 손잡이·손이 화면 밖이었다)
-const VIEW_POS = [0.31, -0.13, -0.47];
-const VIEW_ROLL = 0.16; // 총을 살짝 눕힘(캔트, rad) — 총 오른쪽 면·손잡이 쥔 손이 보이게 (손이 총몸 아래 가려지지 않게)
-const AIM_DIST = 1.4; // 총신이 화면 가운데 이 거리(m)의 점을 겨눈다 — 가까울수록 총이 화면 안쪽으로 비스듬히 (참고 그림처럼 오른쪽 아래→가운데 대각선)
+// 손·총 위치 (카메라 기준). 2026-11-29 사용자 참고 그림(2번째): 총을 가까이 크게 — 오른쪽 아래 화면 밖(개머리판·손잡이)에서
+// 화면 가운데로 대각선, 앞손만 보인다. 총구는 화면 가운데를 겨눈다(사용자 결정).
+const VIEW_POS = [0.28, -0.24, -0.26];
+const VIEW_ROLL = 0.35; // 총을 살짝 눕힘(캔트, rad) — 총 윗면·사이트가 보이고 앞손이 총몸 아래 가려지지 않게
+const VIEW_SCALE = 2.0; // 총·손 크기
+const AIM_DIST = 1.1; // 총신이 화면 가운데 이 거리(m)의 점을 겨눈다 — 가까울수록 총이 화면 안쪽으로 비스듬히 (참고 그림처럼 오른쪽 아래→가운데 대각선)
 
 
 // 총구 번쩍임 크기 배율 (2026-11-27 사용자 지시: 반으로)
@@ -48,8 +49,11 @@ export class Weapon {
     rim.position.set(0.9, 0.2, -1);
     this.vmScene.add(rim);
     this.view = createViewModel(animal);
-    this.view.position.set(...VIEW_POS);
-    this.view.scale.setScalar(1.4); // 참고 그림처럼 총·손을 크게 (총몸이 화면 오른쪽 아래를 묵직하게 채움)
+    // 자리·크기·기울기·겨누는 거리 — 인스턴스에 두어 브라우저 콘솔에서 바로 맞춰 볼 수 있다
+    //   (window.__app.views.player.weapon.vm 을 바꾸고 ._aimed = null 이면 다시 겨눔)
+    this.vm = { pos: [...VIEW_POS], scale: VIEW_SCALE, roll: VIEW_ROLL, aimDist: AIM_DIST };
+    this.view.position.set(...this.vm.pos);
+    this.view.scale.setScalar(this.vm.scale);
     this.vmScene.add(this.view);
     const flashTex = texture('vfx.muzzle') || (() => {
       const c = document.createElement('canvas');
@@ -124,7 +128,7 @@ export class Weapon {
     this._aimed = src;
     const gun = this.view.userData.gun;
     const savePos = this.view.position.clone(), saveRot = this.view.rotation.clone();
-    this.view.position.set(...VIEW_POS);
+    this.view.position.set(...this.vm.pos);
     this.view.rotation.set(0, 0, 0);
     this.vmScene.updateMatrixWorld(true);
     const pts = [];
@@ -148,7 +152,7 @@ export class Weapon {
       for (let k = 0; k < 40; k++) axis.set(c[0] * axis.x + c[1] * axis.y + c[2] * axis.z, c[3] * axis.x + c[4] * axis.y + c[5] * axis.z, c[6] * axis.x + c[7] * axis.y + c[8] * axis.z).normalize();
       const tipL = this.view.worldToLocal(src.localToWorld(new THREE.Vector3(tip.x, tip.y, tip.z)));
       if (axis.dot(tipL.clone().sub(m)) < 0) axis.negate(); // 총구 쪽을 향하게
-      const aim = this.view.worldToLocal(new THREE.Vector3(0, 0, -AIM_DIST)).sub(tipL).normalize();
+      const aim = this.view.worldToLocal(new THREE.Vector3(0, 0, -this.vm.aimDist)).sub(tipL).normalize();
       const q = new THREE.Quaternion().setFromUnitVectors(axis, aim);
       // 총 중심을 축으로 돌려 손 위치가 크게 안 바뀌게
       gun.position.sub(m).applyQuaternion(q).add(m);
@@ -204,8 +208,10 @@ export class Weapon {
     if (moving) this.bobT += dt * 9;
     const bob = moving ? Math.sin(this.bobT) * 0.012 : 0;
     const dip = this.reloading ? Math.sin(((this.reloadUntil - now) / reloadSec(this.b, this.getAug())) * Math.PI) * 0.25 : 0;
-    this.view.position.set(VIEW_POS[0] + Math.cos(this.bobT * 0.5) * (moving ? 0.008 : 0), VIEW_POS[1] + bob - dip + kp.y, VIEW_POS[2] + kp.z);
-    this.view.rotation.set(kr.x + dip * 0.8, 0, VIEW_ROLL + kr.z); // 킥백: 뒤로·위로 밀리고 총구 들림·비틀림 → 스프링으로 복귀
+    const vp = this.vm.pos;
+    this.view.position.set(vp[0] + Math.cos(this.bobT * 0.5) * (moving ? 0.008 : 0), vp[1] + bob - dip + kp.y, vp[2] + kp.z);
+    this.view.scale.setScalar(this.vm.scale);
+    this.view.rotation.set(kr.x + dip * 0.8, 0, this.vm.roll + kr.z); // 킥백: 뒤로·위로 밀리고 총구 들림·비틀림 → 스프링으로 복귀
     this.placeFlash();
     // 총구 불꽃은 한 번의 사격에 55ms 남짓, 그 사이 부풀었다 줄어든다
     this.flashT = Math.max(0, this.flashT - dt);
