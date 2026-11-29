@@ -150,11 +150,13 @@ export class Weapon {
       // 총 중심을 축으로 돌려 손 위치가 크게 안 바뀌게
       gun.position.sub(m).applyQuaternion(q).add(m);
       gun.quaternion.premultiply(q);
-      // 손·레드도트 사이트도 총과 같이 돌린다 (총을 쥔 자리 유지)
-      const brothers = [...(this.view.userData.paws || [])];
+      // 레드도트 사이트도 총과 같이 돌린다 (총 위 자리 유지)
+      const brothers = [];
       if (this.view.userData.sightObj) brothers.push(this.view.userData.sightObj);
       if (this.sightDot) brothers.push(this.sightDot);
       for (const o of brothers) o.position.sub(m).applyQuaternion(q).add(m);
+      // 손은 총에 맞춰 다시 앉힌다 (총이 돌아간 만큼 손도 같이 — 관통·각도 어긋남 없이)
+      this.view.userData.poseHands?.();
     }
     this.view.position.copy(savePos);
     this.view.rotation.copy(saveRot);

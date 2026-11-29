@@ -23,8 +23,9 @@ export const THEMES = {
     hemi: { sky: 0x8794d6, ground: 0x6e4a40, intensity: 6.4 }, // 위는 차가운 밤하늘, 아래는 따뜻한 돌바닥 반사 (형태가 읽히게 — 탑뷰 가독성 위해 5.8→6.4)
     key: { color: 0xd8e2ff, intensity: 1.7 }, // 창으로 드는 차가운 달빛 (그림자·윤곽용)
     rim: { color: 0x8a6cff, intensity: 0.6 }, // 뒤에서 비추는 은은한 림 — 실루엣 분리 (바닥에 보라 띠가 지지 않게 1.1 → 0.6)
-    torch: 0xffa35a,
-    light: { pool: 0xff8a3c, poolDeep: 0xd8304a, ember: 0xff7a36, shaft: 0xb060ff, haze: 0x7a1230 }, // 가짜 빛(빛 웅덩이·빛줄기·불티·안개)
+    torch: 0xffc27a,
+    torches: false, // 벽 횃불 없음 (2026-11-29 사용자 결정) — 밝기는 반구광·키·샹들리에가 한다
+    light: { pool: 0xffc270, poolDeep: 0xd8304a, ember: 0xffb066, shaft: 0xb060ff, haze: 0x7a1230 }, // 가짜 빛(빛 웅덩이·빛줄기·불티·안개) — 주황을 눌러 노랑 섞인 온기로
     decals: null,
     rune: false,
     banner: false,
@@ -40,10 +41,12 @@ export const THEMES = {
     tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar', ceiling: 'tex.palace_ceiling' },
     background: 0x06070c,
     fog: { color: 0x0a0e18, near: 15, far: 76 }, // 복도 끝이 어둠에 잠기게
-    hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 3.8 },
-    key: { color: 0xd8e4ff, intensity: 2.0 },
-    torch: 0xffa050,
-    torchGlow: { scale: 0.6, opacity: 0.8 }, // 횃불이 60개라 빛무리를 줄여 불꽃처럼 보이게 (던전 테마 기본값은 1)
+    // 횃불을 뺀 뒤(2026-11-29) 기본 환경광을 조금 올려 너무 어둡지 않게
+    hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 4.8 },
+    key: { color: 0xd8e4ff, intensity: 2.2 },
+    torch: 0xffc27a,
+    torchGlow: { scale: 0.6, opacity: 0.8 },
+    torches: false, // 벽 횃불 없음 (2026-11-29 사용자 결정) — 미로는 반구광·키 빛만
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
     rune: false,
     banner: true,

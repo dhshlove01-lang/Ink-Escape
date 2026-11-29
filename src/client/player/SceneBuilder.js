@@ -277,7 +277,8 @@ export function buildScene(map) {
   // 횃불: 벽에 붙은 받침 + 불꽃 + 빛무리 (진짜 빛 없음)
   const flameTex = flameTexture();
   const glowTex = glowTexture();
-  const torches = map.torches.map((t, i) => {
+  // 테마가 torches:false 면 벽 횃불을 그리지 않는다 (맵 데이터 map.torches 는 그대로 — 소품 배치·미니맵이 쓴다)
+  const torches = theme.torches === false ? [] : map.torches.map((t, i) => {
     const tor = buildTorch(kit, { flame: flameTex, glow: glowTex }, t, i, theme.models?.torch);
     scene.add(tor.group);
     return tor;

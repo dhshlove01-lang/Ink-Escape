@@ -83,6 +83,8 @@ export class ModelLibrary {
     if (def.tip === '-z') {
       outer.userData.tip = findFrontTip(outer);
       outer.userData.grip = findGrip(outer); // 총 손잡이 자리 (1인칭 앞발이 쥐는 곳)
+      outer.userData.gripTilt = findGripTilt(outer); // 손잡이가 뒤로 젖혀진 각도(도) — 오른발이 이 각도로 감싼다
+      outer.userData.handguard = findHandguard(outer); // 앞몸통 아래면·옆면 (왼발이 받치는 자리)
       outer.userData.sight = findSightTop(outer); // 가늠쇠 꼭대기 = 1인칭 빨간 점이 놓이는 자리
     }
     return outer;
@@ -102,6 +104,8 @@ export class ModelLibrary {
     copy.userData.animations = m.userData.animations || [];
     if (m.userData.tip) copy.userData.tip = m.userData.tip;
     if (m.userData.grip) copy.userData.grip = m.userData.grip;
+    if (m.userData.gripTilt !== undefined) copy.userData.gripTilt = m.userData.gripTilt;
+    if (m.userData.handguard) copy.userData.handguard = m.userData.handguard;
     if (m.userData.sight) copy.userData.sight = m.userData.sight;
     return copy;
   }
@@ -197,6 +201,92 @@ function findGrip(root) {
   const y = sel.reduce((a, p) => a + p.y, 0) / sel.length;
   const z = sel.reduce((a, p) => a + p.z, 0) / sel.length;
   return { x, y, z };
+}
+
+// 손잡이 축의 기울기(도): 아래로 갈수록 뒤(+Z)로 젖혀진 각도. 1인칭 오른발이 이 축에 맞춰 쥔다.
+// 아래쪽을 y 밴드로 나눠 밴드마다 "뒤쪽(z>0)" 점들의 z 중앙값을 직선 z = a·y + b 로 맞춘다.
+function findGripTilt(root) {
+  const pts = samplePoints(root, 4000);
+  if (pts.length < 100) return null;
+  let minY = Infinity, maxY = -Infinity;
+  for (const p of pts) { minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
+  const Y0 = minY + (maxY - minY) * 0.45; // 손잡이 높이(아래쪽 절반)만 본다
+  const NB = 10;
+  const bands = [];
+  for (let i = 0; i < NB; i++) {
+    const y0 = Y0 + (minY - Y0) * (i / NB), y1 = Y0 + (minY - Y0) * ((i + 1) / NB);
+    const sel = pts.filter((p) => p.y <= y0 && p.y > y1 && p.z > 0.0);
+    if (sel.length < 12) continue;
+    const zs = sel.map((p) => p.z).sort((a, b) => a - b);
+    const z0 = zs[0], z1 = zs[zs.length - 1];
+    // 단면 중심 = (최소+최대)/2 — 중앙값은 손잡이 뒤쪽 돌출에 끌려간다
+    bands.push({ y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: z1 - z0, n: sel.length });
+  }
+  // 손잡이 단면(앞뒤 폭이 좁은 밴드)만 골라 최소제곱 직선 (점 수로 가중)
+  const use = bands.filter((b) => b.w < 0.35 * (maxY - minY) + 0.02 && b.n >= 20);
+  if (use.length < 2) return null;
+  const wsum = use.reduce((a, b) => a + b.n, 0);
+  const sy = use.reduce((a, b) => a + b.n * b.y, 0) / wsum, sz = use.reduce((a, b) => a + b.n * b.z, 0) / wsum;
+  let sxy = 0, sxx = 0;
+  for (const b of use) { sxy += b.n * (b.y - sy) * (b.z - sz); sxx += b.n * (b.y - sy) ** 2; }
+  const a = sxy / Math.max(1e-9, sxx);
+  // y 가 줄수록 z 가 커지면 뒤로 젖혀진 것 (a < 0)
+  const deg = (Math.atan(-a) * 180) / Math.PI;
+  return +Math.max(0, Math.min(25, deg)).toFixed(1);
+}
+
+// 앞몸통(핸드가드) — 1인칭 왼발이 아래·바깥에서 받치는 자리: {x, y(아래면), z(앞뒤 중심), halfW}
+// 총구 쪽 절반을 z 슬라이스로 나눠 (a) 단면 폭, (b) 아래면 y 를 잰다.
+// 아래로 길게 매달린 탄창은 "아래면 중앙값"보다 훨씬 낮으므로 걸러진다 (아래면은 중앙값).
+function findHandguard(root) {
+  const pts = samplePoints(root, 6000);
+  if (pts.length < 100) return null;
+  let zmin = Infinity, zmax = -Infinity;
+  for (const p of pts) { zmin = Math.min(zmin, p.z); zmax = Math.max(zmax, p.z); }
+  const L = zmax - zmin;
+  const NS = 20;
+  const zEnd = zmin + L * 0.55; // 총구 쪽 절반 조금 넘게
+  const slices = [];
+  for (let i = 0; i < NS; i++) {
+    const z0 = zmin + (zEnd - zmin) * (i / NS), z1 = zmin + (zEnd - zmin) * ((i + 1) / NS);
+    const sel = pts.filter((p) => p.z >= z0 && p.z < z1);
+    if (sel.length < 20) continue;
+    let mnx = Infinity, mxx = -Infinity, mny = Infinity;
+    for (const p of sel) { mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mny = Math.min(mny, p.y); }
+    slices.push({ z: (z0 + z1) / 2, w: mxx - mnx, x: (mnx + mxx) / 2, y: mny });
+  }
+  if (!slices.length) return null;
+  const bottoms = slices.map((s) => s.y).sort((a, b) => a - b);
+  const medBottom = bottoms[Math.floor(bottoms.length / 2)];
+  const maxW = Math.max(...slices.map((s) => s.w));
+  // 탄창(중앙값보다 훨씬 아래)과 얇은 총열 구간을 뺀 "앞몸통" 구간
+  const fore = slices.filter((s) => s.y > medBottom - 0.02 && s.w >= maxW * 0.85);
+  const use = fore.length ? fore : slices;
+  const z0 = Math.min(...use.map((s) => s.z)), z1 = Math.max(...use.map((s) => s.z));
+  // 아래면 = 고른 단면들 중 가장 낮은 곳 (탄창은 위에서 이미 빠졌다)
+  return {
+    x: 0,
+    y: +Math.min(...use.map((s) => s.y)).toFixed(4),
+    z: +((z0 + z1) / 2).toFixed(4),
+    halfW: +(Math.max(...use.map((s) => s.w)) / 2).toFixed(4),
+  };
+}
+
+// 모델 정점 표본 (여러 메시 합쳐 최대 max 개)
+function samplePoints(root, max) {
+  root.updateMatrixWorld(true);
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  let total = 0;
+  for (const o of meshes) total += o.geometry.attributes.position.count;
+  const step = Math.max(1, Math.ceil(total / max));
+  const out = [];
+  const v = new THREE.Vector3();
+  for (const o of meshes) {
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i += step) out.push(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
+  }
+  return out;
 }
 
 // 모델에서 가장 앞쪽(-Z) 끝 점들의 평균 = 총구 위치 (모델 좌표)

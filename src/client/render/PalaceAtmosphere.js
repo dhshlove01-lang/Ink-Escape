@@ -100,13 +100,16 @@ export function buildPalaceAtmosphere(scene, map, theme) {
     quad(P, x + nx * 0.05, y, z + nz * 0.05, tx * w, 0, tz * w, 0, h, 0, [...col, a]);
   };
 
-  for (const t of map.torches) {
-    const nx = t.nx || 0, nz = t.nz || 1;
-    floorPool(t.x + nx * 1.7, t.z + nz * 1.7, 3.6, warm, 0.42);
-    wallPool(t.x, 2.9, t.z, nx, nz, 1.7, 1.9, warm, 0.3);
+  // 벽 횃불이 없으면(torches:false) 그 빛 웅덩이도 없다 — 있으면 광원 없는 빛이 바닥에 뜬다
+  if (theme.torches !== false) {
+    for (const t of map.torches) {
+      const nx = t.nx || 0, nz = t.nz || 1;
+      floorPool(t.x + nx * 1.7, t.z + nz * 1.7, 3.6, warm, 0.42);
+      wallPool(t.x, 2.9, t.z, nx, nz, 1.7, 1.9, warm, 0.3);
+    }
   }
   for (const p of map.props) {
-    if (p.kind === 'chandelier') floorPool(p.x, p.z, 5.4, warm, 0.3);
+    if (p.kind === 'chandelier') floorPool(p.x, p.z, 5.2, warm, 0.26); // 은은하게 (2026-11-29)
     if (p.kind === 'window') {
       // 창 아래 바닥에 스테인드글라스 빛이 고인 자리 (빛줄기가 끝나는 자리 — 넓게 번지지 않게 옅게)
       const a = -(p.ry || 0); // 창의 ry = -a (maps.js onWall)

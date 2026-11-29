@@ -539,7 +539,7 @@ export function buildTorch(kit, tex, t, i, modelName = null) {
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.flame, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
   flame.scale.set(0.7, 0.95, 1);
   flame.position.set(0, 0.82, 0.38);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffa050, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45 }));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffc27a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.36 }));
   glow.scale.set(3.8, 3.8, 1);
   glow.position.set(0, 0.8, 0.4);
   if (modelName) {

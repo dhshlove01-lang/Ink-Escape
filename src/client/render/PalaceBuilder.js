@@ -170,15 +170,18 @@ export function buildMapProps(scene, map, theme) {
     scene.add(holder);
   }
   // 샹들리에: 천장까지 사슬 + 촛불 빛무리 (진짜 빛 없음 — 빛나 보이기만)
-  const glow = glowTexture();
+  // 2026-11-29 사용자 지시: 진한 주황 빛무리가 너무 강함 → 노랑 섞인 은은한 온기.
+  // 기본 glowTexture 는 바깥이 붉은 주황이라, 촛불용으로 노랑~연주황 그라데이션을 따로 만든다.
+  const glow = glowTexture('rgba(255,248,222,1)', 'rgba(255,222,150,0.42)', 'rgba(255,196,120,0)');
   const chainMat = lam(0x1c1a20);
   for (const c of chandeliers) {
     const top = c.y + 2.7;
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, WALL_H - top, 5), chainMat);
     chain.position.set(c.x, (WALL_H + top) / 2, c.z);
     scene.add(chain);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
-    halo.scale.set(5.5, 3.2, 1);
+    // 촛불 빛무리: 진한 주황 → 노랑 섞인 은은한 온기 (2026-11-29 사용자 지시)
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffe6b8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3 }));
+    halo.scale.set(4.2, 2.3, 1);
     halo.position.set(c.x, c.y + 0.9, c.z);
     scene.add(halo);
   }
