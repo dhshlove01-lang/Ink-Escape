@@ -78,6 +78,13 @@ export class ModelLibrary {
       if (m.roughness !== undefined) o.material.roughness = m.roughness;
       if (m.darkenNeutral && o.material.map) o.material.map = darkenNeutral(o.material.map, m.darkenNeutral);
     });
+    // 텍스처 선명도: 비등방성 필터(비스듬한 면·원거리) + 삼선형 밉맵
+    scene.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m.map) { m.map.anisotropy = 8; m.map.minFilter = THREE.LinearMipmapLinearFilter; }
+      }
+    });
     const outer = new THREE.Group();
     outer.add(holder);
     if (def.tip === '-z') {

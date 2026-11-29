@@ -6,7 +6,7 @@ import { KickSpring } from './GunFeel.js';
 
 // 공통 총 1종: 30발, 예비 탄약 무한, 재장전 1초. 발사 판정(히트스캔)은 주입된 raycast 가 한다.
 
-const VIEW_POS = [0.25, -0.23, -0.52]; // 손·총 위치 (카메라 기준)
+const VIEW_POS = [0.36, -0.30, -0.42]; // 손·총 위치 (카메라 기준) — 오른쪽 아래에서 조준점 쪽으로 (IMG_1240 구도)
 const AIM_DIST = 15; // 총신이 화면 가운데 이 거리(m)의 점을 겨눈다
 
 
@@ -46,7 +46,7 @@ export class Weapon {
     this.vmScene.add(rim);
     this.view = createViewModel(animal);
     this.view.position.set(...VIEW_POS);
-    this.view.scale.setScalar(0.85);
+    this.view.scale.setScalar(1.15); // IMG_1240 처럼 총·손을 크게 (총몸 앞~중간이 묵직하게)
     this.vmScene.add(this.view);
     const flashTex = texture('vfx.muzzle') || (() => {
       const c = document.createElement('canvas');

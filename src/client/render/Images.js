@@ -48,7 +48,7 @@ export function texture(key, { repeat, clone = false } = {}) {
   if (!t) {
     t = new THREE.Texture(im);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = 8; // 비스듬한 벽·바닥이 원거리에서 뭉개지지 않게
     t.needsUpdate = true;
     textures.set(key, t);
   }

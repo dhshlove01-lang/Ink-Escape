@@ -69,7 +69,11 @@ export const gfx = {
   },
   /** 이 CSS 크기에 쓸 픽셀 비율 (≤1). 가로가 maxWidth 를 넘으면 줄여서 그린다 + 자동 해상도 배율 */
   pixelRatio(cssWidth) {
-    return Math.min(1, this.preset.maxWidth / Math.max(1, cssWidth)) * scale;
+    // 2026-11-29: 원거리가 뭉개지지 않게 기기 픽셀비(최대 1.5)로 그린다.
+    // 큰 화면에서만 아주 살짝(0.9배까지) 줄여 GPU 부담을 덜고, 저사양(low)은 예전처럼 maxWidth 로 제한.
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const cap = this.preset.maxWidth >= 4096 ? 1 : Math.max(0.9, Math.min(1, this.preset.maxWidth / Math.max(1, cssWidth)));
+    return dpr * cap * scale;
   },
   get scale() {
     return scale;

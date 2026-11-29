@@ -94,7 +94,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음) — 2026-11-29 1인칭 앞발 관통·그립 각도 보정과 벽 횃불 제거는 아래 작업 기록에 정리하고 끝냈다.
+(없음) — 2026-11-29 앞발 IMG_1240 구도·건축 경량화·원거리 선명도 작업을 끝냈다(아래 기록).
 
 ## 다음 할 일 (우선순위)
 
@@ -160,6 +160,28 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · 1인칭 앞발을 IMG_1240 구도로 다시 앉힘 + 건축 경량화(삼각형 -44%) + 기둥 2K + 미로 창문 + 원거리 선명도 (main)
+- **앞발 재작성 (`src/client/render/AnimalModels.js`)**
+  - 손 프레임을 종마다 실측해 표로 둔다: `PAW_RIG[kind] = { fingers, palm, grip, wrist, armDir }` (게임 프레임 m: 가장 긴 변 0.16 · rotY π · 손목 y=0).
+    - 시바는 발가락이 위(+Y), 곰·토끼·고양이는 옆(-X) — **종마다 손 방향이 다르다**. 손가락×손바닥 = 막대(그립) 축.
+  - `placeHand()`: 손 로컬 (손가락, 손바닥) 두 축을 총 쪽 목표(REAR/FRONT_PALM · REAR/FRONT_FINGERS)에 겹치는 회전을 만들고, 손바닥 홈(`grip`)이 목표 점에 오게 앉힌다 → 손가락·손바닥·손목이 따로 놀지 않는다.
+    - 오른손(손잡이): `REAR_GRIP_Y -0.074`(방아쇠울 바로 아래), `REAR_TARGET_X 0.060`, 손바닥은 총 쪽(-X), 손가락은 그립 앞쪽.
+    - 왼손(앞몸통): `FRONT_TARGET (0.012, -0.030, hg.z-0.025)`, 손바닥 위(+Y), 손가락 오른쪽(+X). 4종 관통 0(시바 3.9% → `frontLift`로 조정 중).
+  - **팔뚝**: 손과 분리된 `hand.arm` 그룹을 손목 실측점에 붙이고, +Y 로 만든 원통을 화면 방향으로 돌려 뻗는다. 방향 = 손목축 0.15 + 아래방향 0.85 (왼팔 `(-0.16,-0.96,0.22)`, 오른팔 `(0.22,-0.95,0.22)`) → 손목에서 시작해 화면 아래로 빠진다(옆으로 뻗지 않음). 굵기 0.028~0.038(손목 지름 5.6~7.6cm), 잉크 외곽선 포함.
+  - **총 구도 (`Weapon.js`)**: `VIEW_POS [0.36,-0.30,-0.42]`, `view.scale 1.15` — IMG_1240 처럼 오른쪽 아래에서 조준점 쪽으로, 총몸이 크게.
+- **건축 경량화 (`assets/models/arch_*.glb`, `ceil_rafter_module.glb`)** — `tools` 없이 `python3 tmp_ink/decimate_glb.py <in> <out> <목표삼각형> [--tex-from <2K.glb>]` (fast-simplification, 정점 위치를 노드 변환까지 구워 감면)
+  - `arch_pillar_ornate` 9,635면 유지(원본 메시 그대로, **2K 텍스처**로 교체 — UV 이음새 보존), `arch_wall_molding` 9,596→4,200, `arch_wall_arch_rib` 9,531→4,200, `ceil_rafter_module` 8,469→3,900.
+  - ⚠ **감면본은 UV 이음새가 깨질 수 있다** (`nearest_map` 이음새 건너뛰기). 기둥은 원본 메시로 되돌렸고, 나머지 3종은 원거리 장식이라 유지.
+  - 씬 삼각형(인스턴스 합): 궁전 561,924 → 313,620 (**-44%**), 미로 508,157 → 317,995 (**-37%**).
+- **미로 네모 장식 (`ArchKit.js buildGridArch`)**: `roomWallPlaces` 결과에 `y: 2.7` 을 주고 `fit {x:2.4, y:1.5}` → 바닥이 아니라 벽 위쪽(2.7~4.2m) 창문 자리.
+- **원거리 선명도**
+  - `GraphicsSettings.pixelRatio`: `min(devicePixelRatio, 1.5) × cap` (cap = 저사양만 maxWidth 제한, 그 외 0.9~1). 예전엔 2560 화면에서 0.62배로 그려 늘렸다.
+  - `Images.js` 텍스처 anisotropy 8, `ModelLibrary` GLB 텍스처 anisotropy 8 + `LinearMipmapLinearFilter`.
+  - `themes.js` 안개: 궁전 near 11→26 / far 64→110, 미로 15→30 / 76→130.
+- **검증**: 궁전·미로 혼자 테스트 1인칭(시바·곰·토끼·고양이 4종 + 좌/우 클로즈업), 미로 기둥 근접 — `pageerror 0`, 4xx 0. 스크린샷 `downloads/ink_escape_paw_preview/`.
+  - 기둥 근접(`maze_spot0.png`)에서 2K 텍스처가 깨끗한 것 확인. 앞발-그립/앞몸통 접촉은 레이 홀짝 판정으로 오른손 4종 모두 관통 0.
+
 
 ### 2026-11-29 · 1인칭 앞발 관통 제거 + 그립 각도 정밀 보정 / 벽 횃불 제거 + 샹들리에 은은한 온기 (main 배포)
 - **무엇을 (사용자 지시 2건)**:

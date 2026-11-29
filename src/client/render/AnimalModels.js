@@ -220,31 +220,53 @@ function primitiveAnimal(kind, { gun = true } = {}) {
 
 // 1인칭 앞발 + 총 (카메라 기준 뷰모델). 동물마다 털색·무늬·소매·발바닥이 다르다.
 //
-// ── 총에 붙는 두 손 (2026-11-29 실측으로 다시 앉힘) ─────────────────────────
-//  · 오른발 = 총 손잡이(grip)를 쥔다. 앞발 모델의 손가락 굳은 구멍(모델 +X)을 **손잡이 축**에 맞춘다
-//    (gun.glb 손잡이는 아래로 갈수록 뒤로 5° 젖혀져 있다 — ModelLibrary.findGripTilt 실측값을 그대로 쓴다.
-//     4종 앞발 실측 결과 이 축에 구멍을 맞추면 그립에 손가락이 감긴다).
-//    손바닥(모델 -Z)이 총 쪽을 보게 두고, 각도는 손잡이 축 둘레로 REAR_ROLL 만큼 더 돌린다.
-//  · 왼발 = 앞몸통(핸드가드) **아래 + 바깥(왼쪽)** 에서 받친다. 손 구멍은 총 길이에서 45° 비스듬히,
-//    손 중심을 앞몸통 아래면·왼쪽 옆면에서 FRONT_OFFSET 만큼 띄운다 (4종 모두 관통 0).
-//  두 손은 총의 자식이 아니라 **view 의 자식**이고, 총이 움직이면 poseHands() 가 총의 행렬로 다시
-//  앉힌다 → 총 모델이 바뀌어도 실측값(grip·gripTilt·handguard)으로 따라간다.
-//  팔뚝은 손과 분리해 화면 기준 방향을 유지한다 (손을 돌려도 팔이 같이 휘지 않게).
+// ── 손을 총에 앉히는 방법 (2026-11-29 GLB 실측으로 다시 씀) ───────────────────
+//  앞발 GLB(Tripo)는 종마다 손가락·손바닥 방향이 다르다 (시바는 발가락이 위, 곰·토끼·고양이는 옆).
+//  그래서 손마다 "손 프레임"을 재서 표(PAW_RIG)에 둔다:
+//     fingers = 손가락(발가락)이 향하는 쪽 · palm = 발바닥 젤리가 향하는 쪽
+//     grip    = 막대가 물리는 손바닥 홈 · wrist = 손목 관절 · armDir = 손목에서 팔뚝으로 나가는 방향
+//  총에 붙일 때는 총 쪽 목표(손바닥이 향할 방향 palmTarget · 손가락이 향할 방향 fingerTarget)만 정하고,
+//  두 프레임이 겹치도록 손을 한 번에 돌린다 → 손가락·손바닥·손목이 따로 놀지 않는다.
+//  팔뚝은 손과 **같은 그룹(fist)** 안에서 wrist→armDir 로 그린다 → 손목에서 절대 꺾이지 않는다.
+//  두 손은 총의 자식이 아니라 view 의 자식이고, 총이 움직이면 poseHands() 가 총의 행렬로 다시 앉힌다.
 const GUN_SCALE = 0.78; // 총 모델(가장 긴 변 0.62m) → 화면 크기
 const GRIP_VIEW = new THREE.Vector3(-0.05, -0.105, -0.005); // 손잡이가 놓이는 화면 자리 (view 기준 m)
 // 총 실측 기본값 — 모델이 grip/gripTilt/handguard 를 알려주기 전(임시 총)에 쓰는 값
 //   (gun.glb 정규화 프레임 = 가장 긴 변 0.62m, 총구 -Z 기준 실측: 손잡이 중심 (0,-0.104,+0.113),
-//    뒤로 5° 젖혀짐 / 앞몸통 아래면 y -0.013, 옆면 x ±0.037, 앞뒤 중심 z -0.18)
+//    뒤로 5° 젖혀짐, 손잡이 구간 y -0.135(아래)~-0.07(방아쇠울 아래) / 앞몸통 아래면 y -0.013,
+//    옆면 x ±0.037, 앞뒤 중심 z -0.18)
 const GUN_DEFAULT = {
   grip: { x: 0, y: -0.104, z: 0.113 },
   tilt: 5,
   handguard: { x: 0, y: -0.013, z: -0.18, halfW: 0.037 },
 };
-// 손을 총에서 띄우는 양 (모델 프레임 단위 — 총 길이 0.62 = 1, 앞발 0.16m ≈ 0.21 단위)
-const REAR_OFFSET = [0.045, -0.06, 0.03];
-const REAR_ROLL = 90; // 손잡이 축 둘레로 손을 더 돌리는 각도(도) — 손등이 카메라를 보게
-const FRONT_OFFSET = [-0.05, -0.06, 0];
-const FRONT_ROLL = 90;
+
+// 손 프레임 실측값 — 모델 정규화 프레임(m: 가장 긴 변 0.16 · rotY π 적용 후 · 손목 y=0 · x/z 중심).
+//  측정: 2026-11-29 GLB 정점(전수)으로 손끝·손바닥면·손목 단면을 재고, 앞/옆/위 렌더로 확인.
+const PAW_RIG = {
+  // 시바: 발가락이 위(+Y), 젤리가 카메라 반대(-Z), 팔뚝은 아래-오른쪽
+  shiba: { fingers: [0, 1, 0], palm: [0, 0, -1], grip: [-0.013, 0.104, -0.018], wrist: [0.023, 0.006, -0.017], armDir: [0.37, -0.93, 0.02], frontLift: 0 },
+  // 곰: 발가락이 왼쪽(-X), 젤리 -Z, 팔뚝 아래-오른쪽
+  bear: { fingers: [-1, 0, 0], palm: [0, 0, -1], grip: [-0.031, 0.098, -0.030], wrist: [0.029, 0.005, 0.001], armDir: [0.34, -0.94, 0.09] },
+  // 토끼: 곰과 같은 방향, 팔뚝이 더 옆으로
+  rabbit: { fingers: [-1, 0, 0], palm: [0, 0, -1], grip: [-0.041, 0.071, -0.030], wrist: [0.046, 0.004, 0.009], armDir: [0.63, -0.75, 0.18] },
+  // 삼색고양이: 곰과 같은 방향, 폭이 좁다
+  cat: { fingers: [-1, 0, 0], palm: [0, 0, -1], grip: [-0.031, 0.102, -0.026], wrist: [0.021, 0.004, -0.017], armDir: [0.29, -0.95, -0.10] },
+};
+
+// 오른손(손잡이): 손바닥이 총 쪽(왼쪽), 손가락이 그립 앞쪽을 감싼다.
+//   손이 닿는 자리 = 손잡이 축에서 y REAR_GRIP_Y 높이, x REAR_TARGET_X (손잡이 옆면 x +0.021 안쪽으로 조금 묻히게)
+const REAR_PALM = new THREE.Vector3(-1, 0, 0);
+const REAR_FINGERS = new THREE.Vector3(0, -0.18, -1);
+const REAR_GRIP_Y = -0.074; // 방아쇠울 바로 아래(손잡이 위쪽)
+const REAR_TARGET_X = 0.060;
+// 왼손(앞몸통): 손바닥이 위, 손가락이 오른쪽으로 감싼다. 앞몸통 아래면 바로 밀착.
+const FRONT_PALM = new THREE.Vector3(0, 1, 0);
+const FRONT_FINGERS = new THREE.Vector3(0.95, 0, -0.31);
+const FRONT_TARGET = new THREE.Vector3(0.012, -0.030, -0.205); // x 0 = 총 바로 아래, y = 아래면 -0.013 에서 8mm 아래
+// 팔뚝이 화면에서 내려가는 방향 (view 좌표): 아래 + 바깥 + 살짝 뒤
+const REAR_ARM_DOWN = new THREE.Vector3(0.22, -0.95, 0.22);
+const FRONT_ARM_DOWN = new THREE.Vector3(-0.16, -0.96, 0.22);
 
 export function createViewModel(kind) {
   const g = new THREE.Group();
@@ -268,27 +290,53 @@ export function createViewModel(kind) {
     poseHands();
   };
 
-  // 손 하나 = root(자리) + fist(손, 총 축에 맞춰 회전) + arm(팔뚝, 회전 없음)
-  const makeHand = (name) => {
+  // 손 구조: root(자리) + fist(손, 손가락·손바닥 축에 맞춰 회전) + arm(팔뚝, 손목에 붙어 화면 방향으로 뻗음)
+  const makeHand = () => {
     const root = new THREE.Group();
     const fist = new THREE.Group();
     const arm = new THREE.Group();
     root.add(fist, arm);
     g.add(root);
-    return { name, root, fist, arm };
+    return { root, fist, arm };
   };
-  const rear = makeHand('paw_' + kind); // 오른발 (방아쇠·손잡이)
-  const front = makeHand('paw_' + kind); // 왼발 (앞몸통 받침)
+  const rear = makeHand(); // 오른발 (방아쇠·손잡이)
+  const front = makeHand(); // 왼발 (앞몸통 받침)
 
-  // 손 자세 계산: 손가락 굳은 구멍(모델 +X)을 axisX 로, 손바닥 반대(모델 +Z)를 axisZ 쪽으로.
-  // roll(도)은 axisX 둘레로 손을 더 돌린다 (엄지·손등 방향 다듬기).
-  const handQuat = (axisX, axisZ, roll = 0) => {
-    const x = axisX.clone().normalize();
-    const z = axisZ.clone().addScaledVector(x, -axisZ.dot(x)).normalize();
-    const y = new THREE.Vector3().crossVectors(z, x);
-    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-    if (roll) q.premultiply(new THREE.Quaternion().setFromAxisAngle(x, (roll * Math.PI) / 180));
-    return q;
+  // 손 프레임 겹치기: 손 로컬 (bar=손가락×손바닥, fingers, palm) → 총 쪽 (A, F, P)
+  //   목표에서 손가락·손바닥은 서로 수직으로 정리하고, 막대축 A = 손가락 × 손바닥.
+  const _b = (x, y, z) => new THREE.Matrix4().makeBasis(x, y, z);
+  const placeHand = (hand, mirror, rig, palmTarget, fingerTarget, targetGun) => {
+    const m = mirror ? -1 : 1;
+    const lf = new THREE.Vector3(rig.fingers[0] * m, rig.fingers[1], rig.fingers[2]).normalize();
+    const lp = new THREE.Vector3(rig.palm[0] * m, rig.palm[1], rig.palm[2]).normalize();
+    const lb = new THREE.Vector3().crossVectors(lf, lp).normalize(); // 손가락 × 손바닥 = 막대가 물리는 축
+    const P = palmTarget.clone().normalize();
+    const F = fingerTarget.clone().addScaledVector(P, -fingerTarget.dot(P)).normalize();
+    const A = new THREE.Vector3().crossVectors(F, P).normalize();
+    const src = _b(lb, lf, lp);
+    const dst = _b(A, F, P);
+    const q = new THREE.Quaternion().setFromRotationMatrix(dst.multiply(src.transpose()));
+    // 손바닥 홈(모델 로컬)이 목표 점에 오도록 자리를 잡는다
+    const gripLocal = new THREE.Vector3(rig.grip[0] * m, rig.grip[1], rig.grip[2]).applyQuaternion(q);
+    const pos = targetGun.clone().sub(gripLocal);
+    hand.root.position.copy(pos).applyMatrix4(gun.matrix);
+    hand.fist.quaternion.copy(gun.quaternion).multiply(q);
+    hand.root.updateMatrix();
+    hand.fist.updateMatrixWorld(true);
+    return { m, wristBase: rig.wrist, wristAxisView: new THREE.Vector3(rig.armDir[0] * m, rig.armDir[1], rig.armDir[2]).applyQuaternion(hand.fist.quaternion).normalize() };
+  };
+
+  // 팔뚝: 손목 실측점에 붙이고, 손목 축과 "화면에서 아래-뒤-바깥으로 내려가는 방향"을 섞어 뻗는다.
+  // (손목 축만 따라가면 카메라 쪽으로 솨어 화면을 덮는다 — 손목을 조금 젖힌 자연스러운 각도)
+  const placeArm = (hand, wristBase, wristAxisView, down) => {
+    // arm 은 root 의 자식 → 손목 자리은 root 기준(r0-칼) 로 넣는다 (root.position 은 따로 더해진다)
+    const s = hand.fist.scale;
+    const w = new THREE.Vector3(wristBase[0] * s.x, wristBase[1] * s.y, wristBase[2] * s.z).applyQuaternion(hand.fist.quaternion);
+    hand.arm.position.copy(w);
+    // 손목에서 시작해 화면 아래로 빠지는 방향이 주(손목 축은 조금만 섞어 이음새만 맞춘다)
+    const dir = wristAxisView.clone().multiplyScalar(0.15).addScaledVector(down.clone().normalize(), 0.85).normalize();
+    hand.arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    hand.arm.updateMatrixWorld(true);
   };
 
   poseHands = () => {
@@ -297,33 +345,31 @@ export function createViewModel(kind) {
     const grip = src?.userData?.grip || GUN_DEFAULT.grip;
     const hg = src?.userData?.handguard || GUN_DEFAULT.handguard;
     const tilt = ((src?.userData?.gripTilt ?? GUN_DEFAULT.tilt) * Math.PI) / 180;
+    const rig = PAW_RIG[kind] || PAW_RIG.shiba;
     gun.updateMatrix(); // position·quaternion·scale → 모델 좌표를 화면 좌표로
-    const put = (hand, mx, my, mz, q) => {
-      hand.root.position.set(mx, my, mz).applyMatrix4(gun.matrix);
-      hand.fist.quaternion.copy(q);
-      hand.root.updateMatrix();
-    };
-    // 오른발: 손가락 구멍 = 손잡이 축(아래로 가며 뒤로 젖혀짐), 손바닥 = 총 쪽(앞)
-    put(rear,
-      grip.x + REAR_OFFSET[0], grip.y + REAR_OFFSET[1], grip.z + REAR_OFFSET[2],
-      handQuat(new THREE.Vector3(0, -Math.cos(tilt), Math.sin(tilt)), new THREE.Vector3(0, 0, 1), REAR_ROLL));
-    // 왼발: 손가락 구멍을 총 길이에서 45° 비스듬히(아래-앞) 두고 앞몸통 아래·왼쪽 바깥에서 받친다.
-    // (구멍을 카메라 쪽으로 정면으로 두면 손바닥 젤리가 보이고, 총 길이와 나란히 두면 총몸을 파고든다)
-    put(front,
-      hg.x - hg.halfW + FRONT_OFFSET[0], hg.y + FRONT_OFFSET[1], hg.z + FRONT_OFFSET[2],
-      handQuat(new THREE.Vector3(0, -0.7, -0.7), new THREE.Vector3(0, 0.7, -0.7), FRONT_ROLL));
+    // 오른발: 손잡이 **위쪽**(방아쇠울 바로 아래)을 쥈다. 손잡이 축을 따라 높이의 z 를 구한다.
+    //   손잡이 축 d = (0, -cos t, +sin t) (아래로 가며 뒤로 젖혀짐) → 높이 y 의 z = grip.z + sin(t)*u
+    const u = (grip.y - REAR_GRIP_Y) / Math.cos(tilt);
+    const rearTarget = new THREE.Vector3(REAR_TARGET_X, REAR_GRIP_Y, grip.z + Math.sin(tilt) * u);
+    const r = placeHand(rear, false, rig, REAR_PALM, REAR_FINGERS, rearTarget);
+    placeArm(rear, r.wristBase, r.wristAxisView, REAR_ARM_DOWN);
+    // 왼발: 앞몸통 바로 아래(x 0)에서 발바닥으로 받친다 (총을 관통하지 않게 8mm 아래).
+    // 종마다 발바닥 홈 깊이가 달라 손을 조금 더 띄운다 (시바는 발가락이 두꺼워 총몸을 파고들었다)
+    const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
+    const f = placeHand(front, true, rig, FRONT_PALM, FRONT_FINGERS, frontTarget);
+    placeArm(front, f.wristBase, f.wristAxisView, FRONT_ARM_DOWN);
   };
 
   putPaw(rear, kind, {
     name: 'paw_' + kind,
-    elbow: new THREE.Vector3(0.26, -0.86, 0.16), // 팔뚝이 오른쪽 아래로 (화면 밖으로)
+    rig: PAW_RIG[kind] || PAW_RIG.shiba,
     fallbackRot: new THREE.Euler(1.05, 0.12, 0.32),
     pawSize: 0.05,
     mirror: false,
   });
   putPaw(front, kind, {
     name: 'paw_' + kind,
-    elbow: new THREE.Vector3(-0.30, -0.84, 0.10), // 팔뚝이 왼쪽 아래로
+    rig: PAW_RIG[kind] || PAW_RIG.shiba,
     fallbackRot: new THREE.Euler(1.0, 0.12, 0.75),
     pawSize: 0.047,
     mirror: true,
@@ -360,12 +406,16 @@ export function createViewModel(kind) {
 
 // 손 하나 붙이기: GLB 앞발(진짜 3D, Tripo)이 있으면 팔뚝+손을, 아직 없으면(또는 실패) 코드 팔+앞발을.
 // GLB 가 늦게 도착하면 그때 바꿔 끼운다 (자리·각도는 poseHands 가 따로 잡는다).
+// 팔뚝은 손과 같은 그룹(fist) 안에서 손목 실측점에서 시작한다 → 손목에서 꺾이지 않는다.
 function putPaw(hand, kind, pose) {
   const L = ANIMAL_LOOK[kind] || ANIMAL_LOOK.shiba;
+  const sc = pose.scale || 1;
   const build = () => {
-    hand.arm.clear();
     hand.fist.clear();
-    hand.arm.add(buildArm(new THREE.Vector3(), pose.elbow.clone(), L, kind, 1.5));
+    hand.arm.clear();
+    hand.arm.add(buildArm(L, kind, 1));
+    // 손 크기·좌우 미러는 fist 그룹 자체에 — 팔뚝 자리(placeArm)가 같은 배율을 쓴다
+    hand.fist.scale.set(pose.mirror ? -sc : sc, sc, sc);
     const glb = buildGlbPaw(pose.name, pose, L);
     if (glb) hand.fist.add(glb);
     else {
@@ -383,17 +433,14 @@ function putPaw(hand, kind, pose) {
   }
 }
 
-// GLB 앞발을 쥐는 손으로: 손 가운데(쥐는 자리)를 손 자리 원점에 두고, 각도는 poseHands 가 준다.
+// GLB 앞발을 쥐는 손으로: 모델은 정규화 프레임 그대로(손목이 y=0, x/z 중심) 둔다 —
+// 좌표를 옮기지 않아야 PAW_RIG 의 실측점(grip·wrist)이 그대로 맞는다.
 // 모델은 오른손 기준 → 왼손(앞못 손)은 X 축 미러. 재질은 뷰모델 조명(Lambert)으로 바꿔 총과 같은 밝기로.
-function buildGlbPaw(name, { mirror = false, scale = 1 }, L) {
+function buildGlbPaw(name, { mirror = false }, L) {
   const model = library?.get(name);
   if (!model) return null;
-  const box = new THREE.Box3().setFromObject(model);
-  const h = Math.max(0.01, box.max.y - box.min.y); // 손목~손가락 길이
-  model.position.y -= h * 0.5; // 손 가운데(쥐는 자리)가 원점에 오게 — 손목은 그 아래
   const fist = new THREE.Group();
   fist.add(model);
-  fist.scale.set(mirror ? -scale : scale, scale, scale);
   toViewModelMaterial(fist, 0.7);
   // 미러(음수 배율)된 쪽도 앞면이 보이게
   if (mirror) fist.traverse((o) => { if (o.isMesh && o.material) o.material.side = THREE.DoubleSide; });
@@ -520,38 +567,37 @@ function buildPawView(L, kind, { size = 0.05, padsUp = false } = {}) {
 
 // 동물 팔: 털 팔목 + 팔 끝 쪽에 천 소매 단. 손목에서 화면 아래로 빠져나간다.
 // fat: 굵기 배율 (진짜 3D 손은 손이 커서 팔도 조금 굵게)
-function buildArm(wrist, elbow, L, kind, fat = 1) {
+function buildArm(L, kind, fat = 1) {
   const g = new THREE.Group();
-  const dir = new THREE.Vector3().subVectors(elbow, wrist);
-  const len = dir.length();
-  const unit = dir.clone().normalize();
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), unit);
-  const mid = new THREE.Vector3().addVectors(wrist, elbow).multiplyScalar(0.5);
+  const len = 0.30; // 손목에서 화면 밖까지
+  const q = new THREE.Quaternion(); // +Y 방향으로 뻗는다 (자리는 poseHands 가 회전으로 잡는다)
+  const at = (d) => new THREE.Vector3(0, d, 0);
 
-  // 털 팔 (손목 쪽이 가늘고 팔꿈치 쪽이 두룹다)
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * fat, 0.032 * fat, len, 14, 1, true), vmMat(L.fur, 0.95));
+  // 털 팔: 손목 쪽은 손목 단면 굵기(5~6cm 지름)에 맞추고 팔꿈치 쪽으로 조금 두룹게.
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.028 * fat, 0.038 * fat, len, 14, 1, true), vmMat(L.fur, 0.95));
   arm.userData.vm = true;
-  arm.position.copy(mid);
+  arm.position.copy(at(len / 2 - 0.012)); // 시작을 손목 안쪽에 살짝 물린다
   arm.quaternion.copy(q);
   g.add(arm);
-  // 손목 털 (복슬한 단)
-  const fluff = new THREE.Mesh(new THREE.CylinderGeometry(0.029 * fat, 0.027 * fat, 0.04, 14), vmMat(L.belly, 1));
+  // 손목 털 (복슬한 단) — 손목 단면 바로 바깥에서만
+  const fluff = new THREE.Mesh(new THREE.CylinderGeometry(0.0315 * fat, 0.029 * fat, 0.028, 14), vmMat(L.belly, 1));
   fluff.userData.vm = true;
-  fluff.position.copy(wrist).addScaledVector(unit, 0.03);
+  fluff.position.copy(at(0.020));
   fluff.quaternion.copy(q);
   g.add(fluff);
-  // 소매 (손목 아래에서 보이는 색 단) + 접힌 끝
+  // 소매 (손목에서 좀 떨어진 곳 — 모델에 이미 소매가 있는 종은 겹치지 않게 7cm 아래)
   const cuffLen = 0.075;
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.033 * fat, 0.035 * fat, cuffLen, 14, 1, true), vmMat(L.hat, 0.6));
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0345 * fat, 0.0375 * fat, cuffLen, 14, 1, true), vmMat(L.hat, 0.6));
   sleeve.userData.vm = true;
-  sleeve.position.copy(wrist).addScaledVector(unit, 0.052 + cuffLen / 2);
+  sleeve.position.copy(at(0.072 + cuffLen / 2));
   sleeve.quaternion.copy(q);
   g.add(sleeve);
-  const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.036 * fat, 0.036 * fat, 0.014, 14), vmMat(L.belly, 0.9));
+  const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.0385 * fat, 0.039 * fat, 0.012, 14), vmMat(L.belly, 0.9));
   trim.userData.vm = true;
-  trim.position.copy(wrist).addScaledVector(unit, 0.05);
+  trim.position.copy(at(0.077));
   trim.quaternion.copy(q);
   g.add(trim);
+  addInk(g, 1.14); // 손과 같은 잉크 외곽선
   return g;
 }
 

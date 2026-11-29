@@ -5,7 +5,7 @@ export const THEMES = {
   dungeon: {
     tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar' }, // config/assets.js 의 이미지 키
     background: 0x08060d,
-    fog: { color: 0x0a0712, near: 11, far: 64 },
+    fog: { color: 0x0a0712, near: 26, far: 110 }, // 2026-11-29: 원거리 기둥·아치가 뿌옇지 않게 뒤로 물림
     hemi: { sky: 0x9a88c8, ground: 0x4a3428, intensity: 3.6 },
     key: { color: 0xffe2c4, intensity: 2.2 }, // 셀 명암을 만드는 위쪽 빛 하나 (진짜 점광원은 없음 — 횃불·샹들리에는 빛무리 그림만)
     torch: 0xff9a4a,
@@ -19,7 +19,7 @@ export const THEMES = {
     tex: { wall: 'tex.palace_wall', floor: 'tex.palace_floor', carpet: 'tex.palace_carpet', ceiling: 'tex.palace_ceiling' },
     tile: { wall: [4.5, 7], floor: 4, carpet: 2.4 }, // 텍스처 한 장의 실제 크기(m): 벽 [가로, 세로], 바닥 한 변, 카펫 길이
     background: 0x06050b,
-    fog: { color: 0x1a1330, near: 26, far: 120 }, // 멀수록 푸르게 잠기는 밤 안개 (실내라 옅게)
+    fog: { color: 0x1a1330, near: 34, far: 150 }, // 멀수록 푸르게 잠기는 밤 안개 (실내라 옅게)
     hemi: { sky: 0x8794d6, ground: 0x6e4a40, intensity: 6.4 }, // 위는 차가운 밤하늘, 아래는 따뜻한 돌바닥 반사 (형태가 읽히게 — 탑뷰 가독성 위해 5.8→6.4)
     key: { color: 0xd8e2ff, intensity: 1.7 }, // 창으로 드는 차가운 달빛 (그림자·윤곽용)
     rim: { color: 0x8a6cff, intensity: 0.6 }, // 뒤에서 비추는 은은한 림 — 실루엣 분리 (바닥에 보라 띠가 지지 않게 1.1 → 0.6)
@@ -40,7 +40,7 @@ export const THEMES = {
   maze: {
     tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar', ceiling: 'tex.palace_ceiling' },
     background: 0x06070c,
-    fog: { color: 0x0a0e18, near: 15, far: 76 }, // 복도 끝이 어둠에 잠기게
+    fog: { color: 0x0a0e18, near: 30, far: 130 }, // 2026-11-29: 복도 끝도 또렷하게 // 복도 끝이 어둠에 잠기게
     // 횃불을 뺀 뒤(2026-11-29) 기본 환경광을 조금 올려 너무 어둡지 않게
     hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 4.8 },
     key: { color: 0xd8e4ff, intensity: 2.2 },

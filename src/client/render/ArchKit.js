@@ -196,7 +196,9 @@ export function buildGridArch(scene, map, theme, ceilingLayer) {
   const arch = theme.arch;
   if (!arch) return;
   if (arch.panel) {
-    scene.add(instancedModel(arch.panel, roomWallPlaces(map, { max: 20, spacing: 4.6 }), { fit: { x: 2.5, y: 2.3 } }));
+    // 미로: 네모 장식은 바닥이 아니라 벽 위쪽(창문처럼 눈높이 위 y 2.7~4.2m)에 건다 (2026-11-29 사용자 지시)
+    const panels = roomWallPlaces(map, { max: 20, spacing: 4.6 }).map((p) => ({ ...p, y: 2.7 }));
+    scene.add(instancedModel(arch.panel, panels, { fit: { x: 2.4, y: 1.5 } }));
   }
   if (arch.rafter) {
     for (const [span, places] of rafterGroups(map, { max: 18 })) {
