@@ -41,6 +41,7 @@ export const THEMES = {
     hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 3.8 },
     key: { color: 0xd8e4ff, intensity: 2.0 },
     torch: 0xffa050,
+    torchGlow: { scale: 0.6, opacity: 0.8 }, // 횃불이 60개라 빛무리를 줄여 불꽃처럼 보이게 (던전 테마 기본값은 1)
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
     rune: false,
     banner: true,

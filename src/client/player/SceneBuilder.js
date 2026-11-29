@@ -305,8 +305,8 @@ export function buildScene(map) {
         t.f = 0.85 + Math.sin(time * 9 + t.phase) * 0.08 + Math.sin(time * 23 + t.phase * 2) * 0.05;
         t.flame.scale.set(0.7 * t.f, 0.95 * t.f, 1);
         if (t.glow) {
-          t.glow.material.opacity = 0.34 + 0.16 * t.f;
-          t.glow.scale.setScalar(3.4 + t.f * 0.8);
+          t.glow.material.opacity = (0.34 + 0.16 * t.f) * (theme.torchGlow?.opacity ?? 1);
+          t.glow.scale.setScalar((3.4 + t.f * 0.8) * (theme.torchGlow?.scale ?? 1));
         }
       }
       for (const g of gates) g.update(dt, time);
