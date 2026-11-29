@@ -288,6 +288,8 @@ const PAW2 = {
 //  → 주먹이 앞몸통 왼쪽 아래, 엄지가 총 왼쪽 면에 닿는다 (사용자 지시). 총 안으로 들어간 앞발 점 0개(레이 홀짝 검사).
 //  rot 는 팔을 조금 더 아래·뒤로 눕혀 잘린 팔 끝이 화면 아래 밖(NDC y ≤ -1.17)에 있게 — 반동·걷기 흔들림 여유
 const FRONT2 = { rot: [-0.25, 0.25, 0.2], dx: -0.045, dy: 0.045, dz: -0.1 };
+// 엄지가 총 왼쪽 면에 딱 닿는 좌우 자리 (동물마다 손 모양이 조금씩 달라 따로 잰 값 — 총 안으로 들어간 앞발 점 1~2개, 2026-11-29 사용자 "엄지 닿을 정도로")
+const FRONT2_DX = { shiba: -0.03, rabbit: -0.039, bear: -0.047, cat: -0.047 };
 const tune2 = () => ({}); // 값을 맞춰 볼 때 여기서 덮어쓰면 poseHands 가 바로 반영한다 (예: globalThis.__paw2)
 
 export function createViewModel(kind) {
@@ -397,7 +399,7 @@ export function createViewModel(kind) {
     // 왼발: 앞몸통 바로 아래(x 0)에서 발바닥으로 받친다 (총을 관통하지 않게 8mm 아래).
     // 종마다 발바닥 홈 깊이가 달라 손을 조금 더 띄운다 (시바는 발가락이 두꺼워 총몸을 파고들었다)
     if (front.v2) {
-      const T = { ...FRONT2, ...tune2() };
+      const T = { ...FRONT2, dx: FRONT2_DX[kind] ?? FRONT2.dx, ...tune2() };
       placeRigid(front, T.rot, new THREE.Vector3(hg.x + T.dx, hg.y - T.dy, hg.z + T.dz));
     } else {
       const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
