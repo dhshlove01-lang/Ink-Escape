@@ -97,7 +97,10 @@ export function createAnimalModel(kind, { gun = true } = {}) {
   if (library?.has(kind)) put(library.get(kind));
   else {
     put(primitiveAnimal(kind, { gun: false }));
-    if (library) library.onReady(kind, () => put(library.get(kind)));
+    if (library) {
+      library.onReady(kind, () => put(library.get(kind)));
+      if (library.defs[kind]) library.load(kind); // lazy 캐릭터: 누가 이 동물을 고르면 그때 받는다
+    }
   }
   holder.userData.kind = kind;
   return holder;

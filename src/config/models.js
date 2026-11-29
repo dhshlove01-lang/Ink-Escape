@@ -21,11 +21,12 @@ export const MODEL_DEFS = {
     material: { metalness: 0, roughness: 0.65, darkenNeutral: 0.3 },
   },
   // 캐릭터 (Tripo 원본은 +Z 를 보므로 반 바퀴 돌려 -Z 를 보게 한다)
+  // 기본 캐릭터(시바)만 시작할 때 받고, 나머지는 방에서 누가 고를 때 받는다 (lazy — 2026-11-29 램 줄이기)
   shiba: { url: 'assets/models/shiba.glb', ...CHARACTER },
-  bear: { url: 'assets/models/bear.glb', ...CHARACTER },
-  rabbit: { url: 'assets/models/rabbit.glb', ...CHARACTER },
-  cat: { url: 'assets/models/cat.glb', ...CHARACTER },
-  devil: { url: 'assets/models/devil.glb', ...CHARACTER },
+  bear: { url: 'assets/models/bear.glb', ...CHARACTER, lazy: true },
+  rabbit: { url: 'assets/models/rabbit.glb', ...CHARACTER, lazy: true },
+  cat: { url: 'assets/models/cat.glb', ...CHARACTER, lazy: true },
+  devil: { url: 'assets/models/devil.glb', ...CHARACTER, lazy: true },
 
   // 1인칭 앞발(손목~손가락, 진짜 3D — Tripo 2026-11-29). 긴 변 = size 가 되게 맞춘다.
   // lazy: 시작할 때 모두 받지 않고, 그 동물로 플레이할 때만 받는다 (4종 합쳐 15MB).

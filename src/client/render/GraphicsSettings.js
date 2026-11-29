@@ -21,9 +21,11 @@ try {
 
 // 자동 해상도 (2026-11-27): 경기 화면 프레임이 목표보다 느리면 그리는 해상도를 낮추고, 여유가 생기면 다시 올린다.
 // GPU 부담 = 픽셀 수 → 0.8배면 약 36% 가벼움. 1 = 그래픽 설정의 해상도 그대로, 최저 0.5
-const DYN = { min: 0.5, down: 0.85, up: 1.08, slow: 1.2, fast: 1.06, checkMs: 1000, upAfter: 4 };
+// 2026-11-29 사용자: 게임이 대기실보다 흐릿함 → 최저 0.5 → 0.8 (더 내려가면 뭉개져 보인다)
+// graceMs: 경기 시작 직후(모델·셰이더 준비로 잠깐 끊김)는 재지 않는다
+const DYN = { min: 0.8, down: 0.85, up: 1.08, slow: 1.2, fast: 1.06, checkMs: 1000, upAfter: 4, graceMs: 3000 };
 let scale = 1;
-let ema = 0, lastCheck = 0, fastStreak = 0;
+let ema = 0, lastCheck = 0, fastStreak = 0, graceUntil = 0;
 const frameStats = { calls: 0, tris: 0 };
 
 let focused = document.hasFocus();
@@ -78,12 +80,22 @@ export const gfx = {
   get scale() {
     return scale;
   },
+  /** 경기를 새로 시작할 때: 해상도 배율을 1 로 되돌리고 처음 몇 초는 재지 않는다 */
+  resetScale(now = performance.now()) {
+    ema = 0;
+    fastStreak = 0;
+    graceUntil = now + DYN.graceMs;
+    if (scale === 1) return;
+    scale = 1;
+    listeners.forEach((f) => f(level));
+  },
   /** 경기 화면 한 프레임이 끝날 때마다 (App 루프). dtMs = 앞 프레임과의 간격 */
   frame(dtMs, now = performance.now()) {
     this.stats.calls = frameStats.calls; // 이번 프레임에 그린 양
     this.stats.tris = frameStats.tris;
     frameStats.calls = frameStats.tris = 0;
     if (!(dtMs > 0) || dtMs > 1000) return; // 탭이 숨었다 돌아온 순간 등은 무시
+    if (now < graceUntil) return;
     ema = ema ? ema * 0.9 + dtMs * 0.1 : dtMs;
     this.stats.fps = 1000 / ema;
     this.stats.ms = ema;

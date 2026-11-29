@@ -42,10 +42,14 @@ export class App {
   loop() {
     const frame = (t) => {
       this._raf = requestAnimationFrame(frame);
-      if (this._last && t - this._last < gfx.frameInterval()) return;
-      if (this.views && this._last) gfx.frame(t - this._last, t); // 경기 중 프레임 시간 → 자동 해상도·성능 표시
-      const dt = Math.min(0.05, (t - (this._last || t)) / 1000);
-      this._last = t;
+      const iv = gfx.frameInterval();
+      if (this._last && t - this._last < iv) return;
+      if (this.views && this._prevT) gfx.frame(t - this._prevT, t); // 경기 중 프레임 시간 → 자동 해상도·성능 표시
+      const dt = Math.min(0.05, (t - (this._prevT || t)) / 1000);
+      this._prevT = t;
+      // 다음 기준 시각은 간격만큼 "누적" — 그냥 t 로 두면 144Hz 화면에서 60 제한이 3칸마다(48fps)로 떨어져
+      // 자동 해상도가 '느리다'고 보고 해상도를 계속 낮췄다 (2026-11-29). 많이 밀렸으면(탭 전환 등) 새로 시작.
+      this._last = this._last && t - this._last < iv * 2 ? this._last + iv : t;
       if (!this.views) return;
       const time = t / 1000;
       this.views.player?.update(dt);
@@ -180,6 +184,7 @@ export class App {
     this.root.append(holder);
     const common = { parent: holder, session, balance: this.balance, palette: this.palette, attributes: this.attributes, sfx: this.sfx };
     this.views = { holder };
+    gfx.resetScale(); // 판마다 자동 해상도를 처음(1배)부터 — 지난 판·로딩 때 낮아진 값을 끌고 오지 않게
     if (session.isTagger) this.views.tagger = new TaggerView({ ...common, judge: this.judge });
     if (session.isPlayer) this.views.player = new PlayerView(common);
     if (session.role !== 'spectator') this.views.picker = new AugmentPicker({ parent: holder, session, balance: this.balance, sfx: this.sfx });

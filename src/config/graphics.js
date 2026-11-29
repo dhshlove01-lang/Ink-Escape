@@ -6,7 +6,7 @@
 // ('잉크 선' 스타일은 품질과 별개의 토글 — GraphicsSettings 의 inkStyle, render/InkRenderer.js)
 export const GRAPHICS = {
   low: { maxWidth: 1100, fps: 45, antialias: false, post: false, shadows: false },
-  mid: { maxWidth: 1600, fps: 60, antialias: true, post: true, shadows: true },
+  mid: { maxWidth: 2560, fps: 60, antialias: true, post: true, shadows: true },
   high: { maxWidth: 4096, fps: 60, antialias: true, post: true, shadows: true },
 };
 export const GRAPHICS_DEFAULT = 'mid';
