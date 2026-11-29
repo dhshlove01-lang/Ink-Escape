@@ -58,6 +58,7 @@ export class WorldRenderer {
 
   update(dt, time, camera) {
     this.world.update(time);
+    for (const g of this.world.doors || []) g.viewFrom?.(camera, this.session.map); // 자물쇠 빛: 벽에 가리면 숨김 (OnTop)
     this.monsters.update(dt, camera, time);
     this.remotes.update(dt, time);
     this.effects.update(dt);

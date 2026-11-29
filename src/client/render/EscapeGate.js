@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CELL, WALL_H } from '../../shared/map/GameMap.js';
+import { drawOnTop, seenFrom } from './OnTop.js';
 import { crayonGlowTexture, glowTexture } from './DungeonKit.js';
 import { placeModel } from './MapModels.js';
 
@@ -105,6 +106,8 @@ class ChainStrand {
     this.mat.transparent = o < 1;
   }
 }
+
+const _front = new THREE.Vector3();
 
 export class EscapeGate {
   constructor({ door, kit, glowTex, models = null }) {
@@ -331,6 +334,8 @@ export class EscapeGate {
     }));
     this.aura.scale.set(4.4, 4.4, 1);
     this.aura.position.set(0, 0.15, -0.25);
+    // 문살에 박혀 잘리지 않게 맨 위에 그리고, 벽에 가리면 숨긴다 (viewFrom — 2026-11-29 사용자)
+    drawOnTop(this.aura);
     this.lockGroup.add(this.aura);
 
     // 실제 빛은 SceneBuilder 가 하나만 만들어 이 자리로 옮겨 단다 (조명 개수 고정)
@@ -481,6 +486,12 @@ export class EscapeGate {
     this.exitGlowMat.opacity = 0.82;
     this.exitFloorMat.opacity = 0.3;
     this.exitLevel = 40;
+  }
+
+  // 카메라에서 문 앞이 벽에 가리면 자물쇠 빛을 숨긴다 (빛은 깊이 검사 없이 그리므로)
+  viewFrom(camera, map) {
+    const p = this.group.localToWorld(_front.set(0, 0, 1.2)); // 문짝 앞(방 쪽) 1.2m
+    this.aura.visible = seenFrom(map, camera, p.x, p.z);
   }
 
   update(dt, time = 0) {

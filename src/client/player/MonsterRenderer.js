@@ -6,6 +6,7 @@ import { buildCutout } from '../render/PaperCutout.js';
 import { texture, img } from '../render/Images.js';
 import { vfxSprite } from './Effects.js';
 import { WALL_H, VIEW_H } from '../../shared/map/GameMap.js';
+import { drawOnTop, seenFrom } from '../render/OnTop.js';
 
 // 오라 입자 그림: 흰 동그라미, 가운데가 밝고 가장자리로 사라진다 (색은 재질 color 가 입힌다). 몬스터마다 같이 쓴다
 let auraDotTex = null;
@@ -175,7 +176,7 @@ export class MonsterRenderer {
     const icons = st.attrs.map((a) => this.attributes[a.key].icon).join('');
     const icon = iconSprite(icons, st.attrs.map((a) => a.key));
     icon.position.y = Math.min(baseY + st.height + 0.55, CEIL - 0.3);
-    group.add(icon);
+    group.add(drawOnTop(icon));
     const barW = Math.max(0.9, Math.min(2.4, st.width));
     const bg = new THREE.Sprite(this.barBg);
     bg.scale.set(barW + 0.06, 0.13, 1);
@@ -187,11 +188,11 @@ export class MonsterRenderer {
     const bar = new THREE.Group();
     bar.add(bg, fg);
     bar.visible = false;
-    group.add(bar);
+    group.add(drawOnTop(bar, 31));
 
     this.scene.add(group);
     this.items.set(e.id, {
-      id: e.id, group, plane, mat, st, baseY, planeY: plane.position.y, ph, aura, aura2, bar, fg, barW,
+      id: e.id, group, plane, mat, st, baseY, planeY: plane.position.y, ph, aura, aura2, bar, fg, barW, icon,
       born: performance.now(), flashT: 0, dying: 0, phase: Math.random() * 10, lastX: e.x, lastZ: e.z,
     });
     this.removeZone(e.id);
@@ -273,7 +274,10 @@ export class MonsterRenderer {
       if (p) {
         g.position.x = p.x;
         g.position.z = p.z;
-        it.bar.visible = p.hp < p.maxHp && it.st.kind === 'normal';
+        // 체력바·아이콘은 맨 위에 그리되(박혀 잘리지 않게) 벽에 가리면 숨긴다 (OnTop)
+        const seen = seenFrom(this.session.map, camera, p.x, p.z);
+        it.bar.visible = seen && p.hp < p.maxHp && it.st.kind === 'normal';
+        it.icon.visible = seen;
         it.fg.scale.x = it.barW * Math.max(0, p.hp / p.maxHp);
         it.flags = p.flags;
       }
