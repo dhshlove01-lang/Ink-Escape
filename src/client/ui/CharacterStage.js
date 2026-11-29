@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { placeModel } from '../render/MapModels.js';
 import { FrameRenderer } from '../render/FrameRenderer.js';
 import { el } from './dom.js';
-import { createCharacterModel } from '../render/AnimalModels.js';
+import { createCharacterModel, getModelLibrary } from '../render/AnimalModels.js';
 import { makeTextures, flameTexture } from '../player/SceneBuilder.js';
 import { createDungeonKit, buildTorch, buildRuneCircle, glowTexture } from '../render/DungeonKit.js';
 import { themeFor } from '../../config/themes.js';
@@ -138,9 +138,7 @@ export class CharacterStage {
       }
       if (f.kind !== kind) {
         f.kind = kind;
-        f.bodyHolder.clear();
-        // 대기실에서도 총을 든다 (2026-11-29 사용자). 악마(술래)는 원래 연필을 들고 있어 총 없음
-        f.bodyHolder.add(createCharacterModel(kind, { gun: this.mode === 'lobby' && kind !== 'devil' }));
+        this.putBody(f, kind);
       }
       const mine = c.id === me;
       f.mine = mine;
@@ -159,6 +157,23 @@ export class CharacterStage {
     }
     this.layout();
     this.requestPlateFonts();
+  }
+
+  // 캐릭터 몸 바꿔 끼우기. 동물 GLB 는 고를 때 받는다(lazy) → 받는 동안 공 모양 임시 모델이 잠깐 보였다 (2026-11-29 사용자).
+  // 그래서 아직 없으면 지금 몸(없으면 빈 단상)을 그대로 두고, 다 받으면 그때 바꾼다. 그사이 또 바꿨으면 마지막 것만.
+  putBody(f, kind) {
+    const put = () => {
+      if (f.kind !== kind) return;
+      f.bodyHolder.clear();
+      // 대기실에서도 총을 든다 (2026-11-29 사용자). 악마(술래)는 원래 연필을 들고 있어 총 없음
+      f.bodyHolder.add(createCharacterModel(kind, { gun: this.mode === 'lobby' && kind !== 'devil' }));
+    };
+    const lib = getModelLibrary();
+    if (!lib?.defs?.[kind] || lib.has(kind)) return put();
+    lib.onReady(kind, put);
+    lib.load(kind).then(() => {
+      if (!lib.has(kind)) put(); // 못 받았으면 임시 모델이라도
+    });
   }
 
   addFigure(id) {

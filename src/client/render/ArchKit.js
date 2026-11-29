@@ -78,6 +78,18 @@ export function instancedModel(name, places, { fit = {}, layer = 0, cast = false
 
 // ── 자리 목록 만들기 ──────────────────────────────────────────────
 
+const DOOR_CLEAR = 3.5; // 탈출문 중심에서 이만큼 안에는 벽 장식을 두지 않는다 (m)
+
+// (x,z) 에서 방향 (dx,dz) 로 ±half 만큼 뻗은 선분이 전부 바닥(벽·소품 밖) 위에 있는가 — 들보·아치가 벽을 관통하지 않게
+function spanClear(map, x, z, dx, dz, half) {
+  for (let u = -half; u <= half + 1e-6; u += 0.4) {
+    const px = x + dx * u, pz = z + dz * u;
+    if (map.tile(Math.floor(px / CELL), Math.floor(pz / CELL)) !== TILE.FLOOR) return false; // 벽·기둥·문
+    if (map.bounds && Math.hypot(px - map.bounds.x, pz - map.bounds.z) > map.bounds.r - 0.3) return false;
+  }
+  return true;
+}
+
 // 둥근 벽(궁전): 원 둘레에 count 개, 벽면에서 inset 만큼 안쪽. 앞면(+Z)이 홀 안쪽을 본다.
 export function ringPlaces(map, count, inset = 0.1, phase = 0) {
   const b = map.bounds;
@@ -141,8 +153,14 @@ export function rafterGroups(map, { gap = 12, max = 30 } = {}) {
     for (let i = 0; i < n && total < max; i++, total++) {
       const t = (acrossX ? room.x0 : room.z0) + ((i + 0.5) * along) / n;
       const y = WALL_H - 0.417 * key + 0.05;
-      if (acrossX) list.push({ x: t, z: room.z0 + (d / 2), y, ry: Math.PI / 2 });
-      else list.push({ x: room.x0 + (w / 2), z: t, y, ry: 0 });
+      // 들보 폭 전체가 바닥 위인 자리만 (방 안 기둥·벽을 관통하지 않게)
+      if (acrossX) {
+        const cz = room.z0 + d / 2;
+        if (spanClear(map, t, cz, 0, 1, span / 2 - 0.3)) list.push({ x: t, z: cz, y, ry: Math.PI / 2 });
+      } else {
+        const cx = room.x0 + w / 2;
+        if (spanClear(map, cx, t, 1, 0, span / 2 - 0.3)) list.push({ x: cx, z: t, y, ry: 0 });
+      }
     }
     groups.set(key, list);
   }
@@ -157,7 +175,9 @@ export function buildRoundArch(scene, map, theme, ceilingLayer) {
   if (!arch) return;
   const b = map.bounds;
   if (arch.panel) {
-    scene.add(instancedModel(arch.panel, ringPlaces(map, 24, 0.16), { fit: { x: 2.5, y: 2.3 } }));
+    // 탈출문 자리는 비운다 (2026-11-29: 문틀과 몰딩 패널이 겹쳐 있었다)
+    const panels = ringPlaces(map, 24, 0.16).filter((p) => !map.doors.some((d) => Math.hypot(p.x - d.center.x, p.z - d.center.z) < DOOR_CLEAR));
+    scene.add(instancedModel(arch.panel, panels, { fit: { x: 2.5, y: 2.3 } }));
   }
   if (arch.rib) {
     // 벽 위쪽에서 안쪽 천장으로 휘는 리브: 밑동이 벽(바깥), 끝이 천장(안쪽)
@@ -175,17 +195,21 @@ export function buildRoundArch(scene, map, theme, ceilingLayer) {
     scene.add(instancedModel(arch.rib, ribs, { fit: { y: 5.4 }, layer: ceilingLayer, glow: 0.16 }));
   }
   if (arch.rafter) {
+    // 천장 서까래 고리: 반지름 17m 원 위에 최대 12개. 2026-11-29: 안쪽 벽 덩어리(천장까지 닿음)를 관통하던 것(12개 중 8개) →
+    // 각도를 잘게 훑어, 들보 전체 폭이 벽에 안 닿는 자리만 고르고 서로 너무 붙지 않게 놓는다.
     const ring = [];
-    const n = 12;
     const span = 8.6;
-    for (let i = 0; i < n; i++) {
-      const th = (i / n) * Math.PI * 2;
-      ring.push({
-        x: b.x + Math.sin(th) * 17,
-        z: b.z - Math.cos(th) * 17,
-        y: WALL_H - 0.417 * span + 0.05,
-        ry: -th,
-      });
+    const R = 17;
+    const minGap = (Math.PI * 2) / 14;
+    const steps = 144;
+    const taken = [];
+    for (let i = 0; i < steps && ring.length < 12; i++) {
+      const th = (i / steps) * Math.PI * 2;
+      if (taken.some((t) => Math.abs(Math.atan2(Math.sin(th - t), Math.cos(th - t))) < minGap)) continue;
+      const x = b.x + Math.sin(th) * R, z = b.z - Math.cos(th) * R;
+      if (!spanClear(map, x, z, Math.cos(th), Math.sin(th), span / 2 + 0.5)) continue;
+      taken.push(th);
+      ring.push({ x, z, y: WALL_H - 0.417 * span + 0.05, ry: -th });
     }
     scene.add(instancedModel(arch.rafter, ring, { fit: { x: span }, layer: ceilingLayer, glow: 0.16 }));
   }
