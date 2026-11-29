@@ -608,7 +608,7 @@ function buildArm(L, kind, fat = 1) {
   trim.position.copy(at(0.077));
   trim.quaternion.copy(q);
   g.add(trim);
-  addInk(g, 1.14); // 손과 같은 잉크 외곽선
+  // 잉크 외곽선 없음 (2026-11-29 사용자: 1인칭 팔뚝 외곽선 없애기 — 맵·총과 같은 선 없는 그림체)
   return g;
 }
 
