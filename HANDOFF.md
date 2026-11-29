@@ -13,6 +13,7 @@
    - 미완성 코드라도 깨진 상태로 두지 말고, 어디까지 됐고 무엇이 남았는지 적는다.
 3. **작업이 끝나면**: "작업 기록" 맨 위에 *무엇을 · 왜 · 어디(파일/함수) · 검증* 을 적고, "지금 진행 중"을 비우고, "다음 할 일"을 고친다. 커밋·푸시.
 4. 사용자가 새로 정한 규칙·결정은 "사용자가 확정한 결정"에 바로 한 줄 추가한다.
+5. **다른 기기에서 그대로 이어받을 수 있게 쓴다 (사용자 지시 2026-11-30)**: 사용자는 여러 PC 에서 번갈아 작업한다. 작업 내용뿐 아니라 **사용자에게 물어보고 답을 기다리는 것, 비교해 보여 준 것과 그 결과, 기기마다 다른 환경(설치된 도구·로그인·검증 방법)** 까지 적는다. 대화 기록은 다른 기기로 넘어가지 않는다 — 이 파일에 없으면 다음 AI 는 모른다.
 
 ---
 
@@ -34,6 +35,15 @@ python3 -m http.server 8765 &              # http://localhost:8765
 NODE_PATH=$(npm root -g) node tools/smoke.cjs   # 헤드리스 혼자 테스트: {"monsters":1,"errors":[]} 이어야 함
 URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node tools/smoke.cjs   # 배포된 사이트 확인
 ```
+
+**Windows PC (PowerShell, Python 없음) — 2026-11-30 사무실 PC 에서 확인한 방법**
+```powershell
+npm test                                                     # 38/38
+$env:NODE_PATH = npm root -g; $env:URL = 'https://dhshlove01-lang.github.io/Ink-Escape/'; node tools/smoke.cjs   # 배포 사이트 smoke (서버 필요 없음)
+```
+- smoke 준비(기기마다 한 번): `npm install -g playwright` 후 `node "$(npm root -g)\playwright\cli.js" install chromium` (Chromium 2종 약 740MB 를 받는다).
+- 로컬에서 고친 코드를 보려면 정적 서버가 필요하다. Python 이 없으면 아무 정적 서버나 쓰고(`.glb` 등이 받아지고 **HEAD 요청에 응답**해야 함 — `UpdateWatcher` 가 `HEAD index.html` 로 새 배포를 확인한다), `$env:URL = 'http://localhost:<포트>/index.html'` 로 smoke. (사무실 PC 는 저장소 밖 PowerShell HttpListener 스크립트를 쓴다 — 다른 기기엔 없음)
+- **GitHub 푸시 계정**: 쓰기 권한은 `dhshlove01-lang` 계정. 다른 계정(예: 사무실 PC 에 저장된 `dhy-ctrl`)으로 로그인돼 있으면 403. 이 저장소만 따로 로그인하려면 `git config credential.useHttpPath true` 후 `git push` → 브라우저에서 사용자가 `dhshlove01-lang` 으로 로그인. 커밋 작성자는 기록과 같게 `git config user.name Claude` / `user.email noreply@anthropic.com`.
 
 - 멀티플레이 시험: 로컬 PeerJS 서버(`npm i peer` 후 `ExpressPeerServer` 를 127.0.0.1:9000 에)를 띄우고
   `index.html?peerHost=127.0.0.1&peerPort=9000&peerPath=/` 로 브라우저 2~3개 접속.
@@ -87,6 +97,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - **1인칭 앞손 (2026-11-29 2차)**: 사용자가 Tripo 로 만든 주먹+팔뚝 4종(엄지를 세운 주먹, 팔은 화면 왼쪽 아래로 — 화면에 보이는 자세 그대로 만듦). 엄지가 총 **왼쪽 면**을 감싸고, 손이 총을 뚫지 않고, 잘린 팔 끝은 화면에 안 보인다.
 - **대기실 캐릭터 (2026-11-29 사용자)**: 빛 반사(번들거림) 없이 색만 또렷하게(Lambert + 밝기 0.6), 술래·악마도 낙서하지 않는다.
 - **맵끼리 물건을 같이 쓰지 않는다 (2026-11-29 사용자: 다른 맵이니까)**: 궁전 전용 = 고딕 기둥·금장 벽 패널·천장 서까래·궁전 천장 무늬·왕좌·창. 미로는 돌기둥·돌 천장. 탈출문은 게임 표시라 같은 모양 유지(사용자가 고르지 않음). 대기실 단상(왕좌 앞 발판)은 사용자 지시로 모든 맵 공통.
+- **HANDOFF 는 다른 기기에서 이어서 작업할 수 있게 잘 써야 한다 (2026-11-30 사용자)** — 위 "이 파일 쓰는 규칙" 5번.
 - **저장소는 지금은 공개 유지 (2026-11-30 사용자)**: 비밀번호·키 없음 확인. Steam 출시 준비 때 비공개 + 다른 배포(유료 Pages 또는 Netlify·Cloudflare Pages)로 옮길지 다시 정한다. 비밀 값은 절대 커밋하지 말 것.
 - **창문 빛 (2026-11-29 사용자)**: 창 윗부분이 아니라 창 전체에서 비스듬히 들어오고, 바닥에도 창 모양 빛이 은은하게 번진다(참고: 창살 그림자가 진 햇빛 사진).
 - **벽 횃불 없음 (2026-11-29 사용자 확정)**: 궁전·미로에 벽 횃불을 두지 않는다. 밝기는 반구광·키 빛·샹들리에가 맡는다. 샹들리에 빛은 진한 주황이 아니라 노랑 섞인 은은한 온기.
@@ -105,7 +116,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 다음 할 일 (우선순위)
 
-0-1. **성능 남은 것** — 2026-11-30 거의 완료(작업 기록). 남은 건 ④ 캔버스 MSAA + 후처리 MSAA 이중 하나: 끄려면 총 오버레이를 rtScene 안에 그려야 하는데 그러면 총이 톤매핑·블룸·색보정을 받아 **지금 맞춘 총 색·밝기가 달라진다** → 사용자에게 물어볼 것 (모양을 지키려면 오버레이 전용 MSAA 타깃 + 합치기 단계에서 얹기 — 메모리 이득은 거의 없음). ⑤ 정적 맵 `matrixAutoUpdate` 는 재 보니 이득이 없어 안 함(작업 기록).
+0-1. **성능 남은 것** — 2026-11-30 거의 완료(작업 기록). 남은 건 ④ 캔버스 MSAA + 후처리 MSAA 이중 하나: 끄려면 총 오버레이를 rtScene 안에 그려야 하는데 그러면 총이 톤매핑·블룸·색보정을 받아 **지금 맞춘 총 색·밝기가 달라진다** (모양을 지키려면 오버레이 전용 MSAA 타깃 + 합치기 단계에서 얹기 — 메모리 이득은 거의 없음). **2026-11-30 사용자에게 전후 비교를 보여 줌** (배포 사이트에서 콘솔로 `fx.overlay` 를 `post.overlay` + `post.present` 로 잠시 바꿔 찍음): 바꾸면 총·앞발이 더 밝고 대비가 세지고(노출 1.55·ACES), 레드도트·금속 하이라이트에 블룸이 번지고, 장면 색보정을 같이 받는다. 이득은 화면 MSAA 버퍼(1080p 약 66MB)와 매 프레임 resolve — 데스크톱 GPU 에선 체감 거의 없음. **AI 추천: 지금은 안 함**(노트북 렉 얘기가 나오면 총 밝기 `GUN_VM` 재조정과 같이). **사용자 답 대기 중** — 하자고 하면 위 방법 + `GUN_VM` 낮춰 예전 느낌에 맞추기. ⑤ 정적 맵 `matrixAutoUpdate` 는 재 보니 이득이 없어 안 함(작업 기록).
 0. **아트 방향 (선 없이 자연스러운 다크 마왕 방)** — 1·2·3단계 완료(2026-11-28, 위 기록). 남은 건 **4단계 형태·밀도(3D 에셋: 모서리 깎인 기와·난간·계단, 사슬·해골 더미, 원경 창밖 하늘)**. `docs/art_direction_dark_palace.md` 참고.
 1. **AI·봇 밸런스 맞추기** — 사람이 섞여서 해 보고 `balance.ai.levels`(AI 술래)·`balance.ai.bot`(봇) 조정. 모의 기록은 작업 기록 참고. (보급 카드 2026-11-26, AI 술래·봇 2026-11-29 완료)
 2. 핑 기준 방장 자동 선택 + 방장 이전
@@ -177,7 +188,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - **경기 중 로비 무대** (`ui/screens.js LobbyView`): `dispose()`(경기·결과 화면으로 갈 때)가 멈추기만 하던 3D 무대를 아예 버림(WebGL 컨텍스트·텍스처·그림자 지도·후처리 타깃을 비움). `ensureStage()` 로 `render()`·`resume()` 때 다시 만든다. 로비 DOM·상태·언어 구독은 그대로.
 - **작은 버그**: `tagger/TaggerCam.resize` 가 자동 해상도 배율(`gfx.scale`)도 비교(`_sc`) — 예전엔 배율이 내려가도 술래 화면 해상도가 그대로였다. `render/ModelLibrary._load` 실패 시 `waiters` 지움(바꿔 끼울 함수·화면을 붙잡지 않게). `CharacterStage.dispose` 공용 자원 문제는 11-29 에 이미 고쳐져 있었다(확인만).
 - **안 한 것**: ⑤ 정적 맵 `matrixAutoUpdate` — 궁전 장면 물체가 417개뿐이고 4초 동안 움직인 건 6개라 얻는 게 프레임당 0.1ms 미만, 대신 탈출문 열림 연출이 깨질 위험이 있어 하지 않음. ④ MSAA 이중은 총 모양이 바뀌는 문제라 사용자 결정 대기(다음 할 일 0-1).
-- **검증**: 이 PC 엔 Node·Python 이 없어 `npm test`·smoke 는 못 돌림(바꾼 파일은 테스트 대상(판정·서버) 밖). 로컬 미리보기(PowerShell 정적 서버)에서: 혼자 테스트 궁전 — 경기 중 `lobby.stage === null`·옛 무대 컨텍스트 `isContextLost()=true`, 화면 전과 같음 → `match.finish` 로 결과 화면 → 로비로 돌아가기: 무대 새로 만들어짐(캐릭터 1, 그리기 돌아감) → 미로 경기 → Tab 술래 화면 정상, `gfx.frame` 으로 배율 0.8 강제 시 술래 픽셀비 1→0.8(플레이어와 같음) → 없는 GLB 불러오기 실패 후 waiters 비워짐·콜백 안 불림. 콘솔 오류 없음.
+- **검증**: (푸시 뒤 사용자가 Node 를 설치해서) `npm test` 38/38, smoke 로컬·배포 사이트 둘 다 `{"monsters":1,"errors":[]}`. 배포 사이트에서 혼자 테스트 경기 진입·로비 무대 없음·4xx 없음. 로컬 미리보기(PowerShell 정적 서버)에서: 혼자 테스트 궁전 — 경기 중 `lobby.stage === null`·옛 무대 컨텍스트 `isContextLost()=true`, 화면 전과 같음 → `match.finish` 로 결과 화면 → 로비로 돌아가기: 무대 새로 만들어짐(캐릭터 1, 그리기 돌아감) → 미로 경기 → Tab 술래 화면 정상, `gfx.frame` 으로 배율 0.8 강제 시 술래 픽셀비 1→0.8(플레이어와 같음) → 없는 GLB 불러오기 실패 후 waiters 비워짐·콜백 안 불림. 콘솔 오류 없음.
 
 ### 2026-11-29 · 1인칭 앞발을 총 쪽으로 (엄지가 닿게)
 - 사용자: "손을 총에 살짝 오른쪽으로, 엄지 닿을 정도로". 동물마다 손 모양이 달라 좌우 자리를 따로 잼: `AnimalModels.FRONT2_DX` 시바 −0.030 · 토끼 −0.039 · 곰 −0.047 · 고양이 −0.047 (총 안으로 들어간 앞발 점 1~2개 = 엄지가 표면에 닿음). 곰·고양이는 예전 −0.045 에서 이미 3·6점 파고들어 오히려 조금 뺌.
