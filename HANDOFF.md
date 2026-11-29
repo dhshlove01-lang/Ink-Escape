@@ -100,7 +100,10 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음)
+### AI 술래 (2026-11-29 사용자: 봇·AI 술래부터 → AI 술래 먼저)
+- 사용자 결정: **AI 술래 먼저**(봇 플레이어는 나중) · 그림 = **미리 만든 그림 10장 + 사람이 술래로 그린 그림을 이 PC 에 저장해 AI 도 씀** · 난이도 **쉬움·보통·어려움**(방장이 로비에서) · **술래 자리가 비면 AI** (혼자서도 방 만들고 바로 시작).
+- 설계(SOLID): 서버 시스템 하나 `server/ai/AiTagger.js` 가 사람 술래처럼 `SpawnSystem.request` 로 소환 요청(검사·잉크·보스 대기 그대로). 그림 `shared/ai/presetDrawings.js`. 난이도 수치 `balance.js ai`. 로비 `resolveRoster` 가 술래 없으면 AI. 저장 그림은 클라이언트 `DrawingStore`(localStorage) → `main.js` 가 GameServer 에 주입.
+- [ ] 그림 [ ] AI 시스템 [ ] 로비·설정·UI·번역 [ ] 그림 저장 [ ] 시험·화면 [ ] 기록
 
 ## 다음 할 일 (우선순위)
 
