@@ -99,9 +99,6 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-### 대기실 캐릭터가 총 들고 가끔 걷기·달리기 동작 (2026-11-29 사용자 요청)
-- [ ] 시작 전 사용자에게 확인할 것 정리 → [ ] 구현 → [ ] 기록
-
 ## 다음 할 일 (우선순위)
 
 0-1. **성능 남은 것** (2026-11-29 분석, 하기 전에 물어볼 것. 그림자 주기·컨텍스트 비우기·HUD 는 완료): 작은 소품 그림자 끄기, 경기 중 로비 무대(멈추기만 함) 없애기 ④ 캔버스 MSAA + 후처리 MSAA 이중(총 오버레이가 캔버스 MSAA 를 쓰므로 끄려면 오버레이를 rtScene 안에 그려야 함) ⑤ 정적 맵 `matrixAutoUpdate` ⑥ 작은 버그: `TaggerCam.resize` 가 `gfx.scale` 무시, `CharacterStage.dispose` 가 라이브러리와 같이 쓰는 지오메트리·재질까지 dispose, `ModelLibrary` 불러오기 실패 시 waiters 안 지움.
@@ -169,6 +166,11 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · 대기실 캐릭터 총 들기 + 가끔 제자리 걷기·달리기
+- **무엇을**: 사용자 "대기실에서도 캐릭터가 총 들고, 걷고 달리는 모션도 가끔 랜덤으로".
+- **어디** (`ui/CharacterStage.js`): 대기실에서 동물은 `createCharacterModel(kind, { gun: true })` (악마는 연필이라 총 없음). 딴짓 목록 `PLAYER_ACTS = ['walk','run']`, `LOBBY_MOVE`(절반 확률로 그냥 서 있음, 걷기 3.2m/s 2.8초·달리기 6.5m/s 2초) → 매 프레임 `findRig()` 로 찾은 `CharacterRig.update(dt, 속도)` 가 걷기·달리기 클립을 제자리에서 재생. 총은 경기처럼 앞(=카메라)을 겨누면 막대처럼 보여 대기실에선 `LOW_READY (-0.9, 0.7, 0)` 으로 총구를 아래로 든다 (`AnimalModels.createAnimalModel` 이 `holder.userData.gun` 을 남김).
+- **검증**: 시바 대기·걷기·달리기 화면 확인, `npm test` 27/27.
 
 ### 2026-11-29 · 창문 빛 전체·바닥 번짐 / 대기실 캐릭터 무광·악마 정지 / 성능 3가지
 - **창문 빛** (`render/PalaceAtmosphere.js`): 예전엔 창 윗변 한 점에서 판 2장(십자)이 뻗어 "면처럼"·"창 윗쪽에서만" 보였다 → 창 유리 직사각형(`WIN yB 2.7~yT 7.0, 반폭 1.05`)을 빛 방향(`SLOPE 0.85`, 1m 내려올 때 0.85m 안쪽)으로 바닥까지 밀어낸 **빛기둥**: 가로 판 4·세로 판 4를 옅게 겹침. 판을 옆에서 볼수록 투명(`aPlaneN` + `onBeforeCompile` 로 |법선·시선| 흐림). 바닥엔 창을 비춘 자리(`windowPatchTexture`: 가장자리 넓게 흐림 + 옅은 창살) + 둘레 옅은 빛 웅덩이. 빛 웅덩이 메시는 창 빛까지 모은 뒤 만든다(순서 이동).

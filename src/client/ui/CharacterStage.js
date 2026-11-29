@@ -139,7 +139,8 @@ export class CharacterStage {
       if (f.kind !== kind) {
         f.kind = kind;
         f.bodyHolder.clear();
-        f.bodyHolder.add(createCharacterModel(kind, { gun: false }));
+        // 대기실에서도 총을 든다 (2026-11-29 사용자). 악마(술래)는 원래 연필을 들고 있어 총 없음
+        f.bodyHolder.add(createCharacterModel(kind, { gun: this.mode === 'lobby' && kind !== 'devil' }));
       }
       const mine = c.id === me;
       f.mine = mine;
@@ -367,7 +368,10 @@ export class CharacterStage {
       // 딴짓: 대기실에선 술래의 연필 낙서만, 결과 화면에선 인사·깡총·한 바퀴
       if (!f.act) {
         f.nextAct -= dt;
-        if (f.nextAct <= 0) f.act = pickAct(f, result);
+        if (f.nextAct <= 0) {
+          f.act = pickAct(f, result);
+          if (!f.act) f.nextAct = 2.5 + Math.random() * 4;
+        }
       }
       if (f.act) {
         const a = f.act;
@@ -396,6 +400,12 @@ export class CharacterStage {
       }
       f.doodle.update(dt);
       if (this.mode === 'lobby') makeMatte(f.bodyHolder);
+      // 뼈대 애니메이션(걷기·달리기 클립 + 총 든 자세): 제자리에서 속도만 흉내 낸다
+      const rig = findRig(f.bodyHolder);
+      if (rig) {
+        const mv = f.act && LOBBY_MOVE[f.act.name];
+        rig.update(dt, mv ? mv.speed : 0);
+      }
       f.sway.position.y = bob;
       f.sway.scale.set(1, 1, 1);
       f.sway.rotation.set(rx, f.yaw + ry, rz);
@@ -711,9 +721,28 @@ function makeMatte(root) {
 
 // ── 대기실 딴짓 ─────────────────────────────────────────────────
 const IDLE_SWAY = { speed: 0.5, angle: 0.32 }; // 대기 좌우 돌기: 속도(rad/s 배율)·최대 각도(rad ≈ 18°)
-const PLAYER_ACTS = []; // 대기실 플레이어는 딴짓 없이 좌우로만
+// 대기실: 가끔 제자리에서 걷기·달리기 클립을 잠깐 (2026-11-29 사용자). 속도는 CharacterRig 가 클립을 고르는 기준(걷기 0.25~5.2, 달리기 5.2+)
+const PLAYER_ACTS = ['walk', 'run'];
+const LOBBY_MOVE = { chance: 0.5, walk: { speed: 3.2, dur: 2.8 }, run: { speed: 6.5, dur: 2.0 } };
 const RESULT_ACTS = ['hop', 'spin', 'bow'];
 const DOODLES = ['spiral', 'star', 'smile', 'heart', 'zigzag'];
+
+// 캐릭터 모델 안쪽(createAnimalModel 의 holder)에 붙은 리그 — GLB 가 늦게 오면 바뀌므로 매번 찾는다
+function findRig(root) {
+  let rig = null;
+  root.traverse((o) => {
+    if (rig) return;
+    if (o.userData.rig) rig = o.userData.rig;
+    // 대기실 총: 경기처럼 앞(=카메라)을 겨누면 총구만 보여 막대처럼 보인다 → 총구를 아래·몸 안쪽으로 (편히 든 자세)
+    const g = o.userData.gun;
+    if (g && !g.userData.lowReady) {
+      g.rotation.set(LOW_READY.x, LOW_READY.y, LOW_READY.z);
+      g.userData.lowReady = true;
+    }
+  });
+  return rig;
+}
+const LOW_READY = { x: -0.9, y: 0.7, z: 0 };
 
 function pickAct(f, result) {
   if (!result && f.tagger && Math.random() < 0.75) {
@@ -721,10 +750,11 @@ function pickAct(f, result) {
   }
   const list = result ? RESULT_ACTS : PLAYER_ACTS;
   if (!list.length) return null;
+  if (!result && Math.random() > LOBBY_MOVE.chance) return null; // 대기실은 절반쯤은 그냥 서 있는다
   let name = list[Math.floor(Math.random() * list.length)];
   if (name === f.lastAct) name = list[(list.indexOf(name) + 1) % list.length];
   f.lastAct = name;
-  const dur = { bow: 1.6, look: 2.6, stretch: 1.8, hop: 1.1, spin: 1.3, tilt: 1.8 }[name];
+  const dur = { bow: 1.6, look: 2.6, stretch: 1.8, hop: 1.1, spin: 1.3, tilt: 1.8, walk: LOBBY_MOVE.walk.dur, run: LOBBY_MOVE.run.dur }[name];
   return { name, t: 0, dur };
 }
 

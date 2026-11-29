@@ -89,6 +89,7 @@ export function createAnimalModel(kind, { gun = true } = {}) {
     g.scale.setScalar(1.1);
     g.rotation.set(0.04, -0.1, 0);
     holder.add(g);
+    holder.userData.gun = g; // 대기실은 이 총을 총구가 아래로 가게 돌려 든다 (CharacterStage)
     // 뼈대·애니메이션이 있는 모델이면 리그를 붙인다 (손 위치로 총을 옮기고 달리기 클립 재생)
     const rig = createCharacterRig(obj, { gun: g });
     if (!rig.rigged) g.position.set(0.34, 0.62, -0.66); // 뼈가 없으면 예전처럼 몸 앞에
