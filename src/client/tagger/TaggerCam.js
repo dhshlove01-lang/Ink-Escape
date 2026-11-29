@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { FrameRenderer } from '../render/FrameRenderer.js';
 import { minPlayerDist } from '../../shared/augmentMath.js';
 import { Emitter } from '../Emitter.js';
-import { WALL_H } from '../../shared/map/GameMap.js';
 import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { WorldRenderer, SILENT } from '../render/WorldRenderer.js';
 import { gfx } from '../render/GraphicsSettings.js';
@@ -17,8 +16,16 @@ const TOP_PITCH = 0.76; // 지평선 기준 약 43° — 벽 옆면이 크게 �
 // 격자 미로 맵(궁전 같은 둥근 홀이 아닌 맵)은 벽이 빽빽해 43°로는 뒤쪽 복도가 벽에 가린다 → 더 위에서 내려다본다
 const GRID_TOP_PITCH = 0.95; // 약 54°
 const TOP_DIST = 60;
-const FOLLOW_HEIGHT = WALL_H + 6;
-const FOLLOW_BACK = 5;
+// 플레이어 관전 카메라 (2026-11-29 사용자: 배틀그라운드 관전처럼) — 캐릭터 뒤 어깨 너머에서 보고,
+// 오른쪽 버튼을 누른 채 끌면 돌리고(돌린 방향 유지), 휠로 거리. 벽에 막히면 카메라가 앞으로 당겨진다.
+const FOLLOW = {
+  dist: 3.5, minDist: 1.8, maxDist: 9, // 머리에서 카메라까지(m)
+  head: 1.45, // 바라보는 높이(m)
+  shoulder: 0.6, // 오른쪽 어깨 쪽으로 비키는 거리(m)
+  pitch: 0.22, minPitch: -0.25, maxPitch: 1.15, // 내려다보는 각(rad)
+  sens: 0.005, // 마우스 1px 당 회전(rad)
+  wallPad: 0.35, // 벽에서 띄우는 거리(m)
+};
 const RENDER_FPS = 40; // 술래는 천천히 봐도 되므로 3D 를 40fps 로만 그린다 (성능)
 
 export class TaggerCam extends Emitter {
@@ -41,18 +48,36 @@ export class TaggerCam extends Emitter {
     this.root.className = 'stage3d';
 
     this.root.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.orbit = { yaw: null, pitch: FOLLOW.pitch, dist: FOLLOW.dist }; // yaw null = 처음엔 캐릭터 뒤
     this.root.addEventListener('pointerdown', (e) => {
+      if (e.button === 2 && this.mode !== 'top') {
+        // 관전 중 오른쪽 버튼 끌기 = 카메라 돌리기 (왼쪽 클릭은 그대로 소환 자리)
+        this.rotating = { x: e.clientX, y: e.clientY };
+        try { this.root.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
+        return;
+      }
       if (e.button !== 0) return;
       this.dragging = true;
       this.hover = this.pickFloor(e);
       try { this.root.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
     });
     this.root.addEventListener('pointermove', (e) => {
+      if (this.rotating) {
+        const o = this.orbit;
+        if (o.yaw !== null) o.yaw -= (e.clientX - this.rotating.x) * FOLLOW.sens;
+        o.pitch = Math.max(FOLLOW.minPitch, Math.min(FOLLOW.maxPitch, o.pitch + (e.clientY - this.rotating.y) * FOLLOW.sens));
+        this.rotating = { x: e.clientX, y: e.clientY };
+        return;
+      }
       const w = this.pickFloor(e);
       this.hover = w;
       if (this.dragging && w) this.emit('hover', w);
     });
     this.root.addEventListener('pointerup', (e) => {
+      if (e.button === 2) {
+        this.rotating = null;
+        return;
+      }
       if (e.button !== 0 || !this.dragging) return;
       this.dragging = false;
       const w = this.pickFloor(e) || this.hover;
@@ -63,7 +88,11 @@ export class TaggerCam extends Emitter {
     });
     this.root.addEventListener('pointerleave', () => (this.hover = null));
     this.root.addEventListener('wheel', (e) => {
-      if (this.mode !== 'top') return;
+      if (this.mode !== 'top') {
+        e.preventDefault();
+        this.orbit.dist = Math.max(FOLLOW.minDist, Math.min(FOLLOW.maxDist, this.orbit.dist + (e.deltaY > 0 ? 0.6 : -0.6)));
+        return;
+      }
       e.preventDefault();
       this.zoom = Math.max(0.42, Math.min(1, this.zoom + (e.deltaY > 0 ? 0.07 : -0.07)));
       this.applyTopDistance();
@@ -105,7 +134,7 @@ export class TaggerCam extends Emitter {
     this.topCam.lookAt(this.center);
     this.topDir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
 
-    this.followCam = new THREE.PerspectiveCamera(55, 1, 0.1, 220);
+    this.followCam = new THREE.PerspectiveCamera(65, 1, 0.1, 220); // 어깨 너머 관전이라 조금 넓게
     this.camPos = new THREE.Vector3();
     this.lookAt = new THREE.Vector3();
     this.snap = true;
@@ -199,7 +228,10 @@ export class TaggerCam extends Emitter {
     if (mode === this.mode) return;
     this.mode = mode;
     this.followId = mode === 'top' ? null : mode;
-    if (mode !== 'top') this.snap = true;
+    if (mode !== 'top') {
+      this.snap = true;
+      this.orbit.yaw = null; // 새로 관전할 때는 그 캐릭터 뒤에서 시작
+    }
     if (this.ready) this.applyMode();
   }
 
@@ -268,10 +300,26 @@ export class TaggerCam extends Emitter {
     return { x: hit.x, z: hit.z };
   }
 
-  // 따라가는 플레이어의 머리 위·약간 뒤에서 내려다본다 (플레이어가 보는 방향 기준)
+  // 관전 카메라 자리: 머리에서 orbit 방향 뒤로 dist, 오른쪽 어깨 쪽으로 shoulder. 벽이 가리면 당겨진다.
+  //  yaw 는 '카메라가 캐릭터 뒤 어느 쪽에 있는가' — 플레이어 yaw 와 같으면 정확히 등 뒤 (처음 한 번 맞추고 그 뒤로는 돌린 대로)
   followSpot(p) {
-    const bx = Math.sin(p.yaw) * FOLLOW_BACK, bz = Math.cos(p.yaw) * FOLLOW_BACK;
-    return new THREE.Vector3(p.x + bx, FOLLOW_HEIGHT, p.z + bz);
+    const o = this.orbit;
+    if (o.yaw === null) o.yaw = p.yaw || 0;
+    const cp = Math.cos(o.pitch), sp = Math.sin(o.pitch);
+    const bx = Math.sin(o.yaw) * cp, bz = Math.cos(o.yaw) * cp; // 뒤쪽(수평)
+    const rx = Math.cos(o.yaw), rz = -Math.sin(o.yaw); // 오른쪽
+    const hx = p.x + rx * FOLLOW.shoulder, hz = p.z + rz * FOLLOW.shoulder;
+    let d = o.dist;
+    const map = this.session.map;
+    const flat = Math.hypot(bx, bz);
+    if (flat > 1e-4) {
+      const hit = map.raycast(hx, hz, bx, bz, d * flat); // 수평 거리로 벽 검사
+      if (hit < d * flat) d = Math.max(0.4, hit / flat - FOLLOW.wallPad);
+    }
+    return {
+      pos: new THREE.Vector3(hx + bx * d, FOLLOW.head + sp * d, hz + bz * d),
+      look: new THREE.Vector3(hx, FOLLOW.head - 0.1, hz),
+    };
   }
 
   updateRings() {
@@ -305,18 +353,19 @@ export class TaggerCam extends Emitter {
     if (!top) {
       const p = this.followId && this.session.playerPos(this.followId);
       if (p) {
-        const want = this.followSpot(p);
-        const look = new THREE.Vector3(p.x, 0.8, p.z);
+        const { pos: want, look } = this.followSpot(p);
         if (this.snap) {
           this.camPos.copy(want);
           this.lookAt.copy(look);
           this.snap = false;
         } else {
-          this.camPos.lerp(want, 1 - Math.exp(-dt * 2.5));
-          this.lookAt.lerp(look, 1 - Math.exp(-dt * 6));
+          // 관전은 딱 붙어 따라간다 (늦게 따라오면 어깨 너머 시점이 흔들려 보인다)
+          this.camPos.lerp(want, 1 - Math.exp(-dt * 12));
+          this.lookAt.lerp(look, 1 - Math.exp(-dt * 16));
         }
         this.followCam.position.copy(this.camPos);
         this.followCam.lookAt(this.lookAt);
+        this.arrow.visible = this.orbit.dist > 5; // 가까운 관전에서는 머리 위 화살표가 화면을 가린다
         this.arrow.position.set(p.x, 2.6 + Math.sin(time * 4) * 0.2, p.z);
         this.arrow.rotation.y = time * 2;
       }
