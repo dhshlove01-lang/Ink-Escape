@@ -175,7 +175,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
   - `render/AnimalModels.js` `toViewModelGunMaterial`: 총은 원래 재질을 복제해 쓰고 metalness·roughness 를 1(맵이 정함)로, 색 ×1.35 (`GUN_VM`). 임시(코드) 총은 예전 Lambert.
   - 새 `player/ViewmodelLook.js` `applyViewmodelLook(weapon, renderer, theme)`: 뷰모델 층 조명을 테마의 반구광·키(흰색 쪽 55% 섞음)·림 색으로, 테마 색으로 만든 작은 환경(밤하늘~돌바닥 그라데이션 + 따뜻한 샹들리에 판 + 보라 창빛 판)을 PMREM 환경맵으로 → 금속 모서리·굴곡이 읽힘. 세기는 파일 위 `LOOK`. `PlayerView` 가 무기를 만든 뒤 부르고, `Weapon.dispose` 가 환경맵을 지운다.
   - 앞발(손)은 그대로 Lambert — 사용자가 새 모델을 준다.
-- **검증**: 궁전 1인칭에서 총 재질 Standard·노멀맵·환경맵 적용 확인, 모서리 하이라이트·보라 림이 보임. `npm test` 27/27.
+- **검증**: 궁전 1인칭에서 총 재질 Standard·노멀맵·환경맵 적용 확인, 모서리 하이라이트·보라 림이 보임. `npm test` 27/27. 미로 맵도 확인: 테마 반구광(0x8fa2d8)·키 빛을 따라 차가운 푸른 하이라이트, 4xx 없음.
 
 ### 2026-11-29 · 궁전 바닥 줄눈 어둡게
 - **무엇을·왜**: 사용자 "오브젝트가 이상해 보이는 게 외곽선 때문?" → 맵·캐릭터엔 외곽선이 없고(잉크 선 꺼짐), 바닥 타일의 금색 줄눈이 궁전 조명(반구광 6.4·노출 1.55)에서 거의 흰색으로 떠 격자 외곽선처럼 보이는 게 큰 원인. 사용자가 "바닥 줄눈부터" 고름.
