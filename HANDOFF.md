@@ -174,6 +174,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
   - `src/client/tagger/TaggerCam.js`: 격자(미로) 맵은 탑뷰 각도를 43°→54°로 더 위에서 내려다보게 (`GRID_TOP_PITCH`). 둥근 궁전 맵은 기존 그대로.
   - `src/shared/i18n/strings.js`: `map.maze`·`lobby.map` (한/영). `style.css`: `.role-btns.map-btns` 2칸 그리드.
 - **보스 vs 복도 폭 (검증 근거)**: 보스·초대형 충돌 반지름은 `src/shared/judge/StatCalculator.js` 의 `radius: clamp(width*0.3, 0.3, 1.6)` → 최대 1.6m(지름 3.2m). 주회랑 8m(여유 4.8m), 연결로 6m(여유 2.8m), 탈출문 6m(여유 2.8m). 실제 코드(`createMap('maze')` + `GameMap.collideCircle`)로 칸 중심에 설 수 있는지 훑는 BFS 를 돌려 확인: **플레이어(0.45m)·보스(1.6m) 모두 갈 수 있는 칸이 전부 스폰과 연결(끊긴 곳 0)**, 방 11곳 모두 보스가 들어감, 문 앞 도달 가능.
+- **보스 이동 시뮬레이션**: 실제 `FlowField`(몬스터 길찾기) + `GameMap.collideCircle` 로 반지름 1.6m 원을 스폰에서 A·C·D·F·H·I·J·막다른 방 E·G·세 문 앞까지 걸어가게 해 봄 — **전부 도착(13~18초), 3초 이상 끼인 곳 0**.
 - **검증(로컬, 헤드리스 크로미움)**: 로비 맵 버튼 2개(궁전 on → 미로 클릭 시 미로 on, 로비 3D 배경도 던전 톤으로 바뀜) · 혼자 테스트 시작 후 `session.map.id === 'maze'`, 문 3·횃불 60·소품 23 · 1인칭(홀·복도·성채 홀·북문·서문·막다른 방) · 술래 3D 탑뷰 + 2D 미니맵 · `pageerror 0`, `4xx/404 0`. 궁전 맵도 그대로 뜨는 것 확인(회귀 없음). 스크린샷: `downloads/ink_escape_maze_map/`.
 - **참고**: `node` 가 없는 환경이라 `npm test` 는 못 돌렸다(맵 검증은 브라우저에서 실제 모듈을 불러 BFS 로 대신함). 미니맵·탑뷰는 맵 데이터에서 자동 생성이라 별도 코드 없이 동작.
 
