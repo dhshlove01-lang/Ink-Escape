@@ -134,7 +134,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 | 샹들리에 매다는 사슬 | 검은 원기둥 | `render/PalaceBuilder.js` | 천장(14m)~샹들리에 위(7.5m), 세로로 긴 사슬 |
 | 로비 술래 연필 (바닥 낙서용) | 원기둥·원뿔 | `ui/CharacterStage.js makePencil` | 손에 쥐는 노란 연필 (보스 연필 공격 GLB 와 다른, 작은 것) |
 | 일반 몬스터 원거리 탄 | 2D 그림(속성 색) | `player/MonsterRenderer.js` | 보스 탄은 GLB(연필 창·잉크 폭탄). 일반용은 작은 잉크 방울 5색 |
-| 몬스터 오라 입자 | 하얀 네모 점 | `MonsterRenderer.js` (aura Points) | 네모로 보이는 문제 있음 — 입자 그림(2D)이나 작은 잉크 방울 |
+| 몬스터 오라 입자 | ✅ 2026-11-29 둥근 흐린 점(코드 그림 `auraDot`) + 올라가며 나타났다 사라짐 | `MonsterRenderer.js` (aura Points) | 원하면 잉크 방울 그림(2D)으로 바꿀 수 있음 |
 | 문 너머 막힌 벽 | 검은 상자 | `EscapeGate.js` (back) | 열리면 보이는 탈출 통로 끝 (빛나는 출구) |
 | 궁전 안쪽 벽(왕좌의 방 ㄱ자 벽) | 궁전 벽 텍스처 상자 | `SceneBuilder` | ✅ 2026-11-29 벽 몰딩 패널 GLB(`arch_wall_molding`)를 궁전 둘레·미로 방벽에 깔았다. ㄱ자 벽 모서리용 조각은 아직 없음 |
 | 보급 상자 착지 표시·술래 지도 아이콘 | 2D 그림 | `render/SupplyCrates.js`, `TopDownMap` | 3D 는 이미 GLB. 회복 상자용 아이콘(초록)이 따로 없음 |
@@ -152,7 +152,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 | ★ | 상태 이상 아이콘 4개: 화상·느려짐·독·무적 | (새 키 필요: `icon.burn` 등) | 🔥❄☠✨ 글자 | HUD 왼쪽 아래 (`Hud.js status`) |
 | ★ | 검정(가드) 속성 원거리 탄 | `vfx.proj_black` | 불꽃 그림(spark) 재사용 | 일반 몬스터 탄 (나머지 4색은 있음) |
 | ☆ | 회복 상자 아이콘 (초록) | (새 키) | 보급 상자 그림 하나로 같이 씀 | 술래 지도·탑뷰 표시, 상자 방향 안내 |
-| ☆ | 몬스터 오라 입자 | (새 키) | 하얀 네모 점 (보기 안 좋음) | `MonsterRenderer` 오라 |
+| ✅ | 몬스터 오라 입자 | (새 키) | 2026-11-29 둥근 흐린 점으로 해결 (그림을 주면 교체 가능) | `MonsterRenderer` 오라 |
 | ☆ | 목숨 하트 (꽉 찬/빈) | (새 키) | ❤🖤 | 1:1 HUD |
 | ☆ | 궁전 천장 텍스처 (심리스) | (테마 `tex.ceiling`) | 어두운 돌 무늬 코드 그림 | 위를 보면 보이는 14m 천장 |
 | ✅ | 시작 화면 배경 (궁전 버전) | `ui.title_bg` | 2026-11-27 게임 궁전 맵을 직접 찍어 교체 (카펫→왕좌·샹들리에·기둥, 1600×900) | — |
@@ -168,6 +168,10 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · 몬스터 오라 입자 네모 → 둥근 입자
+- 사용자 요청. `player/MonsterRenderer.js`: 오라 `PointsMaterial` 에 텍스처가 없어 네모 점이었다 → `auraDot()`(흰 동그라미, 가장자리 흐림, 몬스터끼리 같이 씀)을 `map` 으로, 점마다 밝기(`vertexColors`)로 발밑에서 생겨 머리 위에서 사라지게(sin). 크기 일반 0.14→0.22, 보스 0.3→0.45 (흐린 가장자리만큼).
+- 검증: 혼자 테스트로 몬스터 소환해 화면 확인(둥근 흐린 점), `npm test` 27/27.
 
 ### 2026-11-29 · 1인칭 팔뚝 외곽선 없앰
 - 사용자 요청. `render/AnimalModels.js buildArm` 의 `addInk(g, 1.14)` 제거 → 팔뚝(코드 원통·소매·띠)에 검은 잉크 외곽선 없음. 앞발 GLB 는 원래 외곽선 없음(임시 코드 앞발 `buildPawView` 의 외곽선은 그대로 — GLB 못 받을 때만 보임).

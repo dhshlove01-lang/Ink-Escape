@@ -7,6 +7,23 @@ import { texture, img } from '../render/Images.js';
 import { vfxSprite } from './Effects.js';
 import { WALL_H, VIEW_H } from '../../shared/map/GameMap.js';
 
+// 오라 입자 그림: 흰 동그라미, 가운데가 밝고 가장자리로 사라진다 (색은 재질 color 가 입힌다). 몬스터마다 같이 쓴다
+let auraDotTex = null;
+function auraDot() {
+  if (auraDotTex) return auraDotTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  auraDotTex = new THREE.CanvasTexture(c);
+  return auraDotTex;
+}
+
 const CEIL = Math.min(WALL_H - 0.05, VIEW_H); // 몬스터 그림·아이콘은 이 높이를 넘지 않는다 (천장 2배여도 너무 높으면 안 보임)
 
 // 몬스터 = 술래 그림 빌보드. 보는 사람 쪽으로 세로축만 돌린다 (종이 인형처럼 서 있음).
@@ -137,9 +154,12 @@ export class MonsterRenderer {
     const auraColor = new THREE.Color(st.attrs[0] ? this.attributes[st.attrs[0].key].aura : '#efe7d6'); // 기본(속성 없음)은 종이색
     const n = 16;
     const pos = new Float32Array(n * 3);
+    // 2026-11-29: 네모 점으로 보이던 것 → 둥글고 가장자리가 흐린 입자(auraDot) + 올라가며 나타났다 사라짐(점마다 밝기, 가산이라 어두울수록 옅다)
     const aura = new THREE.Points(
-      new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)),
-      new THREE.PointsMaterial({ color: auraColor, size: st.kind === 'normal' ? 0.14 : 0.3, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.BufferGeometry()
+        .setAttribute('position', new THREE.BufferAttribute(pos, 3))
+        .setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)),
+      new THREE.PointsMaterial({ color: auraColor, map: auraDot(), vertexColors: true, size: st.kind === 'normal' ? 0.22 : 0.45, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
     );
     group.add(aura);
     let aura2 = null;
@@ -294,14 +314,18 @@ export class MonsterRenderer {
         const n = arr.length / 3;
         const R = Math.max(0.5, it.st.width * 0.55);
         const off = a === it.aura2 ? Math.PI / n : 0;
+        const col = a.geometry.attributes.color.array;
         for (let i = 0; i < n; i++) {
           const ang = (i / n) * Math.PI * 2 + t * 0.8 + off;
-          const rise = ((t * 0.6 + i * 0.37) % 1) * it.st.height;
+          const k = (t * 0.6 + i * 0.37) % 1; // 0 = 발밑, 1 = 머리 위
           arr[i * 3] = Math.cos(ang) * R;
-          arr[i * 3 + 1] = it.baseY + rise;
+          arr[i * 3 + 1] = it.baseY + k * it.st.height;
           arr[i * 3 + 2] = Math.sin(ang) * R;
+          const fade = Math.sin(Math.PI * k); // 발밑에서 생겨 위에서 사라진다
+          col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = fade;
         }
         a.geometry.attributes.position.needsUpdate = true;
+        a.geometry.attributes.color.needsUpdate = true;
       }
     }
 
