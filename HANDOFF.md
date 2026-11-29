@@ -100,7 +100,10 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음)
+### 봇 플레이어 (2026-11-29 사용자)
+- 사용자 결정: **방장이 로비에서 봇 0~3명** (사람+봇 최대 4, 술래가 사람이든 AI든) · **사람처럼 다**(쏘기·도망·지우개 수류탄·보급 상자·부활·문 열리면 탈출) · 실력은 **AI 난이도 하나로**(AI 술래와 같이).
+- 설계: 서버 시스템 하나 `server/ai/BotPlayers.js` 가 봇마다 매 틱 할 일을 고르고, 움직임은 서버가 계산, 행동은 사람과 같은 명령 처리기(`COMMANDS` HIT·SHOT·GRENADE·REVIVE)로 → 연사 한도·증강·부활 규칙이 사람과 똑같다. 실력 수치 `balance.ai.bot`. 로비 `settings.bots`, roster 에 `bot: true` 플레이어.
+- [ ] 봇 시스템 [ ] 로비·설정·UI·번역 [ ] 시험·화면 [ ] 기록
 
 ## 다음 할 일 (우선순위)
 
