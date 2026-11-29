@@ -101,7 +101,13 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음)
+**2026-11-30 · 남은 성능 작업 (다음 할 일 0-1, 사용자가 고름)** — 이 PC 엔 Node 가 없어 `npm test` 대신 로컬 미리보기(PowerShell 정적 서버)로 확인
+- [ ] 작은 소품 그림자 끄기
+- [ ] 경기 중 로비 무대 없애기 (지금은 멈추기만)
+- [ ] 정적 맵 `matrixAutoUpdate` 끄기
+- [ ] 작은 버그 3개: `TaggerCam.resize` 의 `gfx.scale`, `CharacterStage.dispose` 공용 자원(11-29 에 고쳐졌는지 확인), `ModelLibrary` 실패 시 waiters
+- [ ] ④ 캔버스 MSAA + 후처리 MSAA 이중 (총 오버레이를 rtScene 안으로 — 범위 크면 사용자에게 물어봄)
+- [ ] 브라우저 확인 · 작업 기록
 
 ## 다음 할 일 (우선순위)
 
