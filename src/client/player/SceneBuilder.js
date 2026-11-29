@@ -10,6 +10,7 @@ import { EscapeGate } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
 import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
+import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
 
 // 맵 → 3D 장면. 어두운 낙서 던전 (돌벽 + 분필 낙서 + 횃불 + 소품 + 탈출문).
 
@@ -335,16 +336,36 @@ export function buildScene(map) {
 }
 
 // 벽(방 안쪽 면)과 바닥에 분필·빨간 낙서를 흩뿌린다. 같은 맵이면 모두에게 같은 자리 (고정 시드).
-// 그림자 깃발: 불투명한 메시는 빛을 받고(받기), 바닥·천장처럼 noCast 로 표시한 것만 안 던진다
+// 그림자 깃발: 불투명한 메시는 빛을 받고(받기), 바닥·천장처럼 noCast 로 표시한 것(메시나 재질)과
+// 작은 조각(가장 긴 변 < SHADOW_MIN_SIZE)은 안 던진다 — 그림자 지도에 그릴 양을 줄인다 (2026-11-30)
 function applyShadows(scene) {
+  scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     if (!o.isMesh && !o.isInstancedMesh) return;
     const ms = Array.isArray(o.material) ? o.material : [o.material];
     if (!ms.length || ms.some((m) => !m || m.transparent || m.blending === THREE.AdditiveBlending || m.depthWrite === false)) return;
     o.receiveShadow = true;
-    o.castShadow = !o.userData.noCast;
+    o.castShadow = !o.userData.noCast && !ms.some((m) => m.userData.noCast) && pieceSize(o) >= SHADOW_MIN_SIZE;
   });
 }
+
+// 메시 한 개(인스턴스면 가장 큰 인스턴스 하나)의 월드 기준 가장 긴 변 (m). 자식은 세지 않는다.
+const _box = new THREE.Box3();
+const _size = new THREE.Vector3();
+const _im = new THREE.Matrix4();
+function pieceSize(o) {
+  const g = o.geometry;
+  if (!g) return Infinity;
+  if (!g.boundingBox) g.computeBoundingBox();
+  if (!o.isInstancedMesh) return maxSide(_box.copy(g.boundingBox).applyMatrix4(o.matrixWorld));
+  let best = 0;
+  for (let i = 0; i < o.count; i++) {
+    o.getMatrixAt(i, _im);
+    best = Math.max(best, maxSide(_box.copy(g.boundingBox).applyMatrix4(_im.premultiply(o.matrixWorld))));
+  }
+  return best;
+}
+const maxSide = (b) => (b.isEmpty() ? 0 : Math.max(...b.getSize(_size).toArray()));
 
 function addDecals(scene, map) {
   if (!map.rooms?.length) return;

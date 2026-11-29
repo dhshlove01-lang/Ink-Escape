@@ -323,6 +323,7 @@ export function createDungeonKit({ wallTex, floorTex, pillarTex }) {
   const floorNormal = normalMapFrom(floorTex?.image || null, 1.4);
 
   const outlineMat = new THREE.MeshBasicMaterial({ color: 0x07050a, side: THREE.BackSide });
+  outlineMat.userData.noCast = true; // 외곽선 껍데기는 벽·소품과 같은 그림자를 한 번 더 그릴 뿐 (2026-11-30 성능)
   const mats = {
     stone: new THREE.MeshLambertMaterial({ map: wallTex, normalMap: stoneNormal, color: 0xe6dcf4 }),
     stoneTop: new THREE.MeshLambertMaterial({ map: capTex, color: 0xd8cfe8 }),

@@ -246,10 +246,12 @@ export class TaggerCam extends Emitter {
   resize() {
     const w = this.root.clientWidth, h = this.root.clientHeight;
     if (!w || !h) return;
-    if (w === this._cw && h === this._ch && gfx.level === this._lv) return;
+    // 자동 해상도 배율(gfx.scale)도 본다 — 예전엔 크기·품질만 봐서 배율이 바뀌어도 탑뷰 해상도가 그대로였다 (2026-11-30)
+    if (w === this._cw && h === this._ch && gfx.level === this._lv && gfx.scale === this._sc) return;
     this._cw = w;
     this._ch = h;
     this._lv = gfx.level;
+    this._sc = gfx.scale;
     this.renderer.setPixelRatio(gfx.pixelRatio(w));
     this.renderer.setSize(w, h);
     const aspect = w / h;

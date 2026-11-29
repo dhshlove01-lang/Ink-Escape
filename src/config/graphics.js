@@ -12,4 +12,5 @@ export const GRAPHICS = {
 export const GRAPHICS_DEFAULT = 'mid';
 export const MENU_FPS = 30; // 로비·결과 화면 3D 무대
 export const BACKGROUND_FPS = 15;
+export const SHADOW_MIN_SIZE = 0.6; // 가장 긴 변이 이보다 작은 맵 조각(잉크병·잔돌·통 테·벽 사슬 고리)은 그림자를 던지지 않는다 (2026-11-30 성능)
 export const SHADOW_HZ = 20; // 전장 그림자 지도를 다시 그리는 횟수(초당). 맵은 안 움직이고, 캐릭터·몬스터 그림자만 이만큼 늦게 따라온다 // 창이 다른 창 뒤로 갔을 때 (보이는데 포커스가 없을 때)

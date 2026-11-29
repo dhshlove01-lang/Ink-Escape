@@ -53,6 +53,7 @@ export class ModelLibrary {
       this.waiters.delete(name);
     } catch (e) {
       console.warn(`[model] ${name} 불러오기 실패 — 임시 모델 사용`, e);
+      this.waiters.delete(name); // 기다리던 자리는 임시 모델 그대로 — 바꿔 끼울 함수(와 그 화면)를 붙잡아 두지 않는다 (2026-11-30)
     }
   }
 

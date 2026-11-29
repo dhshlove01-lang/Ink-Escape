@@ -265,7 +265,7 @@ export class LobbyView {
       ),
     );
     parent.append(this.root);
-    this.stage = new CharacterStage(this.stageMount, { mode: 'lobby' });
+    this.ensureStage();
     this.stageHint.textContent = this.solo ? t('lobby.stageSolo') : t('lobby.stageHint');
     // 언어가 바뀌면 고정 글씨 + 상태 다시 그리기
     this._off = onLangChange(() => {
@@ -381,8 +381,9 @@ export class LobbyView {
     }
 
     // 3D 대기실: 배경은 이번 판 맵의 테마, 로비에 있는 사람들이 각자 단상 위에 선다
-    this.stage.setTheme(state.settings.mapId || 'palace');
-    this.stage.setCharacters(
+    const stage = this.ensureStage();
+    stage.setTheme(state.settings.mapId || 'palace');
+    stage.setCharacters(
       state.members.map((m) => ({ id: m.id, kind: m.animal, name: m.name, ready: m.ready, role: m.role })),
       { me: this.me, ownerId: state.ownerId, solo: this.solo },
     );
@@ -391,9 +392,16 @@ export class LobbyView {
       : t('lobby.stageWaiting', { n: state.members.length });
   }
 
-  // 경기 중에는 3D 를 멈추고 DOM 만 떼어 둔다 (결과 화면 뒤로 숨김)
+  // 3D 대기실 무대. 경기 중에는 없애 두고(WebGL 컨텍스트·텍스처·그림자 지도를 비움) 로비로 돌아오면 다시 만든다
+  ensureStage() {
+    if (!this.stage) this.stage = new CharacterStage(this.stageMount, { mode: 'lobby' });
+    return this.stage;
+  }
+
+  // 경기·결과 화면으로 갈 때: 3D 무대는 버리고 DOM 만 떼어 둔다 (로비 상태·구독은 살려 둠, 2026-11-30 성능 — 예전엔 멈추기만)
   dispose() {
-    this.pause();
+    this.stage?.dispose();
+    this.stage = null;
     this.root.remove();
   }
 
@@ -409,8 +417,9 @@ export class LobbyView {
   }
 
   resume() {
-    this.stage?.play();
-    this.stage?.resize();
+    const stage = this.ensureStage();
+    stage.play();
+    stage.resize();
   }
 
   // 로비를 아주 버릴 때 (WebGL 자원까지 정리)
