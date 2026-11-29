@@ -99,7 +99,10 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음)
+### 1인칭 총 재질 (2026-11-29 사용자: "총 재질 고쳐줘")
+- 원인: `AnimalModels.toViewModelMaterial` 이 총 GLB 의 Standard 재질(노멀·거칠기·금속 맵)을 버리고 Lambert 로 바꿔 평평한 장난감처럼 보임. 뷰모델 조명도 맵과 무관한 고정색.
+- 계획: 총은 원래 PBR 재질 유지(맵이 금속·거칠기를 정하게) + 뷰모델 전용 환경맵(반사) + 뷰모델 조명을 맵 테마 색에 맞춤 — 새 파일 `player/ViewmodelLook.js`.
+- [ ] 재질 [ ] 조명·반사 [ ] 화면 확인 [ ] 기록
 
 ## 다음 할 일 (우선순위)
 
