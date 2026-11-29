@@ -99,6 +99,10 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
+### 궁전 바닥 줄눈이 흰 줄처럼 뜸 (2026-11-29 사용자: 오브젝트가 이상해 보이는 원인 중 바닥 줄눈부터)
+- 원인: `assets/tex/palace_floor.webp` 줄눈은 금색인데 궁전 조명(반구광 6.4·노출 1.55)에서 거의 흰색으로 떠 격자 외곽선처럼 보임.
+- [ ] 텍스처에서 금색 줄눈만 어둡게(도구 `tools/tex_darken_grout.py`) → [ ] 화면 확인 → [ ] 기록
+
 ## 다음 할 일 (우선순위)
 
 0-1. **성능 남은 것** (2026-11-29 분석, 하기 전에 물어볼 것. 그림자 주기·컨텍스트 비우기·HUD 는 완료): 작은 소품 그림자 끄기, 경기 중 로비 무대(멈추기만 함) 없애기 ④ 캔버스 MSAA + 후처리 MSAA 이중(총 오버레이가 캔버스 MSAA 를 쓰므로 끄려면 오버레이를 rtScene 안에 그려야 함) ⑤ 정적 맵 `matrixAutoUpdate` ⑥ 작은 버그: `TaggerCam.resize` 가 `gfx.scale` 무시, `CharacterStage.dispose` 가 라이브러리와 같이 쓰는 지오메트리·재질까지 dispose, `ModelLibrary` 불러오기 실패 시 waiters 안 지움.
