@@ -38,7 +38,9 @@ export const THEMES = {
   // 어둠의 미로 성채 (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
   // 돌벽 + 분필 낙서 + 횃불은 던전 그대로, 문은 궁전 문 GLB 로 통일. 빛만 더 차갑고 어둡게.
   maze: {
-    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar', ceiling: 'tex.palace_ceiling' },
+    // 2026-11-29 사용자: 맵끼리 물건이 겹치면 안 된다(다른 맵이니까) → 궁전 고딕 기둥·금장 벽 패널·궁전 천장 무늬를 미로에서 뺌.
+    // 기둥은 돌벽 텍스처 돌기둥(DungeonKit), 천장은 어두운 돌 천장(코드 그림)
+    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar' },
     background: 0x06070c,
     fog: { color: 0x0a0e18, near: 30, far: 130 }, // 2026-11-29: 복도 끝도 또렷하게 // 복도 끝이 어둠에 잠기게
     // 횃불을 뺀 뒤(2026-11-29) 기본 환경광을 조금 올려 너무 어둡지 않게
@@ -50,8 +52,8 @@ export const THEMES = {
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
     rune: false,
     banner: true,
-    models: { pillar: 'arch_pillar_ornate', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
-    arch: { panel: 'arch_wall_molding' }, // 천장 아치 들보(서까래)는 미로에 안 어울려 뺌 (2026-11-29 사용자) — 궁전에만
+    models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 궁전과 같은 모양 유지
+    arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
   },
 };
 

@@ -305,6 +305,13 @@ export function ceilingMaterial(theme, kit, w, h, tile = 10) {
   if (m.map) {
     m.map.repeat.set(w / 5, h / 5);
     m.map.needsUpdate = true;
+    // 코드 돌 천장도 스스로 살짝 밝혀 새까만 빈 공간처럼 보이지 않게 (2026-11-29 미로가 궁전 천장 무늬를 안 쓰게 되면서)
+    if (m.emissive && !m.emissiveMap) {
+      m.emissive.set(0xffffff);
+      m.emissiveMap = m.map;
+      m.emissiveIntensity = 0.3;
+      m.needsUpdate = true;
+    }
   }
   return m;
 }
