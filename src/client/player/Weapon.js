@@ -260,6 +260,7 @@ export class Weapon {
   }
 
   dispose() {
+    this.envRT?.dispose();
     this.vmScene.remove(this.view);
   }
 }

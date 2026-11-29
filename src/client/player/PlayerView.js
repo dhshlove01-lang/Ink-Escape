@@ -1,3 +1,5 @@
+import { applyViewmodelLook } from './ViewmodelLook.js';
+import { themeFor } from '../../config/themes.js';
 import * as THREE from 'three';
 import { EV, MSG, PSTATE } from '../../shared/protocol.js';
 import { el, Banner } from '../ui/dom.js';
@@ -70,6 +72,7 @@ export class PlayerView {
         this.shells.eject(this.camera);
       },
     });
+    applyViewmodelLook(this.weapon, this.renderer, themeFor(session.map.id)); // 1인칭 총 조명·반사를 맵 테마에 맞춤
     this.hud = new Hud(this.root, session, attributes, balance);
     this.banner = new Banner(this.root);
     this.lockHint = el('div', { class: 'lock-hint' }, el('b', {}, t('player.clickToStart')), el('span', {}, t('player.controls'), session.solo ? t('player.controlsSolo') : ''));

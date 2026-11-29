@@ -388,7 +388,7 @@ export function createViewModel(kind) {
   });
 
   gun = createGunMesh((holder) => {
-    toViewModelMaterial(holder);
+    toViewModelGunMaterial(holder);
     placeGun(holder);
   });
   g.userData.gun = gun;
@@ -633,6 +633,28 @@ function buildRedDotSight() {
 
 // 1인칭 손·총은 조명 없이 그리는 대신 뷰모델 전용 조명(Weapon.vmScene)을 받는다.
 // 벽·낙서에 가려지지 않는 것은 Weapon 이 따로 마지막에 그리기 때문 (뷰모델 층).
+// 1인칭 총: GLB 의 PBR 재질(색·노멀·거칠기·금속 맵)을 그대로 살린다 — 예전엔 Lambert 로 바꿔 굴곡·반사가 없어
+// 평평한 장난감처럼 보였다 (2026-11-29). 반사는 뷰모델 층 환경맵(player/ViewmodelLook.js)이 준다.
+// ModelLibrary 가 맵 위에 깐 metalness 0·roughness 0.65 는 걷어내고 맵이 정하게 한다.
+const GUN_VM = { color: 1.35, metalness: 1, roughness: 1, env: 1 };
+function toViewModelGunMaterial(root) {
+  root.traverse((o) => {
+    if (!o.isMesh || o.userData.vm) return;
+    const src = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!src?.isMeshStandardMaterial) {
+      toViewModelMaterial(o); // 임시(코드) 총은 예전처럼
+      return;
+    }
+    const m = src.clone();
+    m.color.multiplyScalar(GUN_VM.color);
+    if (src.metalnessMap) m.metalness = GUN_VM.metalness;
+    if (src.roughnessMap) m.roughness = GUN_VM.roughness;
+    m.envMapIntensity = GUN_VM.env;
+    o.material = m;
+    o.userData.vm = true;
+  });
+}
+
 function toViewModelMaterial(root, gain = 1.5) {
   root.traverse((o) => {
     if (!o.isMesh || o.userData.vm) return;
