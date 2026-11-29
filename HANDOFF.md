@@ -119,6 +119,8 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 | 오브젝트 | 지금 | 쓰는 곳 | 메모 |
 | --- | --- | --- | --- |
+| 1인칭 그립 손 (4종) | 둥근 주먹 앞발 GLB | `render/AnimalModels.js createViewModel` (`PAW_RIG`) | 손가락이 손잡이를 말아 쥔 모양. 참고 `art/style/reference/fps_viewmodel_ref.jpg` (2026-11-29) |
+| 총 (낙서 장식판) | 지금 `gun.glb` | `config/models.js gun` | 참고 그림처럼 흰 낙서·문양이 그려진 총몸·레드도트 (2026-11-29) |
 | 탄피 (5.56mm) | 황동 원기둥 | `player/Shells.js` | 아주 작음(실제 4.5cm × 1.6배). 1인칭 오른쪽 배출 |
 | 지우개 수류탄 폭발 조각 | 분홍·흰 상자 26개 | `player/Effects.js boom()` | 지우개 부스러기 조각 1~2종이면 충분 |
 | 몬스터 처치 연기 | 흰 공 | `Effects.js puff()` | 종이·잉크 연기 느낌 |
@@ -168,6 +170,8 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
   - `src/client/player/Weapon.js`: `VIEW_POS [0.31,-0.13,-0.47]`(올려서 손잡이·손이 화면 오른쪽 아래에), `view.scale 1.4`(총이 크게), `AIM_DIST 1.4`(총신이 1.4m 앞 가운데를 겨눔 → 오른쪽 아래→가운데 대각선), 새 `VIEW_ROLL 0.16`(살짝 캔트 — 쥔 손이 총몸 아래 가려지지 않게, 킥백 비틀림에 더해짐).
   - `src/client/render/AnimalModels.js`: `SHOW_FRONT_HAND = false`(앞몸통 받치는 왼손 숨김 — 참고 그림처럼 쥔 손 하나, true 면 다시 보임), `REAR_TARGET_X 0.060→0.022`(손을 손잡이 쪽으로 — 쥐는 모양이 보이게), `REAR_ARM_DOWN (0.62,-0.68,0.38)`(팔뚝이 화면 오른쪽 아래로), 오른팔은 손목 실측점 대신 **손바닥 홈(`rig.grip`)에서 시작**하고 손목 축을 섞지 않음(`placeArm(..., axisMix 0)`) → 4종 모두 같은 방향.
 - **검증**: 뷰모델만 띄우는 실험 페이지(게임 `Weapon`·`createViewModel` 그대로, 디버그 측면 카메라)로 반복 조정, 4종(시바·곰·토끼·고양이) 같은 구도 확인 `art/style/viewmodel/2026-11-29_four_animals.jpg`, 실제 게임 전/후 `art/style/viewmodel/2026-11-29_before_after.jpg`. `npm test` 통과, smoke `errors: []`·`monsters: 1`.
+- **참고 그림**: `art/style/reference/fps_viewmodel_ref.jpg` (사용자가 원하는 그래픽·총·총 잡는 손).
+- **남은 것 (참고 그림과의 차이)**: ① 손이 손잡이를 단단히 감싸 쥔 느낌 — 지금 앞발 GLB 가 둥근 주먹이라 약함 → Tripo 로 **손가락이 말린 그립 전용 손**(4종)을 받으면 가장 크게 좋아짐 ② 총 표면 디자인(낙서·장식·문양) — 총 모델/텍스처 교체 필요 ③ 참고 그림의 그래픽(어두운 던전 + 손그림 몬스터)은 `docs/art_direction_dark_palace.md` 방향과 함께.
 
 ### 2026-11-29 · 1인칭 앞발을 IMG_1240 구도로 다시 앉힘 + 건축 경량화(삼각형 -44%) + 기둥 2K + 미로 창문 + 원거리 선명도 (main)
 - **앞발 재작성 (`src/client/render/AnimalModels.js`)**
