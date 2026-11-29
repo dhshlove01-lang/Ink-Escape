@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { placeModel } from './MapModels.js';
+import { texture } from './Images.js';
 import { CELL, TILE } from '../../shared/map/GameMap.js';
 
 // 던전 소품·재질 키트. SceneBuilder(1인칭/구석 카메라)와 TopDownMap(술래 탑뷰)이
@@ -292,6 +293,20 @@ function capTexture() {
       g.fillRect(r() * S, r() * S, 2, 2);
     }
   }, [2, 2]);
+}
+
+// 천장 재질: 테마에 심리스 볼트 텍스처(theme.tex.ceiling)가 있으면 그것, 없으면 키트의 돌 천장.
+// tile = 텍스처 한 장이 덮는 실제 크기(m). 천장은 플레이어만 보므로(레이어 1) 여기서만 쓴다.
+export function ceilingMaterial(theme, kit, w, h, tile = 10) {
+  const t = theme.tex?.ceiling ? texture(theme.tex.ceiling, { repeat: [Math.max(1, w / tile), Math.max(1, h / tile)] }) : null;
+  // 천장은 아래를 보는 면이라 빛이 거의 안 닿는다 → 무늬가 흐리게라도 읽히도록 스스로 살짝 밝힌다
+  if (t) return new THREE.MeshLambertMaterial({ map: t, color: 0xb9b2d6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.26 });
+  const m = kit.mats.ceiling;
+  if (m.map) {
+    m.map.repeat.set(w / 5, h / 5);
+    m.map.needsUpdate = true;
+  }
+  return m;
 }
 
 // 재질·지오메트리 묶음

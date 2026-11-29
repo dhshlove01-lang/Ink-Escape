@@ -11,6 +11,7 @@ export const IMAGE_DEFS = {
   'tex.palace_wall': A + 'tex/palace_wall.webp', // 대마왕 궁전 (심리스 1024)
   'tex.palace_floor': A + 'tex/palace_floor.webp',
   'tex.palace_carpet': A + 'tex/palace_carpet.webp',
+  'tex.palace_ceiling': A + 'tex/palace_ceiling.webp', // 고딕 볼트 천장 (심리스 1024, 2026-11-29)
   // 이펙트 (vfx.* 중 검은 배경은 가산 합성으로 그린다)
   'vfx.muzzle': A + 'vfx/muzzle.webp',
   'vfx.spark': A + 'vfx/spark.webp',

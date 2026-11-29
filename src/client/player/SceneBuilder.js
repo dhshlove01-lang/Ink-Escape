@@ -4,12 +4,12 @@ import { CELL, WALL_H, TILE } from '../../shared/map/GameMap.js';
 import { texture, textureFromUrl } from '../render/Images.js';
 import { DECALS } from '../../config/assets.js';
 import {
-  canvasTex, rand, createDungeonKit, buildProps, buildTorch, buildRuneCircle, glowTexture,
+  canvasTex, rand, createDungeonKit, buildProps, buildTorch, buildRuneCircle, glowTexture, ceilingMaterial,
 } from '../render/DungeonKit.js';
 import { EscapeGate } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
 import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
-import { placeModel } from '../render/MapModels.js';
+import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
 
 // 맵 → 3D 장면. 어두운 낙서 던전 (돌벽 + 분필 낙서 + 횃불 + 소품 + 탈출문).
 
@@ -172,10 +172,8 @@ export function buildScene(map) {
   scene.add(floor);
 
   // 천장: 플레이어 화면에만 (레이어 1). 술래 구석 카메라는 벽 위에서 내려다보므로 레이어 0 만 본다.
-  const ceilTex = kit.mats.ceiling.map;
-  ceilTex.repeat.set(map.worldW / 5, map.worldH / 5);
-  ceilTex.needsUpdate = true;
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(map.worldW, map.worldH), kit.mats.ceiling);
+  // 테마에 고딕 볼트 심리스 텍스처가 있으면 덮는다 (SceneBuilder/궁전 둥근 천장 둘 다 DungeonKit.ceilingMaterial).
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(map.worldW, map.worldH), ceilingMaterial(theme, kit, map.worldW, map.worldH, 10));
   ceiling.userData.noCast = true;
   ceiling.rotation.x = Math.PI / 2; // 아래를 바라봄
   ceiling.position.set(map.worldW / 2, WALL_H, map.worldH / 2);
@@ -223,18 +221,7 @@ export function buildScene(map) {
   });
   scene.add(outline);
 
-  // 기둥: 테마가 GLB 기둥을 주면 그것(천장까지 늘림), 아니면 돌 상자 기둥
-  if (theme.models?.pillar) {
-    for (const [x, y] of pillarCells) {
-      const p = placeModel(theme.models.pillar, {
-        fit: { x: CELL * 0.95, y: WALL_H },
-        fallback: new THREE.Mesh(new THREE.CylinderGeometry(CELL * 0.4, CELL * 0.45, WALL_H, 12).translate(0, WALL_H / 2, 0), kit.mats.pillar),
-      });
-      p.position.set((x + 0.5) * CELL, 0, (y + 0.5) * CELL);
-      scene.add(p);
-    }
-    pillarCells.length = 0;
-  }
+  // 기둥: 테마가 GLB 기둥을 주면 그것(천장까지, InstancedMesh 1회), 아니면 돌 상자 기둥
   const pillarGeo = new THREE.BoxGeometry(CELL * 0.84, WALL_H, CELL * 0.84);
   const pillars = new THREE.InstancedMesh(pillarGeo, kit.mats.pillar, Math.max(1, pillarCells.length));
   const pillarCap = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL * 1.02, 0.5, CELL * 1.02), kit.mats.trim, Math.max(1, pillarCells.length));
@@ -249,6 +236,16 @@ export function buildScene(map) {
     pillarOutline.setMatrixAt(i, om);
   });
   scene.add(pillars, pillarCap, pillarBase, pillarOutline);
+  if (theme.models?.pillar && pillarCells.length) {
+    // GLB 기둥은 모델이 도착하면 그 자리에서 돌 기둥을 가린다 (늘어난 기둥 길이만큼 x·z 도 맞춘다)
+    const box = [pillars, pillarCap, pillarBase, pillarOutline];
+    const g = instancedModel(theme.models.pillar, pillarCells.map(([x, y]) => ({ x: (x + 0.5) * CELL, z: (y + 0.5) * CELL })), {
+      fit: { x: CELL * 0.95, y: WALL_H },
+      cast: true,
+      onReady: () => box.forEach((m) => (m.visible = false)),
+    });
+    scene.add(g);
+  }
 
   // 중앙 홀 바닥의 큰 빨간 크레용 원
   const hall = map.roomCenters[Math.floor(map.roomCenters.length / 2)];
@@ -287,6 +284,10 @@ export function buildScene(map) {
   });
 
   if (theme.decals) addDecals(scene, map);
+
+  // 건축 모듈: 벽 몰딩 패널·벽-천장 아치 리브·천장 서까래 (전부 InstancedMesh, 천장 것은 레이어 1)
+  if (map.bounds) buildRoundArch(scene, map, theme, CEILING_LAYER);
+  else buildGridArch(scene, map, theme, CEILING_LAYER);
 
   // 공기·빛 (마왕 궁전): 따뜻한 빛 웅덩이·스테인드글라스 빛줄기·붉은 불티·바닥 안개
   const atmosphere = map.bounds ? buildPalaceAtmosphere(scene, map, theme) : null;

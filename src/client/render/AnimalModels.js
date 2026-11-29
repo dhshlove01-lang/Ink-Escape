@@ -261,17 +261,17 @@ export function createViewModel(kind) {
 
   putPaw(rear, kind, {
     name: 'paw_' + kind,
-    elbow: new THREE.Vector3(0.30, -0.46, 0.14), // 팔뚝이 오른쪽 아래로
+    elbow: new THREE.Vector3(0.26, -0.86, 0.16), // 팔뚝이 오른쪽 아래로 (화면 밖으로)
     fallbackRot: new THREE.Euler(1.05, 0.12, 0.32),
     pawSize: 0.05,
-    gripX: -0.16, gripY: 0.08, rotZ: -0.55, rotX: -0.12, mirror: false,
+    gripX: -0.16, gripY: 0.08, rotZ: -0.5, rotX: -0.1, mirror: false,
   });
   putPaw(front, kind, {
     name: 'paw_' + kind,
-    elbow: new THREE.Vector3(-0.34, -0.42, 0.04), // 팔뚝이 왼쪽 아래로
+    elbow: new THREE.Vector3(-0.30, -0.84, 0.10), // 팔뚝이 왼쪽 아래로
     fallbackRot: new THREE.Euler(1.0, 0.12, 0.75),
     pawSize: 0.047,
-    gripX: -0.16, gripY: 0.08, rotZ: 0.50, rotX: -0.12, mirror: true, scale: 0.85,
+    gripX: -0.16, gripY: 0.08, rotZ: 0.46, rotX: -0.1, mirror: true, scale: 0.9,
   });
   // Weapon.aimGun 이 총을 조준점 쪽으로 돌릴 때 발도 같이 옮긴다 (배열이어야 함)
   g.userData.paws = [rear, front];
@@ -291,7 +291,7 @@ export function createViewModel(kind) {
   return g;
 }
 
-// 손 하나 붙이기: GLB 앞발이 있으면 그것을, 아직 없으면(또는 실패) 코드 팔+앞발을 그 자리에.
+// 손 하나 붙이기: GLB 앞발(진짜 3D, Tripo)이 있으면 팔뚝+손을, 아직 없으면(또는 실패) 코드 팔+앞발을 그 자리에.
 // GLB 가 늦게 도착하면 그때 바꿔 끼운다 (홀더 위치는 그대로).
 function putPaw(holder, kind, pose) {
   const L = ANIMAL_LOOK[kind] || ANIMAL_LOOK.shiba;
@@ -306,7 +306,7 @@ function putPaw(holder, kind, pose) {
   holder.add(fallback());
   if (!library) return;
   const swap = () => {
-    const glb = buildGlbPaw(pose.name, pose);
+    const glb = buildGlbPaw(pose.name, pose, L);
     if (!glb) return;
     holder.clear();
     holder.add(glb);
@@ -318,24 +318,25 @@ function putPaw(holder, kind, pose) {
   }
 }
 
-// 그림에서 부풀린 앞발 GLB 를 손 자세로: 쥔 부분(grip)을 홀더 원점에 두고, 왼손은 좌우 반전.
-// 그림 자체에 명암·굵은 외곽선이 구워져 있으므로 조명 없는 재질(Basic)로 그대로 쓴다.
-function buildGlbPaw(name, { gripX = -0.20, gripY = 0.15, rotZ = 0, rotX = 0, mirror = false, scale = 1 }) {
+// GLB 앞발을 손 자세로: 손목(모델 바닥)을 홀더 원점에 두고, 그 아래에서 코드 팔뚝이 이어진다.
+// 모델은 오른손 기준 → 왼손(앞못 손)은 X 축 미러. 재질은 뷰모델 조명(Lambert)으로 바꿔 총과 같은 밝기로.
+function buildGlbPaw(name, { elbow, rotZ = 0, rotX = 0, mirror = false, scale = 1 }, L) {
   const model = library?.get(name);
   if (!model) return null;
-  const size = library.defs?.[name]?.size || 0.30;
-  const inner = new THREE.Group();
-  model.position.set(-gripX * size, -gripY * size, 0); // 쥔 부분 = 원점
-  inner.add(model);
-  inner.rotation.set(rotX, 0, rotZ);
-  inner.scale.set(mirror ? -scale : scale, scale, scale);
-  inner.traverse((o) => {
-    if (!o.isMesh) return;
-    const src = Array.isArray(o.material) ? o.material[0] : o.material;
-    o.material = new THREE.MeshBasicMaterial({ map: src?.map || null, color: 0xffffff, side: THREE.DoubleSide, alphaTest: 0.5 });
-    o.userData.vm = true;
-  });
-  return inner;
+  const box = new THREE.Box3().setFromObject(model);
+  const h = Math.max(0.01, box.max.y - box.min.y); // 손목~손가락 길이
+  model.position.y -= h * 0.5; // 손 가운데(쥐는 자리)가 홀더 원점에 오게 — 손목은 그 아래
+  const g = new THREE.Group();
+  g.add(buildArm(new THREE.Vector3(), elbow.clone(), L, name.replace('paw_', ''), 1.5));
+  const fist = new THREE.Group();
+  fist.add(model);
+  fist.rotation.set(rotX, 0, rotZ);
+  fist.scale.set(mirror ? -scale : scale, scale, scale);
+  toViewModelMaterial(fist, 0.7);
+  // 미러(음수 배율)된 쪽도 앞면이 보이게
+  if (mirror) fist.traverse((o) => { if (o.isMesh && o.material) o.material.side = THREE.DoubleSide; });
+  g.add(fist);
+  return g;
 }
 
 // 1인칭 동물 앞발 ────────────────────────────────────────────
@@ -457,7 +458,8 @@ function buildPawView(L, kind, { size = 0.05, padsUp = false } = {}) {
 }
 
 // 동물 팔: 털 팔목 + 팔 끝 쪽에 천 소매 단. 손목에서 화면 아래로 빠져나간다.
-function buildArm(wrist, elbow, L, kind) {
+// fat: 굵기 배율 (진짜 3D 손은 손이 커서 팔도 조금 굵게)
+function buildArm(wrist, elbow, L, kind, fat = 1) {
   const g = new THREE.Group();
   const dir = new THREE.Vector3().subVectors(elbow, wrist);
   const len = dir.length();
@@ -466,25 +468,25 @@ function buildArm(wrist, elbow, L, kind) {
   const mid = new THREE.Vector3().addVectors(wrist, elbow).multiplyScalar(0.5);
 
   // 털 팔 (손목 쪽이 가늘고 팔꿈치 쪽이 두룹다)
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, len, 14, 1, true), vmMat(L.fur, 0.95));
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * fat, 0.032 * fat, len, 14, 1, true), vmMat(L.fur, 0.95));
   arm.userData.vm = true;
   arm.position.copy(mid);
   arm.quaternion.copy(q);
   g.add(arm);
   // 손목 털 (복슬한 단)
-  const fluff = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.027, 0.04, 14), vmMat(L.belly, 1));
+  const fluff = new THREE.Mesh(new THREE.CylinderGeometry(0.029 * fat, 0.027 * fat, 0.04, 14), vmMat(L.belly, 1));
   fluff.userData.vm = true;
   fluff.position.copy(wrist).addScaledVector(unit, 0.03);
   fluff.quaternion.copy(q);
   g.add(fluff);
   // 소매 (손목 아래에서 보이는 색 단) + 접힌 끝
   const cuffLen = 0.075;
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.035, cuffLen, 14, 1, true), vmMat(L.hat, 0.6));
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.033 * fat, 0.035 * fat, cuffLen, 14, 1, true), vmMat(L.hat, 0.6));
   sleeve.userData.vm = true;
   sleeve.position.copy(wrist).addScaledVector(unit, 0.052 + cuffLen / 2);
   sleeve.quaternion.copy(q);
   g.add(sleeve);
-  const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.014, 14), vmMat(L.belly, 0.9));
+  const trim = new THREE.Mesh(new THREE.CylinderGeometry(0.036 * fat, 0.036 * fat, 0.014, 14), vmMat(L.belly, 0.9));
   trim.userData.vm = true;
   trim.position.copy(wrist).addScaledVector(unit, 0.05);
   trim.quaternion.copy(q);
@@ -511,14 +513,15 @@ function buildRedDotSight() {
   return g;
 }
 
-// 1인칭 손·총은 조명 없이 그린다. 벽·낙서에 가려지지 않는 것은 Weapon 이 따로 마지막에 그리기 때문 (뷰모델 층).
-function toViewModelMaterial(root) {
+// 1인칭 손·총은 조명 없이 그리는 대신 뷰모델 전용 조명(Weapon.vmScene)을 받는다.
+// 벽·낙서에 가려지지 않는 것은 Weapon 이 따로 마지막에 그리기 때문 (뷰모델 층).
+function toViewModelMaterial(root, gain = 1.5) {
   root.traverse((o) => {
     if (!o.isMesh || o.userData.vm) return;
     const src = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!src?.color) return;
     // 뷰모델 조명을 받는 Lambert 로 바꿔 총이 어둠에 잠기지 않게 (텍스처는 그대로)
-    o.material = new THREE.MeshLambertMaterial({ color: src.color.clone().multiplyScalar(1.5), map: src.map || null });
+    o.material = new THREE.MeshLambertMaterial({ color: src.color.clone().multiplyScalar(gain), map: src.map || null });
     o.userData.vm = true;
   });
 }

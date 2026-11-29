@@ -93,7 +93,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 
 ## 지금 진행 중
 
-(없음) — 2026-11-29 미로 맵 + 로비 맵 고르기 작업은 아래 작업 기록에 정리하고 끝냈다.
+(없음) — 2026-11-29 Tripo 8종 GLB 적용(앞발·건축 모듈·고딕 천장)은 아래 작업 기록에 정리하고 끝냈다.
 
 ## 다음 할 일 (우선순위)
 
@@ -105,7 +105,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 5. 무기 레이어 (칼 휘두르기·총 쏘기)
 6. 맵 3 (한밤의 미술실, 한밤의 책상 위) — 지금 궁전·미로 성채 2개
 7. 신고·다른 사람 그림 숨기기·스트리머 모드
-8. 1인칭 앞발 — **2026-11-27 GLB 4종으로 교체 완료**(`paw_*.glb`). 남은 건 총 손잡이를 감싸는 느낌 다듬기, 그리고 SF3D 한도가 풀리면 같은 파일명으로 재구성 모델 덮어쓰기 · 효과음 파일
+8. 1인칭 앞발 — **2026-11-29 Tripo 3D 손 모델 4종으로 교체**(`paw_*.glb`, 코드 팔뚝 합성). 남은 건 손가락이 총 손잡이를 감싸는 느낌 다듬기(현재는 두 주먹이 붙어 있는 모양) · 효과음 파일
 9. 캐릭터 **대기(idle) 클립** — 지금은 정지 시 바인드(A포즈)다. Tripo 에서 idle 을 뽑아 `assets/models/<동물>.glb` 안에 넣으면 `CharacterRig` 가 `pickClip(clips,'idle')` 로 자동 재생(코드 한 줄 추가). 있으면 로비 단상도 훨씬 살아난다.
 10. 애니메이션 클립 추가(피격·사망·재장전·부활) — 같은 리그에 클립만 늘리면 된다(`CharacterRig` 가 이름으로 찾는다).
 
@@ -127,7 +127,7 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 | 일반 몬스터 원거리 탄 | 2D 그림(속성 색) | `player/MonsterRenderer.js` | 보스 탄은 GLB(연필 창·잉크 폭탄). 일반용은 작은 잉크 방울 5색 |
 | 몬스터 오라 입자 | 하얀 네모 점 | `MonsterRenderer.js` (aura Points) | 네모로 보이는 문제 있음 — 입자 그림(2D)이나 작은 잉크 방울 |
 | 문 너머 막힌 벽 | 검은 상자 | `EscapeGate.js` (back) | 열리면 보이는 탈출 통로 끝 (빛나는 출구) |
-| 궁전 안쪽 벽(왕좌의 방 ㄱ자 벽) | 궁전 벽 텍스처 상자 | `SceneBuilder` | 모서리·윗부분 장식(몰딩) 조각이 있으면 좋음 |
+| 궁전 안쪽 벽(왕좌의 방 ㄱ자 벽) | 궁전 벽 텍스처 상자 | `SceneBuilder` | ✅ 2026-11-29 벽 몰딩 패널 GLB(`arch_wall_molding`)를 궁전 둘레·미로 방벽에 깔았다. ㄱ자 벽 모서리용 조각은 아직 없음 |
 | 보급 상자 착지 표시·술래 지도 아이콘 | 2D 그림 | `render/SupplyCrates.js`, `TopDownMap` | 3D 는 이미 GLB. 회복 상자용 아이콘(초록)이 따로 없음 |
 | 1인칭 레드도트 점·총구 불꽃 | 2D 스프라이트 | `player/Weapon.js` | 그대로 둬도 됨 (2D 가 맞는 효과) |
 | 캐릭터 애니메이션 | 달리기·걷기만 | `CharacterRig` | idle·피격·사망·재장전·부활 클립, 술래 악마는 클립 없음 |
@@ -159,6 +159,27 @@ URL=https://dhshlove01-lang.github.io/Ink-Escape/ NODE_PATH=$(npm root -g) node 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-29 · Tripo 8종 GLB 적용 (1인칭 앞발 4 + 건축 모듈 4) + 고딕 천장 (main 배포)
+- **무엇을 (사용자 지시)**: 사용자가 Tripo Pro 로 변환한 `downloads/ink_escape_gfx_upgrade_glb/*.glb` 8종을 게임에 직접 적용하고 main 에 푸시.
+- **에셋 (`assets/models/`, `assets/tex/`)**:
+  - `paw_shiba/bear/rabbit/cat.glb` — 2D 그림을 부풀린 옛 앞발 메시를 **Tripo 3D 손(손목~손가락, 9.0~9.8k 삼각형)** 으로 교체. 원본 그대로(2K 텍스처 3장).
+  - `arch_pillar_ornate.glb` — 원본은 **약 35° 대각선**으로 들어온다(README_prompts.md: "임포트 후 세로로 세우면 됩니다"). 임포트 전에 `POSITION/NORMAL` 을 주성분 축→+Y 회전으로 **수직으로 굽고**(스크립트: `tmp_ink/straighten.py`, 결과 bbox 0.241×1.188×0.241) 저장했다. 다시 만들려면 같은 스크립트를 원본에 돌리면 된다.
+  - `arch_wall_molding.glb`(벽 몰딩 패널) · `arch_wall_arch_rib.glb`(벽-천장 아치 리브) · `ceil_rafter_module.glb`(천장 아치 서까래). 2K 텍스처는 웹 로딩을 위해 **1024 로 줄였다**(`tools/glb_shrink.py --max 1024`, 4종 20MB → 5.3MB). 원본 2K 는 `downloads/ink_escape_gfx_upgrade_glb/` 에 그대로 있다.
+  - `assets/tex/palace_ceiling.webp` — 사용자가 만든 고딕 볼트 심리스(1024)를 webp 로. `config/assets.js` 의 `tex.palace_ceiling`.
+- **어디 (코드)**:
+  - `src/config/models.js`: paw 4종 `size 0.16·rotateY π·anchor 'bottom'`(손목이 원점) / 건축 4종 `prop()` 로 등록(lazy).
+  - `src/client/render/ArchKit.js` (새 파일): 모델 하나를 **InstancedMesh** 로 깔다 — 정규화된 모델에서 지오메트리·재질을 한 번만 꺼내 공유(텍스처 재업로드 없음), 종류별 드로우콜 1회. `fit`(목표 m)·`layer`(천장 레이어)·`glow`(빛이 안 닿는 천장 부품의 자체 발광)·`cast` 옵션. 자리 계산은 `ringPlaces`(궁전 둥근 벽 24) · `roomWallPlaces`(미로 방 벽면, 뒤가 진짜 벽인 곳만·문 6m/횃불 2.6m 회피) · `rafterGroups`(방을 가로지르는 천장 아치, 폭별로 묶음).
+  - `src/client/player/SceneBuilder.js`: 기둥을 `placeModel` 12번(드로우콜 12) → `instancedModel` 1회로. GLB 가 도착하면 돌 상자 기둥을 `visible=false`. 천장은 `ceilingMaterial()`. 맵별 `buildRoundArch`/`buildGridArch` 호출.
+  - `src/client/render/PalaceBuilder.js` · `DungeonKit.js`: `ceilingMaterial(theme, kit, w, h, tile)` — 테마에 심리스 볼트가 있으면 그것(자체 발광 0.26 으로 아래를 보는 면에서도 무늬가 읽히게), 없으면 예전 돌 천장.
+  - `src/config/themes.js`: palace·maze 둘 다 `models.pillar = 'arch_pillar_ornate'`, `arch = { panel, rib, rafter }`(미로는 rib 없음), `tex.ceiling`.
+  - `src/client/render/AnimalModels.js`: `putPaw`/`buildGlbPaw` 를 **코드 팔뚝 + GLB 손** 합성으로 바꿨다 — 손 모델은 손목이 원점이라 팔뚝(`buildArm`, 굵기 1.5배)이 그 아래에서 화면 밖으로 이어진다. 손 가운데(쥐는 자리)를 홀더 원점에 맞추고(`-h*0.5`), 왼손(앞못 손)은 X 미러 + `side: DoubleSide`. 재질은 뷰모델 조명(Lambert, gain 0.7).
+- **배치 결과**:
+  - 궁전: 기둥 12(교체) · 둥근 벽 몰딩 패널 24(벽면 0~2.3m — 창은 2.3m 위에서 시작해 겹치지 않음) · 벽-천장 리브 12(밑동이 벽, 끝이 천장) · 천장 서까래 고리 12(r=17).
+  - 미로: 기둥 17(상자 기둥 교체) · 방벽 몰딩 패널 20 · 천장 서까래 18(방 폭별).
+  - 천장 부품(리브·서까래)은 전부 `CEILING_LAYER(1)` → **술래 3D 탑뷰에서는 안 보인다**(시야 안 가림). 충돌은 격자 판정 그대로라 새 장식은 통행에 영향 없음(패널 두께 0.14m, 벽면에 붙음).
+- **검증 (로컬 헤드리스 크로미움 + swiftshader, 1280×800)**: 궁전·미로 각각 혼자 테스트 시작 → 1인칭 3시점(앞·천장·중앙) + 술래 탑뷰 캡처해 눈으로 확인. **`pageerror 0`, 4xx/404 0**. F3 실측(궁전 1인칭, 50% 해상도): **드로우콜 84 · 삼각형 880k** (2026-11-28 같은 화면 70 · 470k → 장식분 +큰 폭. 그린 양 문제 시 `ArchKit` 의 패널/서까래 개수만 줄이면 된다). 씬 전체(안 보이는 것 포함, 궁전 1.22M / 미로 1.46M). 스크린샷 로컬: `tmp_ink/v5/`.
+- **못 한 것**: 이 환경에 `node` 가 없어 `npm test`·`tools/smoke.cjs` 는 못 돌렸다. 브라우저 로드·플레이 화면으로 대신 확인.
 
 ### 2026-11-29 · 어둠의 미로 성채 맵 + 로비 맵 고르기 (사용자 사진 IMG_1324)
 - **무엇을**: 맵 2종을 로비에서 고를 수 있게 하고, 새 미로형 맵 `maze`(한국어 '어둠의 미로 성채' / 영어 'Dark Labyrinth Keep')를 추가.

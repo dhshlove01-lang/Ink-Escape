@@ -16,7 +16,7 @@ export const THEMES = {
   // 대마왕의 궁전 (2026-11-27): 흑요석 대리석 바닥 + 금장 몰딩 석벽 + 진홍 카펫, Tripo 소품(왕좌·기둥·창·샹들리에)
   // 2026-11-28: docs/art_direction_dark_palace.md — 차가운 밤빛(남색·보라) + 따뜻한 빛 웅덩이로 다크하게
   palace: {
-    tex: { wall: 'tex.palace_wall', floor: 'tex.palace_floor', carpet: 'tex.palace_carpet' },
+    tex: { wall: 'tex.palace_wall', floor: 'tex.palace_floor', carpet: 'tex.palace_carpet', ceiling: 'tex.palace_ceiling' },
     tile: { wall: [4.5, 7], floor: 4, carpet: 2.4 }, // 텍스처 한 장의 실제 크기(m): 벽 [가로, 세로], 바닥 한 변, 카펫 길이
     background: 0x06050b,
     fog: { color: 0x1a1330, near: 26, far: 120 }, // 멀수록 푸르게 잠기는 밤 안개 (실내라 옅게)
@@ -29,13 +29,15 @@ export const THEMES = {
     rune: false,
     banner: false,
     // GLB 로 그릴 것 (없으면 코드 도형)
-    models: { pillar: 'palace_pillar', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
+    models: { pillar: 'arch_pillar_ornate', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
+    // 건축 모듈 (ArchKit): 벽 몰딩 패널·벽-천장 아치 리브·천장 서까래 (전부 InstancedMesh)
+    arch: { panel: 'arch_wall_molding', rib: 'arch_wall_arch_rib', rafter: 'ceil_rafter_module' },
     lobby: { window: 'palace_window' }, // 대기실 뒷벽 가운데 (banner 자리)
   },
   // 어둠의 미로 성채 (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
   // 돌벽 + 분필 낙서 + 횃불은 던전 그대로, 문은 궁전 문 GLB 로 통일. 빛만 더 차갑고 어둡게.
   maze: {
-    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar' },
+    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar', ceiling: 'tex.palace_ceiling' },
     background: 0x06070c,
     fog: { color: 0x0a0e18, near: 15, far: 76 }, // 복도 끝이 어둠에 잠기게
     hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 3.8 },
@@ -45,7 +47,8 @@ export const THEMES = {
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
     rune: false,
     banner: true,
-    models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
+    models: { pillar: 'arch_pillar_ornate', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
+    arch: { panel: 'arch_wall_molding', rafter: 'ceil_rafter_module' },
   },
 };
 

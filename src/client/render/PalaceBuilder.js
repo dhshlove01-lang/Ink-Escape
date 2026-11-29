@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CELL, WALL_H, VIEW_H, TILE } from '../../shared/map/GameMap.js';
 import { texture } from './Images.js';
 import { placeModel } from './MapModels.js';
-import { glowTexture } from './DungeonKit.js';
+import { glowTexture, ceilingMaterial } from './DungeonKit.js';
 
 // 둥근 맵(map.bounds)의 바닥·천장·둥근 바깥벽 + 맵 데이터 소품(map.props)을 그린다.
 // 충돌은 GameMap 이 같은 데이터로 따로 계산한다 — 여기는 보이는 것만.
@@ -72,8 +72,8 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
     scene.add(f);
   }
 
-  // 천장 (플레이어 화면에만)
-  const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 64), kit.mats.ceiling);
+  // 천장 (플레이어 화면에만) — 테마의 고딕 볼트 텍스처를 덮는다
+  const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 64), ceilingMaterial(theme, kit, R * 2, R * 2, 9));
   ceiling.userData.noCast = true;
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(b.x, WALL_H, b.z);

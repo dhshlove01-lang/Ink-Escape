@@ -27,13 +27,14 @@ export const MODEL_DEFS = {
   cat: { url: 'assets/models/cat.glb', ...CHARACTER },
   devil: { url: 'assets/models/devil.glb', ...CHARACTER },
 
-  // 1인칭 앞발(팔뚝+앞발). 그림 1장을 부풀려 만든 메시라 긴 변 = 1 이 되게 맞춘다.
-  // lazy: 시작할 때 모두 받지 않고, 그 동물로 플레이할 때만 받는다 (4종 합쳐 9MB).
-  // 원본이 그림 그대로 +Z 를 보므로 돌리지 않는다. 자세·위치는 AnimalModels.createViewModel.
-  paw_shiba: { url: 'assets/models/paw_shiba.glb', size: 0.19, rotateY: 0, anchor: 'center', lazy: true },
-  paw_bear: { url: 'assets/models/paw_bear.glb', size: 0.19, rotateY: 0, anchor: 'center', lazy: true },
-  paw_rabbit: { url: 'assets/models/paw_rabbit.glb', size: 0.19, rotateY: 0, anchor: 'center', lazy: true },
-  paw_cat: { url: 'assets/models/paw_cat.glb', size: 0.19, rotateY: 0, anchor: 'center', lazy: true },
+  // 1인칭 앞발(손목~손가락, 진짜 3D — Tripo 2026-11-29). 긴 변 = size 가 되게 맞춘다.
+  // lazy: 시작할 때 모두 받지 않고, 그 동물로 플레이할 때만 받는다 (4종 합쳐 15MB).
+  // 원본 손바닥이 +Z 를 보므로 반 바퀴 돌려 손등이 카메라를 보게 한다 (총을 쥔 손 모양).
+  // anchor 'bottom' = 손목 끝이 원점 → 팔뚝(코드)이 그 아래에서 이어진다. 자세·위치는 AnimalModels.putPaw.
+  paw_shiba: { url: 'assets/models/paw_shiba.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
+  paw_bear: { url: 'assets/models/paw_bear.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
+  paw_rabbit: { url: 'assets/models/paw_rabbit.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
+  paw_cat: { url: 'assets/models/paw_cat.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
 
   // 맵·게임 소품 (Tripo, 2026-11-27). 원본 앞면이 +Z → 돌리지 않고, 놓는 쪽(MapModels·PalaceBuilder)이 ry 로 방향을 준다.
   // lazy: 경기 화면을 만들 때 받는다. size = 가장 긴 변(m). 못 받으면 간단한 도형으로 대신 그린다.
@@ -54,6 +55,13 @@ export const MODEL_DEFS = {
   ...prop('grenade_eraser', 0.42, 'center'),
   ...prop('boss_inkbomb', 0.9, 'center'),
   ...prop('boss_pencil', 1.6, 'center'),
+
+  // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.
+  // 기둥은 원본이 35도 대각선이라 세워 둔 파일을 쓴다 (assets/models/arch_pillar_ornate.glb).
+  ...prop('arch_wall_molding', 1),
+  ...prop('arch_pillar_ornate', 1),
+  ...prop('arch_wall_arch_rib', 1),
+  ...prop('ceil_rafter_module', 1),
 };
 
 function prop(name, size, anchor = 'bottom') {
