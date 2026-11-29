@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { gfx } from './GraphicsSettings.js';
+import { SHADOW_HZ } from '../../config/graphics.js';
 import { InkRenderer } from './InkRenderer.js';
 import { PostRenderer } from './PostRenderer.js';
 
@@ -16,6 +17,12 @@ export class FrameRenderer {
     this.post = new PostRenderer(renderer, opts.post || {});
     this._compile = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 부드러운 실시간 그림자 (마왕 궁전 키 라이트)
+    // 그림자 지도는 매 프레임이 아니라 초당 shadowHz 번만 다시 그린다 (맵은 안 움직인다 — 2026-11-29 성능).
+    // 움직이는 캐릭터·몬스터 그림자는 그만큼 조금 늦게 따라온다. 로비 무대처럼 캐릭터가 주인공이면 높게 준다.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    this.shadowHz = opts.shadowHz ?? SHADOW_HZ;
+    this._shadowAt = 0;
     this._off = gfx.onChange(() => this.sync());
     this.sync(true);
   }
@@ -34,6 +41,11 @@ export class FrameRenderer {
   }
 
   begin(scene, camera) {
+    const now = performance.now();
+    if (this.r.shadowMap.enabled && now - this._shadowAt >= 1000 / this.shadowHz) {
+      this._shadowAt = now;
+      this.r.shadowMap.needsUpdate = true;
+    }
     if (this._compile) {
       this._compile = false;
       scene.traverse((o) => {

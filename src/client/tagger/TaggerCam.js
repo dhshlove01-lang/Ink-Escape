@@ -355,6 +355,7 @@ export class TaggerCam extends Emitter {
     this._offGfx?.();
     this.fx.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // dispose 만으로는 GPU 텍스처·버퍼가 GC 될 때까지 남는다 → 판이 끝나면 바로 비운다 (2026-11-29)
     this.root.remove();
   }
 }

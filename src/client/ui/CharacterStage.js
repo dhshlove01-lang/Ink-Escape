@@ -33,7 +33,7 @@ export class CharacterStage {
     parent.append(this.root);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: gfx.preset.antialias });
-    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 30, fadeFar: 70 } }); // 선 없는 렌더 + 후처리 (기본)
+    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 30, fadeFar: 70 }, shadowHz: MENU_FPS }); // 선 없는 렌더 + 후처리 (기본)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.append(this.renderer.domElement);
 
@@ -143,8 +143,8 @@ export class CharacterStage {
       }
       const mine = c.id === me;
       f.mine = mine;
-      // 술래(또는 악마 캐릭터)는 딴짓 대신 연필로 바닥에 낙서한다
-      f.tagger = c.role === ROLE.TAGGER || kind === 'devil';
+      // 2026-11-29 사용자: 대기실에서는 술래·악마도 낙서하지 않고 다른 캐릭터처럼 가만히 (낙서 동작은 결과 화면용으로 남김)
+      f.tagger = false;
       f.pencil.visible = false;
       f.ringTarget = mine ? 1 : 0;
       f.ring.material.color.set(mine ? 0xf0bd1e : c.ready ? 0x5ee39a : 0x6f6685);
@@ -395,6 +395,7 @@ export class CharacterStage {
         }
       }
       f.doodle.update(dt);
+      if (this.mode === 'lobby') makeMatte(f.bodyHolder);
       f.sway.position.y = bob;
       f.sway.scale.set(1, 1, 1);
       f.sway.rotation.set(rx, f.yaw + ry, rz);
@@ -443,16 +444,11 @@ export class CharacterStage {
     this._offGfx?.();
     for (const f of this.figures) this.removeFigure(f);
     this.figures = [];
-    this.scene.traverse((o) => {
-      if (o.isMesh || o.isSprite) {
-        o.geometry?.dispose?.();
-        const m = o.material;
-        if (Array.isArray(m)) m.forEach((x) => x.dispose());
-        else m?.dispose?.();
-      }
-    });
+    // 장면 물체를 하나하나 dispose 하지 않는다: GLB 복제본은 모델 라이브러리와 지오메트리·재질을 같이 써서,
+    // 여기서 지우면 경기 화면(다른 렌더러)이 다시 올리고 셰이더를 다시 만들며 끊긴다. 컨텍스트째 버리면 GPU 쪽은 한 번에 비워진다.
     this.fx.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // dispose 만으로는 GPU 텍스처·버퍼가 GC 될 때까지 남는다 → 판이 끝나면 바로 비운다 (2026-11-29)
     this.root.remove();
   }
 }
@@ -686,6 +682,30 @@ function disposeTree(root) {
     o.geometry?.dispose?.();
     const m = o.material;
     (Array.isArray(m) ? m : [m]).forEach((x) => x?.dispose?.());
+  });
+}
+
+// 대기실 캐릭터는 빛 반사(번들거림) 없이 색만 또렷하게 (2026-11-29 사용자): 재질을 반사 없는 Lambert 로 바꾼다.
+// GLB 는 늦게(필요할 때) 도착해 안쪽에서 모델이 바뀌므로, 무대가 매 프레임 불러 새로 붙은 것만 바꾼다(바꾼 건 표시해 건너뜀).
+// 대기실 궁전 조명(반구광 6.4)에서 흰 털·흰 옷이 후처리 블룸 기준(0.85)을 넘어 빛나 보였다 → 캐릭터 색만 이만큼 낮춘다
+const LOBBY_CHAR_GAIN = 0.6;
+function makeMatte(root) {
+  root.traverse((o) => {
+    if (!o.isMesh || o.userData.matte) return;
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const out = ms.map((m) => {
+      if (!m || m.isMeshLambertMaterial || m.isMeshBasicMaterial) return m;
+      return new THREE.MeshLambertMaterial({
+        color: (m.color?.clone() ?? new THREE.Color(0xffffff)).multiplyScalar(LOBBY_CHAR_GAIN),
+        map: m.map || null,
+        transparent: m.transparent,
+        opacity: m.opacity,
+        alphaTest: m.alphaTest,
+        side: m.side,
+      });
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+    o.userData.matte = true;
   });
 }
 

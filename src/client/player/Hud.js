@@ -7,6 +7,33 @@ import { augChips } from '../ui/AugmentPicker.js';
 
 // 플레이어 HUD: 타이머, 보스 HP, 팀원, 내 HP·상태이상·하트, 탄약·지우개, 조준점, 부활 게이지, 안내.
 
+// 값이 바뀔 때만 DOM 에 쓴다 — 같은 값을 매 프레임 쓰면 브라우저가 스타일·배치를 매번 다시 계산한다 (2026-11-29 성능)
+const setText = (e, v) => {
+  if (e._txt !== v) {
+    e._txt = v;
+    e.textContent = v;
+  }
+};
+const setHtml = (e, v) => {
+  if (e._html !== v) {
+    e._html = v;
+    e.innerHTML = v;
+  }
+};
+const setWidth = (e, frac) => {
+  const v = `${Math.round(frac * 1000) / 10}%`;
+  if (e._w !== v) {
+    e._w = v;
+    e.style.width = v;
+  }
+};
+const setHidden = (e, h) => {
+  if (e.hidden !== h) e.hidden = h;
+};
+const setClass = (e, name, on) => {
+  if (e.classList.contains(name) !== on) e.classList.toggle(name, on);
+};
+
 export class Hud {
   constructor(parent, session, attributes, balance) {
     this.b = balance;
@@ -70,47 +97,48 @@ export class Hud {
   }
 
   update({ weapon, me, prompt, center, revive, boss, stamina, crate }) {
-    this.crate.hidden = !crate;
+    setHidden(this.crate, !crate);
     if (crate) {
-      this.crateArrow.style.transform = `rotate(${crate.angle}rad)`; // 오른쪽에 있으면 오른쪽을 가리킴
-      this.crateDist.textContent = `${Math.round(crate.dist)}m`;
+      const tf = `rotate(${crate.angle.toFixed(2)}rad)`;
+      if (this.crateArrow._tf !== tf) (this.crateArrow._tf = tf), (this.crateArrow.style.transform = tf); // 오른쪽에 있으면 오른쪽을 가리킴
+      setText(this.crateDist, `${Math.round(crate.dist)}m`);
     }
     // 달리기 기력 (가득이면 흐리게, 바닥나 쉬는 중이면 빨갛게)
     if (stamina) {
-      this.stamFill.style.width = `${stamina.value * 100}%`;
-      this.stam.classList.toggle('full', stamina.value >= 1);
-      this.stam.classList.toggle('tired', stamina.exhausted);
+      setWidth(this.stamFill, stamina.value);
+      setClass(this.stam, 'full', stamina.value >= 1);
+      setClass(this.stam, 'tired', !!stamina.exhausted);
     }
     const s = this.session.latest;
     if (s) {
       if (s.open) {
-        this.timer.textContent = t('hud.escape');
-        this.timer.classList.add('open');
-        this.timerSub.textContent = t('hud.escapeSub');
+        setText(this.timer, t('hud.escape'));
+        setClass(this.timer, 'open', true);
+        setText(this.timerSub, t('hud.escapeSub'));
       } else {
-        this.timer.textContent = fmtTime(s.left);
-        this.timer.classList.toggle('warn', s.left <= 60);
-        this.timerSub.textContent = this.session.doorRevealed >= 0 ? t('hud.doorHint') : '';
+        setText(this.timer, fmtTime(s.left));
+        setClass(this.timer, 'warn', s.left <= 60);
+        setText(this.timerSub, this.session.doorRevealed >= 0 ? t('hud.doorHint') : '');
       }
       for (const [id, r] of this.teamRows) {
         const p = s._p.get(id);
         if (!p) continue;
-        r.hp.style.width = `${(p.hp / p.maxHp) * 100}%`;
+        setWidth(r.hp, p.hp / p.maxHp);
         const dead = p.st === PSTATE.DEAD;
-        r.face.hidden = dead;
-        r.faceDead.hidden = !dead;
-        r.row.classList.toggle('dead', dead || p.st === PSTATE.OUT);
+        setHidden(r.face, dead);
+        setHidden(r.faceDead, !dead);
+        setClass(r.row, 'dead', dead || p.st === PSTATE.OUT);
         let info = '';
         if (p.st === PSTATE.DEAD) info = p.revIn > 0 ? t('hud.revIn', { n: Math.ceil(p.revIn) }) : p.revIn === 0 ? t('hud.revNow') : t('hud.dead');
         else if (p.st === PSTATE.ESCAPED) info = t('hud.escaped');
         else if (p.st === PSTATE.OUT) info = t('hud.out');
         else if (p.bits & STATUS_BIT.AFK) info = t('hud.afk');
-        r.info.textContent = info;
+        setText(r.info, info);
       }
     }
     if (me) {
-      this.hpFill.style.width = `${(me.hp / me.maxHp) * 100}%`;
-      this.hpText.textContent = `${me.hp} / ${me.maxHp}`;
+      setWidth(this.hpFill, me.hp / me.maxHp);
+      setText(this.hpText, `${me.hp} / ${me.maxHp}`);
       if (this.lastHp !== null && me.hp <= this.lastHp - 3) this.flashDamage();
       if (this.lastHp === null || me.hp > this.lastHp || me.hp <= this.lastHp - 3) this.lastHp = me.hp;
       const icons = [];
@@ -118,27 +146,27 @@ export class Hud {
       if (me.bits & STATUS_BIT.SLOW) icons.push(t('hud.slow'));
       if (me.bits & STATUS_BIT.POISON) icons.push(t('hud.poison'));
       if (me.bits & STATUS_BIT.INVULN) icons.push(t('hud.invuln'));
-      this.status.textContent = icons.join('  ');
-      this.hearts.textContent = this.session.playerCount === 1 ? '❤'.repeat(Math.max(0, me.lives)) + '🖤'.repeat(Math.max(0, 2 - me.lives)) : '';
-      this.gren.textContent = t('hud.grenades', { n: me.gren });
+      setText(this.status, icons.join('  '));
+      setText(this.hearts, this.session.playerCount === 1 ? '❤'.repeat(Math.max(0, me.lives)) + '🖤'.repeat(Math.max(0, 2 - me.lives)) : '');
+      setText(this.gren, t('hud.grenades', { n: me.gren }));
     }
     if (weapon) {
-      this.ammo.innerHTML = weapon.reloading ? `<b>${t('hud.reloading')}</b>` : `<b>${weapon.ammo}</b> / ∞`;
+      setHtml(this.ammo, weapon.reloading ? `<b>${t('hud.reloading')}</b>` : `<b>${weapon.ammo}</b> / ∞`);
     }
-    this.prompt.hidden = !prompt;
-    if (prompt) this.prompt.textContent = prompt;
-    this.center.hidden = !center;
-    if (center) this.center.textContent = center;
-    this.ring.hidden = !revive;
+    setHidden(this.prompt, !prompt);
+    if (prompt) setText(this.prompt, prompt);
+    setHidden(this.center, !center);
+    if (center) setText(this.center, center);
+    setHidden(this.ring, !revive);
     if (revive) this.ring.style.setProperty('--p', `${Math.round(revive * 100)}%`);
-    this.boss.hidden = !boss;
+    setHidden(this.boss, !boss);
     if (boss) {
       const label = `${boss.kind} ${boss.attrs.map((a) => a.key).join(',')}`;
       if (this._bossLabel !== label) {
         this._bossLabel = label;
         this.bossName.replaceChildren(boss.kind === 'giant' ? t('hud.giant') : t('hud.boss'), ...boss.attrs.map((a) => icon('icon.' + a.key, this.attributes[a.key].icon)));
       }
-      this.bossFill.style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+      setWidth(this.bossFill, boss.hp / boss.maxHp);
     }
   }
 
