@@ -2,6 +2,7 @@ import { ROLE, ANIMALS } from '../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../shared/map/maps.js';
 import { msg } from '../shared/i18n/strings.js';
 import { AI_TAGGER_ID, AI_LEVELS } from './ai/AiTagger.js';
+import { BOT_ID } from './ai/BotPlayers.js';
 
 // 로비: 참가자, 역할(먼저 누른 사람 우선), 동물, 설정. 경기 로직은 모른다 (SRP).
 
@@ -12,7 +13,7 @@ export class Lobby {
   constructor() {
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
-    this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal' }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
+    this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal', bots: 0 }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
   }
 
   get full() {
@@ -75,6 +76,7 @@ export class Lobby {
     if ([180, 300, 600].includes(sec)) this.settings.matchSeconds = sec;
     if (s.mapId && PLAYABLE_MAP_IDS.includes(s.mapId)) this.settings.mapId = s.mapId;
     if (s.aiLevel && AI_LEVELS.includes(s.aiLevel)) this.settings.aiLevel = s.aiLevel;
+    if (s.bots !== undefined && [0, 1, 2, 3].includes(Number(s.bots))) this.settings.bots = Number(s.bots); // 봇 플레이어 수
     return null;
   }
 
@@ -97,9 +99,14 @@ export class Lobby {
     const randoms = list.filter((m) => m.role === ROLE.RANDOM || m.role === ROLE.NONE);
     if (!tagger && !ai) tagger = randoms.splice(Math.floor(rng() * randoms.length), 1)[0];
     const players = list.filter((m) => m !== tagger && (m.role === ROLE.PLAYER || randoms.includes(m)));
-    if (players.length < 1) return { error: msg('err.needPlayer') };
     if (players.length > MAX_PLAYERS) return { error: msg('err.maxPlayers') };
-    const base = { players: players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })) };
+    // 봇: 빈 플레이어 자리를 방장이 고른 수만큼 (사람+봇 최대 4). 동물은 남는 것
+    const nBots = Math.min(this.settings.bots || 0, MAX_PLAYERS - players.length);
+    if (players.length + nBots < 1) return { error: msg('err.needPlayer') };
+    const used = new Set([...players.map((m) => m.animal), tagger?.animal]);
+    const spare = ['shiba', 'bear', 'rabbit', 'cat'].filter((a) => !used.has(a));
+    const bots = Array.from({ length: nBots }, (_, i) => ({ id: BOT_ID(i + 1), name: 'BOT ' + (i + 1), animal: spare[i % spare.length] || 'shiba', bot: true }));
+    const base = { players: [...players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })), ...bots], botLevel: this.settings.aiLevel };
     if (ai) return { ...base, taggerId: AI_TAGGER_ID, taggerName: 'AI', taggerAnimal: 'devil', ai: { level: this.settings.aiLevel } };
     return { ...base, taggerId: tagger.id, taggerName: tagger.name, taggerAnimal: tagger.animal };
   }

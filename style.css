@@ -167,6 +167,8 @@ input {
 .role-btns.role-3, .role-btns.time-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .role-btns.role-3 .btn, .role-btns.time-btns .btn { font-size: 16px; padding: 7px 4px; white-space: nowrap; }
 .role-btns.role-3 p { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.role-btns.time-btns.bot-btns { grid-template-columns: repeat(4, 1fr); } /* 봇 0~3 한 줄 */
+.ai-box p { margin: 6px 0 4px; font-size: 13px; }
 .animal-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .animal { display: grid; justify-items: center; gap: 2px; background: var(--ink-3); border: 2px solid transparent; border-radius: 14px; padding: 5px 2px; font-size: 11px; line-height: 1.2; }
 .animal canvas { width: 44px; height: 44px; }

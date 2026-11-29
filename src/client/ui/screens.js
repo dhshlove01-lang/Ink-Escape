@@ -324,16 +324,21 @@ export class LobbyView {
           ]),
     );
 
-    // AI 술래 (2026-11-29): 술래 자리가 비어 있으면 AI 가 맡는다 — 안내 + 난이도(방장만)
+    // AI (2026-11-29): 봇 플레이어 수(방장) + 술래 자리가 비면 AI 술래 안내 + AI 난이도(AI 술래·봇 같이, 방장)
     const ai = !this.solo && state.aiTagger;
-    this.aiBox.hidden = !ai;
-    this.aiBox.replaceChildren(...(ai
-      ? [
-          el('p', { class: 'muted' }, t('lobby.aiTagger')),
-          el('div', { class: 'role-btns time-btns' }, ...AI_LEVELS.map((lv) =>
-            el('button', { class: 'btn small' + ((state.settings.aiLevel || 'normal') === lv ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, aiLevel: lv }) }, t('ai.level.' + lv)))),
-        ]
-      : []));
+    const bots = this.solo ? 0 : state.settings.bots || 0;
+    this.aiBox.hidden = this.solo;
+    const lvBtn = (lv) => el('button', { class: 'btn small' + ((state.settings.aiLevel || 'normal') === lv ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, aiLevel: lv }) }, t('ai.level.' + lv));
+    const botBtn = (n) => el('button', { class: 'btn small' + (bots === n ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, bots: n }) }, String(n));
+    this.aiBox.replaceChildren(...(this.solo
+      ? []
+      : [
+          el('p', { class: 'muted' }, t('lobby.bots')),
+          el('div', { class: 'role-btns time-btns bot-btns' }, ...[0, 1, 2, 3].map(botBtn)),
+          ai ? el('p', { class: 'muted' }, t('lobby.aiTagger')) : null,
+          ai || bots ? el('p', { class: 'muted' }, t('lobby.aiLevel')) : null,
+          ai || bots ? el('div', { class: 'role-btns time-btns' }, ...AI_LEVELS.map(lvBtn)) : null,
+        ].filter(Boolean)));
 
     // 맵 고르기 (방장만) — 고른 맵은 로비 대기실 배경과 이번 판 전장에 같이 적용
     this.mapRow.replaceChildren(...PLAYABLE_MAP_IDS.map((id) =>
@@ -363,7 +368,7 @@ export class LobbyView {
       this.actionRow.replaceChildren(el('button', { class: 'btn primary big', onclick: () => send({ t: MSG.START }) }, t('lobby.start')));
       this.note.textContent = t('lobby.soloNote');
     } else if (owner) {
-      const allReady = readyN === others.length && (others.length > 0 || !!state.aiTagger); // 혼자 + AI 술래면 바로 시작
+      const allReady = readyN === others.length && (others.length > 0 || !!state.aiTagger || bots > 0); // 혼자 + AI 술래·봇이면 바로 시작
       this.actionRow.replaceChildren(
         el('button', { class: 'btn primary big' + (allReady ? ' glow' : ''), onclick: () => send({ t: MSG.START }) }, allReady ? t('lobby.start') : t('lobby.startWaiting')),
       );

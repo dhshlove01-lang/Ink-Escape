@@ -30,7 +30,8 @@ export class AiTagger {
     if (m.time < this.nextAt || m.result) return;
     const ok = this.trySpawn(m);
     const [a, b] = this.L.gapSec;
-    const gap = (a + (b - a) * this.rng()) * (m.doorOpen ? this.L.frenzyGap : 1);
+    const rich = m.tagger.ink >= m.tagger.max * this.cfg.inkRich ? 0.5 : 1; // 잉크가 넘치면 더 자주
+    const gap = (a + (b - a) * this.rng()) * (m.doorOpen ? this.L.frenzyGap : rich);
     this.nextAt = m.time + (ok ? gap : this.cfg.retrySec);
   }
 

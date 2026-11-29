@@ -2,12 +2,13 @@ import { PSTATE } from '../shared/protocol.js';
 
 // 방장이 들고 있는 경기 상태의 모양. 로직은 시스템들이 맡는다.
 
-export function createPlayer({ id, name, animal }, spawn, index, balance, playerCount) {
+export function createPlayer({ id, name, animal, bot = false }, spawn, index, balance, playerCount) {
   const ang = (index / Math.max(1, playerCount)) * Math.PI * 2;
   return {
     id,
     name,
     animal,
+    bot, // 봇 플레이어 (server/ai/BotPlayers 가 움직인다)
     x: spawn.x + Math.cos(ang) * 2,
     y: 0,
     z: spawn.z + Math.sin(ang) * 2,

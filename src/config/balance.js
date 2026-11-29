@@ -162,7 +162,7 @@ export const BALANCE = {
     comboRangeMult: 1.3,
   },
 
-  // AI 술래 (2026-11-29): 로비에서 술래 자리가 비면 AI 가 맡고, 방장이 난이도를 고른다.
+  // AI 술래·봇 (2026-11-29): 로비에서 술래 자리가 비면 AI 가 맡고, 방장이 봇 수(0~3)와 난이도를 고른다.
   //  firstSec 첫 소환까지 · gapSec 소환 간격[최소, 최대] · bossMinSec 이 시각부터 보스 · bossChance 보스가 준비됐을 때 쓸 확률
   //  smart 0~1: 가장 약한 플레이어를 노리고 그 앞길에 소환하는 정도 (0 = 아무나·아무 데나) · near 노리는 플레이어와의 거리[최소, 최대](m)
   //  frenzyGap 문이 열린 뒤(잉크 무제한) 간격 배율 · saveForBoss 보스를 쓰기로 했으면 일반 소환을 멈추고 잉크를 모은다
@@ -172,6 +172,14 @@ export const BALANCE = {
       normal: { firstSec: 12, gapSec: [12, 18], bossMinSec: 150, bossChance: 0.6, smart: 0.5, near: [9.5, 15], frenzyGap: 0.55, saveForBoss: true },
       hard: { firstSec: 7, gapSec: [6, 10], bossMinSec: 90, bossChance: 0.9, smart: 1, near: [8.5, 12], frenzyGap: 0.4, saveForBoss: true },
     },
+    // 봇 플레이어 실력 (같은 난이도): hit 한 발 명중 확률(가까울 때) · reaction 새 몬스터를 보고 쏘기까지(초) · range 싸우는 거리(m)
+    //  strafe 싸우는 동안 좌우로 움직이는 비율(몬스터 탄 피하기) · keepDist 몬스터 손 닿는 거리 + 이만큼 안이면 물러선다 · grenadeMin 이만큼 뭉치면 수류탄 · safeDist 몬스터가 이 안에 있으면 부활·상자 미룸 · followDist 팀원과 이보다 멀면 따라감
+    bot: {
+      easy: { hit: 0.3, reaction: 0.8, range: 22, strafe: 0.35, keepDist: 1.5, grenadeMin: 4, safeDist: 5, followDist: 7 },
+      normal: { hit: 0.45, reaction: 0.45, range: 28, strafe: 0.7, keepDist: 2.5, grenadeMin: 3, safeDist: 6, followDist: 6 },
+      hard: { hit: 0.6, reaction: 0.25, range: 34, strafe: 0.9, keepDist: 3.5, grenadeMin: 3, safeDist: 7, followDist: 5 },
+    },
+    inkRich: 0.7,     // AI 술래 잉크가 최대의 이 비율 이상 남아 있으면 소환 간격을 절반으로 (인원이 많아 잉크가 넘칠 때)
     retrySec: 2,      // 소환이 거절되면(잉크 부족·자리 없음) 다시 해 볼 때까지
     placeTries: 20,   // 소환 자리 찾기 시도 수
     savedShare: 0.4,  // 저장된 사람 그림이 있으면 이 확률로 그것을 쓴다
