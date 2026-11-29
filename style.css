@@ -160,6 +160,9 @@ input {
 .m-ready { font-family: var(--font-num); font-size: 12px; color: var(--good); letter-spacing: 1px; }
 .m-ping { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .role-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 맵 고르기: 두 맵 이름이 한 줄에 (긴 이름도 잘리지 않게 글자를 조금 줄인다) */
+.role-btns.map-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.role-btns.map-btns .btn { font-size: 14px; padding: 7px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 역할 3개·시간 3개는 한 줄 */
 .role-btns.role-3, .role-btns.time-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .role-btns.role-3 .btn, .role-btns.time-btns .btn { font-size: 16px; padding: 7px 4px; white-space: nowrap; }

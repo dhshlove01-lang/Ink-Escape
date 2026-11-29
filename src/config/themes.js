@@ -32,12 +32,27 @@ export const THEMES = {
     models: { pillar: 'palace_pillar', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
     lobby: { window: 'palace_window' }, // 대기실 뒷벽 가운데 (banner 자리)
   },
+  // 어둠의 미로 성채 (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
+  // 돌벽 + 분필 낙서 + 횃불은 던전 그대로, 문은 궁전 문 GLB 로 통일. 빛만 더 차갑고 어둡게.
+  maze: {
+    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar' },
+    background: 0x06070c,
+    fog: { color: 0x0a0e18, near: 15, far: 76 }, // 복도 끝이 어둠에 잠기게
+    hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 3.8 },
+    key: { color: 0xd8e4ff, intensity: 2.0 },
+    torch: 0xffa050,
+    decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
+    rune: false,
+    banner: true,
+    models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
+  },
 };
 
 // 맵 id → 테마 id
 export const MAP_THEME = {
   dungeon: 'dungeon',
   palace: 'palace',
+  maze: 'maze',
 };
 
 export function themeFor(mapId) {

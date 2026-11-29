@@ -3,6 +3,7 @@ import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
 import { ANIMALS, ROLE, MSG } from '../../shared/protocol.js';
+import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { optionsModal, describeRules } from './OptionsView.js';
@@ -240,6 +241,7 @@ export class LobbyView {
     this.animalGrid = el('div', { class: 'animal-btns' });
     this.roleRow = el('div', { class: 'role-btns role-3' });
     this.timeRow = el('div', { class: 'role-btns time-btns' });
+    this.mapRow = el('div', { class: 'role-btns map-btns' });
     this.rulesLine = el('div', { class: 'lobby-rules' }); // 방장이 옵션 창에서 바꾼 규칙 (마우스를 올리면 목록)
     this.actionRow = el('div', { class: 'lobby-actions' });
     this.note = el('p', { class: 'muted lobby-note' });
@@ -253,6 +255,7 @@ export class LobbyView {
             (this.h3Members = el('h3', {}, t('lobby.members'))), this.memberList,
             (this.h3Char = el('h3', {}, t('lobby.character'))), this.animalGrid,
             (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow,
+            (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
             (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow, this.rulesLine,
             this.actionRow,
             this.note,
@@ -272,6 +275,7 @@ export class LobbyView {
       this.h3Members.textContent = t('lobby.members');
       this.h3Char.textContent = t('lobby.character');
       this.h3Role.textContent = t('lobby.role');
+      this.h3Map.textContent = t('lobby.map');
       this.h3Time.textContent = t('lobby.time');
       if (this.state) this.render(this.state);
     });
@@ -318,6 +322,14 @@ export class LobbyView {
             el('button', { class: 'btn' + (me?.role === ROLE.RANDOM ? ' on' : ''), onclick: () => send({ t: MSG.PICK_ROLE, role: ROLE.RANDOM }) }, t('role.random')),
           ]),
     );
+
+    // 맵 고르기 (방장만) — 고른 맵은 로비 대기실 배경과 이번 판 전장에 같이 적용
+    this.mapRow.replaceChildren(...PLAYABLE_MAP_IDS.map((id) =>
+      el('button', {
+        class: 'btn small' + ((state.settings.mapId || 'palace') === id ? ' on' : ''),
+        disabled: !owner,
+        onclick: () => send({ t: MSG.SETTINGS, mapId: id }),
+      }, t('map.' + id))));
 
     // 경기 시간
     this.timeRow.replaceChildren(...[[180, t('lobby.min3')], [300, t('lobby.min5')], [600, t('lobby.min10')]].map(([sec, label]) =>

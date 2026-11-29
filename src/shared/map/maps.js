@@ -209,10 +209,141 @@ function buildPalace() {
   });
 }
 
+// 맵 3 "어둠의 미로 성채" (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
+// 중앙 교차 홀 + 큰 방·작은 방 10개 + 좁은 복도·우회로 + 막다른 방 2개(서 E·동 G).
+// 복도 폭 = 4칸(8m) 주회랑 / 3칸(6m) 통로. 보스 최대 충돌 반지름 1.6m(지름 3.2m)라 3칸(6m)에서도
+// 1.4m 씩 여유가 남는다 (src/shared/judge/StatCalculator.js 의 radius clamp(…, 1.6) 확인).
+// 좌표는 57×57 격자. 방·복도는 사각형을 파서 만들고, 겹치는 곳이 자연스러운 출입구가 된다.
+function buildMaze() {
+  const W = 57, H = 57;
+  const cells = new Uint8Array(W * H).fill(TILE.WALL);
+  const rect = (x0, y0, x1, y1) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W + x] = TILE.FLOOR;
+  };
+
+  // 방 (월드 좌표는 칸 × CELL). hall = 중앙 교차 홀, 나머지 10개.
+  const roomDefs = [
+    ['hall', 23, 23, 33, 33], // 중앙 교차 홀 (동서남북 4갈래)
+    ['A', 5, 6, 15, 16],      // 북서 감옥 (큰 방)
+    ['B', 24, 4, 31, 13],     // 북쪽 현관 (북 탈출문)
+    ['C', 39, 6, 51, 15],     // 북동 성채 홀
+    ['D', 4, 28, 11, 36],     // 서쪽 창고 (서 탈출문)
+    ['E', 4, 18, 9, 24],      // 서쪽 막다른 방
+    ['F', 44, 32, 52, 40],    // 동쪽 방 (동 탈출문)
+    ['G', 45, 17, 50, 22],    // 동쪽 막다른 방
+    ['H', 5, 42, 14, 51],     // 남서 방
+    ['I', 24, 42, 34, 51],    // 남쪽 큰 방
+    ['J', 43, 43, 51, 51],    // 남동 방
+  ];
+  // 복도 — 4칸(8m) 주회랑·연결로, 좁은 통로도 3칸 이상
+  const corrDefs = [
+    [26, 16, 29, 23],   // 홀 북쪽 팔
+    [26, 33, 29, 42],   // 홀 남쪽 팔
+    [13, 26, 23, 29],   // 홀 서쪽 팔
+    [33, 26, 41, 29],   // 홀 동쪽 팔
+    [27, 2, 31, 4],     // 북문 진입로
+    [26, 13, 29, 18],   // B → 북 팔
+    [12, 15, 29, 18],   // 북쪽 회랑 (A 와 이어짐)
+    [13, 15, 16, 26],   // 서쪽 회랑 (북 회랑 → 서 팔)
+    [38, 14, 41, 43],   // 동쪽 회랑 (C → 남쪽)
+    [39, 18, 47, 21],   // G 막다른 방 통로
+    [38, 33, 46, 36],   // F 와 동쪽 회랑
+    [52, 34, 54, 37],   // 동문 진입로
+    [2, 31, 5, 34],     // 서문 진입로
+    [11, 26, 16, 30],   // D ↔ 서 팔
+    [9, 19, 14, 22],    // E 막다른 방 통로
+    [14, 38, 29, 41],   // 남쪽 회랑 (서쪽 절반)
+    [11, 38, 14, 42],   // 남서 회랑
+    [38, 40, 46, 43],   // J 와 동쪽 회랑
+    [14, 45, 26, 48],   // H ↔ I 남쪽 연결
+  ];
+  const rooms = roomDefs.map(([, x0, y0, x1, y1]) => ({ x0: x0 * CELL, z0: y0 * CELL, x1: (x1 + 1) * CELL, z1: (y1 + 1) * CELL }));
+  roomDefs.forEach(([, x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
+  corrDefs.forEach(([x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
+
+  // 기둥: 큰 방 안쪽 (출입구에서 2칸 이상 떨어진 곳 — 보스가 지나갈 폭을 남긴다)
+  const pillar = (x, y) => {
+    if (cells[y * W + x] === TILE.FLOOR) cells[y * W + x] = TILE.PILLAR;
+  };
+  [[25, 25], [31, 25], [25, 31], [31, 31]].forEach(([x, y]) => pillar(x, y)); // 홀 네 모서리
+  [[7, 8], [13, 8], [7, 13]].forEach(([x, y]) => pillar(x, y));               // A
+  [[26, 6], [29, 10]].forEach(([x, y]) => pillar(x, y));                     // B
+  [[43, 8], [49, 8], [43, 13], [49, 13]].forEach(([x, y]) => pillar(x, y));  // C
+  [[8, 30], [10, 34]].forEach(([x, y]) => pillar(x, y));                     // D
+  [[46, 34], [50, 38]].forEach(([x, y]) => pillar(x, y));                    // F
+  [[7, 44], [12, 49]].forEach(([x, y]) => pillar(x, y));                     // H
+  [[26, 44], [32, 49]].forEach(([x, y]) => pillar(x, y));                    // I
+  [[49, 49]].forEach(([x, y]) => pillar(x, y));                              // J
+
+  // 탈출문 3곳 (북·서·동 바깥벽). 문은 3칸(6m) 폭 — 보스 지름 3.2m 가 넉넉히 지난다
+  const doors = [];
+  const door = (name, list, dir) => {
+    list.forEach(([x, y]) => (cells[y * W + x] = TILE.DOOR));
+    const mx = list.reduce((s, c) => s + c[0], 0) / list.length;
+    const my = list.reduce((s, c) => s + c[1], 0) / list.length;
+    doors.push({ name, cells: list, center: { x: (mx + 0.5) * CELL, z: (my + 0.5) * CELL }, dir });
+  };
+  const span = (a, b, fn) => { const out = []; for (let i = a; i <= b; i++) out.push(...fn(i)); return out; };
+  door('door.north', span(28, 30, (x) => [[x, 0], [x, 1]]), { x: 0, z: -1 });
+  door('door.west', span(32, 34, (y) => [[0, y], [1, y]]), { x: -1, z: 0 });
+  door('door.east', span(35, 37, (y) => [[W - 1, y], [W - 2, y]]), { x: 1, z: 0 });
+
+  // 횃불: 방·복도 벽면에 고르게 (문 장식과 7m 이내는 건너뜀). 후보를 섞어서 9m 이상 띄워 최대 60개.
+  const torches = [];
+  const nearDoor = (x, y) => doors.some((d) => Math.hypot((x + 0.5) * CELL - d.center.x, (y + 0.5) * CELL - d.center.z) < 7);
+  const cand = [];
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      if (cells[y * W + x] !== TILE.WALL || nearDoor(x, y)) continue;
+      // [이웃 dx, dy, 면 위치 보정, 법선]
+      for (const [dx, dy, ox, oz, nx, nz] of [[-1, 0, -0.5, 0, -1, 0], [1, 0, 0.5, 0, 1, 0], [0, -1, 0, -0.5, 0, -1], [0, 1, 0, 0.5, 0, 1]]) {
+        if (cells[(y + dy) * W + (x + dx)] !== TILE.FLOOR) continue;
+        cand.push({ x: (x + 0.5) * CELL + ox * CELL, z: (y + 0.5) * CELL + oz * CELL, nx, nz, k: ((x * 73856093) ^ (y * 19349663) ^ ((nx + 2) * 83492791) ^ ((nz + 2) * 2654435761)) >>> 0 });
+      }
+    }
+  }
+  cand.sort((a, b) => a.k - b.k);
+  for (const c of cand) {
+    if (torches.length >= 60) break;
+    if (torches.some((t) => Math.hypot(t.x - c.x, t.z - c.z) < 9)) continue;
+    torches.push({ x: c.x, z: c.z, nx: c.nx, nz: c.nz });
+  }
+
+  // 소품 (충돌 있음): 방 벽 쪽 통·상자·잉크병. 작은 막다른 방(E·G)에는 두지 않는다 (보스가 못 지나감)
+  const props = [];
+  const prop = (kind, cx, cy, ry, solid, h) => props.push({ kind, x: (cx + 0.5) * CELL, z: (cy + 0.5) * CELL, ry, solid, h });
+  const barrel = (cx, cy) => prop('barrel', cx, cy, (cx * 7 + cy * 3) * 0.4, { r: 0.5 }, 1.1);
+  const crate = (cx, cy) => prop('crate', cx, cy, (cx + cy) * 0.2, { hx: 0.55, hz: 0.55 }, 1.05);
+  const bottle = (cx, cy) => prop('inkbottle', cx, cy, cx * 0.7, { r: 0.3 }, 0.6);
+  [[6, 7], [44, 7], [46, 7], [5, 29], [45, 33], [51, 33], [6, 43], [25, 43], [44, 50]].forEach(([x, y]) => barrel(x, y));
+  [[14, 9], [10, 7], [25, 5], [50, 9], [10, 35], [51, 39], [13, 50], [33, 50], [50, 44]].forEach(([x, y]) => crate(x, y));
+  [[6, 15], [46, 14], [5, 35], [6, 50], [30, 50]].forEach(([x, y]) => bottle(x, y));
+
+  const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
+
+  return new GameMap({
+    id: 'maze',
+    name: 'map.maze',
+    w: W,
+    h: H,
+    cells,
+    spawn: { x: 28.5 * CELL, z: 28.5 * CELL }, // 중앙 교차 홀
+    doors,
+    torches,
+    roomCenters,
+    rooms,
+    props,
+  });
+}
+
 export const MAPS = {
-  palace: buildPalace,
-  dungeon: buildDungeon, // 예전 맵 (지금은 안 씀 — 로비 기본은 palace)
+  palace: buildPalace, // 대마왕의 궁전 (원통 홀)
+  maze: buildMaze,     // 어둠의 미로 성채 (지하 성채·감옥 미로)
+  dungeon: buildDungeon, // 예전 맵 (로비에서 고를 수 없음 — 테스트용)
 };
+
+// 로비에서 고를 수 있는 맵 (순서 = 버튼 순서)
+export const PLAYABLE_MAP_IDS = ['palace', 'maze'];
 
 export function createMap(id) {
   const build = MAPS[id] || MAPS.palace;

@@ -1,4 +1,5 @@
 import { ROLE, ANIMALS } from '../shared/protocol.js';
+import { PLAYABLE_MAP_IDS } from '../shared/map/maps.js';
 import { msg } from '../shared/i18n/strings.js';
 
 // 로비: 참가자, 역할(먼저 누른 사람 우선), 동물, 설정. 경기 로직은 모른다 (SRP).
@@ -10,7 +11,7 @@ export class Lobby {
   constructor() {
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
-    this.settings = { matchSeconds: 600, mapId: 'palace' }; // mapId: 로비 배경·경기 맵 (맵 고르기가 생기면 여기만 바뀜)
+    this.settings = { matchSeconds: 600, mapId: 'palace' }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜)
   }
 
   get full() {
@@ -71,6 +72,7 @@ export class Lobby {
     if (id !== this.ownerId) return msg('err.hostOnlySettings');
     const sec = Number(s.matchSeconds);
     if ([180, 300, 600].includes(sec)) this.settings.matchSeconds = sec;
+    if (s.mapId && PLAYABLE_MAP_IDS.includes(s.mapId)) this.settings.mapId = s.mapId;
     return null;
   }
 

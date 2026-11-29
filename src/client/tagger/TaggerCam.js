@@ -14,6 +14,8 @@ import { gfx } from '../render/GraphicsSettings.js';
 // 천장은 레이어 1 이라 여기(레이어 0)에서는 보이지 않는다.
 
 const TOP_PITCH = 0.76; // 지평선 기준 약 43° — 벽 옆면이 크게 보여 3D 디오라마처럼 읽힌다
+// 격자 미로 맵(궁전 같은 둥근 홀이 아닌 맵)은 벽이 빽빽해 43°로는 뒤쪽 복도가 벽에 가린다 → 더 위에서 내려다본다
+const GRID_TOP_PITCH = 0.95; // 약 54°
 const TOP_DIST = 60;
 const FOLLOW_HEIGHT = WALL_H + 6;
 const FOLLOW_BACK = 5;
@@ -94,13 +96,14 @@ export class TaggerCam extends Emitter {
     const m = this.session.map;
     this.center = new THREE.Vector3(m.worldW / 2, 0, m.worldH / 2);
     this.topCam = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
+    const pitch = m.bounds ? TOP_PITCH : GRID_TOP_PITCH;
     this.topCam.position.set(
       this.center.x,
-      TOP_DIST * Math.sin(TOP_PITCH),
-      this.center.z + TOP_DIST * Math.cos(TOP_PITCH),
+      TOP_DIST * Math.sin(pitch),
+      this.center.z + TOP_DIST * Math.cos(pitch),
     );
     this.topCam.lookAt(this.center);
-    this.topDir = new THREE.Vector3(0, Math.sin(TOP_PITCH), Math.cos(TOP_PITCH));
+    this.topDir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
 
     this.followCam = new THREE.PerspectiveCamera(55, 1, 0.1, 220);
     this.camPos = new THREE.Vector3();
