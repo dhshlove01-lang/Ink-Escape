@@ -1,3 +1,4 @@
+import { PAW_SIZE } from '../../config/models.js';
 import * as THREE from 'three';
 import { img } from './Images.js';
 import { createCharacterRig } from './CharacterRig.js';
@@ -275,6 +276,20 @@ const FRONT_TARGET = new THREE.Vector3(0.012, -0.030, -0.205); // x 0 = 총 바�
 const REAR_ARM_DOWN = new THREE.Vector3(0.62, -0.68, 0.38); // 손잡이에서 아래·뒤(카메라 쪽)·바깥으로 — 화면 오른쪽 아래에서 팔이 들어와 손잡이를 쥠
 const FRONT_ARM_DOWN = new THREE.Vector3(-0.25, -0.75, 0.6); // 앞손 팔뚝: 총 아래에서 화면 아래로 (참고 그림)
 
+// 새 앞발 (2026-11-29 2차, 사용자 Tripo): 주먹+팔뚝 한 덩어리, 4종 같은 자세. 사용자가 **1인칭 화면에 보이는 자세 그대로** 만들었다
+// (엄지를 세운 주먹, 팔뚝은 화면 왼쪽 아래로). 그래서 모델 방향을 총 방향에 그대로 붙이고(rot 로 살짝만 기울임) 자리만 맞춘다.
+//   grip = 주먹 구멍 가운데 (원본 좌표: 긴 변 X = 1, 바닥 y = 0)
+const PAW2 = {
+  grip: [0.2, 0.45, -0.05],
+  mirror: false,
+  scale: 0.6, // 모델 크기 배율 (PAW_SIZE 에 곱함) — 주먹이 앞몸통보다 조금 큰 정도
+};
+// 총 기준: rot = 총 방향에 더하는 기울기(rad, XYZ) · dx·dy·dz = 주먹 구멍 자리 (앞몸통 아래면·앞뒤 중심 기준, 총 정규화 단위)
+//  → 주먹이 앞몸통 왼쪽 아래, 엄지가 총 왼쪽 면에 닿는다 (사용자 지시). 총 안으로 들어간 앞발 점 0개(레이 홀짝 검사).
+//  rot 는 팔을 조금 더 아래·뒤로 눕혀 잘린 팔 끝이 화면 아래 밖(NDC y ≤ -1.17)에 있게 — 반동·걷기 흔들림 여유
+const FRONT2 = { rot: [-0.25, 0.25, 0.2], dx: -0.045, dy: 0.045, dz: -0.1 };
+const tune2 = () => ({}); // 값을 맞춰 볼 때 여기서 덮어쓰면 poseHands 가 바로 반영한다 (예: globalThis.__paw2)
+
 export function createViewModel(kind) {
   const g = new THREE.Group();
   const sightObj = () => g.userData.sightObj;
@@ -348,6 +363,21 @@ export function createViewModel(kind) {
     hand.arm.updateMatrixWorld(true);
   };
 
+  // 새 앞발(v2) 앉히기: 모델을 만든 방향 그대로 총 방향에 붙이고(rot 만큼 더 기울임), 주먹 구멍을 목표 점에.
+  const placeRigid = (hand, rot, targetGun) => {
+    const P = { ...PAW2, ...tune2() };
+    const m = P.mirror ? -1 : 1;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0], rot[1], rot[2]));
+    hand.fist.quaternion.copy(gun.quaternion).multiply(q);
+    hand.fist.position.set(0, 0, 0);
+    hand.fist.scale.set(m * P.scale, P.scale, P.scale);
+    // 주먹 구멍(모델) → 화면 좌표 오프셋, 목표 점(총) → 화면 좌표
+    const k = PAW_SIZE * P.scale;
+    const gripView = new THREE.Vector3(P.grip[0] * k * m, P.grip[1] * k, P.grip[2] * k).applyQuaternion(hand.fist.quaternion);
+    hand.root.position.copy(targetGun).applyMatrix4(gun.matrix).sub(gripView);
+    hand.root.updateMatrixWorld(true);
+  };
+
   poseHands = () => {
     if (!gun) return;
     const src = gun.children[0];
@@ -366,9 +396,14 @@ export function createViewModel(kind) {
     placeArm(rear, rig.grip, r.wristAxisView, REAR_ARM_DOWN, 0);
     // 왼발: 앞몸통 바로 아래(x 0)에서 발바닥으로 받친다 (총을 관통하지 않게 8mm 아래).
     // 종마다 발바닥 홈 깊이가 달라 손을 조금 더 띄운다 (시바는 발가락이 두꺼워 총몸을 파고들었다)
-    const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
-    const f = placeHand(front, true, rig, FRONT_PALM, FRONT_FINGERS, frontTarget);
-    placeArm(front, f.wristBase, f.wristAxisView, FRONT_ARM_DOWN);
+    if (front.v2) {
+      const T = { ...FRONT2, ...tune2() };
+      placeRigid(front, T.rot, new THREE.Vector3(hg.x + T.dx, hg.y - T.dy, hg.z + T.dz));
+    } else {
+      const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
+      const f = placeHand(front, true, rig, FRONT_PALM, FRONT_FINGERS, frontTarget);
+      placeArm(front, f.wristBase, f.wristAxisView, FRONT_ARM_DOWN);
+    }
   };
 
   putPaw(rear, kind, {
@@ -385,6 +420,8 @@ export function createViewModel(kind) {
     pawSize: 0.047,
     mirror: true,
     scale: 0.9,
+    v2: true, // 새 앞발(주먹+팔뚝)은 PAW2 로 앉힌다
+    onBuilt: () => poseHands(),
   });
 
   gun = createGunMesh((holder) => {
@@ -424,16 +461,20 @@ function putPaw(hand, kind, pose) {
   const build = () => {
     hand.fist.clear();
     hand.arm.clear();
-    hand.arm.add(buildArm(L, kind, 1));
-    // 손 크기·좌우 미러는 fist 그룹 자체에 — 팔뚝 자리(placeArm)가 같은 배율을 쓴다
-    hand.fist.scale.set(pose.mirror ? -sc : sc, sc, sc);
     const glb = buildGlbPaw(pose.name, pose, L);
+    // 새 앞발(v2)은 팔뚝까지 한 덩어리 → 코드 팔뚝을 붙이지 않는다. 크기는 모델 정규화(PAW_SIZE)가 이미 맞춤
+    hand.v2 = !!(glb && pose.v2);
+    if (!hand.v2) hand.arm.add(buildArm(L, kind, 1));
+    // 손 크기·좌우 미러는 fist 그룹 자체에 — 팔뚝 자리(placeArm)가 같은 배율을 쓴다
+    const m = hand.v2 ? (PAW2.mirror ? -1 : 1) : pose.mirror ? -sc : sc;
+    hand.fist.scale.set(m, hand.v2 ? 1 : sc, hand.v2 ? 1 : sc);
     if (glb) hand.fist.add(glb);
     else {
       const paw = buildPawView(L, kind, { size: pose.pawSize, padsUp: false });
       paw.rotation.copy(pose.fallbackRot);
       hand.fist.add(paw);
     }
+    pose.onBuilt?.();
   };
   build();
   if (!library) return;

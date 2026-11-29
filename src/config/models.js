@@ -10,6 +10,8 @@
 //
 // 파일이 아직 없으면 그 줄을 넣지 않는다 (없는 파일은 404 가 되고, 임시 모델로 대신 그린다).
 
+export const PAW_SIZE = 0.38; // 1인칭 앞발(주먹+팔뚝) 긴 변(m) — AnimalModels.PAW2 가 같은 값을 쓴다
+
 const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88 } };
 
 export const MODEL_DEFS = {
@@ -28,14 +30,16 @@ export const MODEL_DEFS = {
   cat: { url: 'assets/models/cat.glb', ...CHARACTER, lazy: true },
   devil: { url: 'assets/models/devil.glb', ...CHARACTER, lazy: true },
 
-  // 1인칭 앞발(손목~손가락, 진짜 3D — Tripo 2026-11-29). 긴 변 = size 가 되게 맞춘다.
+  // 1인칭 앞발 (2026-11-29 2차, 사용자가 Tripo 로 다시 만듦): 주먹 + 팔뚝 한 덩어리. 원본은 팔뚝이 -X, 주먹이 +X,
+  // 바닥 y=0. 긴 변(X) = size(m). 돌리지 않는다 — 자세는 AnimalModels 의 PAW2 실측으로 총에 맞춘다.
+  // (예전: 손목~손가락만, 긴 변 0.16·rotateY π — PAW_RIG 는 그 모델 기준이라 지금은 뒷손(숨김)·임시 앞발에만 쓰인다)
   // lazy: 시작할 때 모두 받지 않고, 그 동물로 플레이할 때만 받는다 (4종 합쳐 15MB).
   // 원본 손바닥이 +Z 를 보므로 반 바퀴 돌려 손등이 카메라를 보게 한다 (총을 쥔 손 모양).
   // anchor 'bottom' = 손목 끝이 원점 → 팔뚝(코드)이 그 아래에서 이어진다. 자세·위치는 AnimalModels.putPaw.
-  paw_shiba: { url: 'assets/models/paw_shiba.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
-  paw_bear: { url: 'assets/models/paw_bear.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
-  paw_rabbit: { url: 'assets/models/paw_rabbit.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
-  paw_cat: { url: 'assets/models/paw_cat.glb', size: 0.16, rotateY: Math.PI, anchor: 'bottom', lazy: true },
+  paw_shiba: { url: 'assets/models/paw_shiba.glb', size: PAW_SIZE, rotateY: 0, anchor: 'bottom', lazy: true },
+  paw_bear: { url: 'assets/models/paw_bear.glb', size: PAW_SIZE, rotateY: 0, anchor: 'bottom', lazy: true },
+  paw_rabbit: { url: 'assets/models/paw_rabbit.glb', size: PAW_SIZE, rotateY: 0, anchor: 'bottom', lazy: true },
+  paw_cat: { url: 'assets/models/paw_cat.glb', size: PAW_SIZE, rotateY: 0, anchor: 'bottom', lazy: true },
 
   // 맵·게임 소품 (Tripo, 2026-11-27). 원본 앞면이 +Z → 돌리지 않고, 놓는 쪽(MapModels·PalaceBuilder)이 ry 로 방향을 준다.
   // lazy: 경기 화면을 만들 때 받는다. size = 가장 긴 변(m). 못 받으면 간단한 도형으로 대신 그린다.
