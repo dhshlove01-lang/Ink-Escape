@@ -78,9 +78,12 @@ export class StatCalculator {
       width *= k;
     }
     const sizeT = clamp((Math.max(height, width) - m.minHeight) / (m.baseHeight - m.minHeight), 0, 1);
+    // 인원수 보정 (balance.ink.byPlayers): monHp·monDmg 는 모든 몬스터에, bossHp 는 보스·초대형에 더
+    const monHp = opt.inkProfile?.monHp ?? 1;
+    const monDmg = opt.inkProfile?.monDmg ?? 1;
     let speed = m.baseSpeed * (1 - m.sizeSlow * sizeT) * this.mult(attrs, 'speed');
-    let hp = Math.ceil(analysis.areaPct) * m.hpPerInk * this.mult(attrs, 'hp');
-    let dps = m.meleeDps * this.mult(attrs, 'dmg');
+    let hp = Math.ceil(analysis.areaPct) * m.hpPerInk * this.mult(attrs, 'hp') * monHp;
+    let dps = m.meleeDps * this.mult(attrs, 'dmg') * monDmg;
     const bossHp = opt.inkProfile?.bossHp ?? 1;
 
     if (kind === 'boss') {
@@ -92,7 +95,7 @@ export class StatCalculator {
     } else if (kind === 'giant') {
       height *= b.giant.size;
       width *= b.giant.size;
-      hp = Math.min(Math.floor(opt.ink) * m.hpPerInk * this.mult(attrs, 'hp'), b.giant.hpCap * bossHp);
+      hp = Math.min(Math.floor(opt.ink) * m.hpPerInk * this.mult(attrs, 'hp'), b.giant.hpCap * bossHp) * monHp;
       dps *= b.giant.dmg;
       speed *= b.giant.speed;
     }
@@ -131,7 +134,7 @@ export class StatCalculator {
       dps: round2(dps),
       reach: round2(0.9 + width * 0.35),
       radius: round2(clamp(width * 0.3, 0.3, kind === 'normal' ? 0.9 : 1.6)),
-      onHit: this.onHit(attrs),
+      onHit: scaleOnHit(this.onHit(attrs), monDmg),
     };
   }
 
@@ -143,6 +146,14 @@ export class StatCalculator {
     if (stats?.ranged) parts.push('🎯');
     return parts.join(' ');
   }
+}
+
+// 화상·독 초당 피해도 인원수 피해 배율을 따른다 (느려짐은 그대로)
+function scaleOnHit(h, k) {
+  if (k === 1) return h;
+  if (h.burn) h.burn = { ...h.burn, dps: h.burn.dps * k };
+  if (h.poison) h.poison = { ...h.poison, dps: h.poison.dps * k };
+  return h;
 }
 
 function fail(reason, analysis) {

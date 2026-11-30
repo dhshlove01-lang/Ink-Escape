@@ -270,14 +270,15 @@ export class TaggerView {
       attr: this.attr,
       ink: s ? s.ink : 0,
       frenzy: !!s?.open,
-      inkProfile: { bossHp: this.bossHpMult() },
+      inkProfile: this.inkProfile(),
       bossReadyIn: s ? s.bossIn : 0,
     };
   }
 
-  bossHpMult() {
+  // 인원수 보정 (방장 SpawnSystem 과 같은 값 → 미리보기 HP 가 실제와 같다)
+  inkProfile() {
     const prof = this.session.solo ? this.b.ink.solo : this.b.ink.byPlayers[Math.min(4, this.session.playerCount)];
-    return prof.bossHp;
+    return { bossHp: prof.bossHp, monHp: prof.monHp ?? 1, monDmg: prof.monDmg ?? 1 };
   }
 
   schedulePreview() {

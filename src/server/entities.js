@@ -54,6 +54,8 @@ export function createTagger({ taggerId, taggerName, taggerAnimal }, inkProfile)
     max: inkProfile.max,
     regen: inkProfile.regen,
     bossHp: inkProfile.bossHp,
+    monHp: inkProfile.monHp ?? 1,   // 인원수 보정: 모든 몬스터 HP 배율 (2026-11-30 밸런스)
+    monDmg: inkProfile.monDmg ?? 1, // 인원수 보정: 모든 몬스터 피해 배율 (근접·탄·화상·독)
     bossReadyAt: 0,
     recallUsed: new Map(), // 그림 해시 → 마지막 사용 시각 (최후 발악 재사용 대기)
     spawned: 0,

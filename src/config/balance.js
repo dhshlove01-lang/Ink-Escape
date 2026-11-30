@@ -1,5 +1,5 @@
 // 모든 밸런스 수치는 여기 한 곳에만 둔다 (기획안 v1.1 기준 v0 수치).
-// 2026-11-26 사용자 결정: 목표 승률 술래:플레이어 50:50, 플레이어는 FPS 초보·캐주얼(명중률 40~50%) 기준으로 맞춘다.
+// 2026-11-26 사용자 결정: 목표 승률 술래:플레이어 50:50. 2026-11-30 사용자: 플레이어 명중률 75% 기준, 1~4인 모두 50:50 (tools/sim.mjs 모의전으로 맞춤).
 // 코드 곳곳에 숫자를 박지 말고 이 객체를 주입받아 쓴다.
 
 export const BALANCE = {
@@ -66,15 +66,17 @@ export const BALANCE = {
     fuseSec: 0.8,
   },
 
-  // 인원수 보정 (key = 플레이어 수)
+  // 인원수 보정 (key = 플레이어 수). monHp·monDmg = 모든 몬스터 HP·피해 배율 (2026-11-30 추가 — 사람이 많을수록 플레이어가 유리해서)
   ink: {
     byPlayers: {
-      1: { max: 100, regen: 0.5, bossHp: 1.0 },
-      2: { max: 200, regen: 0.8, bossHp: 1.3 },
-      3: { max: 200, regen: 1.1, bossHp: 1.6 },
-      4: { max: 300, regen: 1.4, bossHp: 2.0 },
+      // 2026-11-30 모의전(tools/sim.mjs, 술래 AI 보통 · 명중률 75% · 인원당 300판)으로 맞춤 → 술래 승률 1인 49% · 2인 49% · 3인 52% · 4인 50%.
+      //  monHp 는 팀 화력에 맞춰 몬스터 잡는 시간이 비슷하게(1·1.3·1.7·2.0), monDmg 로 승률을 50% 에 맞췄다. 보스는 monHp 를 같이 받으므로 bossHp 는 1.
+      1: { max: 100, regen: 0.5, bossHp: 1.0, monHp: 1.0, monDmg: 0.75 },
+      2: { max: 200, regen: 0.8, bossHp: 1.0, monHp: 1.3, monDmg: 0.8 },
+      3: { max: 200, regen: 1.1, bossHp: 1.0, monHp: 1.7, monDmg: 1.0 },
+      4: { max: 300, regen: 1.4, bossHp: 1.0, monHp: 2.0, monDmg: 1.2 },
     },
-    solo: { max: 300, regen: 3, bossHp: 1.0 }, // 혼자 테스트용 넉넉한 잉크
+    solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
     minAreaPct: 3,       // 칠한 면적 3% 이상 (큰 외곽선 그림도 소환되게)
     minExtent: 0.2,      // 그림 높이나 너비가 도화지의 20% 이상
     bossCostMult: 2,
@@ -89,12 +91,12 @@ export const BALANCE = {
   },
 
   monster: {
-    hpPerInk: 30,
+    hpPerInk: 20,        // 2026-11-30 30→20: 잉크 20 그림 = HP 400 → 혼자(명중 75%, 초당 75) 약 5초. 인원 보정은 ink.byPlayers.monHp
     baseHeight: 2.5,     // 도화지 꽉 찬 그림 = 2.5m
     minHeight: 0.8,
     baseSpeed: 4.5,
     sizeSlow: 0.3,       // 클수록 최대 30% 느려짐
-    meleeDps: 8,
+    meleeDps: 10,        // 2026-11-30 8→10: 근접이 받은 피해의 15% 뿐이라 닿았을 때 더 아프게 (인원 보정 ink.byPlayers.monDmg)
     flyHeight: 3,
     maxHeight: 5.4,      // 몬스터 꼭대기 한계(m). 천장 7m 에서 종이 테두리·흔들림·머리 위 아이콘 여유를 뺀 값 — 보스·초대형도 넘지 않는다
     minFlyY: 0.6,        // 큰 비행 몬스터는 천장에 닿지 않게 이만큼까지 낮게 난다
@@ -105,7 +107,7 @@ export const BALANCE = {
     dashTrigger: 12,
     rangedCd: 2,
     projSpeed: 14,
-    projDmg: 6,
+    projDmg: 5,          // 2026-11-30 6→5: 원거리 탄이 받은 피해의 절반이라 조금 낮춤
   },
 
   // 보급·증강 (그 판 끝까지 유지). 플레이어는 맵에 떨어진 상자를 주워서, 술래는 자동 카드 (2026-11-26 사용자 결정)

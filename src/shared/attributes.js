@@ -12,10 +12,11 @@ export const PALETTE = [
 
 export const ATTRIBUTES = {
   black: { icon: '🛡', aura: '#9aa0ad', hp: 1.5, speed: 0.8, dmg: 0.8 },
-  red: { icon: '🔥', aura: '#ff6a2b', hp: 0.9, dmg: 1.5, onHit: { burn: { dps: 3, sec: 3 } } },
+  // 화상·독 2026-11-30 낮춤 (3→2, 4→2): 독 한 번(4×4=16)이 탄 피해(6)보다 커서 받은 피해의 1/3 이 상태 이상이었다
+  red: { icon: '🔥', aura: '#ff6a2b', hp: 0.9, dmg: 1.5, onHit: { burn: { dps: 2, sec: 3 } } },
   blue: { icon: '❄', aura: '#7fd3ff', onHit: { slow: { amount: 0.4, sec: 2 } } },
   yellow: { icon: '⚡', aura: '#ffe14a', hp: 0.8, speed: 1.5 },
-  purple: { icon: '☠', aura: '#b46cff', hp: 0.8, ranged: 15, onHit: { poison: { dps: 4, sec: 4 } } },
+  purple: { icon: '☠', aura: '#b46cff', hp: 0.8, ranged: 15, onHit: { poison: { dps: 2, sec: 4 } } },
 };
 
 export const TRAIT_INFO = {

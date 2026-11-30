@@ -33,7 +33,7 @@ export class SpawnSystem {
       allIn: !!msg.allIn,
       ink: t.ink,
       frenzy: m.doorOpen,
-      inkProfile: { bossHp: t.bossHp },
+      inkProfile: { bossHp: t.bossHp, monHp: t.monHp, monDmg: t.monDmg },
       bossReadyIn: Math.max(0, t.bossReadyAt - m.time),
     });
     if (!res.ok) return reply(false, res.reason);

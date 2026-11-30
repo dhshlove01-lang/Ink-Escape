@@ -100,3 +100,18 @@ test('자유 색: 가장 가까운 기본 색이 속성, 방장은 rgb 로 다�
   const [s] = sanitizeStrokes([{ c: 2, rgb: 0x663399, w: 18, p: [10, 10, 100, 100] }], P.length);
   assert.equal(P[s.c].key, 'purple');
 });
+
+test('인원수 보정: monHp·monDmg 가 HP·근접·화상/독에 곱해지고, 없으면 그대로 (2026-11-30 밸런스)', () => {
+  const s = fill(256, 256, 120, 5);
+  const one = judge.judge(s, { ...opt, attr: 'purple', inkProfile: { bossHp: 1 } });
+  const four = judge.judge(s, { ...opt, attr: 'purple', inkProfile: { bossHp: 1, monHp: 2, monDmg: 1.5 } });
+  assert.ok(one.ok && four.ok);
+  assert.equal(four.stats.hp, Math.round(one.stats.hp * 2));
+  assert.equal(four.stats.dps, Math.round(one.stats.dps * 1.5 * 100) / 100);
+  assert.equal(four.stats.onHit.poison.dps, one.stats.onHit.poison.dps * 1.5);
+  assert.equal(ATTRIBUTES.purple.onHit.poison.dps, one.stats.onHit.poison.dps, '속성 표 원본은 바뀌지 않는다');
+  for (const n of [1, 2, 3, 4]) {
+    const p = BALANCE.ink.byPlayers[n];
+    assert.ok(p.monHp > 0 && p.monDmg > 0, n + '인 보정 값');
+  }
+});
