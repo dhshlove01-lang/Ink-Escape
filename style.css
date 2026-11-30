@@ -612,7 +612,9 @@ h1.logo img { display: block; width: min(340px, 78%); height: auto; margin: 0 au
 .set-hint { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: 12px; line-height: 1.5; }
 .set-range { flex: 1; accent-color: var(--pencil); }
 .set-num { width: 34px; text-align: right; font-family: var(--font-num); font-size: 15px; color: var(--paper); }
-.set-open { font-size: 16px; }
+/* 로비 ⚙ 설정: 국기 버튼과 같은 동그란 아이콘 (키트의 X 달린 버튼 그림을 쓰지 않게 .btn 이 아님) */
+.icon-btn { width: 34px; height: 34px; padding: 0; flex: none; border: 2px solid var(--line); border-radius: 50%; background: var(--ink-2); color: var(--paper); font-size: 23px; line-height: 1; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.icon-btn:hover { border-color: var(--chalk); color: var(--chalk); }
 
 /* 속성 고르기 (색과 별개) */
 .attr-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
