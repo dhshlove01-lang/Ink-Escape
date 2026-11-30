@@ -9,7 +9,6 @@ import * as THREE from 'three';
 // 그래서 이름은 소문자·영숫자만 남겨 끝부분으로 찾는다.
 
 const UP = new THREE.Vector3(0, 1, 0);
-const GRIP_HAND = new THREE.Vector3(0, 0, 0); // 손잡이를 손 뼈에서 더 옮길 거리 (holder 기준 m) — 0 = 손 뼈 자리 그대로
 const v0 = new THREE.Vector3();
 const v1 = new THREE.Vector3();
 const v2 = new THREE.Vector3();
@@ -154,18 +153,12 @@ export function createCharacterRig(model, { gun = null } = {}) {
 
   // 총: 오른손 위치를 따라가되 방향은 캐릭터 앞(-Z)으로 고정 → 달려도 찌그러지지 않는다
   const gunOffset = new THREE.Vector3(0.02, 0.03, -0.06);
-  const gripOff = new THREE.Vector3();
-  // 2026-11-30: 총의 "손잡이"(모델에서 잰 grip)가 손에 오게 — 예전엔 총 한가운데가 손에 와서, 긴 새 총은 뒤 절반이 몸속에 묻혔다
   function placeGun() {
     if (!gun || !holder || !hand) return;
     hand.updateWorldMatrix(true, false);
     hand.getWorldPosition(v0);
     holder.worldToLocal(v0);
-    const grip = gun.children[0]?.userData?.grip;
-    if (grip) {
-      gripOff.set(grip.x, grip.y, grip.z).multiply(gun.scale).applyEuler(gun.rotation);
-      gun.position.copy(v0).sub(gripOff).add(GRIP_HAND);
-    } else gun.position.copy(v0).add(gunOffset);
+    gun.position.copy(v0).add(gunOffset);
   }
 
   return {
