@@ -87,7 +87,7 @@ export function createAnimalModel(kind, { gun = true } = {}) {
     holder.add(obj);
     if (!gun) return;
     const g = createGunMesh();
-    g.scale.setScalar(1.1);
+    g.scale.setScalar(0.85); // 3인칭 총 = 1인칭 모델(0.8m) × 0.85 ≈ 0.68m — 예전 3인칭 크기 그대로 (2026-11-30 새 총, 1인칭만 키움)
     g.rotation.set(0.04, -0.1, 0);
     holder.add(g);
     holder.userData.gun = g; // 대기실은 이 총을 총구가 아래로 가게 돌려 든다 (CharacterStage)
@@ -238,7 +238,8 @@ function primitiveAnimal(kind, { gun = true } = {}) {
 const SHOW_FRONT_HAND = true; // 앞몸통 받치는 왼손
 const SHOW_REAR_HAND = false; // 손잡이 쥔 오른손 (총이 가까워 화면 밖이라 숨김 — true 면 다시 보임)
 const GUN_SCALE = 0.78; // 총 모델(가장 긴 변 0.62m) → 화면 크기
-const GRIP_VIEW = new THREE.Vector3(-0.05, -0.105, -0.005); // 손잡이가 놓이는 화면 자리 (view 기준 m)
+// 손잡이가 놓이는 화면 자리 (view 기준 m). 2026-11-30 사용자 "총이랑 팔을 좀 당겨서" → 카메라 쪽으로 0.03·위로 0.01 (네 동물 공통)
+const GRIP_VIEW = new THREE.Vector3(-0.05, -0.095, 0.025);
 // 총 실측 기본값 — 모델이 grip/gripTilt/handguard 를 알려주기 전(임시 총)에 쓰는 값
 //   (gun.glb 정규화 프레임 = 가장 긴 변 0.62m, 총구 -Z 기준 실측: 손잡이 중심 (0,-0.104,+0.113),
 //    뒤로 5° 젖혀짐, 손잡이 구간 y -0.135(아래)~-0.07(방아쇠울 아래) / 앞몸통 아래면 y -0.013,
@@ -291,6 +292,8 @@ const FRONT2 = { rot: [-0.25, 0.25, 0.2], dx: -0.045, dy: 0.045, dz: -0.1 };
 // 엄지가 총 왼쪽 면에 딱 닿는 좌우 자리 (동물마다 손 모양이 조금씩 달라 따로 잰 값 — 총 안으로 들어간 앞발 점 1~2개, 2026-11-29 사용자 "엄지 닿을 정도로")
 const FRONT2_DX = { shiba: -0.03, rabbit: -0.039, bear: -0.047, cat: -0.047 };
 const FRONT2_ROT_NEW = [-0.4, 0.25, 0.2]; // 새 총용 앞발 기울기 (FRONT2.rot 의 x 만 -0.25 → -0.4)
+// 새 총(2026-11-30)에서 동물마다 잰 좌우 자리: 엄지가 총 왼쪽 면에 닿되 뚫지 않는 값 (앞발 점 중 총 안 0~1개, 레이 홀짝 검사)
+const FRONT2_DX_NEW = { shiba: -0.033, bear: -0.044, rabbit: -0.048, cat: -0.055 };
 const tune2 = () => globalThis.__paw2 || {}; // 값을 맞춰 볼 때 콘솔에서 globalThis.__paw2 = { dx, dy, dz, rot } 를 주면 poseHands 가 바로 반영한다
 
 export function createViewModel(kind) {
@@ -400,8 +403,8 @@ export function createViewModel(kind) {
     // 왼발: 앞몸통 바로 아래(x 0)에서 발바닥으로 받친다 (총을 관통하지 않게 8mm 아래).
     // 종마다 발바닥 홈 깊이가 달라 손을 조금 더 띄운다 (시바는 발가락이 두꺼워 총몸을 파고들었다)
     if (front.v2) {
-      // 2026-11-30 새 총(사용자 낙서 소총): 엄지가 총을 뚫어 0.005 더 왼쪽 + 팔을 조금 더 눕힘 → 시바 관통 점 0 (브라우저에서 레이 홀짝 검사)
-      const T = { ...FRONT2, rot: FRONT2_ROT_NEW, dx: (FRONT2_DX[kind] ?? FRONT2.dx) - 0.005, ...tune2() };
+      // 2026-11-30 새 총(사용자 낙서 소총): 동물마다 다시 잰 좌우 자리 + 팔을 조금 더 눕힘 (네 동물 모두 관통 0~1)
+      const T = { ...FRONT2, rot: FRONT2_ROT_NEW, dx: FRONT2_DX_NEW[kind] ?? FRONT2_DX[kind] ?? FRONT2.dx, ...tune2() };
       placeRigid(front, T.rot, new THREE.Vector3(hg.x + T.dx, hg.y - T.dy, hg.z + T.dz));
     } else {
       const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
