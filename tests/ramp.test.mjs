@@ -53,7 +53,28 @@ test('걸어서 앞에서 올라가고, 옆에서는 막히고, 점프 없이 �
 
 test('궁전 왕좌 계단은 경사이고 몬스터 길찾기에서 막힌 칸이 아니다', () => {
   const m = createMap('palace');
-  const st = m.props.find((p) => p.kind === 'stairs');
+  const st = m.props.find((p) => p.kind === 'stairpart' && p.ramp); // 2026-12-01: 그림(stairs)과 판정(stairpart) 분리
   assert.ok(st.ramp && st.h > 0.5);
   assert.equal(m.blocked(Math.floor(st.x / 2), Math.floor(st.z / 2)), false);
+});
+
+test('궁전 왕좌 계단: 앞에서 걸어 올라가 꼭대기 단(1.43m)에 선다', () => {
+  const m = createMap('palace');
+  const throne = m.props.find((p) => p.kind === 'throne');
+  let x = throne.x, z = throne.z - 10, y = 0;
+  for (let i = 0; i < 400 && z < throne.z - 1.3; i++) {
+    const p = m.collideCircle(x, z + 0.05, 0.45, y);
+    x = p.x;
+    z = p.z;
+    y = m.groundAt(x, z, 0.2, y);
+  }
+  assert.ok(z > throne.z - 2.2, '꼭대기 단까지 감: ' + (z - throne.z).toFixed(2));
+  assert.ok(Math.abs(y - 1.43) < 0.01, '꼭대기 단 높이: ' + y.toFixed(2));
+  for (let i = 0; i < 400 && z > throne.z - 9; i++) {
+    const p = m.collideCircle(x, z - 0.05, 0.45, y);
+    x = p.x;
+    z = p.z;
+    y = m.groundAt(x, z, 0.2, y);
+  }
+  assert.equal(y, 0, '걸어서 내려옴');
 });

@@ -156,7 +156,12 @@ function buildPalace() {
   const throneZ = cz + 10;
   add({ kind: 'throne', x: cx, z: throneZ, ry: Math.PI, solid: { hx: 1.35, hz: 1.0 }, h: 3.4, tall: true });
   // 2026-11-30 사용자: 계단은 실제로 밟고 올라갈 수 있어야 → 경사(ramp): 앞(북쪽) 0 → 왕좌 쪽 h. 옆·뒤는 막힘
-  add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI, solid: { hx: 1.67, hz: 2.1 }, h: 1.1, ramp: true });
+  // 2026-12-01 TRELLIS 계단(2.9 × 4.2): 앞 2.7m 가 계단(0.28 → 1.43m), 왕좌 쪽 1.5m 는 높이 1.43 평평한 단 (모델을 잘라 잰 값).
+  //  그림(stairs)은 부딪힘 없이, 판정은 그림 없는 'stairpart' 둘 — 경사 + 위에서 걸어 들어가는 단
+  add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI });
+  add({ kind: 'stairpart', x: cx, z: throneZ - 3.85, ry: Math.PI, solid: { hx: 1.46, hz: 1.35 }, h: 1.43, ramp: true });
+  //  단은 경사 끝보다 0.3m 뒤에서 시작 — 몸(반지름 0.45)이 단에 닿을 때 발이 이미 윗면 근처라 막히지 않게 (사이 0.3m 는 경사 끝 높이로 선다)
+  add({ kind: 'stairpart', x: cx, z: throneZ - 1.6, ry: Math.PI, solid: { hx: 1.46, hz: 0.6 }, h: 1.43 });
   const sigilZ = cz - 3; // 시작 지점 바로 북쪽, 가운데 샹들리에 아래
   add({ kind: 'sigil', x: cx, z: sigilZ, ry: 0, y: -0.42 }); // 바닥 판(두께 0.58)을 묻어 테두리만 살짝 — 밟고 지나감
   add({ kind: 'carpet', x: cx, z: (cz - 14 + sigilZ - 3.1) / 2, ry: 0, len: sigilZ - 3.1 - (cz - 14), w: 2.4 });
@@ -223,7 +228,8 @@ function buildPalace() {
       n++;
     }
   };
-  scatter('armor', 3, { inset: [1.1, 1.4], gap: 9, solid: { hx: 0.5, hz: 0.5 }, extra: { tall: true } });
+  // 갑옷 2026-12-01 새 모델: 받침대 0.95 × 0.95, 어깨 폭 1.15 → 부딪힘 폭을 어깨에 맞춤
+  scatter('armor', 3, { inset: [1.1, 1.4], gap: 9, solid: { hx: 0.56, hz: 0.5 }, extra: { tall: true } });
   scatter('candelabra', 4, { inset: [0.9, 2.2], gap: 7, solid: { r: 0.3 } });
   scatter('treasure', 1, { inset: [1.4, 2.0], gap: 8, solid: { r: 0.75 }, extra: { h: 0.78 } });
   scatter('tiles', 4, { inset: [6, 18], gap: 4, extra: { y: -0.03 }, face: false });
@@ -512,7 +518,8 @@ function buildArtRoom() {
       [-5.15, 0, { hx: 0.45, hz: 1.7 }], [5.15, 0, { hx: 0.45, hz: 1.7 }], [0, 0, { hx: 4.6, hz: 0.42 }]] },
     // 이젤 2.9 × 3.0, 높이 6.6. 다리 넷 사이(받침대 높이 1.65m 밑)로 지나간다
     easel: { solid: { hx: 1.45, hz: 1.5 }, under: 1.65, parts: [[-1.2, 1.25, { r: 0.3 }], [1.2, 1.25, { r: 0.3 }], [-0.85, -1.25, { r: 0.3 }], [0.85, -1.25, { r: 0.3 }]] },
-    stool: { solid: { r: 0.9 }, h: 1.75 },                          // 1.8 × 1.75 (밑에 고리 가로대 — 못 지나감, 점프로도 못 오름)
+    // 의자 1.8 × 높이 2.6 (2026-12-01 새 모델). 다리 사이 틈 0.65m < 몸 폭 0.9 → 사용자: "엄폐물만" — 통째로 막고 올라서지도 못함
+    stool: { solid: { r: 0.95 } },
     paintbucket: { solid: { r: 0.88 }, h: 1.58, tall: true },       // 1.8 × 1.58
     canvases: { solid: { hx: 2.4, hz: 1.85 }, h: 3.0, tall: true }, // 4.8 × 3.75, 높이 3.0
     bust: { solid: { hx: 1.5, hz: 1.35 }, tall: true },             // 받침대 위 흉상 5.7

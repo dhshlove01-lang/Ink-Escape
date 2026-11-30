@@ -69,9 +69,10 @@ export const MODEL_DEFS = {
   ...prop('palace_statue', 2.6, 'bottom', TRELLIS),
   ...prop('palace_candelabra', 2.0, 'bottom', TRELLIS),
   ...prop('palace_treasure', 1.6, 'bottom', TRELLIS),
-  // 왕좌 계단은 코드 모델 (2026-11-30 사용자 — TRELLIS 모델은 카펫·옆면에 구멍). 크기는 맵 경사 판정(maps.js stairs)과 같다
-  palace_throne_stairs: { procedural: 'throneStairs', size: 4.2, rotateY: 0, anchor: 'bottom', lazy: true },
-  ...prop('palace_armor', 2.1, 'bottom', TRELLIS),
+  // 왕좌 계단: 2026-12-01 새 그림(통짜 돌 난간)으로 다시 뽑은 TRELLIS 모델 (사용자 "셋 다 넣어"). 2.9 × 높이 2.1 × 4.2, 밟는 판정은 maps.js stairs
+  //  (예전 코드 계단은 ?models=code 로 비교 가능)
+  ...prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS),
+  ...prop('palace_armor', 2.1, 'bottom', TRELLIS), // 2026-12-01 새 그림(뿔 투구·큰 칼)으로 교체
   ...prop('palace_sigil', 6.0, 'bottom', TRELLIS),
   ...prop('palace_broken_tiles', 2.0, 'bottom', TRELLIS),
   ...prop('palace_banner', 3.5, 'bottom', TRELLIS),
@@ -94,7 +95,7 @@ export const MODEL_DEFS = {
   ...prop('art_easel', 6.6, 'bottom', TRELLIS),
   ...prop('art_desk', 6.0, 'bottom', TRELLIS),
   ...prop('art_big_table', 12.0, 'bottom', TRELLIS),
-  ...prop('art_stool', 1.8, 'bottom', TRELLIS),
+  ...prop('art_stool', 2.6, 'bottom', TRELLIS), // 2026-12-01 새 모델(키 큰 네 다리 의자) — 높이 2.6, 폭 1.8. 사용자: 엄폐물만(밑으로 안 지나감)
   ...prop('art_paint_bucket', 1.8, 'bottom', TRELLIS),
   ...prop('art_shelf', 7.2, 'bottom', TRELLIS),
   ...prop('art_canvas_stack', 4.8, 'bottom', TRELLIS),
@@ -119,6 +120,7 @@ export const MODEL_VARIANTS = {
   code: {
     // 코드로 만든 시바 (img2threejs, art/models/shiba). 앞이 +Z 라 반 바퀴 돌림. 재질은 모델 것 그대로(눈 광택 유지).
     shiba: { procedural: 'shiba', rotateY: Math.PI, size: CHARACTER.size, anchor: 'bottom' },
+    palace_throne_stairs: { procedural: 'throneStairs', size: 4.2, rotateY: 0, anchor: 'bottom', lazy: true }, // 예전 코드 계단 (11-30)
   },
 };
 

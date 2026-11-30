@@ -159,15 +159,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 > **마무리 메모 (2026-11-30 20:15, 이 세션)**: 고치다 만 코드 없음 — 모두 커밋·푸시됨, `npm test` 59/59. 아래는 전부 **사용자 확인** 또는 **ComfyUI 되는 기기**를 기다리는 일. 이 PC(AMD RX 9070 XT)는 ComfyUI TRELLIS 가 아직 안 됨(작업 기록 "효과음 파일 46개" 끝 줄). 새로 시작할 일은 "다음 할 일"에서 사용자에게 먼저 물어보고 고른다.
 
-- **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인. 의자(stool)는 모델 밑이 고리 가로대라 못 지나감.
-  - **밑 뚫린 새 의자 (2026-11-30 사용자 요청)**: [x] 그림 `art/models/art_stool/ref_gemini_v2.webp` (Gemini, 다리가 판 폭보다 긴 키 큰 의자, 다리 넷 굵고 가로대 없음, ✦ 워터마크 없음) [ ] TRELLIS 변환 (ComfyUI 기기: `node tools/comfy_trellis.mjs art_stool.png --install` — 깨짐 검사 자동 + 여러 각도 눈 확인) [ ] 게임: `config/models.js` art_stool 크기를 높이 기준 약 2.6m 로(밑 2m 넘게 빔) + `maps.js` ART.stool 을 `under`(앉는 판 밑 높이) + 다리 넷 `parts` 로 (모델을 잘라 재기 — 이번 큰 탁자·책상처럼)
-
-- **궁전 왕좌 계단·갑옷 다시 뽑기 (2026-11-30 사용자: 코드 계단 "너무 구리다" → 그림으로 다시)**: TRELLIS 가 구멍을 낸 원인 = 난간 기둥 사이 가는 틈·얇은 부분(계단), 몸에서 떨어져 떠 있는 팔·가는 창·가는 받침대(갑옷). 새 프롬프트는 틈 없는 통짜·두툼한 모양으로.
-  - [x] 계단 새 그림 `art/models/palace_throne_stairs/ref_gemini_v2.webp` (사용자가 Gemini 로 뽑음, 통짜 돌 난간벽 + 금색 손잡이). ✦ 워터마크 없음
-  - [ ] 계단 TRELLIS 변환 (ComfyUI 있는 기기, `FACES=12000`) → `assets/models/palace_throne_stairs.glb` + `config/models.js` 줄을 `prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS)` 로 되돌림 (지금은 코드 계단 `procedural: 'throneStairs'`)
-  - [x] 갑옷 새 그림 `art/models/palace_armor/ref_gemini_v2.webp` (뿔 투구 진홍·금 갑옷, 두 손으로 큰 칼을 짚고 검은 받침대 위) [ ] 변환 → 교체
-  - 변환 순서(ComfyUI 기기): `FACES=12000 node tools/comfy_trellis.mjs palace_throne_stairs.png palace_armor.png --install` → 깨짐 검사 자동 → `node tools/glb_check.mjs assets/models/palace_*.glb` → 눈으로 확인 → 계단은 `config/models.js` 를 GLB 줄로
-  - **2026-12-01 (RTX 4060 PC) 세 개 다 변환됨** — 계단·갑옷 12000면, 의자 6000면, 깨짐 검사 통과(자동). 결과 GLB 는 **그 PC 작업 폴더에만 있고 커밋 안 함**(`assets/models/palace_throne_stairs.glb` 새 파일, `palace_armor.glb`·`art_stool.glb` 덮어씀). **사용자가 보고 넣을지 고르기 전엔 게임에 연결·커밋하지 않는다**(사용자 11-30·12-01: "물어본건 물어봐야함"). 다른 기기에서 이어 하면 다시 변환해야 함.
+- **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인.
+- (궁전 왕좌 계단·갑옷·미술실 의자 다시 뽑기는 2026-12-01 끝 — 작업 기록 "새 3D 셋 넣기")
 
 
 - **방장(계산 PC) 자동 선택 — 경기 시작 때** (2026-11-30): 코드·Node 시험 끝, **사람 3명 이상 판 확인만 남음**. 설계·흐름·코드 위치는 `docs/HANDOFF_reference.md` "방장 자동 선택 설계".
@@ -218,6 +211,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-01 · 새 3D 셋 넣기 (왕좌 계단 · 갑옷 · 미술실 의자)
+- **왜**: 11-30 에 구멍 난 TRELLIS 계단·갑옷과 밑이 고리 가로대인 의자를 새 Gemini 그림(`art/models/<이름>/ref_gemini_v2.webp`)으로 다시 뽑음. RTX 4060 PC 에서 변환(계단·갑옷 `FACES=12000`, 의자 6000, 빠른 설정), `glb_check` 셋 다 OK(구멍 0). 사용자가 사진 보고 "셋 다 넣어".
+- **계단**: `config/models.js` 를 GLB 줄 `prop('palace_throne_stairs', 4.2, …)` 로 (예전 코드 계단은 `?models=code`). 모델을 잘라 재 보니 앞 2.7m 가 계단(0.28→1.43m), 왕좌 쪽 1.5m 는 높이 1.43 평평한 단 → `maps.js buildPalace`: 그림 `stairs` 는 부딪힘 없이, 판정은 그림 없는 `stairpart` 둘 — 경사(hz 1.35, h 1.43) + 단(h 1.43, 경사 끝보다 0.3m 뒤에서 시작해야 몸이 단에 걸리지 않음).
+- **갑옷**: 같은 크기(높이 2.1). 어깨 폭 1.15 라 부딪힘 hx 0.5→0.56.
+- **의자**: 높이 2.6(폭 1.8 은 예전과 같음). 다리 사이 틈 0.65m < 몸 폭 0.9 라 밑으로 못 지나감 → 물어봄 → 사용자 "2.6m, 엄폐물만". `ART.stool` = `{ solid: { r: 0.95 } }` (올라서기 없음 — 너무 높음).
+- **검증**: `npm test` 60/60 (새 시험: 궁전 계단 앞에서 걸어 올라가 1.43m 단에 서고 걸어 내려옴 — `tests/ramp.test.mjs`), 스모크 `errors: []`·몬스터 1, 브라우저로 궁전 계단(옆에서·계단 위 발 높이 1.06 = 경사 값)·갑옷·미술실 의자 눈 확인.
 
 ### 2026-12-01 · 발소리·재장전 소리를 실제 소리로 교체
 - **사용자**: "총 발사·탄피·장전·걷는 소리가 너무 게임 같고 유아틱 → 실제 소리처럼". 먼저 발소리(`footstep_0_to_4s.m4a`, 걷기·뛰기 같이)와 재장전 2개(ElevenLabs "무기 교체·짧은 금속성 딸깍")를 보냄. **총 발사·탄피 소리는 아직 안 옴** (AI 추천 방향: 가까이서 녹음한 짧고 단단한 9mm 기관단총·카빈 연사음, 변형 3~5개, 0.15~0.3초 — 상업 무료 출처는 Sonniss GDC 묶음·Freesound CC0·Pixabay).
