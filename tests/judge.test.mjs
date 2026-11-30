@@ -115,3 +115,15 @@ test('인원수 보정: monHp·monDmg 가 HP·근접·화상/독에 곱해지고
     assert.ok(p.monHp > 0 && p.monDmg > 0, n + '인 보정 값');
   }
 });
+
+test('맵 보정: 인원수 보정에 맵 배율이 곱해지고, 표에 없는 맵은 그대로 (2026-11-30)', async () => {
+  const { inkProfileFor } = await import('../src/shared/inkProfile.js');
+  const p = BALANCE.ink.byPlayers[4], m = BALANCE.ink.byMap.maze;
+  const a = inkProfileFor(BALANCE, { playerCount: 4, mapId: 'maze' });
+  assert.equal(a.monDmg, p.monDmg * m.monDmg);
+  assert.equal(a.monHp, p.monHp * m.monHp);
+  assert.equal(a.max, p.max);
+  const none = inkProfileFor(BALANCE, { playerCount: 4, mapId: 'nowhere' });
+  assert.equal(none.monDmg, p.monDmg);
+  assert.equal(inkProfileFor(BALANCE, { playerCount: 9 }).max, p.max, '4명 넘으면 4인 표');
+});

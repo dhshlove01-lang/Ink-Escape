@@ -77,6 +77,13 @@ export const BALANCE = {
       4: { max: 300, regen: 1.4, bossHp: 1.0, monHp: 2.0, monDmg: 1.2 },
     },
     solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
+    // 맵 보정 (인원수 보정에 곱한다, shared/inkProfile.js). 새 맵은 한 줄, 없으면 1.
+    // 2026-11-30 모의전: 보정 전 술래 승률 궁전 ~40%(넓어서 멀리서 쏘기 쉬움) · 미로 ~60%(좁아서 몬스터가 잘 닿음)
+    //  → 몬스터 피해만 궁전 1.1 · 미로 0.9 로 두 맵 모두 ~50% (인원별은 HANDOFF 작업 기록)
+    byMap: {
+      palace: { monHp: 1, monDmg: 1.1 },
+      maze: { monHp: 1, monDmg: 0.9 },
+    },
     minAreaPct: 3,       // 칠한 면적 3% 이상 (큰 외곽선 그림도 소환되게)
     minExtent: 0.2,      // 그림 높이나 너비가 도화지의 20% 이상
     bossCostMult: 2,

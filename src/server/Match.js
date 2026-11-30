@@ -10,6 +10,7 @@ import { AiTagger } from './ai/AiTagger.js';
 import { BotPlayers } from './ai/BotPlayers.js';
 import { hitsPerSec, monsterDmgMult } from '../shared/augmentMath.js';
 import { msg } from '../shared/i18n/strings.js';
+import { inkProfileFor } from '../shared/inkProfile.js';
 
 // 경기 한 판. 상태를 들고, 시스템들을 순서대로 돌리고, 명령을 처리기에 넘긴다.
 // 방장 PC 에서만 돈다 (방장 권한 구조).
@@ -30,8 +31,7 @@ export class Match {
 
     const n = roster.players.length;
     this.players = new Map(roster.players.map((p, i) => [p.id, createPlayer(p, map.spawn, i, balance, n)]));
-    const inkProfile = solo ? balance.ink.solo : balance.ink.byPlayers[Math.min(4, n)];
-    this.tagger = createTagger(roster, inkProfile);
+    this.tagger = createTagger(roster, inkProfileFor(balance, { solo, playerCount: n, mapId: map.id })); // 인원수 × 맵 보정
 
     this.monsters = new Map();
     this.pending = [];

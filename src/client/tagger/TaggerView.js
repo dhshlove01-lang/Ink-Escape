@@ -7,6 +7,7 @@ import { TaggerCam } from './TaggerCam.js';
 import { ColorPicker } from './ColorPicker.js';
 import { validSpawnSpot } from './spawnSpot.js';
 import { nearestPaletteIndex } from '../../shared/attributes.js';
+import { inkProfileFor } from '../../shared/inkProfile.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { t, tr } from '../i18n.js';
@@ -275,10 +276,10 @@ export class TaggerView {
     };
   }
 
-  // 인원수 보정 (방장 SpawnSystem 과 같은 값 → 미리보기 HP 가 실제와 같다)
+  // 인원수 × 맵 보정 (방장 Match 와 같은 함수 → 미리보기 HP 가 실제와 같다)
   inkProfile() {
-    const prof = this.session.solo ? this.b.ink.solo : this.b.ink.byPlayers[Math.min(4, this.session.playerCount)];
-    return { bossHp: prof.bossHp, monHp: prof.monHp ?? 1, monDmg: prof.monDmg ?? 1 };
+    const s = this.session;
+    return inkProfileFor(this.b, { solo: s.solo, playerCount: s.playerCount, mapId: s.map?.id });
   }
 
   schedulePreview() {
