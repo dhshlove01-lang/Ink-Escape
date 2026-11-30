@@ -231,6 +231,47 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 2D (같은 목록, 넣는 법은 아래 2D 목록 방식 — 테마 `themes.js` 에 키): 바닥 텍스처(밝은 나무 마루, 심리스) · 벽 텍스처(크림색/파스텔 벽, 심리스) · 천장 텍스처 · 벽에 붙일 아이들 그림 포스터 4~6장 · 물감 튄 자국 데칼 3~4장 (투명 PNG).
 
+## 효과음 목록 (2026-11-30 — 사용자가 만들어 보내 줌)
+
+지금은 전부 `render/Sfx.js` 가 WebAudio 로 합성한 임시 소리(18개). **파일 불러오기 장치는 아직 없다** → 파일이 오면 AI 가 `assets/sfx/<키>.ogg` + 표 한 줄(파일 있으면 파일, 없으면 지금 합성음 — 모델 교체와 같은 방식)을 만들고, ☆ 새 소리는 쓰는 곳에 연결한다.
+- **소리 방향**: 낙서·잉크·종이 게임 → 모든 소리에 **종이·연필·잉크·지우개 질감**을 섞어 "이 게임 소리" 로 통일. 총은 장난감처럼 가볍지 않게 펀치는 있되 귀엽게.
+- **파일 조건**: `.ogg`(또는 .wav 를 주면 AI 가 변환), 44.1/48kHz, **모노**(위치 소리), **앞 무음 0** (총성은 특히), 최대 -1dB, 자주 나는 소리(총·명중·발소리·몬스터 공격)는 **3~4개 변형**(`shot_1`…).
+- **프롬프트 공통 끝말**: `game sound effect, clean, dry, close-mic, no music, no voice, no reverb tail` (모델은 영어 프롬프트가 잘 됨). ComfyUI 라면 Stable Audio Open(Stability 커뮤니티 라이선스, 연 매출 100만 달러 미만 무료) 등 — 라이선스 확인.
+
+| 우선 | 키 | 언제 | 길이 | 프롬프트 |
+| --- | --- | --- | --- | --- |
+| ★ | `shot` | 총 한 발 (초당 10발) | 0.15s | `punchy compact rifle shot, tight low thump with a crisp snap, slight paper pop texture, very short, no echo` |
+| ★ | `hit` | 몬스터 명중 | 0.1s | `bullet hitting thick cardboard paper, soft papery thwack with tiny ink splat, very short` |
+| ★ | `hitKill` | 처치 한 발 | 0.25s | `satisfying high bright ding, cartoon kill confirm chime, short sparkle` |
+| ★ | `kill` | 몬스터 사라짐 | 0.6s | `paper monster tearing apart and bursting into ink splash, crumple and wet splat, cartoon` |
+| ★ | `hurt` | 플레이어 피격 | 0.25s | `cute small animal getting hit, short soft grunt-like impact, padded thump, no words` |
+| ★ | `mon_attack` | 몬스터 근접 공격 (새) | 0.3s | `paper creature swiping claw, fast whoosh with paper flap and scratchy pencil scrape` |
+| ★ | `mon_throw` | 몬스터 원거리 발사 (새) | 0.3s | `throwing a pencil like a dart, quick whoosh with wooden rattle` |
+| ★ | `proj_hit` | 탄이 맞음 (새) | 0.3s | `ink blob splatting on target, wet squishy splat, cartoon` |
+| ★ | `step` | 발소리 (새, 4변형) | 0.15s | `small animal footstep on wooden floor, soft padded tap` |
+| ★ | `reload` | 재장전 | 1.0s | `rifle magazine out and in, clean mechanical clicks, toy-like but solid, bolt pull at end` |
+| ★ | `pending` | 소환 장판 3초 | 3.0s | `ominous pencil scribbling getting faster, rising scratchy drawing sound, building tension` |
+| ★ | `spawn` | 몬스터 등장 | 0.8s | `paper drawing popping out into 3D, page flip whoosh and pop, magical ink burst` |
+| ★ | `boom` | 지우개 수류탄 폭발 | 0.8s | `cartoon eraser explosion, rubbery bouncy boom with crumbs scattering, punchy low end` |
+| ☆ | `grenade_throw` | 수류탄 던짐 (새) | 0.4s | `small rubber eraser tossed, quick whoosh and bounce` |
+| ☆ | `boss` | 보스 소환 공지 (새) | 2.0s | `huge scribbled monster roar made of crumpling paper and low ink rumble, dramatic` |
+| ☆ | `dash` | 몬스터 돌진 (새) | 0.5s | `fast paper whoosh charge, rushing wind with flapping sheets` |
+| ☆ | `death` | 내가 쓰러짐 | 1.2s | `cute character fainting, descending cartoon slide whistle with soft thud` |
+| ☆ | `revive` | 부활 | 1.0s | `warm magical revive chime, rising sparkle, hopeful` |
+| ☆ | `heart` | 두 번째 심장 발동 (새) | 0.8s | `heartbeat thump then bright shield shimmer` |
+| ☆ | `siren` | 1분 남음·문 예고 | 2.0s | `playful alarm bell, school bell ringing, urgent but cute` |
+| ☆ | `door` | 탈출문 열림 | 1.5s | `heavy wooden door unlocking, chains falling, creak open` |
+| ☆ | `escape` | 탈출 성공 (새) | 2.0s | `victory jingle, short bright fanfare, cheerful` (음악성 — 짧게) |
+| ☆ | `lose` | 전멸·패배 (새) | 2.0s | `sad cartoon defeat sting, short descending notes` |
+| ☆ | `crate` | 보급 상자 착지 | 0.8s | `wooden supply crate landing with thud, then a sparkle chime` |
+| ☆ | `pickup` | 카드 열림 | 0.5s | `cards fanning out, paper shuffle with a bright chime` |
+| ☆ | `card` | 카드 고름 (새) | 0.3s | `card selected, crisp paper snap with soft ding` |
+| ☆ | `burn` / `poison` / `slow` | 상태 이상 시작 (새) | 0.5s | `small fire whoosh sizzle` / `bubbly toxic gurgle` / `ice crackle freeze` |
+| ☆ | `draw` | 술래가 그리는 중 (새, 반복) | 1.0s 반복 | `pencil drawing on paper, continuous scribble, seamless loop` |
+| ☆ | `click` | UI 버튼 (새) | 0.05s | `soft UI click, paper tap` |
+| ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry trigger click` · `small brass casing tink on wood` · `soft clock tick` |
+| 나중 | 배경음악 | 로비·전투·마지막 1분 | 1~2분 반복 | 따로 의논 |
+
 ## 2D 이미지 부족 목록 (2026-11-27 기록 — 지금은 이모지·코드 그림으로 대신)
 
 넣는 법: `assets/...` 에 webp 저장 → `config/assets.js IMAGE_DEFS` 에 키 한 줄. 키가 있으면 코드가 자동으로 그림을 쓰고, 없으면 지금 대체물.
