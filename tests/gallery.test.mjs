@@ -95,6 +95,28 @@ test('이미 누른 그림: 규칙이 막으면 already, 너무 큰 그림은 to
     return { status: 409, body: { error: { status: 'ALREADY_EXISTS' } } };
   });
   assert.deepEqual(await gallery(f).like('abc', strokes, { known: 3 }), { likes: null, already: true });
+  // 실제 Firebase 는 이미 누른 사람을 규칙으로 막아 403 을 준다 → 그래도 already
+  const f403 = fakeFetch((url) => {
+    if (url.includes('signUp')) return { status: 200, body: { idToken: 't', refreshToken: 'r', localId: 'u', expiresIn: '3600' } };
+    if (url.includes('/likes/u')) return { status: 200, body: { name: 'x' } };
+    return { status: 403, body: { error: { status: 'PERMISSION_DENIED' } } };
+  });
+  assert.deepEqual(await gallery(f403).like('abc', strokes, { known: 3 }), { likes: null, already: true });
+  // 새 그림인 줄 알았는데 남이 먼저 저장 → 403 → 있는 그림 +1 로 다시 (실제 서버 동작)
+  let k = 0;
+  const fRace = fakeFetch((url) => {
+    if (url.includes('signUp')) return { status: 200, body: { idToken: 't', refreshToken: 'r', localId: 'u', expiresIn: '3600' } };
+    if (url.includes('/likes/u')) return { status: 404, body: { error: { status: 'NOT_FOUND' } } };
+    return ++k === 1 ? { status: 403, body: { error: { status: 'PERMISSION_DENIED' } } } : { status: 200, body: { writeResults: [{ transformResults: [{ integerValue: '2' }] }, {}] } };
+  });
+  assert.deepEqual(await gallery(fRace).like('abc', strokes, { known: 0 }), { likes: 2, already: false });
+  // 뒤집어도 403 = 진짜 거부 → 실패
+  const fDeny = fakeFetch((url) => {
+    if (url.includes('signUp')) return { status: 200, body: { idToken: 't', refreshToken: 'r', localId: 'u', expiresIn: '3600' } };
+    if (url.includes('/likes/u')) return { status: 404, body: { error: { status: 'NOT_FOUND' } } };
+    return { status: 403, body: { error: { status: 'PERMISSION_DENIED' } } };
+  });
+  await assert.rejects(gallery(fDeny).like('abc', strokes, { known: 3 }), (e) => e.code === 'denied');
   const huge = [{ c: 1, w: 12, p: Array(60000).fill(123) }];
   await assert.rejects(gallery(f).like('abc', huge), (e) => e.code === 'tooBig');
   assert.ok(createGallery({ provider: 'none' }) instanceof NullGallery);

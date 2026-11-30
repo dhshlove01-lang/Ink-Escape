@@ -55,14 +55,15 @@ export class FirestoreGallery {
         const tr = res.writeResults?.[0]?.transformResults?.[0];
         return { likes: isNew ? 1 : tr ? Number(tr.integerValue) : null, already: false };
       } catch (e) {
-        // 있는 그림인 줄 알았는데 없으면 404(missing), 새 그림인 줄 알았는데 있으면 409/400(precondition)
-        if (e.code !== 'precondition' && e.code !== 'missing') throw e;
-        // 이미 눌렀거나(내 좋아요 문서가 있음), 그 사이 다른 사람이 그림을 먼저 저장했거나(새 그림 ↔ 있는 그림 뒤집기)
+        // 실패 원인 셋 (2026-11-30 실제 서버에서 확인 — 규칙이 조건보다 먼저 봐서 대부분 403 으로 온다):
+        //  ① 이미 누른 사람 → 403   ② 새 그림인 줄 알았는데 그 사이 남이 저장 → 403/409   ③ 있는 그림인 줄 알았는데 없음 → 404
+        if (e.code !== 'precondition' && e.code !== 'missing' && e.code !== 'denied') throw e;
         if (await this._hasMyLike(id, auth)) {
           this._markLiked(id);
           return { likes: null, already: true };
         }
-        isNew = !isNew;
+        if (attempt > 0) throw e; // 뒤집어 봐도 안 되면 진짜 거부
+        isNew = !isNew; // ②·③ → 새 그림 ↔ 있는 그림 뒤집어 한 번 더
       }
     }
     throw new GalleryError('unknown', 'retry');
