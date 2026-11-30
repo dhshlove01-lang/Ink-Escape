@@ -275,6 +275,44 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 2D (같은 목록, 넣는 법은 아래 2D 목록 방식 — 테마 `themes.js` 에 키): 바닥 텍스처(밝은 나무 마루, 심리스) · 벽 텍스처(크림색/파스텔 벽, 심리스) · 천장 텍스처 · 벽에 붙일 아이들 그림 포스터 4~6장 · 물감 튄 자국 데칼 3~4장 (투명 PNG).
 
+## 맵 1·2 추가 오브젝트 목록 (2026-11-30 — 사용자 "미로에 해골바가지 같은 거", ComfyUI 로 만들어 줌)
+
+지금 있는 것 — 궁전: 스테인드글라스 창·왕좌·발판·카펫·잉크병·샹들리에·통·상자·기둥·벽 몰딩·아치·서까래·탈출문. 미로: 통·상자·잉크병·기둥·벽 몰딩 + **코드 도형** 깃발·벽 사슬·돌무더기(`DungeonKit`). → 둘 다 "창고 소품" 위주라 **그 맵만의 이야기 소품**이 없다.
+- 방향: 무섭기보다 **귀여운 으스스함** (만화 해골, 둥근 모서리). 궁전 = 검붉은 돌·금장식, 미로 = 이끼 낀 회색 돌·녹슨 쇠.
+- **엄폐물(★엄)** 은 시야·동선을 바꿔 맵 밸런스가 달라지니 넣은 뒤 `node tools/sim.mjs --maps <맵>` 으로 다시 재서 `ink.byMap` 조정.
+- 넣는 법: 위 3D 목록과 같음 (`assets/models/<이름>.glb` + `config/models.js` `prop()` 한 줄, 배치는 `maps.js` props). 파일 조건은 미술실 목록과 같음.
+- **ComfyUI 순서**: TRELLIS 는 그림 → 3D 라서 ① 글→그림으로 참고 그림 ② 그 그림을 TRELLIS 에. 그림 프롬프트 공통 앞말: `single game prop, centered, whole object visible, 3/4 front view, plain white background, soft even lighting, stylized cartoon, chunky rounded beveled shapes, hand-painted texture,` + 맵별 끝말 (궁전 `dark demon king palace, deep crimson and gold, black stone` / 미로 `cute spooky dungeon keep, mossy grey stone, rusty iron`).
+
+**궁전 (대마왕의 궁전)**
+
+| 우선 | 이름 | 물체 | 긴 변(m) | 놓을 곳 | 프롬프트 (공통 앞말 + 이것 + 궁전 끝말) |
+| --- | --- | --- | --- | --- | --- |
+| ★엄 | `palace_statue` | 금 간 악마 석상(가고일) | 2.6 | 홀 둘레 4곳 | `cracked demon gargoyle statue on a square pedestal, cute horned face` |
+| ★ | `palace_candelabra` | 촛농 흐른 큰 촛대(초 여러 개) | 2.0 | 왕좌 양옆·둘레 | `tall iron candelabra with five melting candles, wax drips` |
+| ★ | `palace_treasure` | 금화·보석 더미 | 1.6 | 왕좌 옆·뒤 | `pile of gold coins and jewels with a small open chest` |
+| ★ | `palace_throne_stairs` | 왕좌 단상 계단 + 양옆 난간 | 5.0 | 지금 발판 자리 | `wide stone dais stairs with short balustrades on both sides` |
+| ☆엄 | `palace_armor` | 갑옷 장식(창 든) | 2.1 | 벽가 | `empty knight armor stand holding a spear, horned helmet` |
+| ☆ | `palace_sigil` | 바닥 원형 마법진 판 | 6.0 | 홀 가운데 바닥(평평) | `flat round floor plate with carved demon sigil, top-down` |
+| ☆ | `palace_broken_tiles` | 깨진 바닥 조각 | 2.0 | 바닥 곳곳 | `cluster of broken floor tiles and small rubble` |
+| ☆ | `palace_banner` | 마왕 문양 깃발 | 3.5 | 벽 | `long hanging banner with horned skull emblem, tattered bottom` |
+
+**미로 (어둠의 미로 성채)**
+
+| 우선 | 이름 | 물체 | 긴 변(m) | 놓을 곳 | 프롬프트 (공통 앞말 + 이것 + 미로 끝말) |
+| --- | --- | --- | --- | --- | --- |
+| ★ | `maze_skull_pile` | 해골 무더기 | 1.2 | 방 구석·막다른 길 | `pile of cute cartoon skulls and bones, round friendly skulls` |
+| ★ | `maze_bones` | 흩어진 뼈 (밟고 지나감, 충돌 없음) | 1.0 | 복도 바닥 | `a few scattered bones lying flat on the floor` |
+| ★엄 | `maze_coffin` | 세워 둔/눕힌 관 | 2.1 | 방 벽가 | `wooden coffin with iron straps, slightly open lid` |
+| ★ | `maze_cage` | 천장에 매달린 새장형 철창 | 2.0 | 큰 방 천장 | `hanging iron gibbet cage with chain on top` |
+| ★ | `maze_signpost` | 낙서 화살표 방향 표지판 | 2.0 | 갈림길 (길 찾기 도움) | `wooden signpost with arrow boards and doodle scribbles` |
+| ☆ | `maze_chain_pile` | 사슬 무더기 | 1.0 | 벽가 | `heap of heavy rusty chains with a shackle` |
+| ☆ | `maze_tombstone` | 묘비 | 1.2 | 방 구석 | `small crooked tombstone with a doodle skull` |
+| ☆ | `maze_candles` | 바닥 초 무리 | 0.6 | 해골 옆 | `cluster of short melting candles on the floor` |
+| ☆ | `maze_rubble` | 돌무더기 (코드 도형 대체) | 1.5 | 지금 돌무더기 자리 | `pile of broken stone blocks and rubble` |
+| ☆ | `maze_banner` | 벽 깃발 (코드 도형 대체) | 3.0 | 지금 깃발 자리 | `tattered wall banner with a crossed bones emblem` |
+
+2D 로 충분한 것: 거미줄(모서리, 투명 PNG), 벽 낙서·핏자국 대신 **잉크 낙서** 데칼.
+
 ## 효과음 목록 (2026-11-30 — 사용자가 만들어 보내 줌)
 
 지금은 전부 `render/Sfx.js` 가 WebAudio 로 합성한 임시 소리(18개). **파일 불러오기 장치는 아직 없다** → 파일이 오면 AI 가 `assets/sfx/<키>.ogg` + 표 한 줄(파일 있으면 파일, 없으면 지금 합성음 — 모델 교체와 같은 방식)을 만들고, ☆ 새 소리는 쓰는 곳에 연결한다.
