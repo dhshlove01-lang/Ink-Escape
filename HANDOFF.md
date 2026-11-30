@@ -153,6 +153,10 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
+- **햇살 미술실 = 거대나라 (2026-11-30 사용자: "소품을 엄청 키워 — 거대나라에 들어온 소인처럼")**: 사용자 결정 = **소품 3배**, 책상·탁자·의자 **밑으로 걸어서 지나감**(다리만 부딪힘, 큰 보스는 못 들어감), **방 크기 그대로·소품 수를 줄임**, 케이크(13.5m)는 **둘레를 돌며 오르는 계단**(각설탕·마카롱 같은 한 칸 ~1m)으로 꼭대기까지.
+  - 설계: 맵 데이터 소품에 `under`(밑 빈 높이 m) — 이보다 키가 작은 것은 윗판에 안 부딪힘(다리는 따로 작은 solid). `GameMap.collideCircle/clearPath/isFloor` 에 높이 인자, 길찾기 막힌 칸에서 `under` 소품 제외. 크기 `config/models.js art_*` ×3, 배치 `maps.js buildArtRoom` 다시.
+  - [ ] 충돌 [ ] 배치 [ ] 케이크 계단 [ ] 시험(길·보스·봇 탈출) [ ] 화면 [ ] 기록
+
 - **궁전 왕좌 계단·갑옷 다시 뽑기 (2026-11-30 사용자: 코드 계단 "너무 구리다" → 그림으로 다시)**: TRELLIS 가 구멍을 낸 원인 = 난간 기둥 사이 가는 틈·얇은 부분(계단), 몸에서 떨어져 떠 있는 팔·가는 창·가는 받침대(갑옷). 새 프롬프트는 틈 없는 통짜·두툼한 모양으로.
   - [x] 계단 새 그림 `art/models/palace_throne_stairs/ref_gemini_v2.webp` (사용자가 Gemini 로 뽑음, 통짜 돌 난간벽 + 금색 손잡이). ✦ 워터마크 없음
   - [ ] 계단 TRELLIS 변환 (ComfyUI 있는 기기, `FACES=12000`) → `assets/models/palace_throne_stairs.glb` + `config/models.js` 줄을 `prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS)` 로 되돌림 (지금은 코드 계단 `procedural: 'throneStairs'`)
