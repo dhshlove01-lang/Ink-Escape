@@ -52,6 +52,10 @@ export class TaggerView {
 
     this.pad.on('change', () => this.schedulePreview());
     this.pad.on('tool', () => this.refreshTools());
+    // 그리는 동안 연필 소리 (반복)
+    const drawOff = () => this.sfx.stopLoop?.('draw');
+    this.pad.canvas.addEventListener('pointerdown', (e) => e.button === 0 && this.sfx.startLoop?.('draw'));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) this.pad.canvas.addEventListener(ev, drawOff);
     this.picker.on('change', (rgb) => this.pad.setRgb(rgb));
     this.cam.on('pick', (w) => this.onPick(w));
     this.cam.root.addEventListener('contextmenu', (e) => {
@@ -65,7 +69,7 @@ export class TaggerView {
       session.on(EV.WELL_GONE, (e) => this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000 })),
       session.on(EV.PREP_END, () => this.banner.show(t('tagger.prepEnd'), { kind: 'boss', ms: 2600 })),
       session.on('snap', () => this.onSnap()),
-      session.on(EV.BOSS, () => this.sfx.play('siren')),
+      session.on(EV.BOSS, () => this.sfx.play('boss')),
       session.on(EV.DOOR_OPEN, () => this.banner.show(t('tagger.frenzy'), { kind: 'boss', ms: 3500 })),
       session.on(EV.ONE_MIN, () => this.banner.show(t('game.oneMin'), { kind: 'warn' })),
       session.on(EV.PDEATH, (e) => this.banner.show(t('tagger.downed', { name: session.nameOf(e.id) }), { kind: 'good', ms: 1800 })),
@@ -503,6 +507,7 @@ export class TaggerView {
   }
 
   dispose() {
+    this.sfx.stopLoop?.('draw');
     this._off.forEach((f) => f());
     window.removeEventListener('keydown', this._key);
     this.topdown.dispose();

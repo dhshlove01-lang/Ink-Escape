@@ -7,6 +7,7 @@ import { texture, img } from '../render/Images.js';
 import { vfxSprite } from './Effects.js';
 import { WALL_H, VIEW_H } from '../../shared/map/GameMap.js';
 import { drawOnTop, seenFrom } from '../render/OnTop.js';
+import { MELEE_SWING_SEC } from '../../config/sfx.js';
 
 // 오라 입자 그림: 흰 동그라미, 가운데가 밝고 가장자리로 사라진다 (색은 재질 color 가 입힌다). 몬스터마다 같이 쓴다
 let auraDotTex = null;
@@ -197,14 +198,14 @@ export class MonsterRenderer {
     });
     this.removeZone(e.id);
     this.effects?.puff(e.x, e.z, st.kind !== 'normal');
-    this.sfx.play('spawn');
+    this.sfx.play('spawn', e);
   }
 
   kill(id) {
     const it = this.items.get(id);
     if (!it || it.dying) return;
     it.dying = performance.now();
-    this.sfx.play('kill');
+    this.sfx.play('kill', it.group.position);
   }
 
   flash(id) {
@@ -231,7 +232,7 @@ export class MonsterRenderer {
     this.scene.add(mesh);
     // 조명은 쓰지 않는다 (조명 개수가 바뀌면 화면이 끊김) — 빨간 바닥이 빛 역할
     this.zones.set(e.id, { mesh, until: performance.now() + e.delay * 1000 + 400 });
-    this.sfx.play('pending');
+    this.sfx.play('pending', e);
   }
 
   removeZone(id) {
@@ -282,6 +283,13 @@ export class MonsterRenderer {
         it.bar.visible = seen && p.hp < p.maxHp && it.st.kind === 'normal';
         it.icon.visible = seen;
         it.fg.scale.x = it.barW * Math.max(0, p.hp / p.maxHp);
+        // 돌진·공격이 시작되는 순간 소리 (깃발이 꺼져 있다가 켜질 때만)
+        if (p.flags & 1 && !(it.flags & 1)) this.sfx.play('dash', g.position);
+        // 근접 공격은 닿아 있는 동안 계속 → 휘두르는 소리를 간격마다 (config/sfx.js MELEE_SWING_SEC)
+        if (p.flags & 2 && now - (it.swingAt || 0) > MELEE_SWING_SEC * 1000) {
+          it.swingAt = now;
+          this.sfx.play('mon_attack', g.position);
+        }
         it.flags = p.flags;
       }
       // 세로축 빌보드
@@ -351,6 +359,7 @@ export class MonsterRenderer {
     const live = this.session.projectiles;
     for (const [id, m] of [...this.projs]) {
       if (!live.has(id)) {
+        this.sfx.play('proj_hit', m.position); // 탄이 끝난 자리 (맞았거나 벽에 닿음)
         this.scene.remove(m);
         this.projs.delete(id);
       }
@@ -371,6 +380,7 @@ export class MonsterRenderer {
         } else m = flat;
         this.scene.add(m);
         this.projs.set(id, m);
+        this.sfx.play('mon_throw', p);
       }
       const age = (now - p.born) / 1000;
       if (age > p.ttl + 0.3) {

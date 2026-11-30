@@ -1,7 +1,7 @@
 import { applyViewmodelLook } from './ViewmodelLook.js';
 import { themeFor } from '../../config/themes.js';
 import * as THREE from 'three';
-import { EV, MSG, PSTATE } from '../../shared/protocol.js';
+import { EV, MSG, PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { el, Banner } from '../ui/dom.js';
 import { WorldRenderer } from '../render/WorldRenderer.js';
 import { CEILING_LAYER } from './SceneBuilder.js';
@@ -17,6 +17,7 @@ import { t } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { moveMult, jumps, pierces } from '../../shared/augmentMath.js';
 import { augName } from '../ui/AugmentPicker.js';
+import { STEP_STRIDE } from '../../config/sfx.js';
 
 // 플레이어 1인칭 화면. 하위 부품을 조립하고 입력·네트워크를 잇는다.
 
@@ -126,10 +127,13 @@ export class PlayerView {
       }),
       s.on(EV.BOSS, (e) => {
         this.banner.show(t(e.kind === 'giant' ? 'player.giantAppear' : 'player.bossAppear', { icons: e.icons }), { kind: 'boss', ms: 3000 });
-        this.sfx.play('siren');
+        this.sfx.play('boss');
         this.hud.redAlert(2200);
       }),
-      s.on(EV.ONE_MIN, () => this.banner.show(t('player.oneMin'), { kind: 'warn' })),
+      s.on(EV.ONE_MIN, () => {
+        this.sfx.play('siren');
+        this.banner.show(t('player.oneMin'), { kind: 'warn' });
+      }),
       s.on(EV.DOOR_REVEAL, (e) => {
         this.banner.show(t('player.doorReveal', { door: t(s.map.doors[e.door].name) }), { kind: 'info', ms: 3500 });
       }),
@@ -151,7 +155,7 @@ export class PlayerView {
         this.sfx.play('revive');
         this.banner.show(t('player.respawn'), { kind: 'good' });
       }),
-      s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good' })),
+      s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good' })), // 승리 소리는 판이 끝날 때 (App.endMatch)
       s.on(EV.PDAMAGE, (e) => e.id === s.me && this.sfx.play('hurt')),
       // 준비 시간 · 잉크병 (2026-11-30): 끝나면 가운데로 모여 시작
       s.on(EV.PREP_END, (e) => {
@@ -177,8 +181,33 @@ export class PlayerView {
           this.hud.setAugments(a);
         } else this.banner.show(t('supply.got', { name: name(e.id), aug: augName(e.key) }), { kind: 'info', ms: 1800 });
       }),
-      s.on(EV.HEART, (e) => this.banner.show(t('supply.heart', { name: name(e.id) }), { kind: 'good', ms: 2200 })),
+      s.on(EV.HEART, (e) => {
+        if (e.id === s.me) this.sfx.play('heart');
+        this.banner.show(t('supply.heart', { name: name(e.id) }), { kind: 'good', ms: 2200 });
+      }),
     ];
+  }
+
+  // 내 소리: 듣는 위치, 발소리(걸은 거리마다), 상태 이상이 걸리는 순간
+  updateSounds(me, alive) {
+    const c = this.ctrl;
+    this.sfx.setListener(c.x, c.z);
+    const moved = this._stepPos ? Math.hypot(c.x - this._stepPos.x, c.z - this._stepPos.z) : 0;
+    this._stepPos = { x: c.x, z: c.z };
+    if (alive && this.active && c.onGround && moved < 2) {
+      this._stepDist = (this._stepDist || 0) + moved;
+      const stride = c.running && c.moving ? STEP_STRIDE.run : STEP_STRIDE.walk;
+      if (this._stepDist >= stride) {
+        this._stepDist = 0;
+        this.sfx.play('step');
+      }
+    }
+    const bits = me?.bits || 0;
+    const on = bits & ~(this._bits || 0);
+    this._bits = bits;
+    if (on & STATUS_BIT.BURN) this.sfx.play('burn');
+    if (on & STATUS_BIT.POISON) this.sfx.play('poison');
+    if (on & STATUS_BIT.SLOW) this.sfx.play('slow');
   }
 
   setActive(on) {
@@ -339,6 +368,7 @@ export class PlayerView {
       this.weapon.trigger = false;
       center = this.spectate(me);
     }
+    this.updateSounds(me, alive);
     this.weapon.update(dt, this.time, { canFire: alive && this.active && this.ctrl.locked, moving: this.ctrl.moving });
     this.recoil.update(dt);
     this.fovPunch.update(dt);

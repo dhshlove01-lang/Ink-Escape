@@ -10,6 +10,7 @@ import { GameServer } from './server/GameServer.js';
 import * as PeerNetwork from './net/PeerNetwork.js';
 import { App } from './client/App.js';
 import { Sfx } from './client/render/Sfx.js';
+import { Music } from './client/render/Music.js';
 import { modelDefsFor } from './config/models.js';
 import { ModelLibrary } from './client/render/ModelLibrary.js';
 import { setModelLibrary } from './client/render/AnimalModels.js';
@@ -56,11 +57,14 @@ const app = new App({
     measure: PeerNetwork.measure, // 손님끼리 핑 재기 (계산 PC 자동 선택) — Steam 판은 Steam 핑 API 로
   },
   sfx: new Sfx(),
+  music: new Music(),
   updates,
   gallery: createGallery(GALLERY), // 그림 좋아요 저장소 (지금 Firebase, 나중에 Steam — config/gallery.js)
 });
 
-window.addEventListener('pointerdown', () => app.sfx.unlock(), { once: true });
+window.addEventListener('pointerdown', () => (app.sfx.unlock(), app.music.unlock()), { once: true });
+// 버튼 누르는 소리 (모든 화면 공통)
+document.addEventListener('click', (e) => e.target.closest?.('button') && app.sfx.play('click'));
 // 2D 이미지를 (최대 4초) 기다린 뒤 시작. 늦거나 없으면 코드 그리기로 대체된다.
 // 캔버스에 글씨를 그리기 전에 폰트도 준비 (이름표 등)
 const loadFonts = () =>

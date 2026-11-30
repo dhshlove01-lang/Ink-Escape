@@ -1,11 +1,18 @@
 import { GUN_FEEL } from '../../config/gunfeel.js';
+import { SFX_DIR, SFX_DEFS } from '../../config/sfx.js';
+import { audioSettings } from './AudioSettings.js';
 
-// 효과음: 파일 없이 WebAudio 로 합성 (임시). 첫 클릭 이후에만 소리가 난다.
+// 효과음: config/sfx.js 표의 파일(assets/sfx)을 쓰고, 아직 못 받았거나 없는 소리는 WebAudio 합성음으로 대신한다.
+// 첫 클릭 이후에만 소리가 난다 (브라우저 규칙). 파일은 그 첫 클릭 때 한꺼번에 받는다 (합 약 2.5MB).
+// 위치가 있는 소리: play(name, { x, z }) — 듣는 사람(setListener) 과의 거리로 작아지고 far 밖이면 안 난다.
 
 export class Sfx {
   constructor() {
     this.ctx = null;
-    this.volume = 0.35;
+    this.volume = 0.2; // 전체 효과음 크기 (2026-11-30 사용자 "너무 시끄러" → 0.35 에서 낮춤)
+    this.bufs = new Map(); // 키 → [AudioBuffer, …] (변형)
+    this.loops = new Map(); // 키 → 돌고 있는 반복 소리
+    this.listener = null; // { x, z }
   }
 
   unlock() {
@@ -13,9 +20,83 @@ export class Sfx {
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.volume;
+      this.master.gain.value = this.volume * audioSettings.sfx; // 설정 창의 효과음 크기
       this.master.connect(this.ctx.destination);
+      audioSettings.onChange(() => this.master.gain.setTargetAtTime(this.volume * audioSettings.sfx, this.ctx.currentTime, 0.03));
+      this._loadFiles();
     } catch {}
+  }
+
+  _loadFiles() {
+    for (const [key, def] of Object.entries(SFX_DEFS)) {
+      const names = def.n ? Array.from({ length: def.n }, (_, i) => `${key}_${i + 1}`) : [key];
+      Promise.all(
+        names.map((nm) =>
+          fetch(SFX_DIR + nm + '.wav')
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+            .then((ab) => this.ctx.decodeAudioData(ab)),
+        ),
+      )
+        .then((list) => this.bufs.set(key, list))
+        .catch(() => {}); // 없으면 합성음
+    }
+  }
+
+  // 듣는 사람 위치 (1인칭 화면이 매 프레임 알려 준다)
+  setListener(x, z) {
+    this.listener = { x, z };
+  }
+
+  // 거리에 따른 크기 0~1 (위치 없는 소리는 1)
+  _near(name, at) {
+    const far = SFX_DEFS[name]?.far;
+    if (!at || !far || !this.listener) return 1;
+    const d = Math.hypot(at.x - this.listener.x, at.z - this.listener.z);
+    if (d >= far) return 0;
+    const k = 1 - d / far;
+    return k * k;
+  }
+
+  // 파일 소리 한 번. 파일이 있으면 true
+  _playFile(name, vol, rate = 1) {
+    const list = this.bufs.get(name);
+    if (!list?.length) return false;
+    const def = SFX_DEFS[name];
+    const src = this.ctx.createBufferSource();
+    src.buffer = list[Math.floor(Math.random() * list.length)];
+    const pr = def.pitch || 0;
+    src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * pr);
+    const g = this.ctx.createGain();
+    g.gain.value = (def.gain ?? 1) * vol;
+    src.connect(g);
+    g.connect(this.master);
+    src.start();
+    return true;
+  }
+
+  // 반복 소리 (술래가 그리는 동안의 연필 소리 등). 파일이 없으면 조용히 넘어간다
+  startLoop(name) {
+    if (!this.ctx || this.loops.has(name)) return;
+    const buf = this.bufs.get(name)?.[0];
+    if (!buf) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = this.ctx.createGain();
+    g.gain.value = SFX_DEFS[name]?.gain ?? 1;
+    src.connect(g);
+    g.connect(this.master);
+    src.start();
+    this.loops.set(name, { src, g });
+  }
+
+  stopLoop(name) {
+    const l = this.loops.get(name);
+    if (!l) return;
+    this.loops.delete(name);
+    const t = this.ctx.currentTime;
+    l.g.gain.setTargetAtTime(0, t, 0.04); // 뚝 끊기지 않게 살짝 줄이며
+    l.src.stop(t + 0.2);
   }
 
   _env(node, t, a, d, peak = 1) {
@@ -59,8 +140,23 @@ export class Sfx {
     o.stop(t + dur + 0.05);
   }
 
-  play(name) {
+  // at: { x, z } 를 주면 거리에 따라 작아진다 (config/sfx.js far)
+  play(name, at = null) {
     if (!this.ctx) return;
+    const near = this._near(name, at);
+    if (near <= 0.01) return;
+    if (name === 'shot') {
+      // 매 발 피치·볼륨 무작위 (config/gunfeel.js sound)
+      const { pitch: pr, volume: vr } = GUN_FEEL.sound;
+      const p = pr[0] + Math.random() * (pr[1] - pr[0]);
+      const v = vr[0] + Math.random() * (vr[1] - vr[0]);
+      if (this._playFile(name, v * near, p)) return;
+    } else if (this._playFile(name, near)) return;
+    this._synth(name);
+  }
+
+  // 파일이 없을 때의 합성음 (예전 임시 소리)
+  _synth(name) {
     const t = this.ctx.currentTime;
     switch (name) {
       case 'shot': {

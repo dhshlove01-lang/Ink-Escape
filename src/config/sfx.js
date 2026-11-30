@@ -1,0 +1,54 @@
+// 효과음 파일 표 (2026-11-30 사용자가 보낸 46개 묶음 "Dark_Action_SFX_46_Pack" — 묵직하고 진지한 톤, docs/ASSET_LISTS.md 효과음 목록).
+// 파일: assets/sfx/<키>.wav, 변형이 있으면 <키>_1.wav … <키>_n.wav (울릴 때마다 무작위로 하나).
+// 파일을 못 받으면 render/Sfx.js 의 합성음이 대신 난다 (모델 교체와 같은 방식). 새 소리 = 파일 + 여기 한 줄.
+//
+//   n     변형 개수 (없으면 1개, 파일 이름에 _번호 없음)
+//   gain  파일 소리 크기 0~1 — 파일은 모두 최대 크기로 만들어져 와서 여기서 서로 맞춘다
+//   pitch 울릴 때마다 높낮이를 이 폭(±)으로 흔든다 — 같은 소리가 반복돼도 덜 기계적
+//   far   위치가 있는 소리(몬스터 공격·탄 등)가 들리는 거리(m). 가까울수록 크다
+//   loop  반복 소리 (startLoop/stopLoop)
+
+export const SFX_DIR = 'assets/sfx/';
+
+export const SFX_DEFS = {
+  shot: { n: 4, gain: 0.5 }, // 높낮이·크기 흔들기는 config/gunfeel.js sound
+  hit: { n: 3, gain: 0.45, pitch: 0.06 },
+  hitKill: { gain: 0.6 },
+  kill: { gain: 0.55, far: 35 },
+  hurt: { n: 3, gain: 0.65, pitch: 0.05 },
+  mon_attack: { n: 3, gain: 0.6, pitch: 0.06, far: 18 },
+  mon_throw: { gain: 0.5, pitch: 0.06, far: 25 },
+  proj_hit: { gain: 0.5, pitch: 0.06, far: 20 },
+  step: { n: 4, gain: 0.22, pitch: 0.08 },
+  reload: { gain: 0.7 },
+  pending: { gain: 0.4, far: 40 },
+  spawn: { gain: 0.55, far: 40 },
+  boom: { gain: 0.85, far: 45 },
+  grenade_throw: { gain: 0.5, far: 25 },
+  boss: { gain: 0.85 },
+  dash: { gain: 0.6, pitch: 0.05, far: 25 },
+  death: { gain: 0.75 },
+  revive: { gain: 0.65 },
+  heart: { gain: 0.7 },
+  siren: { gain: 0.55 },
+  door: { gain: 0.75 },
+  escape: { gain: 0.7 },
+  lose: { gain: 0.7 },
+  crate: { gain: 0.65, far: 50 },
+  pickup: { gain: 0.55 },
+  card: { gain: 0.55 },
+  burn: { gain: 0.5 },
+  poison: { gain: 0.5 },
+  slow: { gain: 0.5 },
+  draw: { gain: 0.22, loop: true },
+  click: { gain: 0.35 },
+  empty: { gain: 0.6 },
+  shell: { gain: 0.3, pitch: 0.1 },
+  tick: { gain: 0.45 },
+};
+
+// 플레이어 발소리 간격(m) — 걸음 길이. 달리면 걸음이 길어져 소리 간격은 시간상 비슷하게 빨라진다
+export const STEP_STRIDE = { walk: 1.7, run: 2.3 };
+
+// 몬스터 근접 공격은 닿아 있는 동안 계속 들어온다 → 휘두르는 소리를 이 간격(초)마다
+export const MELEE_SWING_SEC = 0.7;

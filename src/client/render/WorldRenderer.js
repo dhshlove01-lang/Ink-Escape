@@ -11,7 +11,7 @@ import { InkWells } from './InkWells.js';
 // 3D 전장 그리기 묶음: 맵 + 몬스터 + 동물 플레이어 + 연출 + 문 상태.
 // 카메라는 모른다 — 플레이어 1인칭(PlayerView)과 술래 무대(TaggerCam)가 같이 쓴다.
 
-const SILENT = { play() {}, unlock() {} };
+const SILENT = { play() {}, unlock() {}, setListener() {}, startLoop() {}, stopLoop() {} };
 
 export class WorldRenderer {
   /**
@@ -42,10 +42,13 @@ export class WorldRenderer {
         const s = surfaceAt(session.map, b, new THREE.Vector3().subVectors(b, a));
         if (s) this.effects.bulletHole(b, s.normal, s.kind);
       }),
-      session.on(EV.GREN_THROW, (e) => this.effects.grenade(e.sx, e.sz, e.x, e.z, e.fuse)),
+      session.on(EV.GREN_THROW, (e) => {
+        this.effects.grenade(e.sx, e.sz, e.x, e.z, e.fuse);
+        this.sfx.play('grenade_throw', e.sx != null ? { x: e.sx, z: e.sz } : e);
+      }),
       session.on(EV.GREN_BOOM, (e) => {
         this.effects.boom(e.x, e.z, e.r);
-        this.sfx.play('boom');
+        this.sfx.play('boom', e);
       }),
       session.on(EV.SPLASH, (e) => this.effects.boom(e.x, e.z, e.r)), // 지우개 탄
       session.on(EV.PUDDLE, (e) => this.effects.puddle(e.x, e.z, e.r, e.sec)), // 끈적 잉크

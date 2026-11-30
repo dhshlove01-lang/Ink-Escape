@@ -2,12 +2,15 @@ import { el, icon } from './dom.js';
 import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
+import { TitleFlyover } from './TitleFlyover.js';
 import { PLAYER_ANIMALS, TAGGER_ANIMAL, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
 import { BALANCE } from '../../config/balance.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { optionsModal, describeRules } from './OptionsView.js';
+import { settingsModal } from './SettingsView.js';
+import { flagIcon } from './flags.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
 
@@ -31,35 +34,24 @@ const fmtDur = (sec) => t('common.duration', { m: Math.floor(sec / 60), s: Strin
 const fmtNum = (n) => Math.round(n).toLocaleString(getLang() === 'ko' ? 'ko-KR' : 'en-US');
 
 // 언어 고르기 (한국어 | English)
+// 언어 고르기: 지금 언어의 동그란 국기 하나 → 누르면 다른 언어 국기가 펼쳐진다 (2026-11-30 사용자: 글자 대신 국기)
 export function langPicker() {
-  const box = el('div', { class: 'lang-picker', role: 'group', 'aria-label': t('common.language') });
-  const draw = () =>
-    box.replaceChildren(
-      ...LANGS.map((l) => el('button', { class: 'lang-btn' + (l.code === getLang() ? ' on' : ''), 'aria-pressed': l.code === getLang() ? 'true' : 'false', onclick: () => setLang(l.code) }, l.label)),
-    );
-  draw();
-  box._off = onLangChange(draw);
-  return box;
-}
-
-// 그래픽 품질 (낮음 | 보통 | 높음) + 그림체(잉크 선 켬/끔) — 팬 소리가 크면 낮음
-export function gfxPicker() {
-  const box = el('div', { class: 'lang-picker gfx-picker', role: 'group' });
+  const box = el('div', { class: 'lang-flags' });
+  let open = false;
   const draw = () => {
-    box.title = t('gfx.hint');
-    box.setAttribute('aria-label', t('gfx.label'));
-    box.replaceChildren(
-      el('span', { class: 'gfx-label' }, t('gfx.label')),
-      ...gfx.levels.map((lv) => el('button', { class: 'lang-btn' + (lv === gfx.level ? ' on' : ''), 'aria-pressed': lv === gfx.level ? 'true' : 'false', onclick: () => gfx.set(lv) }, t('gfx.' + lv))),
-      el('span', { class: 'gfx-label gfx-ink-label' }, t('gfx.ink')),
-      ...[['off', false], ['on', true]].map(([key, v]) =>
-        el('button', { class: 'lang-btn' + (v === gfx.ink ? ' on' : ''), 'aria-pressed': v === gfx.ink ? 'true' : 'false', onclick: () => gfx.setInk(v) }, t('gfx.ink_' + key)),
-      ),
+    const cur = getLang();
+    const name = (code) => LANGS.find((l) => l.code === code)?.label || code;
+    const curBtn = el('button', { class: 'flag-btn', title: name(cur), 'aria-label': t('common.language') + ': ' + name(cur), 'aria-expanded': String(open), onclick: () => ((open = !open), draw()) }, flagIcon(cur));
+    const others = LANGS.filter((l) => l.code !== cur).map((l) =>
+      el('button', { class: 'flag-btn', role: 'menuitem', title: l.label, 'aria-label': l.label, onclick: () => ((open = false), setLang(l.code)) }, flagIcon(l.code)),
     );
+    box.replaceChildren(curBtn, ...(open ? [el('div', { class: 'flag-menu', role: 'menu' }, ...others)] : []));
   };
+  const outside = (e) => open && !box.contains(e.target) && ((open = false), draw());
+  document.addEventListener('pointerdown', outside);
   draw();
-  const offA = onLangChange(draw), offB = gfx.onChange(draw);
-  box._off = () => (offA(), offB());
+  const off = onLangChange(draw);
+  box._off = () => (off(), document.removeEventListener('pointerdown', outside));
   return box;
 }
 
@@ -87,6 +79,7 @@ export class TitleView {
     this.statusText = '';
     this.subNo = 1 + Math.floor(Math.random() * SUB_COUNT); // 소개 문구: 들어올 때마다 5개 중 하나 (언어를 바꿔도 같은 번호)
     parent.append(this.root);
+    this.fly = new TitleFlyover(this.root); // 뒤에서 맵들을 번갈아 천천히 둘러본다
     this.build();
     this._off = onLangChange(() => this.build());
   }
@@ -170,13 +163,14 @@ export class TitleView {
     const options = optionsModal({});
     this.picker?._off?.();
     this.picker = langPicker();
-    this.gfxPick?._off?.();
-    this.gfxPick = gfxPicker();
+    this.settings?._off?.();
+    const settings = (this.settings = settingsModal()); // 그래픽·잉크 선·음향 (내 PC)
     this.root.replaceChildren(
+      this.fly.root,
       el(
         'div',
         { class: 'title-card' },
-        el('div', { class: 'title-top' }, this.gfxPick, this.picker),
+        el('div', { class: 'title-top' }, this.picker),
         url('ui.logo') ? el('h1', { class: 'logo' }, el('img', { src: url('ui.logo'), alt: 'INK ESCAPE' })) : el('h1', {}, 'INK ESCAPE'),
         el('p', { class: 'title-sub' }, t('title.sub' + this.subNo)),
         el('div', { class: 'title-actions' },
@@ -191,12 +185,14 @@ export class TitleView {
             help.hidden = false;
             help.querySelector('.btn')?.focus();
           } }, '🎮 ', t('title.howto')),
-          // 옵션(밸런스) 창: 바꾼 값은 내가 만든 방 전원에게 적용 (ui/OptionsView.js)
-          el('button', { class: 'howto-btn', onclick: () => options.open() }, '⚙ ', t('title.options')),
+          el('button', { class: 'howto-btn', onclick: () => settings.open() }, '⚙ ', t('title.settings')),
+          // 관리자 옵션(밸런스) 창: 바꾼 값은 내가 만든 방 전원에게 적용 (ui/OptionsView.js)
+          el('button', { class: 'howto-btn', onclick: () => options.open() }, '🛠 ', t('title.options')),
         ),
       ),
       modal,
       help,
+      settings,
       options,
     );
   }
@@ -204,7 +200,8 @@ export class TitleView {
   dispose() {
     this._off?.();
     this.picker?._off?.();
-    this.gfxPick?._off?.();
+    this.settings?._off?.();
+    this.fly.dispose();
     this.root.remove();
   }
 }
@@ -233,7 +230,7 @@ export class LobbyView {
     this.readyCount = el('span', { class: 'lobby-ready-count' }, '');
     this.head = el('header', { class: 'lobby-head' },
       this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), el('b', {}, this.code), copy),
-      el('div', { class: 'lobby-head-right' }, this.readyCount, (this.gfxPick = gfxPicker()), (this.picker = langPicker()), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
+      el('div', { class: 'lobby-head-right' }, this.readyCount, (this.settingsBtn = el('button', { class: 'btn ghost small set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.picker = langPicker()), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
     );
 
     this.stageMount = el('div', { class: 'lobby-stage' });
@@ -267,6 +264,8 @@ export class LobbyView {
         ),
       ),
     );
+    this.settings = settingsModal(); // ⚙ 버튼: 그래픽·잉크 선·음향 (내 PC) — 로비 판들 위에 뜨게 화면 맨 위(body)에
+    document.body.append(this.settings);
     parent.append(this.root);
     this.ensureStage();
     this.stageHint.textContent = this.solo ? t('lobby.stageSolo') : t('lobby.stageHint');
@@ -276,6 +275,8 @@ export class LobbyView {
       this.codeLabel && (this.codeLabel.textContent = t('lobby.roomCode'));
       this.copyBtn.textContent = t('common.copy');
       this.leaveBtn.textContent = t('common.leave');
+      this.settingsBtn.title = t('settings.title');
+      this.settingsBtn.setAttribute('aria-label', t('settings.title'));
       this.h3Members.textContent = t('lobby.members');
       this.h3Char.textContent = t('lobby.character');
       this.h3Role.textContent = t('lobby.role');
@@ -415,6 +416,7 @@ export class LobbyView {
   dispose() {
     this.stage?.dispose();
     this.stage = null;
+    if (this.settings) this.settings.hidden = true; // 경기가 시작되면 열려 있던 설정 창도 닫는다
     this.root.remove();
   }
 
@@ -422,7 +424,8 @@ export class LobbyView {
   _unsub() {
     this._off?.();
     this.picker?._off?.();
-    this.gfxPick?._off?.();
+    this.settings?._off?.();
+    this.settings?.remove();
   }
 
   pause() {

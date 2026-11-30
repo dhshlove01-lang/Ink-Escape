@@ -5,6 +5,7 @@ import { Connection } from './Connection.js';
 import { measureAll, openMigratedRoom } from './HostSwitch.js';
 import { GameSession } from './state/GameSession.js';
 import { TitleView, LobbyView, ResultView } from './ui/screens.js';
+import { MAP_MUSIC } from '../config/music.js';
 import { PlayerView } from './player/PlayerView.js';
 import { TaggerView } from './tagger/TaggerView.js';
 import { AugmentPicker } from './ui/AugmentPicker.js';
@@ -17,8 +18,8 @@ import { gfx } from './render/GraphicsSettings.js';
 // 필요한 것은 모두 생성자로 주입받는다 (main.js 가 조립).
 
 export class App {
-  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, updates = null, gallery = null }) {
-    Object.assign(this, { root, balance, palette, attributes, judge, createMap, createServer, network, sfx });
+  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, music = null, updates = null, gallery = null }) {
+    Object.assign(this, { root, balance, palette, attributes, judge, createMap, createServer, network, sfx, music });
     this.gallery = gallery; // 그림 좋아요 저장소 (src/net/gallery — DrawingGallery 인터페이스)
     // 새 배포가 나오면: 시작 화면이면 바로 새로고침, 방·경기 중이면 알리고 시작 화면으로 돌아갈 때 새로고침
     this.updatePending = false;
@@ -64,6 +65,8 @@ export class App {
   setScreen(s) {
     this.screen?.dispose();
     this.screen = s;
+    // 타이틀·로비는 메뉴 곡, 결과 화면은 조용히 (경기 곡은 startMatch)
+    if (s) this.music?.setTrack(s instanceof TitleView || s instanceof LobbyView ? 'menu' : null);
   }
 
   onUpdate() {
@@ -242,6 +245,7 @@ export class App {
   startMatch(m) {
     applyRules(m.rules);
     this.setScreen(null);
+    this.music?.setTrack(MAP_MUSIC[m.mapId]);
     const map = this.createMap(m.mapId);
     const session = new GameSession({ start: m, map, conn: this.conn });
     this.session = session;
@@ -290,6 +294,11 @@ export class App {
   }
 
   endMatch(result) {
+    // 이겼으면 짧은 승리 소리, 졌으면 패배 소리 (중간에 끊긴 판은 없음)
+    if (result?.winner) {
+      const youTagger = result.tagger?.id === this.me;
+      this.sfx?.play((result.winner === 'tagger') === youTagger ? 'escape' : 'lose');
+    }
     const likes = this.likeStrip(this.session);
     const mapId = this.session?.map?.id;
     this.disposeMatch();

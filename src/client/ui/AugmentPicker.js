@@ -101,6 +101,7 @@ export class AugmentPicker {
     const c = this.cur;
     if (!c || c.done) return;
     c.done = true;
+    this.sfx?.play?.('card');
     this.session.pickAugment(c.side, key);
     const i = c.cards.indexOf(key);
     this.root.querySelectorAll('.aug-card').forEach((b, j) => b.classList.add(j === i ? 'chosen' : 'faded'));

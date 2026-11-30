@@ -116,42 +116,42 @@
 ## 효과음 목록 (2026-11-30 — 사용자가 만들어 보내 줌)
 
 지금은 전부 `render/Sfx.js` 가 WebAudio 로 합성한 임시 소리(18개). **파일 불러오기 장치는 아직 없다** → 파일이 오면 AI 가 `assets/sfx/<키>.ogg` + 표 한 줄(파일 있으면 파일, 없으면 지금 합성음 — 모델 교체와 같은 방식)을 만들고, ☆ 새 소리는 쓰는 곳에 연결한다.
-- **소리 방향**: 낙서·잉크·종이 게임 → 모든 소리에 **종이·연필·잉크·지우개 질감**을 섞어 "이 게임 소리" 로 통일. 총은 장난감처럼 가볍지 않게 펀치는 있되 귀엽게.
+- **소리 방향 (2026-11-30 사용자: "너무 AI 티 나고 가벼워, 어린 게임 같음" → 무겁게)**: 실제 소리처럼 **묵직하고 진지한 톤**. 총은 진짜 소총처럼 묵직하게, 재장전은 쇠가 "철컥" 맞물리는 느낌. 귀여움·만화·장난감·반짝이는 차임 소리는 빼고, 종이·잉크 질감은 몬스터 소리에만 무겁게(찢어짐·걸쭉한 잉크) 섞는다.
 - **파일 조건**: `.ogg`(또는 .wav 를 주면 AI 가 변환), 44.1/48kHz, **모노**(위치 소리), **앞 무음 0** (총성은 특히), 최대 -1dB, 자주 나는 소리(총·명중·발소리·몬스터 공격)는 **3~4개 변형**(`shot_1`…).
-- **프롬프트 공통 끝말**: `game sound effect, clean, dry, close-mic, no music, no voice, no reverb tail` (모델은 영어 프롬프트가 잘 됨). ComfyUI 라면 Stable Audio Open(Stability 커뮤니티 라이선스, 연 매출 100만 달러 미만 무료) 등 — 라이선스 확인.
+- **프롬프트 공통 끝말**: `realistic game sound effect, heavy, weighty, grounded, mature tone, high quality foley, clean, dry, close-mic, no music, no voice, no reverb tail` (모델은 영어 프롬프트가 잘 됨, 승리·패배는 짧은 음악이라 `no music` 뺌). ComfyUI 라면 Stable Audio Open(Stability 커뮤니티 라이선스, 연 매출 100만 달러 미만 무료) 등 — 라이선스 확인.
 
 | 우선 | 키 | 언제 | 길이 | 프롬프트 |
 | --- | --- | --- | --- | --- |
-| ★ | `shot` | 총 한 발 (초당 10발) | 0.15s | `punchy compact rifle shot, tight low thump with a crisp snap, slight paper pop texture, very short, no echo` |
-| ★ | `hit` | 몬스터 명중 | 0.1s | `bullet hitting thick cardboard paper, soft papery thwack with tiny ink splat, very short` |
-| ★ | `hitKill` | 처치 한 발 | 0.25s | `satisfying high bright ding, cartoon kill confirm chime, short sparkle` |
-| ★ | `kill` | 몬스터 사라짐 | 0.6s | `paper monster tearing apart and bursting into ink splash, crumple and wet splat, cartoon` |
-| ★ | `hurt` | 플레이어 피격 | 0.25s | `cute small animal getting hit, short soft grunt-like impact, padded thump, no words` |
-| ★ | `mon_attack` | 몬스터 근접 공격 (새) | 0.3s | `paper creature swiping claw, fast whoosh with paper flap and scratchy pencil scrape` |
-| ★ | `mon_throw` | 몬스터 원거리 발사 (새) | 0.3s | `throwing a pencil like a dart, quick whoosh with wooden rattle` |
-| ★ | `proj_hit` | 탄이 맞음 (새) | 0.3s | `ink blob splatting on target, wet squishy splat, cartoon` |
-| ★ | `step` | 발소리 (새, 4변형) | 0.15s | `small animal footstep on wooden floor, soft padded tap` |
-| ★ | `reload` | 재장전 | 1.0s | `rifle magazine out and in, clean mechanical clicks, toy-like but solid, bolt pull at end` |
-| ★ | `pending` | 소환 장판 3초 | 3.0s | `ominous pencil scribbling getting faster, rising scratchy drawing sound, building tension` |
-| ★ | `spawn` | 몬스터 등장 | 0.8s | `paper drawing popping out into 3D, page flip whoosh and pop, magical ink burst` |
-| ★ | `boom` | 지우개 수류탄 폭발 | 0.8s | `cartoon eraser explosion, rubbery bouncy boom with crumbs scattering, punchy low end` |
-| ☆ | `grenade_throw` | 수류탄 던짐 (새) | 0.4s | `small rubber eraser tossed, quick whoosh and bounce` |
-| ☆ | `boss` | 보스 소환 공지 (새) | 2.0s | `huge scribbled monster roar made of crumpling paper and low ink rumble, dramatic` |
-| ☆ | `dash` | 몬스터 돌진 (새) | 0.5s | `fast paper whoosh charge, rushing wind with flapping sheets` |
-| ☆ | `death` | 내가 쓰러짐 | 1.2s | `cute character fainting, descending cartoon slide whistle with soft thud` |
-| ☆ | `revive` | 부활 | 1.0s | `warm magical revive chime, rising sparkle, hopeful` |
-| ☆ | `heart` | 두 번째 심장 발동 (새) | 0.8s | `heartbeat thump then bright shield shimmer` |
-| ☆ | `siren` | 1분 남음·문 예고 | 2.0s | `playful alarm bell, school bell ringing, urgent but cute` |
-| ☆ | `door` | 탈출문 열림 | 1.5s | `heavy wooden door unlocking, chains falling, creak open` |
-| ☆ | `escape` | 탈출 성공 (새) | 2.0s | `victory jingle, short bright fanfare, cheerful` (음악성 — 짧게) |
-| ☆ | `lose` | 전멸·패배 (새) | 2.0s | `sad cartoon defeat sting, short descending notes` |
-| ☆ | `crate` | 보급 상자 착지 | 0.8s | `wooden supply crate landing with thud, then a sparkle chime` |
-| ☆ | `pickup` | 카드 열림 | 0.5s | `cards fanning out, paper shuffle with a bright chime` |
-| ☆ | `card` | 카드 고름 (새) | 0.3s | `card selected, crisp paper snap with soft ding` |
-| ☆ | `burn` / `poison` / `slow` | 상태 이상 시작 (새) | 0.5s | `small fire whoosh sizzle` / `bubbly toxic gurgle` / `ice crackle freeze` |
-| ☆ | `draw` | 술래가 그리는 중 (새, 반복) | 1.0s 반복 | `pencil drawing on paper, continuous scribble, seamless loop` |
-| ☆ | `click` | UI 버튼 (새) | 0.05s | `soft UI click, paper tap` |
-| ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry trigger click` · `small brass casing tink on wood` · `soft clock tick` |
+| ★ | `shot` | 총 한 발 (초당 10발) | 0.15s | `heavy realistic assault rifle gunshot, deep powerful boom with a sharp crack, strong low-end punch, short mechanical action click, no echo` |
+| ★ | `hit` | 몬스터 명중 | 0.1s | `bullet impact into thick dense material, heavy dull thud with tearing paper and a wet ink splat` |
+| ★ | `hitKill` | 처치 한 발 | 0.25s | `heavy final bullet impact, deep thud followed by a short low metallic ring, satisfying kill confirm` |
+| ★ | `kill` | 몬스터 사라짐 | 0.6s | `large creature body ripping apart, heavy paper tearing and thick wet ink splatter hitting the floor, dark` |
+| ★ | `hurt` | 플레이어 피격 | 0.25s | `heavy body blow impact, dull punchy thump with cloth rustle, short` |
+| ★ | `mon_attack` | 몬스터 근접 공격 (새) | 0.3s | `heavy monster claw swipe, fast deep whoosh with tearing paper and scraping graphite` |
+| ★ | `mon_throw` | 몬스터 원거리 발사 (새) | 0.3s | `heavy object hurled hard through the air, deep fast whoosh` |
+| ★ | `proj_hit` | 탄이 맞음 (새) | 0.3s | `thick heavy ink projectile impact, dense wet splat with a low thud` |
+| ★ | `step` | 발소리 (새, 4변형) | 0.15s | `solid weighty footstep on an old wooden floor, low thump, slight creak` |
+| ★ | `reload` | 재장전 | 1.0s | `realistic rifle reload, magazine released, heavy steel magazine slammed in, bolt pulled back and released with a solid metallic clack` |
+| ★ | `pending` | 소환 장판 3초 | 3.0s | `dark ominous graphite scratching on paper getting faster, low rumbling drone rising, building tension, horror` |
+| ★ | `spawn` | 몬스터 등장 | 0.8s | `dark creature materializing, deep low whoosh with a heavy paper rip and a thick ink burst` |
+| ★ | `boom` | 지우개 수류탄 폭발 | 0.8s | `heavy grenade explosion, deep powerful blast with strong low end, debris and paper scraps scattering` |
+| ☆ | `grenade_throw` | 수류탄 던짐 (새) | 0.4s | `grenade pin pulled with a metal ping, heavy object thrown, short whoosh` |
+| ☆ | `boss` | 보스 소환 공지 (새) | 2.0s | `massive monster roar, deep guttural growl layered with huge paper tearing and a low ink rumble, terrifying` |
+| ☆ | `dash` | 몬스터 돌진 (새) | 0.5s | `heavy creature charging fast, deep rushing whoosh with thumping heavy steps` |
+| ☆ | `death` | 내가 쓰러짐 | 1.2s | `body collapsing to the floor, heavy fall thud with gear rattle, dark low tone` |
+| ☆ | `revive` | 부활 | 1.0s | `deep heartbeat thump then a warm low swell of energy, serious tone` |
+| ☆ | `heart` | 두 번째 심장 발동 (새) | 0.8s | `single loud deep heartbeat thump then a low resonant shield hum` |
+| ☆ | `siren` | 1분 남음·문 예고 | 2.0s | `heavy old iron alarm bell ringing, urgent and tense` |
+| ☆ | `door` | 탈출문 열림 | 1.5s | `massive iron-bound wooden door unlocking, thick chains dropping, slow low creak` |
+| ☆ | `escape` | 탈출 성공 (새) | 2.0s | `short triumphant orchestral hit, low brass and war drums, serious` (음악성 — 짧게) |
+| ☆ | `lose` | 전멸·패배 (새) | 2.0s | `dark low orchestral defeat sting, deep descending brass, ominous` |
+| ☆ | `crate` | 보급 상자 착지 | 0.8s | `heavy wooden supply crate slamming onto the ground, deep thud with wood creak and metal latch rattle` |
+| ☆ | `pickup` | 카드 열림 | 0.5s | `heavy crate lid opened, wood creak and metal latch clack, thick cards sliding out` |
+| ☆ | `card` | 카드 고름 (새) | 0.3s | `thick card stock slapped onto a wooden table, crisp solid snap` |
+| ☆ | `burn` / `poison` / `slow` | 상태 이상 시작 (새) | 0.5s | `fire igniting with a heavy whoosh and crackle` / `thick toxic liquid bubbling, low dense gurgle` / `ice forming fast, heavy crackling freeze` |
+| ☆ | `draw` | 술래가 그리는 중 (새, 반복) | 1.0s 반복 | `graphite pencil scratching hard on rough paper, continuous and steady, seamless loop` |
+| ☆ | `click` | UI 버튼 (새) | 0.05s | `solid mechanical UI click, low and crisp` |
+| ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry heavy trigger click on an empty rifle, metallic` · `brass rifle casing dropping on a wooden floor, metallic ting and bounce` · `heavy old clock tick, low wooden knock` |
 | 나중 | 배경음악 | 로비·전투·마지막 1분 | 1~2분 반복 | 따로 의논 |
 
 ## 2D 이미지 부족 목록 (2026-11-27 기록 — 지금은 이모지·코드 그림으로 대신)
