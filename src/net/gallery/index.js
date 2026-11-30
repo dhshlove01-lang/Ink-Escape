@@ -7,6 +7,7 @@
 //                        좋아요 1 올리기. 처음 받는 그림이면 그림도 같이 저장. 이미 누른 사람이면 already = true.
 //                        known = 지금 아는 좋아요 수 (0 이면 새 그림으로 보고 저장부터 시도)
 //   likedHere(id)        boolean — 이 PC 에서 이미 누른 그림인가 (버튼 표시용)
+//   warmup()             (선택) 로그인 등 미리 준비 — 결과 화면이 뜰 때 불러 첫 좋아요를 빠르게
 // 실패하면 GalleryError 를 던진다 (code: 'tooBig' | 'network' | 'denied' | 'unknown').
 
 import { FirestoreGallery } from './FirestoreGallery.js';
@@ -21,6 +22,7 @@ export class NullGallery {
   async counts(ids) {
     return new Map(ids.map((id) => [id, 0]));
   }
+  warmup() {}
   async like() {
     return { likes: null, already: false };
   }

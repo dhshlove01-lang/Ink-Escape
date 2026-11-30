@@ -167,6 +167,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - [ ] 계단 TRELLIS 변환 (ComfyUI 있는 기기, `FACES=12000`) → `assets/models/palace_throne_stairs.glb` + `config/models.js` 줄을 `prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS)` 로 되돌림 (지금은 코드 계단 `procedural: 'throneStairs'`)
   - [x] 갑옷 새 그림 `art/models/palace_armor/ref_gemini_v2.webp` (뿔 투구 진홍·금 갑옷, 두 손으로 큰 칼을 짚고 검은 받침대 위) [ ] 변환 → 교체
   - 변환 순서(ComfyUI 기기): `FACES=12000 node tools/comfy_trellis.mjs palace_throne_stairs.png palace_armor.png --install` → 깨짐 검사 자동 → `node tools/glb_check.mjs assets/models/palace_*.glb` → 눈으로 확인 → 계단은 `config/models.js` 를 GLB 줄로
+  - **2026-12-01 (RTX 4060 PC) 세 개 다 변환됨** — 계단·갑옷 12000면, 의자 6000면, 깨짐 검사 통과(자동). 결과 GLB 는 **그 PC 작업 폴더에만 있고 커밋 안 함**(`assets/models/palace_throne_stairs.glb` 새 파일, `palace_armor.glb`·`art_stool.glb` 덮어씀). **사용자가 보고 넣을지 고르기 전엔 게임에 연결·커밋하지 않는다**(사용자 11-30·12-01: "물어본건 물어봐야함"). 다른 기기에서 이어 하면 다시 변환해야 함.
 
 
 - **방장(계산 PC) 자동 선택 — 경기 시작 때** (2026-11-30): 코드·Node 시험 끝, **사람 3명 이상 판 확인만 남음**. 설계·흐름·코드 위치는 `docs/HANDOFF_reference.md` "방장 자동 선택 설계".
@@ -217,6 +218,14 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-01 · 미로 소품 약 2배 · 좋아요 버튼 즉시 반응
+- **왜**: 사용자 "미로 맵에 오브젝트가 너무 허전 … 똑같은 게 여러 번 반복되면 그것도 별로 — 일단 크기만 2배 정도, 초는 작아도 되고 뼈가 좀 작은 듯, 비율은 너가". / "좋아요 투표 해 봤는데 눌러도 반응이 조금 느려".
+- **미로**: 개수·종류는 그대로, 크기만. `config/models.js` maze_* (가장 긴 변 m): 해골 1.3→2.6 · 뼈 1.8→4.0(납작, 밟고 지나감) · 관 2.1→3.4 · 철창 2.2→3.6 · 표지판 2.2→3.8 · 사슬 1.3→2.4 · 묘비 1.3→2.4 · 초 1.1→1.4(작게 둠) · 돌무더기 2.2→4.0 · 깃발 3.0→5.0.
+  `maps.js buildMaze`: 부딪힘 모양을 `MZ` 표 하나로(새 크기에서 잰 바닥 모양, 관은 모델 긴 쪽이 로컬 X), `put()` 으로 배치. 키 큰 것은 올라서기(`h`) 뺌, 사슬만 0.94 로 올라섬. 철창 매달기 높이 3.6.
+  커지며 겹친 자리 옮김: 상자 4개(14,9→15,11 · 25,5→24,8 · 10,35→7,36 · 51,39→47,40), I 방 관(남쪽 벽에 가로로), H 방 돌무더기(벽에서 안쪽으로), 북문 깃발 둘(안쪽으로, 여전히 대칭).
+- **좋아요**: `LikeStrip.like` 가 누르는 즉시 하트·+1 표시(톡 튀는 효과 `.like-btn.pop`), 저장은 뒤에서 — 실패하면 되돌리고 알림. 결과 화면이 뜰 때 `gallery.warmup()` 으로 익명 로그인을 미리 (`FirestoreGallery.warmup`, `NullGallery.warmup` 빈 함수, 인터페이스 문서 `src/net/gallery/index.js`). Steam 갤러리도 `warmup` 은 선택.
+- **검증**: 미로 소품 72개 겹침 검사(부딪힘이 바닥 칸 안·벽 안 뚫음·소품끼리·출발점 4m·문 5m) 문제 0. `npm test` 59/59, 스모크 `errors: []`·몬스터 1. 브라우저(혼자 테스트·미로)에서 A 감옥·I 남쪽 방·중앙 홀 눈 확인. 좋아요: 1.5초 늦게 답하는 가짜 갤러리로 화면 반영 ~50ms 확인(진짜 Firebase 는 사람 판에서).
 
 ### 2026-11-30 · 맵마다 배경음악 (궁전·미로·미술실)
 - **사용자**: 곡 3개(궁전·미로·미술실 브금 mp3)를 보내며 "저장하고 맵마다 적용".

@@ -252,6 +252,8 @@ input {
 .like-btn { font-family: var(--font-num); font-size: 15px; color: var(--paper-2); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 10px; cursor: pointer; min-width: 56px; }
 .like-btn:hover:not(:disabled) { border-color: var(--red-2); color: var(--red-2); }
 .like-btn.on { background: var(--red-2); border-color: var(--red-2); color: #fff; }
+.like-btn.pop { animation: like-pop 0.35s ease-out; } /* 누르는 즉시 톡 (2026-12-01 반응 속도) */
+@keyframes like-pop { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
 .like-btn:disabled:not(.on) { opacity: 0.7; cursor: default; }
 .result-bottom .btn.big { width: auto; min-width: 260px; margin-top: 0; }
 .table-wrap { overflow-x: auto; margin: 16px 0 20px; }

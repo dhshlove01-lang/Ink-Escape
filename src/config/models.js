@@ -76,16 +76,17 @@ export const MODEL_DEFS = {
   ...prop('palace_broken_tiles', 2.0, 'bottom', TRELLIS),
   ...prop('palace_banner', 3.5, 'bottom', TRELLIS),
   // 미로 이야기 소품 (2026-11-30, 같은 방법). 배치는 maps.js buildMaze.
-  ...prop('maze_skull_pile', 1.3, 'bottom', TRELLIS),
-  ...prop('maze_bones', 1.8, 'bottom', TRELLIS),
-  ...prop('maze_coffin', 2.1, 'bottom', TRELLIS),
-  ...prop('maze_cage', 2.2, 'bottom', TRELLIS),
-  ...prop('maze_signpost', 2.2, 'bottom', TRELLIS),
-  ...prop('maze_chain_pile', 1.3, 'bottom', TRELLIS),
-  ...prop('maze_tombstone', 1.3, 'bottom', TRELLIS),
-  ...prop('maze_candles', 1.1, 'bottom', TRELLIS),
-  ...prop('maze_rubble', 2.2, 'bottom', TRELLIS),
-  ...prop('maze_banner', 3.0, 'bottom', TRELLIS),
+  // 2026-12-01 사용자: 미로가 허전 → 크기 약 2배 (초는 살짝, 뼈는 2배 넘게). 부딪힘은 maps.js buildMaze MZ
+  ...prop('maze_skull_pile', 2.6, 'bottom', TRELLIS),
+  ...prop('maze_bones', 4.0, 'bottom', TRELLIS),
+  ...prop('maze_coffin', 3.4, 'bottom', TRELLIS),
+  ...prop('maze_cage', 3.6, 'bottom', TRELLIS),
+  ...prop('maze_signpost', 3.8, 'bottom', TRELLIS),
+  ...prop('maze_chain_pile', 2.4, 'bottom', TRELLIS),
+  ...prop('maze_tombstone', 2.4, 'bottom', TRELLIS),
+  ...prop('maze_candles', 1.4, 'bottom', TRELLIS),
+  ...prop('maze_rubble', 4.0, 'bottom', TRELLIS),
+  ...prop('maze_banner', 5.0, 'bottom', TRELLIS),
   // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
   // 2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품을 모두 3배 (예전 크기 × 3). 부딪힘 치수는 maps.js ART 표.
   ...prop('art_cake', 13.5, 'bottom', TRELLIS),

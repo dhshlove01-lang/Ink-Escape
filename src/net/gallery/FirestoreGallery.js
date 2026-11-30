@@ -43,6 +43,12 @@ export class FirestoreGallery {
     return out;
   }
 
+  // 익명 로그인을 미리 해 둔다 (결과 화면이 뜰 때) — 첫 좋아요가 로그인 왕복을 기다리지 않게 (2026-12-01)
+  warmup() {
+    if (!this._warm) this._warm = this._auth().catch(() => (this._warm = null));
+    return this._warm;
+  }
+
   async like(id, strokes, { known = 0 } = {}) {
     const s = JSON.stringify(strokes);
     if (s.length > this.cfg.maxChars) throw new GalleryError('tooBig');

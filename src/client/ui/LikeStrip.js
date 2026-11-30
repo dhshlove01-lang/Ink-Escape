@@ -18,6 +18,8 @@ export class LikeStrip {
       el('div', { class: 'like-row' }, ...this.cards.map((c) => c.root)),
     );
     this.load();
+    // 익명 로그인을 미리 (2026-12-01 사용자: 눌러도 반응이 조금 느림 — 첫 좋아요 때 로그인부터 하느라 기다렸다)
+    if (canLike) this.gallery.warmup?.();
   }
 
   card(strokes, palette) {
@@ -57,16 +59,23 @@ export class LikeStrip {
     if (liked) c.btn.title = t('likes.liked');
   }
 
+  // 누르는 즉시 화면부터 바꾸고(하트·+1), 저장은 뒤에서. 실패하면 되돌리고 알린다 (2026-12-01 반응 속도)
   async like(c) {
     if (!c.id || c.busy) return;
     c.busy = true;
-    c.btn.disabled = true;
+    const before = c.count;
+    c.count = before + 1;
+    this.show(c, true);
+    c.btn.classList.remove('pop');
+    void c.btn.offsetWidth; // 같은 효과를 다시 틀기 위해
+    c.btn.classList.add('pop');
     try {
-      const r = await this.gallery.like(c.id, c.strokes, { known: c.count });
-      if (!r.already) c.count = r.likes ?? c.count + 1;
+      const r = await this.gallery.like(c.id, c.strokes, { known: before });
+      c.count = r.already ? before : r.likes ?? before + 1;
       this.show(c, true);
     } catch {
-      c.btn.disabled = false;
+      c.count = before;
+      this.show(c, false);
       toast(t('likes.fail'), 'warn');
     }
     c.busy = false;

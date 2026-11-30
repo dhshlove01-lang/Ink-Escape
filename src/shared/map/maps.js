@@ -358,7 +358,8 @@ function buildMaze() {
   const barrel = (cx, cy) => prop('barrel', cx, cy, (cx * 7 + cy * 3) * 0.4, { r: 0.5 }, 1.1);
   const crate = (cx, cy) => prop('crate', cx, cy, (cx + cy) * 0.2, { hx: 0.55, hz: 0.55 }, 1.05);
   [[6, 7], [44, 7], [46, 7], [5, 29], [45, 33], [51, 33], [6, 43], [25, 43], [44, 50]].forEach(([x, y]) => barrel(x, y));
-  [[14, 9], [10, 7], [25, 5], [50, 9], [10, 35], [51, 39], [13, 50], [33, 50], [50, 44]].forEach(([x, y]) => crate(x, y));
+  // (상자 4개는 2026-12-01 미로 소품이 커지며 겹쳐서 옆 칸으로: 14,9→15,11 · 25,5→24,8 · 10,35→7,36 · 51,39→47,40)
+  [[15, 11], [10, 7], [24, 8], [50, 9], [7, 36], [47, 40], [13, 50], [33, 50], [50, 44]].forEach(([x, y]) => crate(x, y));
 
   // 이야기 소품 (2026-11-30, 사용자 ComfyUI 모델 — 귀여운 으스스함). 방마다 주제: A 감옥(철창·사슬), E 막다른 방(해골·뼈·초),
   // G 막다른 방(작은 묘지), C·I 큰 방(관·묘비), 갈림길(표지판), 북 탈출문 안쪽 깃발(문 양옆이라 대칭).
@@ -370,56 +371,64 @@ function buildMaze() {
     kind, x: (cx + 0.5 + (rnd() - 0.5) * 0.5) * CELL, z: (cy + 0.5 + (rnd() - 0.5) * 0.5) * CELL, ry: rnd() * Math.PI * 2, ...extra,
   });
   const facing = (ry) => ({ ry: ry + (rnd() - 0.5) * 0.5 }); // 앞을 봐야 하는 것(관·묘비·표지판)은 대충 그 방향
-  // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
-  deco('cage', 10, 11, { hang: 2.2 });
-  deco('cage', 12.5, 14, { hang: 2.2 });
-  deco('chainpile', 14.6, 15.4, { solid: { r: 0.55 }, h: 0.6 });
-  deco('skulls', 5.3, 11.5, { solid: { r: 0.6 }, h: 0.9 });
-  deco('bones', 9, 14.5);
-  // E 서쪽 막다른 방: 해골 무더기 · 뼈 · 초
-  deco('skulls', 4.6, 18.8, { solid: { r: 0.6 }, h: 0.9 });
-  deco('bones', 7, 22.5);
-  deco('candles', 5.4, 20.6);
-  // G 동쪽 막다른 방: 작은 묘지 (묘비 2 · 초 · 뼈)
-  deco('tombstone', 46, 17.4, { ...facing(0), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
-  deco('tombstone', 49.4, 17.6, { ...facing(0), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
-  deco('candles', 47.7, 18.2);
-  deco('bones', 48, 21.4);
-  // C 북동 성채 홀: 관 2 (엄폐물) · 묘비 · 초
-  deco('coffin', 40, 10.5, { ...facing(Math.PI / 2), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
-  deco('coffin', 50.5, 12.5, { ...facing(-Math.PI / 2), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
-  deco('tombstone', 41, 14.6, { ...facing(Math.PI), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
-  deco('candles', 41.2, 9);
-  // I 남쪽 큰 방: 관 (벽가) · 해골 · 뼈 · 초
-  deco('coffin', 29, 51.2, { ...facing(0), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
-  deco('skulls', 33.7, 44.5, { solid: { r: 0.6 }, h: 0.9 });
-  deco('bones', 30.5, 46.5);
-  deco('candles', 27, 49.5);
-  // H 남서 방: 철창 · 사슬 · 돌무더기
-  deco('cage', 9.5, 47, { hang: 2.2 });
-  deco('chainpile', 13.4, 42.6, { solid: { r: 0.55 }, h: 0.6 });
-  deco('rockpile', 5, 47.5, { solid: { r: 0.9 }, h: 1.1 });
-  // D 서쪽 창고 · J 남동 방: 돌무더기 · 묘비 · 뼈
-  deco('rockpile', 10.6, 30, { solid: { r: 0.9 }, h: 1.1 });
-  deco('rockpile', 47.5, 45.5, { solid: { r: 0.9 }, h: 1.1 });
-  deco('tombstone', 50.7, 47.5, { ...facing(-Math.PI / 2), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
-  deco('bones', 45, 48);
-  // 갈림길 표지판 (중앙 홀 모서리 · B 현관 · F 동쪽 방) — 길 찾기 도움
-  deco('signpost', 24.2, 32.6, { ...facing(Math.PI / 4), solid: { r: 0.3 } });
-  deco('signpost', 30.6, 12.4, { ...facing(Math.PI), solid: { r: 0.3 } });
-  deco('signpost', 44.6, 38.6, { ...facing(Math.PI / 2), solid: { r: 0.3 } });
-  // 예전 기둥 자리 (엄폐물 — 기둥을 뺀 대신, 2026-11-30)
-  const SPOT = {
-    rockpile: { solid: { r: 0.9 }, h: 1.1 },
-    coffin: { solid: { hx: 0.5, hz: 1.0 }, h: 1.0 },
-    tombstone: { solid: { hx: 0.45, hz: 0.25 }, h: 1.3 },
-    skulls: { solid: { r: 0.6 }, h: 0.9 },
-    boneflag: { solid: { r: 0.2 } },
+  // 크기·부딪힘 (2026-12-01 사용자: "미로가 허전 — 같은 걸 여러 번 반복하지 말고 크기만 2배 정도, 초는 작아도 되고 뼈는 작다, 비율은 너가")
+  //  모델 크기는 config/models.js maze_* (가장 긴 변 m). 여기 값은 그 크기에서 잰 바닥 모양:
+  //  해골 2.6×2.6 높이 1.6 · 뼈 4×3.9 납작(0.5, 밟고 지나감) · 관 3.4(로컬 X 가 긴 쪽)×1.9 높이 1.9 · 철창 높이 3.6(매달림)
+  //  표지판 높이 3.8 · 사슬 2.4×2.2 높이 0.9(점프로 올라섬) · 묘비 1.9(X)×1.2 높이 2.4 · 초 1.4 · 돌무더기 4×3.5 높이 2.3 · 깃발 높이 5
+  const MZ = {
+    skulls: { solid: { r: 1.15 } },
+    chainpile: { solid: { r: 1.05 }, h: 0.94 },
+    tombstone: { solid: { hx: 0.85, hz: 0.5 } },
+    coffin: { solid: { hx: 1.6, hz: 0.85 } },
+    rockpile: { solid: { r: 1.7 } },
+    signpost: { solid: { r: 0.55 } },
+    boneflag: { solid: { r: 0.3 } },
+    cage: { hang: 3.6 },
   };
-  for (const [cx, cy, kind] of pillarSpots) deco(kind, cx, cy, SPOT[kind]);
+  const put = (kind, cx, cy, ry) => deco(kind, cx, cy, { ...(ry === undefined ? {} : facing(ry)), ...(MZ[kind] || {}) });
+  // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
+  put('cage', 10, 11);
+  put('cage', 12.5, 14);
+  put('chainpile', 14.6, 15.4);
+  put('skulls', 5.3, 11.5);
+  put('bones', 9, 14.5);
+  // E 서쪽 막다른 방: 해골 무더기 · 뼈 · 초
+  put('skulls', 4.6, 18.8);
+  put('bones', 7, 22.5);
+  put('candles', 5.4, 20.6);
+  // G 동쪽 막다른 방: 작은 묘지 (묘비 2 · 초 · 뼈)
+  put('tombstone', 46, 17.4, 0);
+  put('tombstone', 49.4, 17.6, 0);
+  put('candles', 47.7, 18.2);
+  put('bones', 48, 21.4);
+  // C 북동 성채 홀: 관 2 (엄폐물) · 묘비 · 초
+  put('coffin', 40, 10.5, 0);
+  put('coffin', 50.5, 12.5, 0);
+  put('tombstone', 41, 14.6, Math.PI);
+  put('candles', 41.2, 9);
+  // I 남쪽 큰 방: 관 (벽가) · 해골 · 뼈 · 초
+  put('coffin', 29, 50.6, 0); // 남쪽 벽에 나란히 (커져서 세로로는 벽에 걸림)
+  put('skulls', 33.7, 44.5);
+  put('bones', 30.5, 46.5);
+  put('candles', 27, 49.5);
+  // H 남서 방: 철창 · 사슬 · 돌무더기
+  put('cage', 9.5, 47);
+  put('chainpile', 13.4, 42.6);
+  put('rockpile', 5.8, 47.5);
+  // D 서쪽 창고 · J 남동 방: 돌무더기 · 묘비 · 뼈
+  put('rockpile', 10.6, 30);
+  put('rockpile', 47.5, 45.5);
+  put('tombstone', 50.7, 47.5, -Math.PI / 2);
+  put('bones', 45, 48);
+  // 갈림길 표지판 (중앙 홀 모서리 · B 현관 · F 동쪽 방) — 길 찾기 도움
+  put('signpost', 24.2, 32.6, Math.PI / 4);
+  put('signpost', 30.6, 12.4, Math.PI);
+  put('signpost', 44.6, 38.6, Math.PI / 2);
+  // 예전 기둥 자리 (엄폐물 — 기둥을 뺀 대신, 2026-11-30)
+  for (const [cx, cy, kind] of pillarSpots) put(kind, cx, cy);
   // 북 탈출문 안쪽 양옆 깃발 (대칭)
-  props.push({ kind: 'boneflag', x: 27.3 * CELL, z: 4.6 * CELL, ry: 0, solid: { r: 0.2 } });
-  props.push({ kind: 'boneflag', x: 31.6 * CELL, z: 4.6 * CELL, ry: 0, solid: { r: 0.2 } });
+  props.push({ kind: 'boneflag', x: 27.6 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });
+  props.push({ kind: 'boneflag', x: 31.3 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });
 
   const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
 
