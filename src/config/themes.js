@@ -68,7 +68,7 @@ export const THEMES = {
     kitColors: { stone: 0xffffff, stoneTop: 0x8fb8e6, stoneDark: 0xd9a77a, outline: 0x7a5440 },
     background: 0xfff3dc,
     fog: { color: 0xfbeedb, near: 90, far: 260 }, // 햇살 든 공기 — 아주 멀리만. 가까우면 높은 술래 탑뷰가 크림색으로 바램
-    hemi: { sky: 0xfff6e6, ground: 0xe9c9a0, intensity: 1.6 }, // 텍스처가 밝아서 궁전(6.4)보다 훨씬 낮게 — 2.6 은 하얗게 날아감
+    hemi: { sky: 0xfff6e6, ground: 0xe9c9a0, intensity: 1.35 }, // 텍스처가 밝아서 궁전(6.4)보다 훨씬 낮게 — 2.6 은 하얗게 날아감, 창 햇살이 보이게 1.6 → 1.35
     key: { color: 0xfff0d2, intensity: 1.6 }, // 창으로 드는 오후 햇빛
     torch: 0xffd27a,
     torches: false,
@@ -79,6 +79,10 @@ export const THEMES = {
     topPost: { exposure: 1.05, grade: 0.15 }, // 술래 3D 탑뷰 (기본 1.62 — 밝은 맵은 하얗게 날아감)
     models: { door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 같은 모양 유지
     arch: null,
+    // 창밖 풍경 (render/WindowView.js) — art_window(5.2 × 5.0) 창살 안쪽 크기, 창 아래끝(map y 1.6) 기준
+    windowView: { kind: 'artwindow', w: 4.5, y0: 0.5, y1: 4.7, back: 0.1 },
+    // 창 햇살 (render/WindowLight.js, 궁전 스테인드글라스 빛과 같은 방법) — 따뜻한 오후 햇빛 색
+    windowLight: { kinds: ['artwindow'], win: { yB: 2.2, yT: 6.1, hw: 2.0 }, color: 0xffdc96, shaftAlpha: [0.12, 0.09], patchAlpha: 0.2, poolAlpha: 0.05 }, // 밝은 방이라 궁전(0.04·0.26)보다 훨씬 세게
   },
 };
 

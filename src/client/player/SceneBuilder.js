@@ -10,6 +10,8 @@ import { EscapeGate } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
 import { applyWorldUv } from '../render/worldUv.js';
 import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
+import { buildWindowLight } from '../render/WindowLight.js';
+import { buildWindowViews } from '../render/WindowView.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
 import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
 
@@ -263,6 +265,9 @@ export function buildScene(map) {
   // 소품: 맵 데이터에 있으면 그것(궁전 — 충돌도 같은 데이터), 없으면 던전 소품 (통·상자·잔돌·배너·벽사슬)
   if (map.props.length) buildMapProps(scene, map, theme);
   else buildProps(scene, kit, map);
+  // 창밖 풍경·창 햇살 (테마가 주면 — 미술실). 궁전 창 빛은 PalaceAtmosphere 가 같은 WindowLight 로 그린다
+  if (theme.windowView) buildWindowViews(scene, map, theme.windowView);
+  const windowLight = !map.bounds && theme.windowLight ? buildWindowLight(scene, map, theme.windowLight) : null;
 
   // 탈출 문 (아치·철창·X사슬·자물쇠·열림 연출)
   const gates = map.doors.map((door) => {
@@ -309,6 +314,7 @@ export function buildScene(map) {
       const dt = last < 0 ? 0 : Math.min(0.05, Math.max(0, time - last));
       last = time;
       atmosphere?.update(time);
+      windowLight?.update(time);
       for (const t of torches) {
         t.f = 0.85 + Math.sin(time * 9 + t.phase) * 0.08 + Math.sin(time * 23 + t.phase * 2) * 0.05;
         t.flame.scale.set(0.7 * t.f, 0.95 * t.f, 1);
