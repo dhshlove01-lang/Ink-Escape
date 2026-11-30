@@ -2,7 +2,7 @@ import { el, icon } from './dom.js';
 import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
-import { ANIMALS, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
+import { PLAYER_ANIMALS, TAGGER_ANIMAL, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
@@ -302,16 +302,20 @@ export class LobbyView {
       ),
     ));
 
-    // 캐릭터 5종
-    this.animalGrid.replaceChildren(...ANIMALS.map((a) => {
-      const taken = state.members.some((m) => m.animal === a && m.id !== this.me);
-      return el('button', {
-        class: 'animal' + (me?.animal === a ? ' on' : ''),
-        title: t('animal.' + a),
-        disabled: taken,
-        onclick: () => send({ t: MSG.PICK_ANIMAL, animal: a }),
-      }, faceCanvas(a, 48), el('span', {}, t('animal.' + a)));
-    }));
+    // 캐릭터: 플레이어 동물 4종. 술래를 고르면 악마로 고정 (2026-11-30 사용자 — 술래 전용 캐릭터)
+    const asTagger = !this.solo && me?.role === ROLE.TAGGER;
+    this.animalGrid.replaceChildren(...(asTagger
+      ? [el('button', { class: 'animal on', title: t('animal.' + TAGGER_ANIMAL), disabled: true }, faceCanvas(TAGGER_ANIMAL, 48), el('span', {}, t('animal.' + TAGGER_ANIMAL))),
+         el('p', { class: 'muted' }, t('lobby.taggerDevil'))]
+      : PLAYER_ANIMALS.map((a) => {
+          const taken = state.members.some((m) => m.animal === a && m.id !== this.me);
+          return el('button', {
+            class: 'animal' + (me?.animal === a ? ' on' : ''),
+            title: t('animal.' + a),
+            disabled: taken,
+            onclick: () => send({ t: MSG.PICK_ANIMAL, animal: a }),
+          }, faceCanvas(a, 48), el('span', {}, t('animal.' + a)));
+        })));
 
     // 역할
     this.roleRow.replaceChildren(

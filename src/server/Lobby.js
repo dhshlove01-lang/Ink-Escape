@@ -1,4 +1,4 @@
-import { ROLE, ANIMALS } from '../shared/protocol.js';
+import { ROLE, PLAYER_ANIMALS, TAGGER_ANIMAL } from '../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../shared/map/maps.js';
 import { msg } from '../shared/i18n/strings.js';
 import { AI_TAGGER_ID, AI_LEVELS } from './ai/AiTagger.js';
@@ -22,8 +22,7 @@ export class Lobby {
 
   join(id, name) {
     if (this.full) return false;
-    const used = new Set([...this.members.values()].map((m) => m.animal));
-    const animal = ANIMALS.find((a) => !used.has(a)) || ANIMALS[0];
+    const animal = this.freeAnimal(null);
     this.members.set(id, { id, name: cleanName(name), role: ROLE.RANDOM, animal, ready: false, ping: 0 });
     if (!this.ownerId) this.ownerId = id;
     return true;
@@ -46,16 +45,31 @@ export class Lobby {
       if (n >= MAX_PLAYERS) return msg('err.playersFull');
     }
     m.role = role;
+    // 술래였다가 다른 역할로 돌아왔는데 그동안 남이 내 동물을 골랐으면 빈 동물로
+    if (role !== ROLE.TAGGER && this.animalTaken(id, m.animal)) m.animal = this.freeAnimal(id);
     return null;
   }
 
+  // 술래는 악마 고정 → 플레이어 동물(PLAYER_ANIMALS)만 고를 수 있다
   pickAnimal(id, animal) {
     const m = this.members.get(id);
-    if (!m || !ANIMALS.includes(animal)) return msg('err.badAnimal');
-    const taken = [...this.members.values()].some((o) => o.id !== id && o.animal === animal);
-    if (taken) return msg('err.animalTaken');
+    if (!m || !PLAYER_ANIMALS.includes(animal)) return msg('err.badAnimal');
+    if (this.animalTaken(id, animal)) return msg('err.animalTaken');
     m.animal = animal;
     return null;
+  }
+
+  // 화면에 보이는 캐릭터: 술래를 고른 사람은 악마, 나머지는 고른 동물
+  shownAnimal(m) {
+    return m.role === ROLE.TAGGER ? TAGGER_ANIMAL : m.animal;
+  }
+
+  animalTaken(id, animal) {
+    return [...this.members.values()].some((o) => o.id !== id && this.shownAnimal(o) === animal);
+  }
+
+  freeAnimal(id) {
+    return PLAYER_ANIMALS.find((a) => !this.animalTaken(id, a)) || PLAYER_ANIMALS[0];
   }
 
   setReady(id, ready) {
@@ -104,11 +118,11 @@ export class Lobby {
     const nBots = Math.min(this.settings.bots || 0, MAX_PLAYERS - players.length);
     if (players.length + nBots < 1) return { error: msg('err.needPlayer') };
     const used = new Set([...players.map((m) => m.animal), tagger?.animal]);
-    const spare = ['shiba', 'bear', 'rabbit', 'cat'].filter((a) => !used.has(a));
+    const spare = PLAYER_ANIMALS.filter((a) => !used.has(a));
     const bots = Array.from({ length: nBots }, (_, i) => ({ id: BOT_ID(i + 1), name: 'BOT ' + (i + 1), animal: spare[i % spare.length] || 'shiba', bot: true }));
     const base = { players: [...players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })), ...bots], botLevel: this.settings.aiLevel };
-    if (ai) return { ...base, taggerId: AI_TAGGER_ID, taggerName: 'AI', taggerAnimal: 'devil', ai: { level: this.settings.aiLevel } };
-    return { ...base, taggerId: tagger.id, taggerName: tagger.name, taggerAnimal: tagger.animal };
+    if (ai) return { ...base, taggerId: AI_TAGGER_ID, taggerName: 'AI', taggerAnimal: TAGGER_ANIMAL, ai: { level: this.settings.aiLevel } };
+    return { ...base, taggerId: tagger.id, taggerName: tagger.name, taggerAnimal: TAGGER_ANIMAL }; // 랜덤으로 술래가 된 사람도 악마
   }
 
   view() {
@@ -117,7 +131,7 @@ export class Lobby {
       settings: this.settings,
       allReady: this.allReady(),
       aiTagger: this.aiTagger(),
-      members: [...this.members.values()],
+      members: [...this.members.values()].map((m) => ({ ...m, animal: this.shownAnimal(m) })), // 술래는 악마로 보인다 (단상·참가자 얼굴)
     };
   }
 }

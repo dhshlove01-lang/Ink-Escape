@@ -154,12 +154,11 @@ export class BotPlayers {
     return best;
   }
 
-  // 아직 안 연 보급 상자 (내 앞 카드를 고르는 중이 아니고, 상자 근처가 안전할 때)
+  // 구급 상자 (2026-11-30: 팀 공유 한 개 — 내 HP 가 healAt 비율 아래일 때만, 상자 근처가 안전할 때)
   crateFor(m, p) {
-    if (m.offers.has('player:' + p.id)) return null;
+    if (p.hp >= p.maxHp * (this.S.healAt ?? 0.7)) return null;
     let best = null, bestD = Infinity;
     for (const c of m.crates.values()) {
-      if (c.opened.has(p.id)) continue;
       if ([...m.monsters.values()].some((mon) => Math.hypot(mon.x - c.x, mon.z - c.z) < this.S.safeDist)) continue;
       const d = Math.hypot(c.x - p.x, c.z - p.z);
       if (d < bestD) (bestD = d), (best = c);

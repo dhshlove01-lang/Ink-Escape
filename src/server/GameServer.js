@@ -1,5 +1,5 @@
 import { currentRules } from '../config/balanceStore.js';
-import { MSG } from '../shared/protocol.js';
+import { MSG, TAGGER_ANIMAL } from '../shared/protocol.js';
 import { Lobby } from './Lobby.js';
 import { Match } from './Match.js';
 import { msg as say } from '../shared/i18n/strings.js';
@@ -91,7 +91,7 @@ export class GameServer {
     let roster;
     if (this.solo) {
       const me = this.lobby.members.get(id);
-      roster = { taggerId: id, taggerName: me.name, taggerAnimal: me.animal, players: [{ id, name: me.name, animal: me.animal }] };
+      roster = { taggerId: id, taggerName: me.name, taggerAnimal: TAGGER_ANIMAL, players: [{ id, name: me.name, animal: me.animal }] };
     } else {
       roster = this.lobby.resolveRoster();
       if (roster.error) return this.error(id, roster.error);

@@ -81,3 +81,28 @@ test('봇: 쓰러진 팀원을 살린다', () => {
   for (let i = 0; i < 30 * 30 && a.state !== PSTATE.ALIVE; i++) m.tick(1 / 30);
   assert.equal(a.state, PSTATE.ALIVE);
 });
+
+test('로비: 악마는 술래 전용 — 플레이어는 못 고르고, 술래는 악마로 보이고 경기에서도 악마 (2026-11-30)', () => {
+  const l = new Lobby();
+  l.join('a', 'A');
+  l.join('b', 'B');
+  assert.ok(l.pickAnimal('a', 'devil'), '플레이어는 악마를 못 고른다');
+  l.pickAnimal('a', 'bear');
+  l.pickRole('a', ROLE.TAGGER);
+  l.pickRole('b', ROLE.PLAYER);
+  const v = l.view();
+  assert.equal(v.members.find((m) => m.id === 'a').animal, 'devil');
+  assert.equal(l.pickAnimal('b', 'bear'), null, '술래의 원래 동물은 남이 고를 수 있다');
+  l.pickRole('a', ROLE.PLAYER); // 다시 플레이어로 → 겹치면 빈 동물로
+  const a = l.view().members.find((m) => m.id === 'a');
+  assert.notEqual(a.animal, 'bear');
+  assert.notEqual(a.animal, 'devil');
+  l.pickRole('a', ROLE.TAGGER);
+  assert.equal(l.resolveRoster().taggerAnimal, 'devil');
+  // 술래가 비어 AI 가 맡아도, 랜덤으로 술래가 돼도 악마
+  const r = new Lobby();
+  r.join('x', 'X');
+  r.join('y', 'Y');
+  assert.equal(r.resolveRoster(() => 0).taggerAnimal, 'devil');
+  assert.ok(r.resolveRoster(() => 0).players.every((p) => p.animal !== 'devil'));
+});

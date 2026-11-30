@@ -17,13 +17,14 @@ function groupOf(path) {
   if (g === 'aug') return AUG_P.has(k) ? 'augPlayer' : 'augTagger';
   return g;
 }
-const TABS = ['match', 'player', 'gun', 'grenade', 'ink', 'spawn', 'monster', 'boss', 'giant', 'supply', 'augPlayer', 'augTagger', 'score'];
+const TABS = ['match', 'player', 'gun', 'grenade', 'ink', 'spawn', 'monster', 'boss', 'giant', 'supply', 'xp', 'augPlayer', 'augTagger', 'score'];
 
 // 경로 → 보이는 이름
 function labelOf(path) {
   const ks = path.split('.');
   if (ks[0] === 'aug') return `${augName(ks[1])} · ${t('opt.augp.' + ks[2])}`;
   if (ks[0] === 'ink' && ks[1] === 'byPlayers') return t('opt.ink.' + ks[3], { n: ks[2] });
+  if (ks[0] === 'xp' && ks[1] === 'byPlayers') return t('opt.xp.byPlayers', { n: ks[2] });
   if (ks[0] === 'ink' && ks[1] === 'byMap') return t('opt.ink.map.' + ks[3], { map: t('map.' + ks[2]) });
   return t('opt.' + path);
 }

@@ -101,24 +101,24 @@ test('지우개 수류탄: 일반 몬스터는 최대 HP 의 60% (한 방에 안
   srv.close();
 });
 
-test('보급: 상자를 주우면 카드 3장 → 고른 증강 적용, 술래는 자동 카드, 안 고르면 무작위', async () => {
+test('레벨업 카드: 경험치로 레벨이 오르면 카드 3장 → 고른 증강 적용, 술래는 자동 카드, 안 고르면 무작위 (2026-11-30)', async (t) => {
   const { srv, cs } = await setup(2);
+  t.after(() => srv.close()); // 중간에 실패해도 서버 시계를 멈춘다 (안 그러면 시험이 끝나지 않음)
   cs[0].link.send({ t: 'role', role: 'tagger' });
   cs[0].link.send({ t: 'start' });
   await sleep(20);
   const m = srv.match;
-  m.supply.drop(m);
+  // 술래는 시간마다 카드
+  m.supply.offer(m, 'tagger', m.tagger.id);
   await sleep(20);
-  const crate = [...m.crates.values()][0];
-  assert.ok(crate, '상자가 떨어짐');
-  assert.ok(cs[1].log.some((x) => x.t === 'ev' && x.e === 'supply'));
-  // 술래는 바로 카드
   const tOffer = cs[0].log.find((x) => x.t === 'offer');
   assert.equal(tOffer.side, 'tagger');
   assert.equal(tOffer.cards.length, 3);
-  // 플레이어가 상자로 가면 카드
-  cs[1].link.send({ t: 'ps', x: crate.x, y: 0, z: crate.z, yaw: 0 });
+  // 플레이어는 레벨업하면 카드
+  const pl = [...m.players.values()][0];
+  m.xp.give(m, pl, BALANCE.xp.levels[0]);
   await sleep(120);
+  assert.ok(cs[1].log.some((x) => x.t === 'ev' && x.e === 'level'), '레벨업 알림');
   const pOffer = cs[1].log.find((x) => x.t === 'offer');
   assert.equal(pOffer.side, 'player');
   assert.equal(pOffer.cards.length, 3);
@@ -134,9 +134,6 @@ test('보급: 상자를 주우면 카드 3장 → 고른 증강 적용, 술래�
   m.offers.get(`tagger:${m.tagger.id}`).until = m.time;
   await sleep(80);
   assert.equal(Object.values(m.tagger.aug).reduce((a, b) => a + b, 0), 1);
-  // 모두 열었으면 상자는 사라짐 (플레이어 1명)
-  assert.equal(m.crates.size, 0);
-  srv.close();
 });
 
 test('증강 효과: 두 번째 심장·간식 탄·그림자 소환', async () => {

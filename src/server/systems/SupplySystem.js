@@ -2,41 +2,43 @@ import { EV, MSG, PSTATE } from '../../shared/protocol.js';
 import { AUGMENTS } from '../../config/augments.js';
 import { CELL } from '../../shared/map/GameMap.js';
 
-// 보급: 정해진 시각(balance.supply.times)에
-//  - 플레이어: 맵에 상자가 떨어진다. 가서 닿으면 그 사람에게 증강 카드 3장 (사람마다 한 번씩)
-//    healDrops 번째 보급은 회복 상자 — 줍는 사람 HP 도 healHp 만큼 (2026-11-27)
-//  - 술래: 카드 3장이 바로 온다
+// 구급 상자 + 증강 카드 (2026-11-30 사용자 개편)
+//  - 구급 상자: balance.supply.medkitTimes 에 맵에 떨어진다. 팀 공유 — 먼저 닿은 한 명만 HP 회복(healHp), 그 즉시 사라진다.
+//    HP 가 가득인 사람은 안 먹는다(지나가다 낭비하지 않게). 새 상자가 떨어지면 남아 있던 상자는 치운다.
+//  - 증강 카드: 플레이어는 레벨업할 때(XpSystem 이 offer 를 부름), 술래는 balance.supply.times 에 자동으로 3장.
 // 카드는 pickSec 안에 고르고(MSG.AUG_PICK), 안 고르면 무작위. 고른 증강은 그 판 끝까지 유지.
 // 효과 대부분은 해당 시스템이 shared/augmentMath 로 읽고, 얻는 순간 한 번 적용할 것만 여기서(applyNow).
 
 export class SupplySystem {
   constructor({ rng = Math.random } = {}) {
     this.rng = rng;
-    this.next = 0; // 다음 보급 번호
+    this.nextCards = 0; // 다음 술래 카드 번호
+    this.nextKit = 0;   // 다음 구급 상자 번호
   }
 
   update(m) {
     const sp = m.b.supply;
-    if (this.next < sp.times.length && m.time >= sp.times[this.next] && m.time < m.duration) {
-      this.next++;
+    if (this.nextCards < sp.times.length && m.time >= sp.times[this.nextCards] && m.time < m.duration) {
+      this.nextCards++;
+      this.offer(m, 'tagger', m.tagger.id);
+    }
+    const kits = sp.medkitTimes || [];
+    if (this.nextKit < kits.length && m.time >= kits[this.nextKit] && m.time < m.duration) {
+      this.nextKit++;
       this.drop(m);
     }
-    // 상자 줍기
-    for (const c of m.crates.values()) {
+    // 구급 상자 줍기: 가까운 사람 중 다친 사람 한 명
+    for (const c of [...m.crates.values()]) {
       for (const p of m.players.values()) {
-        if (p.state !== PSTATE.ALIVE || p.afk || c.opened.has(p.id)) continue;
+        if (p.state !== PSTATE.ALIVE || p.afk || p.hp >= p.maxHp) continue;
         if (Math.hypot(p.x - c.x, p.z - c.z) > sp.pickupRadius) continue;
-        if (m.offers.has(key('player', p.id))) continue; // 앞 카드를 아직 고르는 중
-        c.opened.add(p.id);
-        const heal = c.kind === 'heal' ? Math.min(sp.healHp, p.maxHp - p.hp) : 0; // 회복 상자
+        const heal = Math.min(sp.healHp, p.maxHp - p.hp);
         p.hp += heal;
+        c.opened.add(p.id);
         m.emit(EV.SUPPLY_TAKE, { id: c.id, by: p.id, heal });
-        this.offer(m, 'player', p.id);
-      }
-      const everyone = [...m.players.values()].filter((p) => p.state !== PSTATE.OUT && p.state !== PSTATE.ESCAPED);
-      if (everyone.length && everyone.every((p) => c.opened.has(p.id))) {
         m.crates.delete(c.id);
         m.emit(EV.SUPPLY_GONE, { id: c.id });
+        break;
       }
     }
     // 시간이 지난 카드는 무작위로
@@ -45,18 +47,15 @@ export class SupplySystem {
     }
   }
 
-  // 상자 떨어뜨리기: 이전 상자는 치우고, 플레이어·문에서 떨어진 바닥에
+  // 구급 상자 떨어뜨리기: 이전 상자는 치우고, 플레이어·문에서 떨어진 바닥에
   drop(m) {
     for (const c of m.crates.values()) m.emit(EV.SUPPLY_GONE, { id: c.id });
     m.crates.clear();
     const spot = this.pickSpot(m);
-    if (spot) {
-      const kind = (m.b.supply.healDrops || []).includes(this.next - 1) ? 'heal' : 'supply';
-      const c = { id: m.nextId(), x: spot.x, z: spot.z, kind, opened: new Set() };
-      m.crates.set(c.id, c);
-      m.emit(EV.SUPPLY, { id: c.id, x: c.x, z: c.z, kind });
-    }
-    this.offer(m, 'tagger', m.tagger.id);
+    if (!spot) return;
+    const c = { id: m.nextId(), x: spot.x, z: spot.z, kind: 'heal', opened: new Set() };
+    m.crates.set(c.id, c);
+    m.emit(EV.SUPPLY, { id: c.id, x: c.x, z: c.z, kind: c.kind });
   }
 
   pickSpot(m) {

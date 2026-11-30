@@ -99,4 +99,28 @@ export class RemotePlayers {
   get(id) {
     return this.items.get(id);
   }
+
+  // 남이 쏜 총구 불꽃 위치: 그 사람이 1인칭으로 보낸 총구(e.a)는 1인칭 총 기준이라 3인칭 캐릭터가 든 총과 어긋난다 (2026-11-30 사용자)
+  //  → 내 화면의 그 캐릭터가 든 총의 총구(-Z 끝) 월드 좌표. 총이 아직 없으면(불러오는 중·공 조합 모델) null
+  muzzleOf(id) {
+    const it = this.items.get(id);
+    const gun = it?.model.visible ? it.model.userData.gun : null;
+    if (!gun || !gun.children.length) return null;
+    if (!gun.userData.muzzleLocal || gun.userData.muzzleFor !== gun.children[0]) {
+      // 총 모양이 바뀌면(임시 → GLB) 다시 잰다. 총 자신의 좌표계에서 상자의 -Z 면 가운데 = 총구
+      const inv = new THREE.Matrix4().copy(gun.matrixWorld).invert();
+      const box = new THREE.Box3();
+      gun.updateWorldMatrix(true, true);
+      gun.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        box.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)));
+      });
+      if (box.isEmpty()) return null;
+      gun.userData.muzzleLocal = new THREE.Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.min.z);
+      gun.userData.muzzleFor = gun.children[0];
+    }
+    gun.updateWorldMatrix(true, false);
+    return gun.userData.muzzleLocal.clone().applyMatrix4(gun.matrixWorld);
+  }
 }

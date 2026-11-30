@@ -39,7 +39,10 @@ export function createPlayer({ id, name, animal, bot = false }, spawn, index, ba
     bossKills: 0,      // 보스 막타
     survivedSec: 0,    // 살아 있던 시간
     escapedAt: 0,      // 탈출한 시각 (0 = 못 나감)
-    aug: {},           // 보급 증강 { 키: 개수 }
+    aug: {},           // 증강 { 키: 개수 }
+    xp: 0,             // 누적 경험치 (XpSystem)
+    level: 0,          // 레벨 (오를 때마다 증강 카드)
+    cardsDue: 0,       // 아직 못 보낸 레벨업 카드 수
     heartUsed: false,  // 두 번째 심장 썼나
     shotN: 0,          // 쏜 총알 수 (지우개 탄)
   };

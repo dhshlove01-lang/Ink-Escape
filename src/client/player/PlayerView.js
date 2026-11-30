@@ -153,8 +153,14 @@ export class PlayerView {
       }),
       s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good' })),
       s.on(EV.PDAMAGE, (e) => e.id === s.me && this.sfx.play('hurt')),
-      // 보급
+      // 구급 상자 · 레벨업 (2026-11-30)
       s.on(EV.SUPPLY, () => this.banner.show(t('supply.drop'), { kind: 'good', ms: 3500 })),
+      s.on(EV.SUPPLY_TAKE, (e) => e.heal > 0 && this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800 })),
+      s.on(EV.LEVEL, (e) => {
+        if (e.id !== s.me) return;
+        this.sfx.play('revive');
+        this.banner.show(t('hud.levelUp', { n: e.level }), { kind: 'good', ms: 2200 });
+      }),
       s.on(EV.AUG, (e) => {
         if (e.side !== 'player') return;
         if (e.id === s.me) {
@@ -337,11 +343,10 @@ export class PlayerView {
     }
   }
 
-  // 아직 안 연 가장 가까운 보급 상자: 거리와 화면 기준 방향(0 = 정면, 라디안)
+  // 가장 가까운 구급 상자: 거리, 화면 기준 방향(0 = 정면, 라디안), 화면 안에 보이는지
   crateGuide() {
     let best = null;
     for (const c of this.session.crates.values()) {
-      if (c.opened.has(this.session.me)) continue;
       const d = Math.hypot(c.x - this.ctrl.x, c.z - this.ctrl.z);
       if (!best || d < best.d) best = { d, x: c.x, z: c.z };
     }
@@ -349,7 +354,10 @@ export class PlayerView {
     const world = Math.atan2(-(best.x - this.ctrl.x), -(best.z - this.ctrl.z)); // 앞(-z) 기준 yaw
     let rel = this.ctrl.yaw - world;
     rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    return { dist: best.d, angle: rel };
+    // 화면 안에 보이면 화살표 대신 상자 빛기둥이 안내 (카메라 시야 안 + 벽에 안 가림)
+    const v = new THREE.Vector3(best.x, 0.6, best.z).project(this.camera);
+    const onScreen = v.z < 1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && this.session.map.lineOfSight(this.ctrl.x, this.ctrl.z, best.x, best.z);
+    return { dist: best.d, angle: rel, onScreen };
   }
 
   // 죽었을 때: 살아 있는 팀원 시점으로 관전

@@ -6,6 +6,7 @@ import { SpawnSystem } from './systems/SpawnSystem.js';
 import { NavigationSystem, MonsterSystem, ProjectileSystem, GrenadeSystem, PlayerLifeSystem } from './systems/MonsterSystem.js';
 import { ClockSystem, InkSystem, StatusSystem, EscapeSystem, VictorySystem } from './systems/core.js';
 import { SupplySystem } from './systems/SupplySystem.js';
+import { XpSystem } from './systems/XpSystem.js';
 import { AiTagger } from './ai/AiTagger.js';
 import { BotPlayers } from './ai/BotPlayers.js';
 import { hitsPerSec, monsterDmgMult } from '../shared/augmentMath.js';
@@ -37,16 +38,18 @@ export class Match {
     this.pending = [];
     this.projectiles = [];
     this.grenades = [];
-    this.crates = new Map();  // 보급 상자 id → { x, z, opened:Set }
+    this.crates = new Map();  // 구급 상자 id → { x, z, kind, opened:Set }
     this.offers = new Map();  // 'side:id' → { cards, until }  고르는 중인 증강 카드
     this.puddles = [];        // 끈적 잉크 웅덩이 { x, z, r, until, slow }
 
     this.spawner = new SpawnSystem({ judge, paletteLength });
     this.supply = new SupplySystem({ rng });
+    this.xp = new XpSystem();
     const nav = new NavigationSystem(map);
     this.systems = [
       new ClockSystem(),
       this.supply,
+      this.xp,
       new InkSystem(),
       this.spawner,
       nav,
@@ -139,12 +142,14 @@ export class Match {
 
   damageMonster(mon, amount, by, { grenade = false } = {}) {
     if (!this.monsters.has(mon.id)) return;
+    this.xp.onDamage(mon, by, Math.min(amount, mon.hp)); // 경험치 나눠 받기용 기여도
     mon.hp -= amount;
     if (mon.hp > 0) {
       this.emit(EV.MHIT, { id: mon.id });
       return;
     }
     this.monsters.delete(mon.id);
+    this.xp.onKill(this, mon);
     const killer = this.players.get(by);
     if (killer) {
       killer.kills++;
@@ -235,6 +240,7 @@ export class Match {
         revIn: dead && p.respawnAt === 0 ? r1(Math.max(0, this.b.match.reviveWaitSec - (this.time - p.deadAt))) : -1,
         resIn: dead && p.respawnAt > 0 ? r1(p.respawnAt - this.time) : -1,
         revLeft: p.revivesLeft, lives: p.lives, prog: r2(p.reviveProg), bits, gren: p.grenades,
+        lv: p.level, xp: r2(XpSystem.progress(this.b, p)), // 경험치 칸 (지금 레벨 안 진행도 0~1)
         slow: p.slow ? r2(p.slow.amount) : 0,
       });
     }

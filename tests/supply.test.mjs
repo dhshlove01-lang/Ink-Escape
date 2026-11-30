@@ -1,44 +1,82 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SupplySystem } from '../src/server/systems/SupplySystem.js';
+import { XpSystem } from '../src/server/systems/XpSystem.js';
 import { BALANCE } from '../src/config/balance.js';
 import { createMap } from '../src/shared/map/maps.js';
 import { PSTATE } from '../src/shared/protocol.js';
 
-// 가짜 경기: 보급 시스템만 돌린다
-function fakeMatch() {
+// 가짜 경기: 구급 상자·카드·경험치 시스템만 돌린다
+function fakeMatch(n = 2) {
   const map = createMap('palace');
   const events = [];
   let id = 1;
-  const p = { id: 'p1', state: PSTATE.ALIVE, hp: 50, maxHp: 100, aug: {}, x: map.spawn.x, z: map.spawn.z };
-  return {
+  const players = new Map();
+  for (let i = 1; i <= n; i++) players.set('p' + i, { id: 'p' + i, state: PSTATE.ALIVE, hp: 50, maxHp: 100, aug: {}, x: map.spawn.x, z: map.spawn.z, xp: 0, level: 0, cardsDue: 0 });
+  const m = {
     b: BALANCE, map, time: 0, duration: 600, events,
-    players: new Map([['p1', p]]), crates: new Map(), offers: new Map(),
-    tagger: { id: 't', aug: {} }, monsters: new Map(),
+    players, crates: new Map(), offers: new Map(),
+    tagger: { id: 't', aug: {}, monHp: 1 }, monsters: new Map(),
     nextId: () => id++, emit: (t, e) => events.push({ t, ...e }), sendTo: () => {},
   };
+  let seed = 7;
+  m.supply = new SupplySystem({ rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) });
+  return m;
 }
 
-test('보급: 두 번째 보급은 회복 상자 — 주우면 HP 회복(최대 넘지 않음) + 카드', () => {
-  const m = fakeMatch();
-  // 고정 씨앗 수열 (예전 rng = 늘 0.3 은 매번 같은 자리만 골라, 그 자리에 소품이 놓이면 상자가 못 떨어졌다 — 2026-11-30 궁전 갑옷)
-  let seed = 7;
-  const sys = new SupplySystem({ rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) });
-  const p = m.players.get('p1');
-  for (const [i, at] of BALANCE.supply.times.entries()) {
-    m.time = at;
-    sys.update(m);
-    const c = [...m.crates.values()][0];
-    assert.ok(c, '상자가 떨어짐');
-    assert.equal(c.kind, BALANCE.supply.healDrops.includes(i) ? 'heal' : 'supply');
-    assert.ok(m.map.isFloor(c.x, c.z), '상자는 바닥(소품 위 아님)');
-    const hp = p.hp;
-    Object.assign(p, { x: c.x, z: c.z });
-    m.offers.clear();
-    sys.update(m);
-    assert.ok(c.opened.has('p1'));
-    const want = c.kind === 'heal' ? Math.min(p.maxHp, hp + BALANCE.supply.healHp) : hp;
-    assert.equal(p.hp, want);
-    assert.ok(m.offers.size >= 1, '카드도 받음');
-  }
+test('구급 상자: 정해진 시각에 떨어지고, 먼저 닿은 다친 한 명만 회복 → 바로 사라진다 (팀 공유, 2026-11-30)', () => {
+  const m = fakeMatch(2);
+  const [a, b] = [...m.players.values()];
+  m.time = BALANCE.supply.medkitTimes[0];
+  m.supply.update(m);
+  const c = [...m.crates.values()][0];
+  assert.ok(c && c.kind === 'heal', '구급 상자가 떨어짐');
+  assert.ok(m.map.isFloor(c.x, c.z), '상자는 바닥(소품 위 아님)');
+  assert.equal(m.offers.size, 0, '상자는 카드를 주지 않는다');
+  // HP 가 가득이면 안 먹는다
+  Object.assign(a, { x: c.x, z: c.z, hp: 100 });
+  m.supply.update(m);
+  assert.ok(m.crates.has(c.id));
+  // 다친 둘이 같이 닿아도 한 명만
+  Object.assign(a, { hp: 40 });
+  Object.assign(b, { x: c.x, z: c.z, hp: 40 });
+  m.supply.update(m);
+  assert.equal(m.crates.size, 0, '먹으면 사라짐');
+  assert.equal([a.hp, b.hp].filter((h) => h === 40 + BALANCE.supply.healHp).length, 1, '한 명만 회복');
+});
+
+test('술래 카드: 정해진 시각에 술래에게만 3장', () => {
+  const m = fakeMatch(1);
+  m.time = BALANCE.supply.times[0];
+  m.supply.update(m);
+  assert.ok(m.offers.has('tagger:t'));
+  assert.ok(!m.offers.has('player:p1'));
+});
+
+test('경험치: 최대 HP 10% 이상 넣은 사람끼리 나눠 받고, 레벨업마다 카드 1번 (2026-11-30)', () => {
+  const m = fakeMatch(3);
+  const xp = new XpSystem();
+  const [a, b, c] = [...m.players.values()];
+  const mon = { maxHp: 1000 };
+  xp.onDamage(mon, 'p1', 600);
+  xp.onDamage(mon, 'p2', 350);
+  xp.onDamage(mon, 'p3', 50); // 5% → 못 받음
+  xp.onKill(m, mon);
+  assert.equal(a.xp, 500);
+  assert.equal(b.xp, 500);
+  assert.equal(c.xp, 0);
+  // 레벨업: 앞 카드를 고르는 중이면 기다렸다가 차례로
+  xp.give(m, a, BALANCE.xp.levels[1]);
+  assert.equal(a.level, 2);
+  assert.equal(a.cardsDue, 2);
+  xp.update(m);
+  assert.ok(m.offers.has('player:p1'));
+  assert.equal(a.cardsDue, 1, '두 번째 카드는 첫 카드를 고른 뒤');
+  m.offers.clear();
+  xp.update(m);
+  assert.equal(a.cardsDue, 0);
+  // 최대 레벨 넘게는 안 오른다
+  xp.give(m, a, 1e9);
+  assert.equal(a.level, BALANCE.xp.levels.length);
+  assert.equal(XpSystem.progress(BALANCE, a), 1);
 });

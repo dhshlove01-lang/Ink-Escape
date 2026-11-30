@@ -59,10 +59,14 @@ export const EV = {
   SPLASH: 'splash',        // { x, z, r }       지우개 탄 작은 폭발
   PUDDLE: 'puddle',        // { x, z, r, sec }  끈적 잉크 웅덩이
   HEART: 'heart',          // { id }            두 번째 심장 발동
+  LEVEL: 'level',          // { id, level }     경험치로 레벨업 (증강 카드가 따라온다)
 };
 
 export const ROLE = { TAGGER: 'tagger', PLAYER: 'player', RANDOM: 'random', NONE: 'none' };
 export const ANIMALS = ['shiba', 'bear', 'rabbit', 'cat', 'devil'];
+// 2026-11-30 사용자: 악마는 술래 전용. 플레이어는 악마를 못 고르고, 술래는 악마만 (로비 단상·결과 화면에만 나온다)
+export const TAGGER_ANIMAL = 'devil';
+export const PLAYER_ANIMALS = ANIMALS.filter((a) => a !== TAGGER_ANIMAL);
 export const AI_LEVELS = ['easy', 'normal', 'hard']; // AI 술래 난이도 (로비에서 방장이 고름)
 // 캐릭터 이름은 번역 사전의 animal.키 (client/i18n.js 의 t('animal.' + 키))
 

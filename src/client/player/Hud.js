@@ -68,13 +68,17 @@ export class Hud {
     this.hpText = el('div', { class: 'hp-text' });
     this.hearts = el('div', { class: 'hearts' });
     this.status = el('div', { class: 'status-icons' });
-    // 가진 보급 증강 (HP 위 아이콘 줄) + 보급 상자 방향 안내 (위쪽 가운데)
+    // 가진 증강 (HP 위 아이콘 줄) + 구급 상자 방향 화살표 (화면 가장자리, 8방향 — 2026-11-30 사용자)
     this.augs = el('div', { class: 'hud-augs' });
-    this.crate = el('div', { class: 'hud-crate', hidden: true }, (this.crateArrow = el('span', { class: 'crate-arrow' }, '▲')), el('span', {}, '📦 '), (this.crateDist = el('b', {})));
+    this.crate = el('div', { class: 'hud-medkit', hidden: true }, (this.crateArrow = el('span', { class: 'medkit-arrow' }, '▲')), el('span', { class: 'medkit-label' }, '➕ ', (this.crateDist = el('b', {}))));
     this.root.append(this.crate);
     this.stamFill = el('div', { class: 'stam-fill' });
     this.stam = el('div', { class: 'stam-bar' }, this.stamFill);
-    this.root.append(el('div', { class: 'hud-bl' }, this.augs, this.status, this.hearts, el('div', { class: 'hp-row' }, el('span', { class: 'hp-label' }, 'HP'), this.hpText), el('div', { class: 'hp-bar' }, this.hpFill), this.stam));
+    // 경험치 칸 (HP 바 아래 파란 칸 + 레벨 — 2026-11-30 사용자)
+    this.xpFill = el('div', { class: 'xp-fill' });
+    this.xpLv = el('span', { class: 'xp-lv' });
+    this.xp = el('div', { class: 'xp-row' }, this.xpLv, el('div', { class: 'xp-bar' }, this.xpFill));
+    this.root.append(el('div', { class: 'hud-bl' }, this.augs, this.status, this.hearts, el('div', { class: 'hp-row' }, el('span', { class: 'hp-label' }, 'HP'), this.hpText), el('div', { class: 'hp-bar' }, this.hpFill), this.xp, this.stam));
 
     this.ammo = el('div', { class: 'ammo' });
     this.gren = el('div', { class: 'gren' });
@@ -97,10 +101,15 @@ export class Hud {
   }
 
   update({ weapon, me, prompt, center, revive, boss, stamina, crate }) {
-    setHidden(this.crate, !crate);
-    if (crate) {
-      const tf = `rotate(${crate.angle.toFixed(2)}rad)`;
-      if (this.crateArrow._tf !== tf) (this.crateArrow._tf = tf), (this.crateArrow.style.transform = tf); // 오른쪽에 있으면 오른쪽을 가리킴
+    // 구급 상자 화살표: 화면에 보이면 숨기고(빛기둥이 안내), 아니면 8방향 중 가까운 쪽 화면 가장자리에
+    setHidden(this.crate, !crate || crate.onScreen);
+    if (crate && !crate.onScreen) {
+      const dir = ((Math.round(crate.angle / (Math.PI / 4)) % 8) + 8) % 8; // 0 = 위(앞), 2 = 오른쪽, 4 = 아래(뒤), 6 = 왼쪽
+      if (this.crate._dir !== dir) {
+        this.crate._dir = dir;
+        this.crate.dataset.dir = String(dir); // 자리는 style.css .hud-medkit[data-dir]
+        this.crateArrow.style.transform = `rotate(${dir * 45}deg)`;
+      }
       setText(this.crateDist, `${Math.round(crate.dist)}m`);
     }
     // 달리기 기력 (가득이면 흐리게, 바닥나 쉬는 중이면 빨갛게)
@@ -139,6 +148,9 @@ export class Hud {
     if (me) {
       setWidth(this.hpFill, me.hp / me.maxHp);
       setText(this.hpText, `${me.hp} / ${me.maxHp}`);
+      setWidth(this.xpFill, me.xp ?? 0);
+      setText(this.xpLv, t('hud.level', { n: me.lv ?? 0 }));
+      setClass(this.xp, 'max', (me.lv ?? 0) >= this.b.xp.levels.length);
       if (this.lastHp !== null && me.hp <= this.lastHp - 3) this.flashDamage();
       if (this.lastHp === null || me.hp > this.lastHp || me.hp <= this.lastHp - 3) this.lastHp = me.hp;
       const icons = [];

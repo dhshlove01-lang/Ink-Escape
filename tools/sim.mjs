@@ -43,6 +43,8 @@ async function main() {
       deaths: round(avg(rs.map((r) => r.deaths)), 2),
       monAlive: round(avg(rs.map((r) => r.monAlive)), 2),
       ttkNormal: round(avg(rs.map((r) => r.ttkNormal).filter((v) => v != null)), 1),
+      // 레벨 1·2·3: 평균 도달 시각(초) / 도달한 플레이어 비율
+      lv: [0, 1, 2].map((i) => { const ts = rs.flatMap((r) => r.lvAt?.[i] || []); return ts.length ? Math.round(avg(ts)) + 's/' + Math.round((ts.length / (rs.length * n)) * 100) + '%' : '-'; }).join(' '),
       dmgTaken: Math.round(avg(rs.map((r) => r.dmgTaken))),
       dmgSrc: srcShare(rs),
       byMap: Object.fromEntries(maps.map((id) => [id, round(rs.filter((r) => r.mapId === id && r.winner === 'tagger').length / Math.max(1, rs.filter((r) => r.mapId === id).length), 2)])),
@@ -104,6 +106,7 @@ async function worker() {
   Math.random = rng; // 쌍둥이 붓 등 Math.random 을 쓰는 곳도 같은 씨앗으로
 
   let shots = 0, hits = 0, firstDown = null, dmgTaken = 0;
+  const lvAt = [[], [], []]; // 레벨 1·2·3 이 된 시각 (경험치 레벨업, 2026-11-30)
   const ttk = [];
   const shot = COMMANDS[MSG.SHOT], hit = COMMANDS[MSG.HIT];
   COMMANDS[MSG.SHOT] = (m, p, msg) => (shots++, shot(m, p, msg));
@@ -118,6 +121,7 @@ async function worker() {
     out: {
       emit(e) {
         if (e.e === 'pdeath' && firstDown == null) firstDown = m.time;
+        if (e.e === 'level' && lvAt[e.level - 1]) lvAt[e.level - 1].push(m.time);
         if (e.e === 'mspawn') born.set(e.id, { t: m.time, kind: e.st.kind });
         if (e.e === 'mdie') {
           const x = born.get(e.id);
@@ -154,7 +158,7 @@ async function worker() {
   const ps = [...m.players.values()];
   parentPort.postMessage({
     n: job.n, mapId: job.mapId,
-    winner: m.result?.winner || 'players', time: m.time, firstDown,
+    winner: m.result?.winner || 'players', time: m.time, firstDown, lvAt,
     shots, hits,
     kills: sum(ps.map((p) => p.kills)), deaths: sum(ps.map((p) => p.deaths)),
     spawns: m.tagger.spawned, bosses: m.tagger.bosses,

@@ -118,16 +118,27 @@ export const BALANCE = {
     projDmg: 5,          // 2026-11-30 6→5: 원거리 탄이 받은 피해의 절반이라 조금 낮춤
   },
 
-  // 보급·증강 (그 판 끝까지 유지). 플레이어는 맵에 떨어진 상자를 주워서, 술래는 자동 카드 (2026-11-26 사용자 결정)
+  // 증강 (그 판 끝까지 유지). 2026-11-30 사용자: 플레이어는 경험치 레벨업(xp)으로, 술래는 시간마다 자동 카드.
+  // 보급 상자는 없애고 구급 상자만 가끔 떨어진다 — 팀 공유(먼저 먹은 한 명만, HP 가 가득이면 안 먹음).
   supply: {
-    times: [180, 360, 540], // 경기 시작 후 이 초에 보급 (3·6·9분)
-    offer: 3,               // 10장 중 보여 주는 장수
+    times: [180, 360, 540], // 술래 증강 카드가 오는 시각 (3·6·9분)
+    offer: 3,               // 10장 중 보여 주는 장수 (플레이어 레벨업·술래 같이)
     pickSec: 10,            // 고르는 시간 (지나면 무작위)
-    pickupRadius: 1.8,      // 상자를 줍는 거리 (m)
-    dropMinPlayerDist: 12,  // 상자는 플레이어에게서 이만큼 떨어진 곳에 (가야 하는 목표)
+    pickupRadius: 1.8,      // 구급 상자를 줍는 거리 (m)
+    dropMinPlayerDist: 12,  // 구급 상자는 플레이어에게서 이만큼 떨어진 곳에 (가야 하는 목표)
     dropMinDoorDist: 8,
-    healDrops: [1],         // 이 번째(0부터) 보급은 회복 상자: 줍는 사람 HP 회복 + 카드는 똑같이 ([] 이면 끔)
-    healHp: 35,             // 회복 상자 HP 회복량
+    medkitTimes: [150, 300, 450], // 구급 상자가 떨어지는 시각 (2분 30초마다, 앞 상자가 남아 있으면 치우고 새로)
+    healHp: 35,             // 구급 상자 HP 회복량
+  },
+  // 경험치 (2026-11-30 사용자): 몬스터를 잡으면 최대 HP 에 비례한 경험치. 그 몬스터 최대 HP 의 minShare 이상 피해를 넣은 사람끼리
+  // 인원수만큼 똑같이 나눈다(막타 상관없음). 레벨이 오를 때마다 증강 카드 1번 (levels 개 = 한 판 최대 레벨).
+  xp: {
+    perHp: 1,               // 몬스터 최대 HP 1 당 경험치 (인원수 보정 monHp 를 뺀 기본 HP 기준 — 인원이 많다고 경험치가 부풀지 않게)
+    minShare: 0.1,          // 최대 HP 의 10% 이상 피해를 넣어야 나눠 받는다
+    levels: [1500, 3500, 6000], // 레벨 1·2·3 이 되는 누적 경험치
+    // 인원수 보정 (key = 플레이어 수): 사람이 많으면 나눠 받아 덜 오르고, 혼자면 너무 빨리 오른다 →
+    // 모의전(명중 75%, AI 보통)에서 레벨 1·2·3 이 대략 3·6·9분이 되게 맞춤 (2026-11-30)
+    byPlayers: { 1: 0.65, 2: 0.8, 3: 1.0, 4: 1.2 },
   },
   // 증강 수치. max = 같은 증강을 몇 번까지 가질 수 있나 (수치형 2, 효과형 1). 아이콘·순서는 config/augments.js
   aug: {
@@ -185,11 +196,11 @@ export const BALANCE = {
       hard: { firstSec: 7, gapSec: [10, 14], bossMinSec: 90, bossChance: 0.9, smart: 1, near: [8.5, 12], frenzyGap: 0.4, saveForBoss: true },
     },
     // 봇 플레이어 실력 (같은 난이도): hit 한 발 명중 확률(가까울 때) · reaction 새 몬스터를 보고 쏘기까지(초) · range 싸우는 거리(m)
-    //  strafe 싸우는 동안 좌우로 움직이는 비율(몬스터 탄 피하기) · keepDist 몬스터 손 닿는 거리 + 이만큼 안이면 물러선다 · grenadeMin 이만큼 뭉치면 수류탄 · safeDist 몬스터가 이 안에 있으면 부활·상자 미룸 · followDist 팀원과 이보다 멀면 따라감
+    //  strafe 싸우는 동안 좌우로 움직이는 비율(몬스터 탄 피하기) · keepDist 몬스터 손 닿는 거리 + 이만큼 안이면 물러선다 · grenadeMin 이만큼 뭉치면 수류탄 · safeDist 몬스터가 이 안에 있으면 부활·상자 미룸 · healAt HP 가 이 비율 아래면 구급 상자로 · followDist 팀원과 이보다 멀면 따라감
     bot: {
-      easy: { hit: 0.3, reaction: 0.8, range: 22, strafe: 0.35, keepDist: 1.5, grenadeMin: 4, safeDist: 5, followDist: 7 },
-      normal: { hit: 0.45, reaction: 0.45, range: 28, strafe: 0.7, keepDist: 2.5, grenadeMin: 3, safeDist: 6, followDist: 6 },
-      hard: { hit: 0.6, reaction: 0.25, range: 34, strafe: 0.9, keepDist: 3.5, grenadeMin: 3, safeDist: 7, followDist: 5 },
+      easy: { hit: 0.3, reaction: 0.8, range: 22, strafe: 0.35, keepDist: 1.5, grenadeMin: 4, safeDist: 5, followDist: 7, healAt: 0.7 },
+      normal: { hit: 0.45, reaction: 0.45, range: 28, strafe: 0.7, keepDist: 2.5, grenadeMin: 3, safeDist: 6, followDist: 6, healAt: 0.7 },
+      hard: { hit: 0.6, reaction: 0.25, range: 34, strafe: 0.9, keepDist: 3.5, grenadeMin: 3, safeDist: 7, followDist: 5, healAt: 0.7 },
     },
     inkRich: 0.7,     // AI 술래 잉크가 최대의 이 비율 이상 남아 있으면 소환 간격을 절반으로 (인원이 많아 잉크가 넘칠 때)
     retrySec: 2,      // 소환이 거절되면(잉크 부족·자리 없음) 다시 해 볼 때까지
