@@ -153,12 +153,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인. 의자(stool)는 모델 밑이 고리 가로대라 못 지나감 — 밑이 뚫린 새 모델을 원하면 프롬프트 제안(사용자에게 물어볼 것).
+- **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인. 의자(stool)는 모델 밑이 고리 가로대라 못 지나감.
+  - **밑 뚫린 새 의자 (2026-11-30 사용자 요청)**: [x] 그림 `art/models/art_stool/ref_gemini_v2.webp` (Gemini, 다리가 판 폭보다 긴 키 큰 의자, 다리 넷 굵고 가로대 없음, ✦ 워터마크 없음) [ ] TRELLIS 변환 (ComfyUI 기기: `node tools/comfy_trellis.mjs art_stool.png --install` — 깨짐 검사 자동 + 여러 각도 눈 확인) [ ] 게임: `config/models.js` art_stool 크기를 높이 기준 약 2.6m 로(밑 2m 넘게 빔) + `maps.js` ART.stool 을 `under`(앉는 판 밑 높이) + 다리 넷 `parts` 로 (모델을 잘라 재기 — 이번 큰 탁자·책상처럼)
 
 - **궁전 왕좌 계단·갑옷 다시 뽑기 (2026-11-30 사용자: 코드 계단 "너무 구리다" → 그림으로 다시)**: TRELLIS 가 구멍을 낸 원인 = 난간 기둥 사이 가는 틈·얇은 부분(계단), 몸에서 떨어져 떠 있는 팔·가는 창·가는 받침대(갑옷). 새 프롬프트는 틈 없는 통짜·두툼한 모양으로.
   - [x] 계단 새 그림 `art/models/palace_throne_stairs/ref_gemini_v2.webp` (사용자가 Gemini 로 뽑음, 통짜 돌 난간벽 + 금색 손잡이). ✦ 워터마크 없음
   - [ ] 계단 TRELLIS 변환 (ComfyUI 있는 기기, `FACES=12000`) → `assets/models/palace_throne_stairs.glb` + `config/models.js` 줄을 `prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS)` 로 되돌림 (지금은 코드 계단 `procedural: 'throneStairs'`)
-  - [ ] 갑옷 새 그림: 사용자가 Gemini 로 뽑음(전신 갑옷·두 손으로 큰 칼, 2026-11-30 대화) — **파일로 저장해 `art/models/palace_armor/ref_gemini_v2` 에 넣어야 함**(대화 이미지는 파일로 안 남음) → 변환 → 교체
+  - [x] 갑옷 새 그림 `art/models/palace_armor/ref_gemini_v2.webp` (뿔 투구 진홍·금 갑옷, 두 손으로 큰 칼을 짚고 검은 받침대 위) [ ] 변환 → 교체
   - 변환 순서(ComfyUI 기기): `FACES=12000 node tools/comfy_trellis.mjs palace_throne_stairs.png palace_armor.png --install` → 깨짐 검사 자동 → `node tools/glb_check.mjs assets/models/palace_*.glb` → 눈으로 확인 → 계단은 `config/models.js` 를 GLB 줄로
 
 
