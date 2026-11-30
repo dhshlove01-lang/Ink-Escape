@@ -69,7 +69,8 @@ export const MODEL_DEFS = {
   ...prop('palace_statue', 2.6, 'bottom', TRELLIS),
   ...prop('palace_candelabra', 2.0, 'bottom', TRELLIS),
   ...prop('palace_treasure', 1.6, 'bottom', TRELLIS),
-  ...prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS),
+  // 왕좌 계단은 코드 모델 (2026-11-30 사용자 — TRELLIS 모델은 카펫·옆면에 구멍). 크기는 맵 경사 판정(maps.js stairs)과 같다
+  palace_throne_stairs: { procedural: 'throneStairs', size: 4.2, rotateY: 0, anchor: 'bottom', lazy: true },
   ...prop('palace_armor', 2.1, 'bottom', TRELLIS),
   ...prop('palace_sigil', 6.0, 'bottom', TRELLIS),
   ...prop('palace_broken_tiles', 2.0, 'bottom', TRELLIS),

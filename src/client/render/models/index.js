@@ -2,4 +2,5 @@
 // 필요할 때만 불러온다 (파일이 커서 쓰지 않으면 받지 않게).
 export const PROCEDURAL_MODELS = {
   shiba: () => import('./shiba.js').then((m) => m.createShibaModel),
+  throneStairs: () => import('./throneStairs.js').then((m) => m.createThroneStairsModel), // 궁전 왕좌 계단 (2026-11-30)
 };

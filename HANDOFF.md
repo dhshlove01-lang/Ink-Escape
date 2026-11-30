@@ -152,9 +152,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- **궁전 왕좌 계단을 코드 모델로 (2026-11-30 사용자 "계단은 코드로")**: TRELLIS `palace_throne_stairs.glb` 는 카펫 계단·옆면에 구멍이 있다(면 뒤집힘 아님 — 양면으로 그려도 같음). 같은 크기(폭 3.34·깊이 4.2·높이 1.1, 소품 +Z 앞이 낮고 -Z 뒤가 높음 = 경사 판정과 같은 방향)로 `client/render/models/throneStairs.js` 를 만들어 `procedural` 로 바꾼다. 갑옷(`palace_armor`)은 멀리선 멀쩡, 다음 TRELLIS 때 면을 늘려 다시.
-  - [ ] 모델 [ ] 등록·옛 GLB 정리 [ ] 화면·경사 확인 [ ] 기록
-
 
 - **방장(계산 담당) 자동 선택 — 경기 시작 때** (2026-11-30 16:40~, 사용자 "방장 자동 선택 시작"). 판 도중 이전은 Steam 때(예전 결정). 설계(AI):
   - **용어**: "방 주인" = 방 만든 사람(설정·시작 버튼 권한, 그대로) / "계산 PC(호스트)" = `GameServer` 를 돌리는 PC. 바뀌는 건 계산 PC 뿐.
@@ -210,6 +207,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록
+
+### 2026-11-30 · 궁전 왕좌 계단을 코드 모델로 (TRELLIS 모델 구멍)
+- **왜**: 사용자 사진 — 계단이 깨져 보임. 확인 결과 TRELLIS `palace_throne_stairs.glb` 카펫 계단·옆면에 실제 구멍(한쪽 면/양쪽 면으로 그려도 같음 → 면 뒤집힘 아님, 면 6000 감면 때 뚫린 것으로 보임). 같은 사진의 갑옷(`palace_armor`)은 멀리선 멀쩡, 가까이서 어깨가 조금 일그러짐 — 다음에 TRELLIS 로 면을 늘려(10000~15000) 다시 뽑을 후보. 미술실 케이크는 구멍 없음(가까이서 텍스처가 조금 흐림).
+- **어디**: 새 `client/render/models/throneStairs.js` (`createThroneStairsModel` — 6칸 돌 디딤판 + 진홍 카펫·금색 테·모서리 띠 + 양옆 계단식 돌 난간벽 + 금색 손잡이·공). 폭 3.34·깊이 4.2·높이 1.1, 앞(+Z) 낮고 뒤(-Z) 높음 = `maps.js` stairs 경사 판정과 같은 방향. 등록 `models/index.js PROCEDURAL_MODELS.throneStairs`, `config/models.js palace_throne_stairs: { procedural: 'throneStairs' }`. 옛 GLB 는 지움(원본 그림 `art/models/palace_throne_stairs/` 는 둠). 색은 파일 위 `COLOR`.
+- **검증**: 궁전 화면(멀리·가까이) 구멍 없음, 경사 높이 앞→뒤 0·0.26·0.55·0.84·1.1, `npm test` 통과.
 
 ### 2026-11-30 · 곰 편 손 앞발·참고 그림 각도 시도 → 사용자 지시로 손·총 원래대로
 - **사용자**: 곰 1인칭 앞발이 주먹이라 어색 → AI 가 써 준 프롬프트로 편 손 그림(Gemini) → 3D 요청. 이어서 참고 그림(`art/style/reference/fps_viewmodel_ref_1130.webp` — 총이 오른쪽 아래 구석에서 조준점 쪽으로 비스듬히·크게, 앞손이 아래서 받침) 각도를 요청 → 마지막에 **"걍 손이랑 총 원래대로 돌려줘"** → 코드는 그 전 상태 그대로(커밋하지 않음).
