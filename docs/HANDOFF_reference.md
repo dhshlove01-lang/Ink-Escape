@@ -94,3 +94,15 @@
 8. 1인칭 앞발 — 2026-11-29 Tripo 3D 손 4종 + **관통 0·그립 각도 일치 보정 완료**. 남은 건 손가락이 그립을 감싸는 느낌(모델 자체가 C자 주먹) — Tripo 에서 그립 전용 손을 뽑으면 가장 좋다 · 효과음 파일
 9. 캐릭터 **대기(idle) 클립** — 지금은 정지 시 바인드(A포즈)다. Tripo 에서 idle 을 뽑아 `assets/models/<동물>.glb` 안에 넣으면 `CharacterRig` 가 `pickClip(clips,'idle')` 로 자동 재생(코드 한 줄 추가). 있으면 로비 단상도 훨씬 살아난다.
 10. 애니메이션 클립 추가(피격·사망·재장전·부활) — 같은 리그에 클립만 늘리면 된다(`CharacterRig` 가 이름으로 찾는다).
+
+## 방장 자동 선택 설계 (2026-11-30, HANDOFF "지금 진행 중"에서 옮김)
+
+- **방장(계산 담당) 자동 선택 — 경기 시작 때** (2026-11-30 16:40~, 사용자 "방장 자동 선택 시작"). 판 도중 이전은 Steam 때(예전 결정). 설계(AI):
+  - **용어**: "방 주인" = 방 만든 사람(설정·시작 버튼 권한, 그대로) / "계산 PC(호스트)" = `GameServer` 를 돌리는 PC. 바뀌는 건 계산 PC 뿐.
+  - **흐름**: 방 주인이 시작 → (사람 2명 이상, 혼자 테스트 아님) 서버가 모두에게 "서로 핑 재기"(MSG.PROBE: 다른 사람 주소 목록) → 손님끼리 직접 핑(네트워크 `measure(addr)`, PeerJS 는 손님 Peer 가 핑 연결을 받아 답함) → 결과(MSG.PROBE_RESULT) → 순수 함수 `shared/hostElection.js pickHost` = **다른 사람까지 가장 나쁜 핑이 가장 작은 사람**, 지금 호스트보다 `balance.net.host.minGainMs` 이상 좋을 때만 옮김.
+  - **옮기기**: 새 호스트에 MSG.MIGRATE(로비 상태: 이름·역할·동물·준비·설정·방 주인) → 새 호스트가 새 주소로 방을 열고 준비 알림 → 모두에게 MSG.MIGRATE_GO(새 주소) → 각자 새 주소로 다시 접속(HELLO 에 예전 id = resume 로 같은 자리) → 새 서버가 모두 오면(또는 시간 초과) 바로 경기 시작. 예전 방 코드는 그대로: 예전 호스트가 그 코드로 계속 기다리며 새로 오는 사람을 새 주소로 넘김(MSG.REDIRECT).
+  - **실패하면**: 핑·새 방 열기가 시간 안에 안 되면 예전 호스트가 그냥 시작(지금과 같음).
+  - 통신 수단과 무관한 부분(선출·로비 상태 넘기기)은 Link·network 인터페이스 뒤 → Steam 때 재사용. 시험: Node 에서 가짜 네트워크로 전체 흐름 + 브라우저 여러 탭.
+  - 진행: [x] 선출 함수·시험 [x] 서버 PROBE·MIGRATE [x] 클라이언트 재접속 [x] PeerJS measure·redirect [x] Node 시험(가짜 네트워크 전체 흐름, 3개) [ ] **진짜 PC 3대 이상으로 확인 — 아직 안 함** (헤드리스 브라우저 3개는 이 PC 에서 WebRTC 연결이 안 붙어 `net.timeout` — 사람 판에서 확인 필요). 사람 3명 이상일 때만 동작(2명이면 옮겨도 같음). 끄기: `balance.net.host.auto = false`.
+  - **확인할 것(사람 판)**: 3명 이상 방에서 시작 → 핑 차이가 30ms 이상이면 "○○ 님 PC 가 게임 계산을 맡아요" 알림 → 모두 같은 역할·동물로 경기 시작, 결과 뒤 로비로 돌아와도 새 호스트 방에 그대로, 예전 방 코드로 새로 들어오면 새 방으로 넘어가는지. 옮겨지지 않으면(핑이 비슷) 예전처럼 바로 시작.
+  - 코드: `shared/hostElection.js`(새, 선출) · `server/HostMigration.js`(새, 서버 진행) · `GameServer`(addrs·localId·movedTo·restore·rejoinDone, HELLO resume/addr·REDIRECT) · `Lobby`(snapshot·fromSnapshot·claim·dropReserved) · `client/HostSwitch.js`(새, measureAll·openMigratedRoom) · `App`(PROBE·MIGRATE·MIGRATE_GO·REDIRECT, switchHost·rejoin, relay 정리) · `PeerNetwork`(measure·핑 응답·link.addr) · `main.js` network.measure·createServer restore · `protocol.js` 메시지 6개 · `balance.net.host` · 글씨 `net.hostMoved` · 시험 `tests/hostMigration.test.mjs`.
