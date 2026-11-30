@@ -130,11 +130,22 @@ const FALLBACK = {
   throne: () => new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.4, 1.8).translate(0, 1.7, 0), lam(0x2a1a22)),
   window: () => new THREE.Mesh(new THREE.PlaneGeometry(3, 5.2).translate(0, 2.6, 0), new THREE.MeshBasicMaterial({ color: 0x6a1830 })),
   chandelier: () => new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.08, 6, 20).rotateX(Math.PI / 2).translate(0, 0.6, 0), lam(0x222026)),
+  // 궁전 이야기 소품 (2026-11-30)
+  statue: () => new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.6, 1.1).translate(0, 1.3, 0), lam(0x3a2026)),
+  candelabra: () => new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.3, 2.0, 8).translate(0, 1.0, 0), lam(0x222026)),
+  treasure: () => new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xc89a2a)),
+  stairs: () => new THREE.Mesh(new THREE.BoxGeometry(3.3, 1.2, 4.2).translate(0, 0.6, 0), lam(0x2a2228)),
+  armor: () => new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.1, 8).translate(0, 1.05, 0), lam(0x5a1a24)),
+  sigil: () => new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.1, 32).translate(0, 0.05, 0), lam(0x4a1420)),
+  tiles: () => new THREE.Group(), // 바닥 깨진 조각은 못 받으면 안 그림
+  standard: () => new THREE.Mesh(new THREE.BoxGeometry(1.0, 3.0, 0.05).translate(0, 1.6, 0), lam(0x6a1830)),
 };
 
 const MODEL_OF = {
   barrel: 'prop_barrel', crate: 'prop_crate', inkbottle: 'prop_inkbottle', pad: 'prop_pad',
   throne: 'palace_throne', window: 'palace_window', chandelier: 'prop_chandelier',
+  statue: 'palace_statue', candelabra: 'palace_candelabra', treasure: 'palace_treasure', stairs: 'palace_throne_stairs',
+  armor: 'palace_armor', sigil: 'palace_sigil', tiles: 'palace_broken_tiles', standard: 'palace_banner',
 };
 
 // 스테인드글라스: 빛이 비쳐 보이게 텍스처를 스스로 빛나게
@@ -151,6 +162,7 @@ function glowGlass(m) {
 
 export function buildMapProps(scene, map, theme) {
   const chandeliers = [];
+  const hangChains = [];
   for (const p of map.props) {
     if (p.kind === 'carpet') {
       scene.add(carpet(p, theme));
@@ -165,6 +177,11 @@ export function buildMapProps(scene, map, theme) {
       y = VIEW_H - 2.8; // 샹들리에 위끝이 VIEW_H, 그 위는 사슬
       chandeliers.push({ x: p.x, z: p.z, y });
     }
+    if (p.hang) {
+      // 매달린 소품(미로 철창 등, p.hang = 모델 높이): 위끝이 VIEW_H, 그 위 천장까지 사슬 (2026-11-30)
+      y = VIEW_H - p.hang;
+      hangChains.push({ x: p.x, z: p.z, top: VIEW_H });
+    }
     holder.position.set(p.x, y, p.z);
     holder.rotation.y = p.ry || 0;
     scene.add(holder);
@@ -174,6 +191,11 @@ export function buildMapProps(scene, map, theme) {
   // 기본 glowTexture 는 바깥이 붉은 주황이라, 촛불용으로 노랑~연주황 그라데이션을 따로 만든다.
   const glow = glowTexture('rgba(255,248,222,1)', 'rgba(255,222,150,0.42)', 'rgba(255,196,120,0)');
   const chainMat = lam(0x1c1a20);
+  for (const c of hangChains) {
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, WALL_H - c.top, 5), chainMat);
+    chain.position.set(c.x, (WALL_H + c.top) / 2, c.z);
+    scene.add(chain);
+  }
   for (const c of chandeliers) {
     const top = c.y + 2.7;
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, WALL_H - top, 5), chainMat);

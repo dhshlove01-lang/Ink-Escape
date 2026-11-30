@@ -256,7 +256,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **시험 생성 성공 (2026-11-30)**: `assets/source/kit/map_08_barrel_crate.png` 왼쪽 통만 잘라 넣음 → `ComfyUI-Shared\output\3d\ComfyUI_00001.glb`. 모양·쇠테·나무결은 원본 그대로 잘 나옴, 분필 낙서는 흐릿해짐. **첫 실행 30분**(그중 약 10분은 모델 9GB 불러오기), 모델이 올라간 뒤 다음 생성은 **약 5분**(같은 PC 에서 바로 이어 돈 다른 작업 기준).
   - **그대로는 게임에 못 넣음**: 51MB, 삼각형 약 70만, 텍스처 4096px ×3 + 2048px. 게임 기준(파일 1MB 안팎, 텍스처 1024px 이하)으로 줄이는 단계가 필요 — 템플릿의 DecimateMesh(면 수)·텍스처 크기 값을 낮추거나, 결과 GLB 를 줄이는 도구로 후처리 (`tools/glb_shrink.py` 는 Python 필요 — 이 PC 엔 Python 없음).
 - AI 가 돌리는 법(이번에 한 방법): 앱 안 브라우저로 `http://127.0.0.1:8188` 을 열고 JS 로 템플릿 `/templates/3d_pixal3d_trellis2_image_to_model.json` 을 `app.loadGraphData` → `Boolean (Switch to Trellis2)`(id 316) = true, LoadImage(id 122) = 올린 그림, 안 쓰는 Pixal3D 로더(id 319) 의 파일 이름도 trellis 파일로(없는 파일이면 실행 검사에서 막힘) → `app.queuePrompt(0,1)`. 그림은 `/upload/image` 로 먼저 올린다. **생성 중엔 ComfyUI 앱을 끄면 안 됨.**
-- **글 → 그림(2D) 모델은 아직 없다** (2026-11-30 확인 — 위 표는 그림 → 3D 만). 오브젝트 목록의 프롬프트는 ① 2D 그림용 → ② 그 그림을 TRELLIS.2 에. 2D 를 만드는 방법(사용자 선택 대기): (가) ComfyUI 에 **SDXL base 1.0** 받기 (`stabilityai/stable-diffusion-xl-base-1.0` 의 `sd_xl_base_1.0.safetensors` 약 6.9GB → `models\checkpoints\`, CreativeML Open RAIL++-M = 상업 이용 가능, RTX 4060 8GB 에서 돈다, ComfyUI 기본 SDXL 템플릿) — 받기는 사용자 허락 후 (나) 이미 쓰는 이미지 생성 서비스(ChatGPT·Gemini 등)에 프롬프트를 넣어 PNG 저장 — 서비스 약관의 상업 이용 확인. → **2026-11-30 궁전 8개 3D(GLB) 완료** — `assets/models/palace_*.glb` (아직 `config/models.js` 등록·맵 배치 안 함, 사용자 OK 대기). 미리보기 `art/models/palace_props_3d_preview.jpg`, 직접 보기 `http://localhost:8775/tools/glb_view.html?m=palace_statue,palace_banner`. 만든 방법은 작업 기록 "궁전 소품 8개 3D". (2D: Gemini 로 뽑음 — 궁전 8장 모두 완료), 원본은 `art/models/<이름>/ref_gemini.webp` (1024², 다른 기기에서도 씀). 3D 변환 대기. 메모: 모든 장 오른쪽 아래 ✦ 워터마크 → 잘라 내고 변환 · `palace_sigil` 은 **떠 있는 오각별 문양 + 바닥 판 두 물체**가 한 장에 있음 → 아래 바닥 판만 잘라서 변환(오각별은 버림) · `palace_throne_stairs` 는 계단을 걸어 오를 수 없으니(한 층 맵) 왕좌 앞 장식 + 낮은 부분만 점프로 올라서게 · `palace_banner` 는 바닥에 세우는 깃대형(벽걸이 아님) · 미로 10장은 아직. (그림이 오면 TRELLIS.2 로 GLB — 사용자가 하거나, PNG 를 받아 AI 가 ComfyUI API 로 돌림. 어떤 서비스로 만들었는지 작업 기록에 남길 것 = Steam AI 콘텐츠 공개용).
+- **글 → 그림(2D) 모델은 아직 없다** (2026-11-30 확인 — 위 표는 그림 → 3D 만). 오브젝트 목록의 프롬프트는 ① 2D 그림용 → ② 그 그림을 TRELLIS.2 에. 2D 를 만드는 방법(사용자 선택 대기): (가) ComfyUI 에 **SDXL base 1.0** 받기 (`stabilityai/stable-diffusion-xl-base-1.0` 의 `sd_xl_base_1.0.safetensors` 약 6.9GB → `models\checkpoints\`, CreativeML Open RAIL++-M = 상업 이용 가능, RTX 4060 8GB 에서 돈다, ComfyUI 기본 SDXL 템플릿) — 받기는 사용자 허락 후 (나) 이미 쓰는 이미지 생성 서비스(ChatGPT·Gemini 등)에 프롬프트를 넣어 PNG 저장 — 서비스 약관의 상업 이용 확인. → **2026-11-30 궁전 8개 3D(GLB) 완료 → 면 줄여 다시 뽑고(석상 1.5만·나머지 1만) 궁전에 배치까지 완료** (작업 기록 "궁전 소품 배치"). 미로 10개·미술실 8개 3D 는 이어서 변환 중. 미리보기 `art/models/palace_props_3d_preview.jpg`, 직접 보기 `http://localhost:8775/tools/glb_view.html?m=palace_statue,palace_banner`. 만든 방법은 작업 기록 "궁전 소품 8개 3D". (2D: Gemini 로 뽑음 — 궁전 8장 모두 완료), 원본은 `art/models/<이름>/ref_gemini.webp` (1024², 다른 기기에서도 씀). 3D 변환 대기. 메모: 모든 장 오른쪽 아래 ✦ 워터마크 → 잘라 내고 변환 · `palace_sigil` 은 **떠 있는 오각별 문양 + 바닥 판 두 물체**가 한 장에 있음 → 아래 바닥 판만 잘라서 변환(오각별은 버림) · `palace_throne_stairs` 는 계단을 걸어 오를 수 없으니(한 층 맵) 왕좌 앞 장식 + 낮은 부분만 점프로 올라서게 · `palace_banner` 는 바닥에 세우는 깃대형(벽걸이 아님) · 미로 10장은 아직. (그림이 오면 TRELLIS.2 로 GLB — 사용자가 하거나, PNG 를 받아 AI 가 ComfyUI API 로 돌림. 어떤 서비스로 만들었는지 작업 기록에 남길 것 = Steam AI 콘텐츠 공개용).
 
 | 우선 | 이름 (파일) | 물체 | 긴 변(m) | 쓰는 곳 · 메모 |
 | --- | --- | --- | --- | --- |
@@ -384,6 +384,20 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-30 · 궁전 소품 배치 + 바닥·천장 새 텍스처 (궁전만 커밋 — 미로는 다음 커밋)
+- **사용자**: "네, 배치해" · "대칭이 필요한 것들은 대칭, 대칭 없어도 되는 건 무작위 배치도 좋음" · "궁전 끝나면 궁전 커밋, 그 후 미로 커밋" · 텍스처 "벽은 지금 것 유지, 천장·바닥 교체".
+- **모델 다시 뽑음**: 처음 판(면 2.5~4만, 0.9~1.8MB)이 궁전 전체 삼각형을 크게 늘려서 기존 Tripo 소품(약 1만)에 맞춰 `FACES=15000`(석상)·`10000`(나머지)로 다시 → 0.5~1.1MB, 8개 합 6.9MB.
+- **등록** `config/models.js`: `prop(이름, 크기, 'bottom', TRELLIS)` — `TRELLIS = { material: { metalness: 0, roughness: 0.85 } }` (TRELLIS 결과가 금속 1 이라 새까맣다). `prop()` 에 넷째 인자(추가 값) 생김.
+- **그리기** `render/PalaceBuilder.js`: `MODEL_OF` 에 kind → 모델 (`statue`·`candelabra`·`treasure`·`stairs`·`armor`·`sigil`·`tiles`·`standard`=궁전 깃발 — 미로 벽걸이 `banner` 와 겹치지 않게 다른 이름), `FALLBACK` 임시 도형, 매달린 소품용 `p.hang`(위끝 VIEW_H + 천장까지 사슬 — 미로 철창용).
+- **배치** `shared/map/maps.js buildPalace` (모두 맵 데이터 = 방장·클라이언트 같은 충돌):
+  - 대칭: 왕좌 앞 계단(발판 `pad` 대신, 장식 — 한 층 맵이라 못 오름, 충돌 상자) · 왕좌 양옆 촛대 · 왕좌 뒤 깃발 2 · 왕좌의 방 북쪽 입구 양옆 깃발 2 · 네 입구 앞 문지기 석상 4(바깥을 봄, 엄폐물 `tall`).
+  - 가운데 마법진: 시작 지점 바로 북쪽 바닥에 묻음(`y -0.42`, 충돌 없음) → 카펫을 마법진 앞뒤 두 조각으로.
+  - 흩어 놓기(**고정 씨앗 난수** — `Math.random` 쓰면 방장·플레이어 맵이 달라짐): 바깥벽 갑옷 3(엄폐물)·촛대 4·보물 1(+왕좌 옆 1), 둘레 바닥 깨진 조각 4. 문 앞 ±16°·통/상자 무더기·서로 3.5m 를 피함.
+- **밸런스**: 엄폐물이 생겨 궁전 술래 승률 ~51% → ~60% → `ink.byMap.palace.monDmg` 1.1 → **1.0** (다시 평균 50%: 1인 45·2인 57·3인 50·4인 46%, 인원당 400판). AI 쉬움 9~33% / 보통 46~55% / 어려움 74~79% — 순서 유지.
+- **시험 고침**: `tests/supply.test.mjs` 가 난수를 늘 0.3 으로 고정해 상자 자리가 315° 바깥벽(새 갑옷 자리) 하나뿐이라 실패 → 고정 씨앗 수열로.
+- **텍스처**: `assets/tex/palace_floor.jpg`(금테 흑요석)·`palace_ceiling.jpg`(금빛 고딕 볼트, 25% 어둡게) — Gemini, ✦ 워터마크는 같은 무늬 자리를 복사해 부드럽게 덮음(PowerShell WPF), 옛 `.webp` 2장 지움. **벽은 유지**(금색 장식 띠). 새 벽돌 벽은 `art/textures/palace_wall_bricks_unused.jpg` 로 보관. 비교 사진 `art/textures/palace_compare_before/after.jpg`.
+- **검증**: `npm test` 45/45, smoke 통과, 브라우저(8775)에서 궁전 소품 GLB 모두 200 · 모양 확인 · 장면 삼각형 89만 → 115만(+29%), 그리기 횟수 206 → 139.
 
 ### 2026-11-30 · 궁전 소품 8개 3D (Gemini 그림 → ComfyUI TRELLIS.2 → GLB)
 - **사용자**: "3D로 바꿔 줘 — 하나만 먼저" → "아니다 다 바꿔 줘".

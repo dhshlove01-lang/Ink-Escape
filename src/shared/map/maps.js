@@ -151,14 +151,26 @@ function buildPalace() {
   const add = (p) => props.push(p);
   // 스테인드글라스 창 (벽에 붙음, 높이는 VIEW_H 안)
   for (const d of [30, 60, 120, 150, 180, 210, 240, 300, 330]) { const w = onWall(d, 0.12); add({ kind: 'window', x: w.x, z: w.z, ry: w.ry }); }
-  // 왕좌의 방: 왕좌(북쪽을 봄) + 앞 발판 + 붉은 카펫 + 잉크병
+  // 왕좌의 방: 왕좌(북쪽을 봄) + 앞 계단 + 붉은 카펫 + 잉크병
+  // 2026-11-30: 발판(pad) → 왕좌 계단(stairs, 장식 — 한 층 맵이라 오르지 못함), 카펫은 가운데 마법진(sigil) 앞뒤로 나눔
   const throneZ = cz + 10;
   add({ kind: 'throne', x: cx, z: throneZ, ry: Math.PI, solid: { hx: 1.35, hz: 1.0 }, h: 3.4, tall: true });
-  add({ kind: 'pad', x: cx, z: throneZ - 2.7, ry: 0, solid: { r: 1.5 }, h: 0.69 });
-  add({ kind: 'carpet', x: cx, z: (cz - 14 + throneZ - 4.2) / 2, ry: 0, len: throneZ - 4.2 - (cz - 14), w: 2.4 });
-  for (const [dx, dz] of [[-2.3, 0.4], [2.3, 0.4], [-2.6, -2.6], [2.6, -2.6], [-1.9, -4.6], [1.9, -4.6]]) {
+  add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI, solid: { hx: 1.67, hz: 2.1 } });
+  const sigilZ = cz - 3; // 시작 지점 바로 북쪽, 가운데 샹들리에 아래
+  add({ kind: 'sigil', x: cx, z: sigilZ, ry: 0, y: -0.42 }); // 바닥 판(두께 0.58)을 묻어 테두리만 살짝 — 밟고 지나감
+  add({ kind: 'carpet', x: cx, z: (cz - 14 + sigilZ - 3.1) / 2, ry: 0, len: sigilZ - 3.1 - (cz - 14), w: 2.4 });
+  add({ kind: 'carpet', x: cx, z: (sigilZ + 3.1 + throneZ - 5.2) / 2, ry: 0, len: throneZ - 5.2 - (sigilZ + 3.1), w: 2.4 });
+  for (const [dx, dz] of [[-2.3, 0.4], [2.3, 0.4], [-2.6, -2.6], [2.6, -2.6], [-2.5, -5.0], [2.5, -5.0]]) {
     add({ kind: 'inkbottle', x: cx + dx, z: throneZ + dz, ry: dx * 0.7, solid: { r: 0.3 }, h: 0.6 });
   }
+  // 왕좌 곁: 촛대 · 뒤 깃발 (대칭) + 왕좌의 방 북쪽 입구 양옆 깃발 (2026-11-30)
+  for (const sx of [-1, 1]) {
+    add({ kind: 'candelabra', x: cx + sx * 3.3, z: throneZ - 0.2, ry: 0, solid: { r: 0.3 } });
+    add({ kind: 'standard', x: cx + sx * 2.6, z: throneZ + 1.4, ry: Math.PI, solid: { r: 0.2 } });
+    add({ kind: 'standard', x: cx + sx * 4.3, z: cz - 16, ry: Math.PI, solid: { r: 0.2 } });
+  }
+  // 보물 더미는 한쪽에만 (사용자 2026-11-30: 대칭이 필요 없는 건 흩어 놓기)
+  add({ kind: 'treasure', x: cx - 5.3, z: throneZ + 1.9, ry: 0.5, solid: { r: 0.75 }, h: 0.78 });
   // 샹들리에 (천장에 매달림 — 높이는 VIEW_H 까지만)
   add({ kind: 'chandelier', x: cx, z: cz - 3 });
   for (const d of [0, 90, 180, 270]) { const w = onWall(d, 10); add({ kind: 'chandelier', x: w.x, z: w.z }); }
@@ -186,6 +198,36 @@ function buildPalace() {
     add({ kind: 'crate', x: w.x, z: w.z, ry: w.ry, solid: { hx: 0.55, hz: 0.55 }, h: 1.05 });
     add({ kind: 'barrel', x: w.x + w.nz * 1.1, z: w.z - w.nx * 1.1, ry: d, solid: { r: 0.5 }, h: 1.1 });
   }
+
+  // 이야기 소품 (2026-11-30, 사용자 ComfyUI 모델).
+  //  대칭: 왕좌의 방 네 입구 앞 문지기 석상(바깥을 봄, 엄폐물).
+  //  흩어 놓기(사용자: 대칭 필요 없는 건 무작위로): 바깥벽 갑옷(엄폐물)·촛대·보물, 바닥 깨진 조각(밟고 지나감).
+  //  무작위는 고정 씨앗 — 방장·모든 플레이어가 같은 맵을 만든다 (Math.random 쓰면 안 됨). 문·통·상자 무더기·서로를 피한다.
+  for (const d of [0, 90, 180, 270]) {
+    const w = onWall(d, R - 19.5);
+    add({ kind: 'statue', x: w.x, z: w.z, ry: w.ry + Math.PI, solid: { hx: 0.55, hz: 0.55 }, tall: true });
+  }
+  let seed = 20261130;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const doorAngles = [0, 90, 270]; // 문 앞은 넓게 비운다 (탈출로)
+  const busyAngles = [45, 105, 160, 225, 285, 330, 20, 70, 200, 250]; // 통·상자 무더기 (벽가·둘레 가운데) + 놓은 소품
+  const off = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+  const angleFree = (d, gap) => doorAngles.every((b) => off(d, b) > 16) && busyAngles.every((b) => off(d, b) > gap);
+  const scatter = (kind, count, { inset, gap, solid, extra = {}, face = true }) => {
+    for (let n = 0, tries = 0; n < count && tries < 200; tries++) {
+      const d = rnd() * 360;
+      if (!angleFree(d, gap)) continue;
+      const w = onWall(d, inset[0] + rnd() * (inset[1] - inset[0]));
+      if (props.some((p) => Math.hypot(p.x - w.x, p.z - w.z) < 3.5)) continue;
+      add({ kind, x: w.x, z: w.z, ry: face ? w.ry + (rnd() - 0.5) * 0.7 : rnd() * Math.PI * 2, ...(solid ? { solid } : {}), ...extra });
+      busyAngles.push(d);
+      n++;
+    }
+  };
+  scatter('armor', 3, { inset: [1.1, 1.4], gap: 9, solid: { hx: 0.5, hz: 0.5 }, extra: { tall: true } });
+  scatter('candelabra', 4, { inset: [0.9, 2.2], gap: 7, solid: { r: 0.3 } });
+  scatter('treasure', 1, { inset: [1.4, 2.0], gap: 8, solid: { r: 0.75 }, extra: { h: 0.78 } });
+  scatter('tiles', 4, { inset: [6, 18], gap: 4, extra: { y: -0.03 }, face: false });
 
   // 방(사각형): 왕좌의 방 먼저 (roomAt 은 처음 맞는 방), 그다음 네 사분면 (원 밖 점은 isFloor 가 걸러냄)
   const hall = { x0: (C - 6) * CELL, z0: (C - 6) * CELL, x1: (C + 7) * CELL, z1: (C + 7) * CELL };

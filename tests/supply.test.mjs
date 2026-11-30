@@ -21,7 +21,9 @@ function fakeMatch() {
 
 test('보급: 두 번째 보급은 회복 상자 — 주우면 HP 회복(최대 넘지 않음) + 카드', () => {
   const m = fakeMatch();
-  const sys = new SupplySystem({ rng: () => 0.3 });
+  // 고정 씨앗 수열 (예전 rng = 늘 0.3 은 매번 같은 자리만 골라, 그 자리에 소품이 놓이면 상자가 못 떨어졌다 — 2026-11-30 궁전 갑옷)
+  let seed = 7;
+  const sys = new SupplySystem({ rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) });
   const p = m.players.get('p1');
   for (const [i, at] of BALANCE.supply.times.entries()) {
     m.time = at;

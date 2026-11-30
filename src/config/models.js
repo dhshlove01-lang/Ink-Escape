@@ -12,6 +12,9 @@
 
 export const PAW_SIZE = 0.38; // 1인칭 앞발(주먹+팔뚝) 긴 변(m) — AnimalModels.PAW2 가 같은 값을 쓴다
 
+// ComfyUI TRELLIS.2 로 만든 소품 공통: 결과가 금속(1)으로 나와 어두우니 비금속으로 덮어쓴다 (2026-11-30)
+const TRELLIS = { material: { metalness: 0, roughness: 0.85 } };
+
 const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88 } };
 
 export const MODEL_DEFS = {
@@ -61,6 +64,17 @@ export const MODEL_DEFS = {
   ...prop('boss_inkbomb', 0.9, 'center'),
   ...prop('boss_pencil', 1.6, 'center'),
 
+  // 궁전 이야기 소품 (2026-11-30, Gemini 그림 → ComfyUI TRELLIS.2 → tools/glb_shrink.mjs). 원본 그림 art/models/<이름>/ref_gemini.webp.
+  // TRELLIS 결과 재질은 금속 1 이라 그대로면 새까맣다 → 비금속으로 (TRELLIS 줄의 공통 값). 배치는 shared/map/maps.js buildPalace.
+  ...prop('palace_statue', 2.6, 'bottom', TRELLIS),
+  ...prop('palace_candelabra', 2.0, 'bottom', TRELLIS),
+  ...prop('palace_treasure', 1.6, 'bottom', TRELLIS),
+  ...prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS),
+  ...prop('palace_armor', 2.1, 'bottom', TRELLIS),
+  ...prop('palace_sigil', 6.0, 'bottom', TRELLIS),
+  ...prop('palace_broken_tiles', 2.0, 'bottom', TRELLIS),
+  ...prop('palace_banner', 3.5, 'bottom', TRELLIS),
+
   // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.
   // 기둥은 원본이 35도 대각선이라 세워 둔 파일을 쓴다 (assets/models/arch_pillar_ornate.glb).
   ...prop('arch_wall_molding', 1),
@@ -69,8 +83,8 @@ export const MODEL_DEFS = {
   ...prop('ceil_rafter_module', 1),
 };
 
-function prop(name, size, anchor = 'bottom') {
-  return { [name]: { url: `assets/models/${name}.glb`, size, rotateY: 0, anchor, lazy: true } };
+function prop(name, size, anchor = 'bottom', extra = {}) {
+  return { [name]: { url: `assets/models/${name}.glb`, size, rotateY: 0, anchor, lazy: true, ...extra } };
 }
 
 // 다른 모양 묶음: 주소에 ?models=<이름> 을 붙이면 그 묶음의 줄이 위 기본 줄을 대신한다 (비교·시험용).
