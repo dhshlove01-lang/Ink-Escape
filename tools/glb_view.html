@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>GLB 보기</title>
+<!-- 개발용 GLB 미리보기 (2026-11-30): /tools/glb_view.html?m=palace_statue,palace_candelabra → assets/models/<이름>.glb 를 나란히 돌려 본다 -->
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+<style>html,body{margin:0;height:100%;background:#2a2630;color:#ddd;font:13px sans-serif}#info{position:fixed;left:8px;top:6px}</style>
+</head>
+<body>
+<div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+const names = (new URLSearchParams(location.search).get('m') || 'palace_statue').split(',');
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(innerWidth, innerHeight);
+r.setPixelRatio(devicePixelRatio);
+r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(r.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x5a5560);
+scene.add(new THREE.HemisphereLight(0xfff2e6, 0x605070, 3.2));
+const sun = new THREE.DirectionalLight(0xffffff, 3.5);
+sun.position.set(3, 5, 4);
+scene.add(sun);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.01, 100);
+const groups = [];
+const COLS = Math.ceil(Math.sqrt(names.length)), ROWS = Math.ceil(names.length / COLS);
+const info = [];
+const loader = new GLTFLoader();
+await Promise.all(names.map((n, i) => loader.loadAsync(`../assets/models/${n}.glb`).then((g) => {
+  const o = g.scene;
+  // TRELLIS 결과는 금속(1)으로 나온다 — 게임은 config/models.js material 로 비금속으로 덮어쓴다 (같게 보기)
+  o.traverse((m) => m.isMesh && Object.assign(m.material, { metalness: 0, roughness: 0.85 }));
+  const box = new THREE.Box3().setFromObject(o);
+  const size = box.getSize(new THREE.Vector3());
+  const k = 1.6 / Math.max(size.x, size.y, size.z);
+  o.scale.setScalar(k);
+  const c = box.getCenter(new THREE.Vector3()).multiplyScalar(k);
+  o.position.set(-c.x, -box.min.y * k, -c.z);
+  const holder = new THREE.Group();
+  holder.add(o);
+  // 격자로 (가로 COLS 개씩, 위 줄부터)
+  const col = i % COLS, row = Math.floor(i / COLS);
+  holder.position.set((col - (COLS - 1) / 2) * 2, (ROWS - 1 - row) * 2.1, 0);
+  scene.add(holder);
+  groups.push(holder);
+  let tris = 0;
+  o.traverse((m) => m.isMesh && (tris += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3));
+  info.push(`${n}: ${Math.round(tris)} 삼각형`);
+}).catch((e) => info.push(`${n}: 실패 ${e.message}`))));
+document.getElementById('info').textContent = info.join(' · ');
+const midY = ((ROWS - 1) * 2.1 + 1.6) / 2;
+const dist = Math.max(3.6, ((COLS * 2) / (2 * Math.tan((17.5 * Math.PI) / 180) * (innerWidth / Math.max(1, innerHeight) || 1.33))) * 1.05, ROWS * 2.1 * 1.7);
+cam.position.set(0, midY + 0.6, dist);
+cam.lookAt(0, midY, 0);
+window.__spin = 0;
+r.setAnimationLoop(() => {
+  if (r.domElement.width !== innerWidth * devicePixelRatio || r.domElement.height !== innerHeight * devicePixelRatio) {
+    r.setSize(innerWidth, innerHeight);
+    cam.aspect = innerWidth / Math.max(1, innerHeight);
+    cam.updateProjectionMatrix();
+  }
+  for (const g of groups) g.rotation.y = window.__spin;
+  r.render(scene, cam);
+});
+</script>
+</body>
+</html>

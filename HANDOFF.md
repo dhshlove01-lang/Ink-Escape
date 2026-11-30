@@ -256,7 +256,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **시험 생성 성공 (2026-11-30)**: `assets/source/kit/map_08_barrel_crate.png` 왼쪽 통만 잘라 넣음 → `ComfyUI-Shared\output\3d\ComfyUI_00001.glb`. 모양·쇠테·나무결은 원본 그대로 잘 나옴, 분필 낙서는 흐릿해짐. **첫 실행 30분**(그중 약 10분은 모델 9GB 불러오기), 모델이 올라간 뒤 다음 생성은 **약 5분**(같은 PC 에서 바로 이어 돈 다른 작업 기준).
   - **그대로는 게임에 못 넣음**: 51MB, 삼각형 약 70만, 텍스처 4096px ×3 + 2048px. 게임 기준(파일 1MB 안팎, 텍스처 1024px 이하)으로 줄이는 단계가 필요 — 템플릿의 DecimateMesh(면 수)·텍스처 크기 값을 낮추거나, 결과 GLB 를 줄이는 도구로 후처리 (`tools/glb_shrink.py` 는 Python 필요 — 이 PC 엔 Python 없음).
 - AI 가 돌리는 법(이번에 한 방법): 앱 안 브라우저로 `http://127.0.0.1:8188` 을 열고 JS 로 템플릿 `/templates/3d_pixal3d_trellis2_image_to_model.json` 을 `app.loadGraphData` → `Boolean (Switch to Trellis2)`(id 316) = true, LoadImage(id 122) = 올린 그림, 안 쓰는 Pixal3D 로더(id 319) 의 파일 이름도 trellis 파일로(없는 파일이면 실행 검사에서 막힘) → `app.queuePrompt(0,1)`. 그림은 `/upload/image` 로 먼저 올린다. **생성 중엔 ComfyUI 앱을 끄면 안 됨.**
-- **글 → 그림(2D) 모델은 아직 없다** (2026-11-30 확인 — 위 표는 그림 → 3D 만). 오브젝트 목록의 프롬프트는 ① 2D 그림용 → ② 그 그림을 TRELLIS.2 에. 2D 를 만드는 방법(사용자 선택 대기): (가) ComfyUI 에 **SDXL base 1.0** 받기 (`stabilityai/stable-diffusion-xl-base-1.0` 의 `sd_xl_base_1.0.safetensors` 약 6.9GB → `models\checkpoints\`, CreativeML Open RAIL++-M = 상업 이용 가능, RTX 4060 8GB 에서 돈다, ComfyUI 기본 SDXL 템플릿) — 받기는 사용자 허락 후 (나) 이미 쓰는 이미지 생성 서비스(ChatGPT·Gemini 등)에 프롬프트를 넣어 PNG 저장 — 서비스 약관의 상업 이용 확인. → **2026-11-30 사용자: Gemini 로 뽑음 — 궁전 8장 모두 완료**, 원본은 `art/models/<이름>/ref_gemini.webp` (1024², 다른 기기에서도 씀). 3D 변환 대기. 메모: 모든 장 오른쪽 아래 ✦ 워터마크 → 잘라 내고 변환 · `palace_sigil` 은 **떠 있는 오각별 문양 + 바닥 판 두 물체**가 한 장에 있음 → 아래 바닥 판만 잘라서 변환(오각별은 버림) · `palace_throne_stairs` 는 계단을 걸어 오를 수 없으니(한 층 맵) 왕좌 앞 장식 + 낮은 부분만 점프로 올라서게 · `palace_banner` 는 바닥에 세우는 깃대형(벽걸이 아님) · 미로 10장은 아직. (그림이 오면 TRELLIS.2 로 GLB — 사용자가 하거나, PNG 를 받아 AI 가 ComfyUI API 로 돌림. 어떤 서비스로 만들었는지 작업 기록에 남길 것 = Steam AI 콘텐츠 공개용).
+- **글 → 그림(2D) 모델은 아직 없다** (2026-11-30 확인 — 위 표는 그림 → 3D 만). 오브젝트 목록의 프롬프트는 ① 2D 그림용 → ② 그 그림을 TRELLIS.2 에. 2D 를 만드는 방법(사용자 선택 대기): (가) ComfyUI 에 **SDXL base 1.0** 받기 (`stabilityai/stable-diffusion-xl-base-1.0` 의 `sd_xl_base_1.0.safetensors` 약 6.9GB → `models\checkpoints\`, CreativeML Open RAIL++-M = 상업 이용 가능, RTX 4060 8GB 에서 돈다, ComfyUI 기본 SDXL 템플릿) — 받기는 사용자 허락 후 (나) 이미 쓰는 이미지 생성 서비스(ChatGPT·Gemini 등)에 프롬프트를 넣어 PNG 저장 — 서비스 약관의 상업 이용 확인. → **2026-11-30 궁전 8개 3D(GLB) 완료** — `assets/models/palace_*.glb` (아직 `config/models.js` 등록·맵 배치 안 함, 사용자 OK 대기). 미리보기 `art/models/palace_props_3d_preview.jpg`, 직접 보기 `http://localhost:8775/tools/glb_view.html?m=palace_statue,palace_banner`. 만든 방법은 작업 기록 "궁전 소품 8개 3D". (2D: Gemini 로 뽑음 — 궁전 8장 모두 완료), 원본은 `art/models/<이름>/ref_gemini.webp` (1024², 다른 기기에서도 씀). 3D 변환 대기. 메모: 모든 장 오른쪽 아래 ✦ 워터마크 → 잘라 내고 변환 · `palace_sigil` 은 **떠 있는 오각별 문양 + 바닥 판 두 물체**가 한 장에 있음 → 아래 바닥 판만 잘라서 변환(오각별은 버림) · `palace_throne_stairs` 는 계단을 걸어 오를 수 없으니(한 층 맵) 왕좌 앞 장식 + 낮은 부분만 점프로 올라서게 · `palace_banner` 는 바닥에 세우는 깃대형(벽걸이 아님) · 미로 10장은 아직. (그림이 오면 TRELLIS.2 로 GLB — 사용자가 하거나, PNG 를 받아 AI 가 ComfyUI API 로 돌림. 어떤 서비스로 만들었는지 작업 기록에 남길 것 = Steam AI 콘텐츠 공개용).
 
 | 우선 | 이름 (파일) | 물체 | 긴 변(m) | 쓰는 곳 · 메모 |
 | --- | --- | --- | --- | --- |
@@ -384,6 +384,16 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-30 · 궁전 소품 8개 3D (Gemini 그림 → ComfyUI TRELLIS.2 → GLB)
+- **사용자**: "3D로 바꿔 줘 — 하나만 먼저" → "아니다 다 바꿔 줘".
+- **그림 준비**: `art/models/<이름>/ref_gemini.webp` 에서 오른쪽 아래 ✦ 워터마크를 배경색으로 덮고(PowerShell WPF), `palace_sigil` 은 아래 바닥 판만 잘라(위 떠 있는 오각별 문양 버림) PNG 로.
+- **새 도구 `tools/comfy_trellis.mjs`**: 켜 둔 ComfyUI 의 템플릿 `3d_pixal3d_trellis2_image_to_model` 을 서버에서 받아 이 버전의 `/object_info` 에 맞춰 API 형식으로 바꿔 돌린다 (미리보기 노드 통과, 선택 노드 → TRELLIS.2 쪽으로 바로 잇기, 새 형식 선택칸 `부모.자식`, 화면용 저장 노드 → `SaveGLB`, 안 쓰는 Pixal3D 갈래 제거). 게임용으로 면 70만 → **4만(석상)/2.5만(나머지)**, 텍스처 4096 → **1024**. 사용: `node tools/comfy_trellis.mjs <png...> --install` (끝나면 줄여서 `assets/models/` 에). 처음엔 템플릿의 노드 순서가 이 ComfyUI 버전과 달라 3번 고쳐서 성공.
+- **새 도구 `tools/glb_shrink.mjs`** (Python 없는 PC 용, `.py` 와 같은 일): 텍스처 PNG → JPEG 85(Windows WPF), 접선(TANGENT) 빼기, 꼭짓점 번호 4 → 2바이트. 원본 3~5MB → **0.9~1.8MB** (석상 1.8, 보물 1.6, 갑옷 1.4, 계단 1.4, 촛대 1.3, 바닥 조각 1.1, 깃발 1.0, 마법진 0.9 — 8개 합 약 10.6MB, 경기 화면에서 필요할 때 받음).
+- **새 도구 `tools/glb_view.html`**: `?m=이름,이름` 으로 `assets/models` GLB 를 격자로 돌려 본다(삼각형 수 표시).
+- **시간**: 이 PC(RTX 4060 8GB) 한 장 약 40초~5분 (앞에 다른 작업이 있으면 더 김).
+- **주의 (등록할 때)**: TRELLIS 결과 재질은 **금속 1** 로 나와 그대로면 아주 어둡다 → `config/models.js` 에 `material: { metalness: 0, roughness: 0.85 }` 를 같이 줄 것 (glb_view 는 이미 그렇게 보여 줌). 계단(`palace_throne_stairs`)은 걸어 오를 수 없으니 장식(충돌 상자 + 낮은 `h`). 석상·갑옷은 엄폐물이라 넣으면 `node tools/sim.mjs --maps palace` 로 다시 재기.
+- **검증**: 브라우저(8775) `tools/glb_view.html` 로 8개 모양·색 확인 (스크린샷 `art/models/palace_props_3d_preview.jpg`), 콘솔 오류 없음. 게임 안 배치는 아직.
 
 ### 2026-11-30 · 좋아요 실제 Firebase 시험 + 실패 처리 고침
 - **사용자**: "네, 시험해" (규칙 게시 후 실제 서버 시험 허락).
