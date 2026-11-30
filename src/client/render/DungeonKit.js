@@ -544,11 +544,13 @@ export function buildTorch(kit, tex, t, i, modelName = null) {
   arm.position.set(0, 0.2, 0.2);
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.07, 0.16, 10), mats.ironWarm);
   cup.position.set(0, 0.45, 0.36);
+  // 2026-11-30 사용자 "불빛은 불꽃 하나하나 작게": 큰 불꽃(0.7×0.95)·큰 빛무리(3.8) → 작은 불꽃 + 작은 빛무리
+  const size = { fw: 0.34, fh: 0.5, glow: 1.1 };
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.flame, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  flame.scale.set(0.7, 0.95, 1);
+  flame.scale.set(size.fw, size.fh, 1);
   flame.position.set(0, 0.82, 0.38);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffc27a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.36 }));
-  glow.scale.set(3.8, 3.8, 1);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffd9a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.24 }));
+  glow.scale.set(size.glow, size.glow, 1);
   glow.position.set(0, 0.8, 0.4);
   if (modelName) {
     const parts = new THREE.Group();
@@ -559,5 +561,5 @@ export function buildTorch(kit, tex, t, i, modelName = null) {
     g.add(m, flame, glow);
   } else g.add(plate, arm, cup, flame, glow);
   const tip = new THREE.Vector3(t.x + (t.nx || 0) * 0.9, 3.8, t.z + (t.nz || 1) * 0.9);
-  return { group: g, flame, glow, tip, phase: i * 1.7 };
+  return { group: g, flame, glow, tip, size, phase: i * 1.7 };
 }

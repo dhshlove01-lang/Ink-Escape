@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { CELL, WALL_H, VIEW_H, TILE } from '../../shared/map/GameMap.js';
 import { texture } from './Images.js';
 import { placeModel } from './MapModels.js';
-import { glowTexture, ceilingMaterial } from './DungeonKit.js';
+import { ceilingMaterial } from './DungeonKit.js';
+import { addFlames } from './FlameSprites.js';
 
 // 둥근 맵(map.bounds)의 바닥·천장·둥근 바깥벽 + 맵 데이터 소품(map.props)을 그린다.
 // 충돌은 GameMap 이 같은 데이터로 따로 계산한다 — 여기는 보이는 것만.
@@ -212,53 +213,22 @@ export function buildMapProps(scene, map, theme) {
     holder.position.set(p.x, y, p.z);
     holder.rotation.y = p.ry || 0;
     scene.add(holder);
+    addFlames(scene, holder, name); // 불 붙는 소품(샹들리에·촛대·양초): 초마다 작은 불꽃 (config/flames.js)
   }
-  // 샹들리에: 천장까지 사슬 + 촛불 빛무리 (진짜 빛 없음 — 빛나 보이기만)
-  // 2026-11-29 사용자 지시: 진한 주황 빛무리가 너무 강함 → 노랑 섞인 은은한 온기.
-  // 기본 glowTexture 는 바깥이 붉은 주황이라, 촛불용으로 노랑~연주황 그라데이션을 따로 만든다.
-  const glow = glowTexture('rgba(255,248,222,1)', 'rgba(255,222,150,0.42)', 'rgba(255,196,120,0)');
+  // 샹들리에·매달린 소품: 천장까지 사슬. 촛불은 위 addFlames (render/FlameSprites.js — 진짜 빛 없음)
   const chainMat = lam(0x1c1a20);
   for (const c of hangChains) {
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, WALL_H - c.top, 5), chainMat);
     chain.position.set(c.x, (WALL_H + c.top) / 2, c.z);
     scene.add(chain);
   }
-  // 2026-11-30 사용자: 통으로 퍼지는 큰 빛무리 대신 초마다 작은 불꽃 (효과만 — 진짜 조명 아님, 바닥 빛 웅덩이는 PalaceAtmosphere 그대로)
-  const flameTex = glowTexture('rgba(255,252,236,1)', 'rgba(255,214,120,0.75)', 'rgba(255,150,60,0)');
-  const flameMat = new THREE.SpriteMaterial({ map: flameTex, color: 0xfff0c8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
-  const glowMat = new THREE.SpriteMaterial({ map: glow, color: 0xffe6b8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.22 });
   for (const c of chandeliers) {
     const top = c.y + 2.7;
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, WALL_H - top, 5), chainMat);
     chain.position.set(c.x, (WALL_H + top) / 2, c.z);
     scene.add(chain);
-    CHANDELIER_CANDLES.forEach(([x, y, z], i) => {
-      const at = new THREE.Vector3(c.x + x * CHANDELIER_SCALE, c.y + y * CHANDELIER_SCALE, c.z + z * CHANDELIER_SCALE);
-      const flame = new THREE.Sprite(flameMat); // 심지 위 작은 불꽃 (위아래로 길쭉)
-      flame.scale.set(0.16, 0.3, 1);
-      flame.position.copy(at).add(new THREE.Vector3(0, 0.15, 0));
-      const halo = new THREE.Sprite(glowMat); // 그 둘레 아주 작은 빛무리
-      halo.scale.setScalar(0.75);
-      halo.position.copy(at).add(new THREE.Vector3(0, 0.18, 0));
-      // 살랑살랑: 초마다 다른 박자로 크기만 흔든다 (그릴 때 계산 — 업데이트 루프 없이)
-      const seed = i * 1.7 + c.x * 0.31 + c.z * 0.17;
-      flame.onBeforeRender = () => {
-        const t = performance.now() / 1000;
-        const k = 1 + Math.sin(t * 9 + seed) * 0.08 + Math.sin(t * 23 + seed * 2) * 0.05;
-        flame.scale.set(0.16 * (2 - k), 0.3 * k, 1);
-      };
-      scene.add(flame, halo);
-    });
   }
 }
-
-// prop_chandelier.glb 의 초 6개 윗면 (GLB 원래 좌표 — 2026-11-30 정점에서 잼: 바닥 y=0, 가장 긴 변 1.0).
-// models.js 에서 가장 긴 변을 3.2m 로 맞추므로 ×CHANDELIER_SCALE. 모델을 바꾸면 이 표를 다시 잴 것.
-const CHANDELIER_SCALE = 3.2;
-const CHANDELIER_CANDLES = [
-  [-0.386, 0.28, -0.252], [-0.002, 0.256, -0.431], [0.34, 0.311, -0.258],
-  [0.385, 0.28, 0.23], [0.029, 0.28, 0.435], [-0.397, 0.327, 0.152],
-];
 
 // 붉은 러너 카펫 (긴 쪽이 z)
 function carpet(p, theme) {

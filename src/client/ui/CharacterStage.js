@@ -437,8 +437,8 @@ export class CharacterStage {
 
     for (const tc of this.torches || []) {
       const fl = 0.85 + Math.sin(t * 9 + tc.phase) * 0.1 + Math.sin(t * 23 + tc.phase * 2) * 0.06;
-      tc.flame.scale.set(0.7 * (0.9 + fl * 0.12), 0.95 * (0.9 + fl * 0.12), 1);
-      tc.glow.material.opacity = 0.35 + fl * 0.12;
+      tc.flame.scale.set(tc.size.fw * (0.9 + fl * 0.12), tc.size.fh * (0.9 + fl * 0.12), 1);
+      tc.glow.material.opacity = 0.18 + fl * 0.08;
     }
 
     // 카메라 아주 느린 흔들림 (살아 있는 느낌)
@@ -661,7 +661,7 @@ function buildThemeRoom(theme, fallback) {
   const torches = [-4.4, 4.4].map((x, i) => {
     const tor = buildTorch(kit, { flame, glow }, { x, z: BACK_Z + CELL / 2, nx: 0, nz: 1 }, i, theme.models?.torch);
     room.add(tor.group);
-    return { flame: tor.flame, glow: tor.glow, phase: i * 2.1 + 0.4 };
+    return { flame: tor.flame, glow: tor.glow, size: tor.size, phase: i * 2.1 + 0.4 };
   });
   room.userData.torches = torches;
 
