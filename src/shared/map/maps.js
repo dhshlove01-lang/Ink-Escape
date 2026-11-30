@@ -521,7 +521,19 @@ function buildArtRoom() {
   win(44, 46 * CELL - 0.12, N); win(52, 46 * CELL - 0.12, N); // H 남쪽 벽 (흉상 사이)
 
   // 전시실: 북서쪽 큰 케이크 (네 팔 입구를 막지 않게), 흉상 3 (엄폐물), 둘레 이젤·캔버스
-  put('cake', 21.5, 21.5, 0.4);
+  // 케이크: 층마다 올라설 수 있다 (2026-11-30 사용자). 모델(4.5m)을 재서 층 = 원기둥 3개(충돌·윗면 높이, 그림 없음 'caketier').
+  // 점프는 1.22m 라 1층(1.5m)·2층(3.15m)에 바로 못 오름 → 사용자 선택: 옆에 발판 소품(물감통 0.5 → 캔버스 더미 1.0 → 1층 1.5),
+  // 1층 가장자리 위 물감통(윗면 2.0) → 2층 3.15 → 3층 3.45. 케이크 쪽 발판은 시작 지점(남동쪽)을 본다.
+  const CAKE = { cx: 21.5, cy: 21.5 };
+  const cakeX = (CAKE.cx + 0.5) * CELL, cakeZ = (CAKE.cy + 0.5) * CELL;
+  props.push({ kind: 'cake', x: cakeX, z: cakeZ, ry: 0.4 });
+  rnd(); rnd(); rnd(); // 예전 put('cake') 이 쓰던 난수 3개 — 뒤 소품들의 흩어진 자리가 그대로 남게
+  for (const [r, h] of [[2.0, 1.5], [1.42, 3.15], [0.88, 3.45]]) props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r }, h, tall: true });
+  const around = (deg, dist) => ({ x: cakeX + Math.cos((deg * Math.PI) / 180) * dist, z: cakeZ + Math.sin((deg * Math.PI) / 180) * dist });
+  const st1 = around(45, 3.6), st2 = around(45, 2.62), ledge = around(105, 1.71);
+  props.push({ kind: 'paintbucket', ...st1, ry: 0.3, solid: { r: 0.3 }, h: 0.5 }); // 바닥 → 0.5
+  props.push({ kind: 'canvases', ...st2, ry: Math.PI / 4 + Math.PI / 2, solid: { hx: 0.8, hz: 0.6 }, h: 1.0 }); // → 1.0 (긴 변이 케이크 둘레를 따라)
+  props.push({ kind: 'paintbucket', ...ledge, y: 1.5, ry: 1.1, solid: { r: 0.28 }, h: 2.0 }); // 1층 위 → 2.0 → 2층
   put('bust', 27.5, 21, S); put('bust', 21, 27.5, E); put('bust', 27.5, 27.5, N + 0.6);
   // 둘레(네 팔 입구 사이 벽 구간)에 이젤·캔버스 전시, 케이크 둘레 물감통 — 26m 홀이 비어 보이지 않게
   put('easel', 18.7, 28.4, E + 0.4, 0.3); put('easel', 29.5, 19.5, Wd + 0.5, 0.4); put('easel', 21.4, 29.6, N, 0.3);

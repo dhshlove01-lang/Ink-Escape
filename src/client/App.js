@@ -291,12 +291,14 @@ export class App {
 
   endMatch(result) {
     const likes = this.likeStrip(this.session);
+    const mapId = this.session?.map?.id;
     this.disposeMatch();
     this.setScreen(
       new ResultView(this.root, {
         result,
         me: this.me,
         likes,
+        mapId,
         disconnected: this.disconnected,
         onBack: () => {
           if (this.disconnected || !this.lobby) return this.showTitle();

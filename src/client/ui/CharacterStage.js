@@ -207,7 +207,11 @@ export class CharacterStage {
     const padModel = placeModel('prop_pad', {
       fallback: padOld,
       fit: { x: PAD_W, z: PAD_W, y: PAD_TOP },
-      decorate: (m) => m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }),
+      // 2026-11-30 사용자: 결과 화면 바닥(단상)이 빛을 반사함 → 단상도 반사 없는 재질(밝기 그대로)
+      decorate: (m) => {
+        makeMatte(m, 1);
+        m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+      },
     });
     const pad = new THREE.Group();
     pad.add(padModel, ring, glow);
@@ -341,7 +345,7 @@ export class CharacterStage {
     const base = this.mode === 'result' ? 4.9 : 4.4;
     const dist = Math.max(base, fitW + 0.7);
     this.baseCam = { x: 0, y: this.mode === 'result' ? 2.0 : 2.1, z: dist, lookY: this.mode === 'result' ? 0.95 : 1.05 };
-    this.spot.intensity = this.mode === 'result' ? 26 : 0;
+    this.spot.intensity = this.mode === 'result' ? 18 : 0; // 26 → 18 (2026-11-30: 바닥·단상이 번들거려 보임)
     this.spot.visible = this.mode === 'result'; // 꺼 둔 빛은 계산에서 빠진다
     this.cameraLook = new THREE.Vector3(0, this.baseCam.lookY, 0);
     this.camera.position.set(this.baseCam.x, this.baseCam.y, this.baseCam.z);
@@ -414,7 +418,7 @@ export class CharacterStage {
         }
       }
       f.doodle.update(dt);
-      if (this.mode === 'lobby') makeMatte(f.bodyHolder);
+      makeMatte(f.bodyHolder); // 대기실·결과 화면 모두 (2026-11-30 사용자: 결과 화면 악마 눈이 아직 빛남)
       // 뼈대 애니메이션(걷기·달리기 클립 + 총 든 자세): 제자리에서 속도만 흉내 낸다
       const rig = findRig(f.bodyHolder);
       if (rig) {
@@ -618,6 +622,7 @@ function buildThemeRoom(theme, fallback) {
   floorTex.repeat.set(floorRep, floorRep);
   floorTex.needsUpdate = true;
   const kit = createDungeonKit({ wallTex, floorTex, pillarTex });
+  for (const [k, c] of Object.entries(theme.kitColors || {})) kit.mats[k]?.color.set(c); // 밝은 맵(미술실): 걸레받이·외곽선 색 (전장과 같게)
   const { mats } = kit;
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mats.floor);
@@ -656,9 +661,10 @@ function buildThemeRoom(theme, fallback) {
     room.add(p, base);
   }
 
-  // 벽 횃불 (게임과 같은 모양, 빛무리만)
+  // 벽 횃불 (게임과 같은 모양, 빛무리만) — 테마가 벽 횃불 없음(torches:false)이면 대기실·결과 화면에도 없다
+  // (2026-11-30 사용자: 궁전·미로·미술실 모두 — 게임 맵의 "벽 횃불 없음" 결정과 같게)
   const flame = flameTexture(), glow = glowTexture();
-  const torches = [-4.4, 4.4].map((x, i) => {
+  const torches = (theme.torches === false ? [] : [-4.4, 4.4]).map((x, i) => {
     const tor = buildTorch(kit, { flame, glow }, { x, z: BACK_Z + CELL / 2, nx: 0, nz: 1 }, i, theme.models?.torch);
     room.add(tor.group);
     return { flame: tor.flame, glow: tor.glow, size: tor.size, phase: i * 2.1 + 0.4 };
@@ -714,14 +720,14 @@ function disposeTree(root) {
 // GLB 는 늦게(필요할 때) 도착해 안쪽에서 모델이 바뀌므로, 무대가 매 프레임 불러 새로 붙은 것만 바꾼다(바꾼 건 표시해 건너뜀).
 // 대기실 궁전 조명(반구광 6.4)에서 흰 털·흰 옷이 후처리 블룸 기준(0.85)을 넘어 빛나 보였다 → 캐릭터 색만 이만큼 낮춘다
 const LOBBY_CHAR_GAIN = 0.6;
-function makeMatte(root) {
+function makeMatte(root, gain = LOBBY_CHAR_GAIN) {
   root.traverse((o) => {
     if (!o.isMesh || o.userData.matte) return;
     const ms = Array.isArray(o.material) ? o.material : [o.material];
     const out = ms.map((m) => {
       if (!m || m.isMeshLambertMaterial || m.isMeshBasicMaterial) return m;
       return new THREE.MeshLambertMaterial({
-        color: (m.color?.clone() ?? new THREE.Color(0xffffff)).multiplyScalar(LOBBY_CHAR_GAIN),
+        color: (m.color?.clone() ?? new THREE.Color(0xffffff)).multiplyScalar(gain),
         map: m.map || null,
         transparent: m.transparent,
         opacity: m.opacity,

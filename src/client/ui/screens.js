@@ -447,7 +447,8 @@ export class LobbyView {
 // 결과: 가운데 단상의 3D 캐릭터 + 왼쪽 플레이 요약 뱃지 + 오른쪽 점수 정산.
 export class ResultView {
   // likes: 술래 그림 좋아요 칸 (App.likeStrip 이 만든 요소, 없으면 null)
-  constructor(parent, { result, me, onBack, disconnected = false, likes = null }) {
+  // mapId: 방금 끝난 판의 맵 — 결과 무대 배경도 그 맵 테마로 (2026-11-30: 미술실 판인데 궁전 배경이 나왔다)
+  constructor(parent, { result, me, onBack, disconnected = false, likes = null, mapId = 'palace' }) {
     const youTagger = result.tagger.id === me;
     const draw = !result.winner;
     const won = !draw && (result.winner === 'tagger') === youTagger;
@@ -512,7 +513,7 @@ export class ResultView {
     );
     parent.append(this.root);
 
-    this.stage = new CharacterStage(this.stageMount, { mode: 'result' });
+    this.stage = new CharacterStage(this.stageMount, { mode: 'result', mapId });
     this.stage.setCharacters(
       [{ id: me || 'me', kind: myAnimal, name: mine?.name || t('common.me'), role: youTagger ? ROLE.TAGGER : ROLE.PLAYER, badge }],
       { me: me || 'me' },
