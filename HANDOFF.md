@@ -137,7 +137,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 다음 작업 후보: 맵 3 임시 소품 맵 짜기 (사용자 OK 대기) / 좋아요 투표 (Firebase 설정 값 받으면).
 
 ### Firebase 준비 (사용자가 할 일, 2026-11-30 안내)
-1. https://console.firebase.google.com → 프로젝트 추가 → 이름(예: `ink-escape`) → Google 애널리틱스는 끔.
+1. https://console.firebase.google.com → **새 프로젝트 추가** → 이름(예: `ink-escape`) → Google 애널리틱스는 끔. **픽셀 오디세이 프로젝트에 앱으로 붙이지 말고 따로 만든다** (2026-11-30 사용자 질문 "두 개 동시에 무료로 되나" → 무료 한도는 프로젝트마다 따로라 둘 다 무료. 한 프로젝트에 섞으면 한도·보안 규칙·데이터를 나눠 쓰게 되고 Steam 으로 옮길 때도 번거롭다. 무료 요금제는 계정당 프로젝트를 보통 5~10개 만들 수 있다).
 2. 빌드 → **Firestore Database** → 데이터베이스 만들기 → 위치 `asia-northeast3 (서울)` → **프로덕션 모드**로 시작 (규칙은 AI 가 써 줌).
 3. 빌드 → **Authentication** → 시작하기 → 로그인 방법 → **익명** 사용 설정 (중복 투표 막기용, 무료).
 4. Authentication → 설정 → 승인된 도메인에 `dhshlove01-lang.github.io` 추가.
