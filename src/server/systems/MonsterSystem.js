@@ -112,7 +112,9 @@ export class MonsterSystem {
         }
       }
 
-      const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius);
+      // 걷는 몬스터는 경사(계단)를 오르내린다 (2026-11-30) — 발 높이 = mon.y (나는 몬스터는 그대로)
+      const footY = s.fly ? 0 : mon.y || 0;
+      const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius, footY);
       // 막힘 감지: 가려는 거리의 STUCK.ratio 도 못 갔으면 쌓고, STUCK.sec 넘게 쌓이면 잠깐 길 따라가기
       const want = Math.hypot(vx, vz) * dt;
       if (want > 1e-4 && mon.dashUntil <= m.time) {
@@ -125,6 +127,7 @@ export class MonsterSystem {
       }
       mon.x = pos.x;
       mon.z = pos.z;
+      if (!s.fly && m.map.ramps.length) mon.y = m.map.rampGroundAt(mon.x, mon.z, footY);
 
       // 근접 공격: 닿아 있는 모든 플레이어
       for (const p of targets) {

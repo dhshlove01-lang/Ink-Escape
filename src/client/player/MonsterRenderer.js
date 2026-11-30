@@ -274,6 +274,9 @@ export class MonsterRenderer {
       if (p) {
         g.position.x = p.x;
         g.position.z = p.z;
+        // 걷는 몬스터는 경사(계단) 높이만큼 올린다 — 방장 MonsterSystem 과 같은 계산 (스냅샷엔 y 가 없다)
+        const map = this.session.map;
+        if (!it.st.fly && map.ramps?.length) g.position.y = map.rampGroundAt(p.x, p.z, g.position.y);
         // 체력바·아이콘은 맨 위에 그리되(박혀 잘리지 않게) 벽에 가리면 숨긴다 (OnTop)
         const seen = seenFrom(this.session.map, camera, p.x, p.z);
         it.bar.visible = seen && p.hp < p.maxHp && it.st.kind === 'normal';

@@ -155,7 +155,8 @@ function buildPalace() {
   // 2026-11-30: 발판(pad) → 왕좌 계단(stairs, 장식 — 한 층 맵이라 오르지 못함), 카펫은 가운데 마법진(sigil) 앞뒤로 나눔
   const throneZ = cz + 10;
   add({ kind: 'throne', x: cx, z: throneZ, ry: Math.PI, solid: { hx: 1.35, hz: 1.0 }, h: 3.4, tall: true });
-  add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI, solid: { hx: 1.67, hz: 2.1 } });
+  // 2026-11-30 사용자: 계단은 실제로 밟고 올라갈 수 있어야 → 경사(ramp): 앞(북쪽) 0 → 왕좌 쪽 h. 옆·뒤는 막힘
+  add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI, solid: { hx: 1.67, hz: 2.1 }, h: 1.1, ramp: true });
   const sigilZ = cz - 3; // 시작 지점 바로 북쪽, 가운데 샹들리에 아래
   add({ kind: 'sigil', x: cx, z: sigilZ, ry: 0, y: -0.42 }); // 바닥 판(두께 0.58)을 묻어 테두리만 살짝 — 밟고 지나감
   add({ kind: 'carpet', x: cx, z: (cz - 14 + sigilZ - 3.1) / 2, ry: 0, len: sigilZ - 3.1 - (cz - 14), w: 2.4 });

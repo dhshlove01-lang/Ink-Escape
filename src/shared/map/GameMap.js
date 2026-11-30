@@ -7,6 +7,8 @@ export const WALL_H = 14; // 천장 높이 (2026-11-27 사용자 지시: 7 → 2
 export const VIEW_H = 7.5; // 몬스터 그림·표시·걸린 소품이 올라갈 수 있는 최대 높이 (너무 높으면 안 보임)
 export const TILE = { FLOOR: 0, WALL: 1, PILLAR: 2, DOOR: 3 };
 const ON_TOP = 0.08; // 발이 소품 윗면보다 이만큼 아래까지는 '위에 있다'로 본다 (한 프레임 낙하 오차)
+// 경사 소품(ramp: true — 계단): 앞(소품 +Z 쪽)이 높이 0, 뒤가 h. 발보다 STEP 이내로 높은 곳은 걸어서 오른다 (2026-11-30)
+export const STEP = 0.45;
 
 export class GameMap {
   constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, props = [] }) {
@@ -21,8 +23,9 @@ export class GameMap {
     this.roomCenters = roomCenters;
     this.rooms = rooms;          // [{ x0, z0, x1, z1 }] 월드 좌표 (카메라 위치 계산용)
     this.bounds = bounds;        // { x, z, r } 둥근 바깥벽 (없으면 격자만)
-    this.props = props;          // [{ kind, x, z, ry, s, y?, solid?: { r } | { hx, hz }, h?, tall? }] — h: 윗면 높이 (올라설 수 있음)
+    this.props = props;          // [{ kind, x, z, ry, s, y?, solid?: { r } | { hx, hz }, h?, tall?, ramp? }] — h: 윗면 높이 (올라설 수 있음), ramp: 앞에서 뒤로 0→h 경사(계단, 상자 solid 만)
     this.solids = props.filter((p) => p.solid);
+    this.ramps = this.solids.filter((p) => p.ramp);
     this.openDoor = -1;
     this._doorOf = new Map();
     doors.forEach((d, i) => d.cells.forEach(([cx, cy]) => this._doorOf.set(cy * w + cx, i)));
@@ -35,19 +38,37 @@ export class GameMap {
       if (d.dir.x < 0) m.x1 += k; else if (d.dir.x > 0) m.x0 -= k;
       return m;
     });
-    // 몬스터 길찾기용: 소품이 차지한 칸 (칸 가운데가 소품 안)
+    // 몬스터 길찾기용: 소품이 차지한 칸 (칸 가운데가 소품 안). 경사(계단)는 걸어 오를 수 있으니 길로 둔다
     this._propCells = new Set();
     for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
-      if (this.solids.some((p) => insideProp(p, (cx + 0.5) * CELL, (cy + 0.5) * CELL, 0.2))) this._propCells.add(cy * w + cx);
+      if (this.solids.some((p) => !p.ramp && insideProp(p, (cx + 0.5) * CELL, (cy + 0.5) * CELL, 0.2))) this._propCells.add(cy * w + cx);
     }
   }
 
-  // 발을 디딜 높이: 발(y)이 윗면 근처 이상인 소품 중 발밑(반지름 r 원)에 걸친 가장 높은 윗면, 없으면 바닥 0
+  // 발을 디딜 높이: 발(y)이 윗면 근처 이상인 소품 중 발밑(반지름 r 원)에 걸친 가장 높은 윗면, 없으면 바닥 0.
+  // 경사는 발보다 STEP 이내로 높으면 그 자리 높이 (걸어서 오름)
   groundAt(x, z, r, y) {
     let g = 0;
     for (const p of this.solids) {
+      if (p.ramp) {
+        if (!insideProp(p, x, z, r)) continue;
+        const rh = rampHeight(p, x, z);
+        if (rh > g && y >= rh - STEP) g = rh;
+        continue;
+      }
       if (p.h === undefined || p.h <= g || y < p.h - ON_TOP) continue;
       if (insideProp(p, x, z, r)) g = p.h;
+    }
+    return g;
+  }
+
+  // 경사만 보는 발밑 높이 (봇·몬스터 — 점프하지 않으니 다른 소품 윗면은 안 본다)
+  rampGroundAt(x, z, y = 0) {
+    let g = 0;
+    for (const p of this.ramps) {
+      if (!insideProp(p, x, z, 0)) continue;
+      const rh = rampHeight(p, x, z);
+      if (rh > g && y >= rh - STEP) g = rh;
     }
     return g;
   }
@@ -92,7 +113,11 @@ export class GameMap {
   // y = 발 높이: 소품 윗면(h)보다 높이 있으면 그 소품은 막지 않는다 (점프해서 위로 넘어가 올라섬). 몬스터는 y 없이 = 늘 막힘
   collideCircle(x, z, r, y = 0) {
     for (let iter = 0; iter < 2; iter++) {
-      for (const p of this.solids) if (!(p.h !== undefined && y >= p.h - ON_TOP)) ({ x, z } = pushOut(p, x, z, r));
+      for (const p of this.solids) {
+        // 경사: 지금 자리의 경사 높이가 발보다 STEP 이내면 막지 않는다 (앞에서 걸어 들어옴). 옆·뒤는 높아서 막힘
+        const over = p.ramp ? y >= rampHeight(p, x, z) - STEP : p.h !== undefined && y >= p.h - ON_TOP;
+        if (!over) ({ x, z } = pushOut(p, x, z, r));
+      }
       const b = this.bounds;
       if (b && !this.inMouth(x, z)) {
         const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz);
@@ -254,6 +279,14 @@ function insideProp(p, x, z, pad = 0) {
   const c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0);
   const lx = (x - p.x) * c - (z - p.z) * sn, lz = (x - p.x) * sn + (z - p.z) * c;
   return Math.abs(lx) < s.hx + pad && Math.abs(lz) < s.hz + pad;
+}
+
+// 경사 소품의 그 자리 높이: 소품 앞(+Z, 로컬 lz = +hz)이 0, 뒤(lz = -hz)가 h. 상자 밖이면 가까운 끝 값
+export function rampHeight(p, x, z) {
+  const sn = Math.sin(p.ry || 0), c = Math.cos(p.ry || 0);
+  const lz = (x - p.x) * sn + (z - p.z) * c;
+  const t = Math.max(0, Math.min(1, (p.solid.hz - lz) / (2 * p.solid.hz)));
+  return p.h * t;
 }
 
 // 원(x,z,r)을 소품 밖으로

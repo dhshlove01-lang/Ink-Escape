@@ -88,9 +88,10 @@ export class BotPlayers {
     if (dir) {
       const slow = p.slow && m.time < p.slow.until ? 1 - p.slow.amount : 1;
       const v = (running ? this.b.player.run : this.b.player.walk) * slow * dt;
-      const pos = m.map.collideCircle(p.x + dir.x * v, p.z + dir.z * v, this.b.player.radius);
+      const pos = m.map.collideCircle(p.x + dir.x * v, p.z + dir.z * v, this.b.player.radius, p.y || 0);
       p.x = pos.x;
       p.z = pos.z;
+      p.y = m.map.rampGroundAt(p.x, p.z, p.y || 0); // 경사(계단)를 걸어 오르내림 (2026-11-30)
       if (!foe) p.yaw = Math.atan2(-dir.x, -dir.z); // 싸우지 않을 땐 가는 쪽을 본다
     }
   }
