@@ -20,7 +20,7 @@ else await worker();
 
 async function main() {
   const ns = (args.n || '1,2,3,4').split(',').map(Number);
-  const maps = (args.maps || 'palace,maze').split(',');
+  const maps = (args.maps || 'palace,maze,artroom').split(',');
   const runs = Number(args.runs || 24);
   const jobs = [];
   for (const n of ns) for (const mapId of maps) for (let r = 0; r < runs; r++) jobs.push({ n, mapId, seed: 1000 + r * 7919 + n * 131 });

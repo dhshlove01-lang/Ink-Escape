@@ -150,6 +150,17 @@ const FALLBACK = {
   tombstone: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.3).translate(0, 0.6, 0), lam(0x6a6a70)),
   rockpile: () => new THREE.Mesh(new THREE.DodecahedronGeometry(0.8).translate(0, 0.5, 0), lam(0x5a5a60)),
   boneflag: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.05).translate(0, 1.6, 0), lam(0x4a5060)),
+  // 햇살 미술실 소품 (2026-11-30) — 파스텔 임시 도형
+  cake: () => new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.0, 4.5, 20).translate(0, 2.25, 0), lam(0xf6b6c4)),
+  bust: () => new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.9, 0.8).translate(0, 0.95, 0), lam(0xf4efe6)),
+  easel: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.1).translate(0, 1.1, 0), lam(0xd9a46a)),
+  desk: () => new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.95, 1.2).translate(0, 0.475, 0), lam(0xe3c28e)),
+  bigtable: () => new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.0, 2.0).translate(0, 0.5, 0), lam(0xe3c28e)),
+  stool: () => new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.55, 12).translate(0, 0.275, 0), lam(0xf0c27a)),
+  paintbucket: () => new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.5, 12).translate(0, 0.25, 0), lam(0x8fc7f0)),
+  shelf: () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.6).translate(0, 1.2, 0), lam(0xd9b07a)),
+  canvases: () => new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.8).translate(0, 0.75, 0), lam(0xfaf6ee)),
+  artwindow: () => new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4).translate(0, 1.7, 0), new THREE.MeshBasicMaterial({ color: 0xcfeeff })),
 };
 
 const MODEL_OF = {
@@ -159,7 +170,10 @@ const MODEL_OF = {
   armor: 'palace_armor', sigil: 'palace_sigil', tiles: 'palace_broken_tiles', standard: 'palace_banner',
   skulls: 'maze_skull_pile', bones: 'maze_bones', coffin: 'maze_coffin', cage: 'maze_cage', signpost: 'maze_signpost',
   chainpile: 'maze_chain_pile', tombstone: 'maze_tombstone', candles: 'maze_candles', rockpile: 'maze_rubble', boneflag: 'maze_banner',
+  cake: 'art_cake', bust: 'art_bust', easel: 'art_easel', desk: 'art_desk', bigtable: 'art_big_table', stool: 'art_stool',
+  paintbucket: 'art_paint_bucket', shelf: 'art_shelf', canvases: 'art_canvas_stack', artwindow: 'art_window',
 };
+const GLOWING = new Set(['window', 'artwindow']); // 유리가 빛나 보이게 (스테인드글라스·햇살 창)
 
 // 스테인드글라스: 빛이 비쳐 보이게 텍스처를 스스로 빛나게
 function glowGlass(m) {
@@ -183,7 +197,7 @@ export function buildMapProps(scene, map, theme) {
     }
     const name = MODEL_OF[p.kind];
     if (!name) continue;
-    const holder = placeModel(name, { fallback: FALLBACK[p.kind]?.(), decorate: p.kind === 'window' ? glowGlass : null });
+    const holder = placeModel(name, { fallback: FALLBACK[p.kind]?.(), decorate: GLOWING.has(p.kind) ? glowGlass : null });
     let y = p.y ?? 0;
     if (p.kind === 'window') y = Math.max(0.8, VIEW_H - 5.2); // 창 위끝이 VIEW_H
     if (p.kind === 'chandelier') {

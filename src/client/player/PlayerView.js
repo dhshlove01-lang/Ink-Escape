@@ -33,7 +33,7 @@ export class PlayerView {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.append(this.renderer.domElement);
     // 그림체 한 문: 기본은 선 없는 렌더 + 후처리, '잉크 선'을 켜면 예전 잉크 만화 (render/FrameRenderer.js)
-    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 30, fadeFar: 75 } });
+    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 30, fadeFar: 75 }, post: themeFor(session.map.id).post }); // 맵 테마 후처리 값(밝은 미술실)
 
     this.view3d = new WorldRenderer({ session, palette, attributes, balance, sfx, skipPlayerId: session.me });
     this.scene = this.view3d.scene;

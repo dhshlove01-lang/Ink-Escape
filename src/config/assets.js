@@ -15,6 +15,9 @@ export const IMAGE_DEFS = {
   'tex.palace_floor': A + 'tex/palace_floor.jpg', // 2026-11-30 Gemini 손그림 금테 흑요석 (원본 art/textures/palace_floor2_ref_gemini.webp)
   'tex.palace_carpet': A + 'tex/palace_carpet.webp',
   'tex.palace_ceiling': A + 'tex/palace_ceiling.jpg', // 2026-11-30 Gemini 금빛 고딕 볼트 (25% 어둡게, 원본 art/textures/palace_ceiling2_ref_gemini.webp)
+  'tex.art_wall': A + 'tex/art_wall.jpg', // 2026-11-30 Gemini 크림색 물감 벽 (원본 art/textures/art_*_ref_gemini.webp) — 햇살 미술실
+  'tex.art_floor': A + 'tex/art_floor.jpg', // 밝은 나무 마루 (물감 방울)
+  'tex.art_ceiling': A + 'tex/art_ceiling.jpg', // 나무 격자 천장 판
   // 이펙트 (vfx.* 중 검은 배경은 가산 합성으로 그린다)
   'vfx.muzzle': A + 'vfx/muzzle.webp',
   'vfx.spark': A + 'vfx/spark.webp',

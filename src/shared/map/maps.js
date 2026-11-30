@@ -438,14 +438,157 @@ function buildMaze() {
   });
 }
 
+// 맵 3 "햇살 미술실" (2026-11-30, 사용자: 귀염뽀짝·낮 햇살·밝게). 임시 맵 — 사용자가 소품·2D 를 바꿔 끼운다.
+// 학교 미술동: 가운데 전시실(큰 케이크 조형물) + 미술실 2 · 조소실 · 현관 · 서/동 방 · 막다른 창고 2.
+// 미로와 같은 규칙: 49×49 격자, 사각형을 파서 방·복도, 복도는 3칸(6m) 이상(보스 지름 3.2m), 탈출문 북·서·동.
+// 소품은 맵 데이터(방장·클라이언트 같은 충돌). 흩어 놓는 건 고정 씨앗 (Math.random 금지 — 모두 같은 맵).
+function buildArtRoom() {
+  const W = 49, H = 49;
+  const cells = new Uint8Array(W * H).fill(TILE.WALL);
+  const rect = (x0, y0, x1, y1) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * W + x] = TILE.FLOOR;
+  };
+  const roomDefs = [
+    ['hall', 18, 18, 30, 30], // 가운데 전시실 (케이크 조형물, 동서남북 4갈래)
+    ['A', 3, 3, 14, 13],      // 북서 미술실 1 (책상 줄)
+    ['B', 21, 3, 27, 10],     // 북쪽 현관 (북 탈출문)
+    ['C', 34, 3, 45, 13],     // 북동 미술실 2 (큰 탁자)
+    ['D', 3, 20, 11, 28],     // 서쪽 그림 교실 (서 탈출문, 이젤 반원)
+    ['E', 3, 33, 8, 38],      // 서남 막다른 방 — 캔버스 창고
+    ['F', 37, 20, 45, 28],    // 동쪽 방 (동 탈출문)
+    ['G', 40, 34, 45, 39],    // 동남 막다른 방 — 재료 창고
+    ['H', 17, 36, 31, 45],    // 남쪽 조소실 (흉상)
+  ];
+  const corrDefs = [
+    [23, 10, 26, 18], [23, 30, 26, 36], [11, 23, 18, 26], [30, 23, 37, 26], // 전시실 네 팔 (4칸)
+    [14, 7, 21, 10], [27, 7, 34, 10], // 북쪽 복도 (A–B–C)
+    [6, 13, 9, 20],   // A → D
+    [39, 13, 42, 20], // C → F
+    [4, 28, 7, 33],   // D → E
+    [8, 36, 17, 38],  // E → H (3칸)
+    [41, 28, 44, 34], // F → G
+    [31, 37, 40, 40], // G → H
+    [22, 2, 26, 3], [2, 22, 3, 26], [45, 22, 46, 26], // 탈출문 진입로 (북·서·동)
+  ];
+  const rooms = roomDefs.map(([, x0, y0, x1, y1]) => ({ x0: x0 * CELL, z0: y0 * CELL, x1: (x1 + 1) * CELL, z1: (y1 + 1) * CELL }));
+  roomDefs.forEach(([, x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
+  corrDefs.forEach(([x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
+
+  const doors = [];
+  const door = (name, list, dir) => {
+    list.forEach(([x, y]) => (cells[y * W + x] = TILE.DOOR));
+    const mx = list.reduce((s, c) => s + c[0], 0) / list.length;
+    const my = list.reduce((s, c) => s + c[1], 0) / list.length;
+    doors.push({ name, cells: list, center: { x: (mx + 0.5) * CELL, z: (my + 0.5) * CELL }, dir });
+  };
+  const span = (a, b, fn) => { const out = []; for (let i = a; i <= b; i++) out.push(...fn(i)); return out; };
+  door('door.north', span(23, 25, (x) => [[x, 0], [x, 1]]), { x: 0, z: -1 });
+  door('door.west', span(23, 25, (y) => [[0, y], [1, y]]), { x: -1, z: 0 });
+  door('door.east', span(23, 25, (y) => [[W - 1, y], [W - 2, y]]), { x: 1, z: 0 });
+
+  // 소품. 좌표는 칸 단위(소수 가능, 칸 가운데 = 정수). solid·h·tall 은 ART 표 (models.js 크기에 맞춘 값).
+  const ART = {
+    cake: { solid: { r: 2.0 }, tall: true },                   // 4.1 × 4.5(높이) — 전시실 랜드마크
+    bust: { solid: { hx: 0.42, hz: 0.42 }, tall: true },        // 받침대 위 흉상 1.9
+    easel: { solid: { r: 0.45 } },                              // 2.2 높이, 발 넓이 ~1m
+    desk: { solid: { hx: 1.0, hz: 0.6 }, h: 0.95 },             // 2.0 × 1.2 — 올라설 수 있음
+    bigtable: { solid: { hx: 2.0, hz: 1.0 }, h: 1.0 },
+    stool: { solid: { r: 0.3 }, h: 0.55 },
+    paintbucket: { solid: { r: 0.3 }, h: 0.5 },
+    shelf: { solid: { hx: 0.9, hz: 0.3 }, tall: true },
+    canvases: { solid: { hx: 0.7, hz: 0.4 }, h: 1.5 },
+    artwindow: { y: 1.6 },                                      // 벽에 붙음 (부딪힘 없음)
+  };
+  const props = [];
+  let seed = 20261130;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const put = (kind, cx, cy, ry = 0, jitter = 0) => props.push({
+    kind,
+    x: (cx + 0.5 + (rnd() - 0.5) * jitter) * CELL,
+    z: (cy + 0.5 + (rnd() - 0.5) * jitter) * CELL,
+    ry: ry + (rnd() - 0.5) * jitter * 0.6,
+    ...structuredClone(ART[kind]),
+  });
+  const S = 0, N = Math.PI, E = Math.PI / 2, Wd = -Math.PI / 2; // 앞(+Z)이 보는 방향: 남·북·동·서
+
+  // 창문: 바깥쪽 벽면에 붙여 방 안을 봄 (면 위치 = 칸 경계, 0.12m 띄움)
+  const win = (wx, wz, ry) => props.push({ kind: 'artwindow', x: wx, z: wz, ry, ...ART.artwindow });
+  win(14, 3 * CELL + 0.12, S); win(24, 3 * CELL + 0.12, S);   // A 북쪽 벽
+  win(3 * CELL + 0.12, 17, E);                                // A 서쪽 벽
+  win(76, 3 * CELL + 0.12, S); win(86, 3 * CELL + 0.12, S);   // C 북쪽 벽
+  win(46 * CELL - 0.12, 17, Wd);                              // C 동쪽 벽
+  win(3 * CELL + 0.12, 72, E);                                // E 서쪽 벽
+  win(44, 46 * CELL - 0.12, N); win(52, 46 * CELL - 0.12, N); // H 남쪽 벽 (흉상 사이)
+
+  // 전시실: 북서쪽 큰 케이크 (네 팔 입구를 막지 않게), 흉상 3 (엄폐물), 둘레 이젤·캔버스
+  put('cake', 21.5, 21.5, 0.4);
+  put('bust', 27.5, 21, S); put('bust', 21, 27.5, E); put('bust', 27.5, 27.5, N + 0.6);
+  // 둘레(네 팔 입구 사이 벽 구간)에 이젤·캔버스 전시, 케이크 둘레 물감통 — 26m 홀이 비어 보이지 않게
+  put('easel', 18.7, 28.4, E + 0.4, 0.3); put('easel', 29.5, 19.5, Wd + 0.5, 0.4); put('easel', 21.4, 29.6, N, 0.3);
+  put('easel', 18.7, 19.4, E - 0.5, 0.3); put('easel', 28.4, 18.6, S, 0.3); put('easel', 29.6, 28.3, Wd - 0.3, 0.3);
+  put('canvases', 29.4, 29.5, N - 0.7); put('canvases', 19.6, 18.6, S + 0.3);
+  put('paintbucket', 18.8, 29.5, 0, 0.6); put('paintbucket', 19.6, 23.2, 0, 0.4); put('paintbucket', 23.3, 19.7, 0, 0.4);
+  put('stool', 20, 28.6, 0.7, 0.3); put('stool', 27.2, 19.2, 2.1, 0.3);
+  // A 미술실 1: 책상 2줄 × 3 + 의자, 서쪽 벽 이젤, 북쪽 벽 선반(창 사이)
+  for (const cx of [6.5, 9.5, 12.5]) for (const cy of [7, 11]) {
+    put('desk', cx, cy, S);
+    put('stool', cx + (rnd() - 0.5) * 0.4, cy + 0.9, rnd() * 6);
+  }
+  put('shelf', 9.5, 3.4, S); put('easel', 3.6, 5, E, 0.3); put('easel', 3.6, 12.2, E, 0.3);
+  put('paintbucket', 13.5, 4, 0, 0.6); put('paintbucket', 4, 9, 0, 0.6);
+  // B 현관: 문 안쪽 양옆 캔버스 더미 (대칭) + 물감통
+  put('canvases', 21.6, 4.5, E); put('canvases', 27.2, 4.5, Wd);
+  put('paintbucket', 21.8, 9.4, 0, 0.6);
+  // C 미술실 2: 큰 탁자 + 의자 둘레, 이젤 3, 선반, 캔버스
+  put('bigtable', 39.5, 8, S);
+  for (const [dx, dy] of [[-1.3, -1.1], [0, -1.1], [1.3, -1.1], [-1.3, 1.1], [0, 1.1], [1.3, 1.1]]) put('stool', 39.5 + dx, 8 + dy, rnd() * 6, 0.2);
+  put('easel', 35, 12.3, N + 0.4, 0.3); put('easel', 44.5, 12.3, N - 0.4, 0.3); put('easel', 44.4, 5.5, Wd, 0.3);
+  put('shelf', 34.4, 6, E); put('canvases', 35.3, 3.5, S); put('paintbucket', 43, 3.8, 0, 0.6);
+  // D 그림 교실: 모델 흉상을 둘러싼 이젤 반원 (그림 면은 전시실 쪽 입구를 봄) + 의자
+  put('bust', 6.2, 24.5, E);
+  for (const a of [-0.9, -0.3, 0.3, 0.9]) put('easel', 6.2 + Math.cos(a) * 3.6, 24.5 + Math.sin(a) * 3.6, E - a);
+  put('stool', 9.3, 21.3, 0, 0.4); put('stool', 9.3, 27.6, 0, 0.4); put('shelf', 4.5, 20.4, S);
+  // E 캔버스 창고 (막다른 방): 벽가에 캔버스 더미·물감통 — 보스 지나갈 폭은 비움
+  put('canvases', 3.6, 34.5, E); put('canvases', 3.6, 37.2, E, 0.3); put('canvases', 7.4, 38.1, N, 0.2);
+  put('paintbucket', 5.5, 38.4, 0, 0.5);
+  // F 동쪽 방: 책상 2 + 의자, 흉상, 이젤
+  put('desk', 41, 21.5, S); put('stool', 41, 22.5, 1.1); put('desk', 41, 27, N); put('stool', 41, 26, 2.3);
+  put('bust', 44.4, 20.6, Wd + 0.4); put('easel', 38, 27.6, N + 0.5, 0.3);
+  // G 재료 창고 (막다른 방): 선반 줄 + 물감통 무더기
+  put('shelf', 41.5, 34.4, S); put('shelf', 44.5, 34.4, S); put('shelf', 45.25, 37.5, Wd);
+  put('paintbucket', 40.6, 38.6, 0, 0.5); put('paintbucket', 41.4, 38.9, 0, 0.4); put('paintbucket', 42.4, 38.8, 0, 0.5);
+  // H 조소실: 흉상 줄 (엄폐물) + 큰 탁자 + 의자, 캔버스
+  for (const cx of [19.5, 23.5, 27.5]) put('bust', cx, 44.4, N, 0.3);
+  put('bigtable', 24.5, 40.5, S);
+  put('stool', 22.6, 39.2, 0.2); put('stool', 26.4, 41.8, 1.4); put('stool', 26.2, 39.2, 2.6);
+  put('easel', 30.2, 37.2, Wd + 0.5, 0.3); put('easel', 17.8, 41.5, E, 0.3); put('canvases', 30.4, 44.4, N - 0.6);
+  put('paintbucket', 18.2, 37, 0, 0.6); put('paintbucket', 29.5, 42, 0, 0.6);
+
+  const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
+  return new GameMap({
+    id: 'artroom',
+    name: 'map.artroom',
+    w: W,
+    h: H,
+    cells,
+    spawn: { x: 24.5 * CELL, z: 24.5 * CELL }, // 전시실 가운데 (케이크 남동쪽 8.5m)
+    doors,
+    torches: [],
+    roomCenters,
+    rooms,
+    props,
+  });
+}
+
 export const MAPS = {
   palace: buildPalace, // 대마왕의 궁전 (원통 홀)
   maze: buildMaze,     // 어둠의 미로 성채 (지하 성채·감옥 미로)
+  artroom: buildArtRoom, // 햇살 미술실 (낮, 밝고 귀여운 — 2026-11-30 임시 맵)
   dungeon: buildDungeon, // 예전 맵 (로비에서 고를 수 없음 — 테스트용)
 };
 
 // 로비에서 고를 수 있는 맵 (순서 = 버튼 순서)
-export const PLAYABLE_MAP_IDS = ['palace', 'maze'];
+export const PLAYABLE_MAP_IDS = ['palace', 'maze', 'artroom'];
 
 export function createMap(id) {
   const build = MAPS[id] || MAPS.palace;

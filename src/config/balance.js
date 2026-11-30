@@ -136,7 +136,7 @@ export const BALANCE = {
   // 잉크병 (2026-11-30 사용자 기획): 맵에 놓인 잉크병 수만큼 술래 잉크 회복이 빨라진다. 플레이어는 E 길게 눌러 지우고,
   // 술래는 잉크로 다시 그려 놓는다(자라는 동안은 효과 없음). 회복 = 인원수 회복값 × (baseRegen + (1 - baseRegen) × 다 자란 병 / 최대)
   inkwell: {
-    maxByMap: { palace: 6, maze: 5 }, // 맵마다 동시에 놓일 수 있는 최대 수 (없는 맵은 maxDefault). 미술실 맵이 생기면 artroom: 4 추가
+    maxByMap: { palace: 6, maze: 5, artroom: 4 }, // 맵마다 동시에 놓일 수 있는 최대 수 (없는 맵은 maxDefault)
     maxDefault: 5,
     baseRegen: 0.4,         // 병이 0개일 때 회복 비율 (0 이면 술래가 아무것도 못 함 — 사용자: 기본 회복은 있어야)
     cost: 15,               // 경기 중 병 하나 그리는 잉크 (준비 시간의 처음 병 = 최대의 절반은 공짜·바로 완성)

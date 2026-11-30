@@ -62,7 +62,7 @@ test('봇: 움직이고 몬스터를 쏴서 잡는다', () => {
 });
 
 test('봇: 문이 열리면 탈출해서 플레이어가 이긴다', () => {
-  for (const mapId of ['palace', 'maze']) {
+  for (const mapId of ['palace', 'maze', 'artroom']) {
     const { m } = botMatch({ n: 1, mapId });
     m.systems = m.systems.filter((s) => s.constructor.name !== 'AiTagger'); // 몬스터 없이 길만 본다
     m.time = m.duration - 1;

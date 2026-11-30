@@ -133,8 +133,11 @@ export function buildScene(map) {
   const tex = makeTextures();
   const wallTex = texture(theme.tex.wall, { repeat: [1, WALL_H / CELL] }) || tex.wall;
   const pillarTex = texture(theme.tex.pillar, { repeat: [1, WALL_H / CELL] });
-  const floorTex = texture(theme.tex.floor, { repeat: [map.worldW / 3, map.worldH / 3] }) || tex.floor;
+  const floorTile = theme.floorTile || 3; // 바닥 텍스처 한 장의 실제 크기(m)
+  const floorTex = texture(theme.tex.floor, { repeat: [map.worldW / floorTile, map.worldH / floorTile] }) || tex.floor;
   const kit = createDungeonKit({ wallTex, floorTex, pillarTex });
+  // 테마가 키트 재질 색을 바꾸면 (밝은 맵: 걸레받이·외곽선을 어두운 남색 대신 나무색·진갈색으로)
+  for (const [k, c] of Object.entries(theme.kitColors || {})) kit.mats[k]?.color.set(c);
 
   // 조명 (2026-11-28 art_direction_dark_palace.md 1단계): 진짜 조명은 반구광·키(그림자)·림 3개까지만.
   // 횃불·샹들리에·문·창은 진짜 빛 대신 가짜 빛 웅덩이로 (PalaceAtmosphere) — 픽셀마다 조명 수만큼 계산하므로

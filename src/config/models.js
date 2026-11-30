@@ -85,6 +85,18 @@ export const MODEL_DEFS = {
   ...prop('maze_candles', 1.1, 'bottom', TRELLIS),
   ...prop('maze_rubble', 2.2, 'bottom', TRELLIS),
   ...prop('maze_banner', 3.0, 'bottom', TRELLIS),
+  // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
+  // 아직 GLB 가 없는 것은 임시 도형(PalaceBuilder FALLBACK)으로 그려진다.
+  ...prop('art_cake', 4.5, 'bottom', TRELLIS),
+  ...prop('art_bust', 1.9, 'bottom', TRELLIS),
+  ...prop('art_easel', 2.2, 'bottom', TRELLIS),
+  ...prop('art_desk', 2.0, 'bottom', TRELLIS),
+  ...prop('art_big_table', 4.0, 'bottom', TRELLIS),
+  ...prop('art_stool', 0.6, 'bottom', TRELLIS),
+  ...prop('art_paint_bucket', 0.6, 'bottom', TRELLIS),
+  ...prop('art_shelf', 2.4, 'bottom', TRELLIS),
+  ...prop('art_canvas_stack', 1.6, 'bottom', TRELLIS),
+  ...prop('art_window', 5.2, 'bottom', TRELLIS),
 
   // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.
   // 기둥은 원본이 35도 대각선이라 세워 둔 파일을 쓴다 (assets/models/arch_pillar_ornate.glb).

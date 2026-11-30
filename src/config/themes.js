@@ -57,6 +57,29 @@ export const THEMES = {
     models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 궁전과 같은 모양 유지
     arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
   },
+  // 햇살 미술실 (2026-11-30 사용자: 귀염뽀짝·낮 햇살·밝게 — 해피한 느낌은 이 맵만). 임시 맵, 2D·소품은 사용자가 바꿔 끼움.
+  // 크림색 물감 벽 + 밝은 나무 마루 + 나무 격자 천장, 따뜻한 햇빛 키 + 밝은 반구광, 어두운 키트 색(걸레받이·외곽선)을 파스텔로.
+  artroom: {
+    tex: { wall: 'tex.art_wall', floor: 'tex.art_floor', ceiling: 'tex.art_ceiling' },
+    wallWorldTile: 6, // 벽 텍스처 한 장 = 6m (render/worldUv.js)
+    floorTile: 4, // 바닥 텍스처 한 장 = 4m (마루 무늬)
+    ceilingColor: 0xfff4e4, // 천장 텍스처 색 곱 (기본은 보랏빛 0xb9b2d6)
+    // 벽·벽 윗면(술래 탑뷰에서 바닥과 구분되게 파스텔 하늘색)·걸레받이(나무)·외곽선(진갈색)
+    kitColors: { stone: 0xffffff, stoneTop: 0x8fb8e6, stoneDark: 0xd9a77a, outline: 0x7a5440 },
+    background: 0xfff3dc,
+    fog: { color: 0xfbeedb, near: 90, far: 260 }, // 햇살 든 공기 — 아주 멀리만. 가까우면 높은 술래 탑뷰가 크림색으로 바램
+    hemi: { sky: 0xfff6e6, ground: 0xe9c9a0, intensity: 1.6 }, // 텍스처가 밝아서 궁전(6.4)보다 훨씬 낮게 — 2.6 은 하얗게 날아감
+    key: { color: 0xfff0d2, intensity: 1.6 }, // 창으로 드는 오후 햇빛
+    torch: 0xffd27a,
+    torches: false,
+    decals: null,
+    rune: false,
+    banner: false,
+    post: { exposure: 1.2, grade: 0.15, vignette: 0.12 }, // 노출 1.55 → 1.2, 차가운 그림자 색보정·가장자리 어둡게를 약하게 (밝고 따뜻하게)
+    topPost: { exposure: 1.05, grade: 0.15 }, // 술래 3D 탑뷰 (기본 1.62 — 밝은 맵은 하얗게 날아감)
+    models: { door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 같은 모양 유지
+    arch: null,
+  },
 };
 
 // 맵 id → 테마 id
@@ -64,6 +87,7 @@ export const MAP_THEME = {
   dungeon: 'dungeon',
   palace: 'palace',
   maze: 'maze',
+  artroom: 'artroom',
 };
 
 export function themeFor(mapId) {

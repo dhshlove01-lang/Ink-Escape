@@ -300,7 +300,7 @@ function capTexture() {
 export function ceilingMaterial(theme, kit, w, h, tile = 10) {
   const t = theme.tex?.ceiling ? texture(theme.tex.ceiling, { repeat: [Math.max(1, w / tile), Math.max(1, h / tile)] }) : null;
   // 천장은 아래를 보는 면이라 빛이 거의 안 닿는다 → 무늬가 흐리게라도 읽히도록 스스로 살짝 밝힌다
-  if (t) return new THREE.MeshLambertMaterial({ map: t, color: 0xb9b2d6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.26 });
+  if (t) return new THREE.MeshLambertMaterial({ map: t, color: theme.ceilingColor ?? 0xb9b2d6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.26 });
   const m = kit.mats.ceiling;
   if (m.map) {
     m.map.repeat.set(w / 5, h / 5);
