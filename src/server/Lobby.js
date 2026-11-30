@@ -1,6 +1,7 @@
 import { ROLE, PLAYER_ANIMALS, TAGGER_ANIMAL } from '../shared/protocol.js';
 import { PLAYABLE_MAP_IDS } from '../shared/map/maps.js';
 import { msg } from '../shared/i18n/strings.js';
+import { BALANCE } from '../config/balance.js';
 import { AI_TAGGER_ID, AI_LEVELS } from './ai/AiTagger.js';
 import { BOT_ID } from './ai/BotPlayers.js';
 
@@ -13,7 +14,7 @@ export class Lobby {
   constructor() {
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
-    this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal', bots: 0 }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
+    this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal', bots: 0, prepSeconds: BALANCE.match.prepSec }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
   }
 
   get full() {
@@ -91,6 +92,7 @@ export class Lobby {
     if (s.mapId && PLAYABLE_MAP_IDS.includes(s.mapId)) this.settings.mapId = s.mapId;
     if (s.aiLevel && AI_LEVELS.includes(s.aiLevel)) this.settings.aiLevel = s.aiLevel;
     if (s.bots !== undefined && [0, 1, 2, 3].includes(Number(s.bots))) this.settings.bots = Number(s.bots); // 봇 플레이어 수
+    if (s.prepSeconds !== undefined && BALANCE.match.prepChoices.includes(Number(s.prepSeconds))) this.settings.prepSeconds = Number(s.prepSeconds); // 술래 준비 시간 (2026-11-30)
     return null;
   }
 

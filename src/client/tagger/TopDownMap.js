@@ -583,6 +583,22 @@ export class TopDownMap extends Emitter {
       g.textBaseline = 'alphabetic';
     }
 
+    // 잉크병 (2026-11-30): 자란 병 = 진한 빨강 점 + 고리, 자라는 중 = 흐린 점 + 진행 호
+    const growSec = this.b?.inkwell?.growSec || 25;
+    for (const w of S.wells.values()) {
+      const k = S.wellGrowth(w, growSec);
+      const r = this.mini ? 1.6 : 1.1;
+      g.fillStyle = k >= 1 ? 'rgba(232,40,64,0.95)' : 'rgba(232,40,64,0.45)';
+      g.beginPath();
+      g.arc(w.x, w.z, r, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(255,190,200,0.9)';
+      g.lineWidth = 2 * u * dpr;
+      g.beginPath();
+      g.arc(w.x, w.z, r + 0.6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k);
+      g.stroke();
+    }
+
     // 빨간 장판 (대기 중 소환)
     for (const z of S.pending.values()) {
       const left = Math.max(0, (z.until - performance.now()) / 1000);

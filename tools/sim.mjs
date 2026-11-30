@@ -117,7 +117,7 @@ async function worker() {
   const m = new Match({
     balance: b, map: createMap(job.mapId), judge, paletteLength: PALETTE.length,
     roster: { taggerId: 'ai', taggerName: 'AI', ai: { level: opts.level }, botLevel: 'sim', players }, solo: false,
-    settings: { matchSeconds: b.match.seconds }, rng,
+    settings: { matchSeconds: b.match.seconds, prepSeconds: 0 }, // 준비 시간 없이 — 처음 잉크병은 바로 자동 배치 rng,
     out: {
       emit(e) {
         if (e.e === 'pdeath' && firstDown == null) firstDown = m.time;

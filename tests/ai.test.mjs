@@ -68,7 +68,7 @@ function aiMatch(level, saved = []) {
   const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const m = new Match({
     balance: BALANCE, map, judge, paletteLength: PALETTE.length, roster, solo: false,
-    settings: { matchSeconds: 600 }, rng, savedDrawings: saved, out: { emit() {}, sendTo() {} },
+    settings: { matchSeconds: 600, prepSeconds: 0 }, rng, savedDrawings: saved, out: { emit() {}, sendTo() {} },
   });
   return m;
 }

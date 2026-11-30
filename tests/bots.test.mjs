@@ -46,7 +46,7 @@ function botMatch({ level = 'easy', n = 2, mapId = 'palace' } = {}) {
   const m = new Match({
     balance: BALANCE, map: createMap(mapId), judge, paletteLength: PALETTE.length,
     roster: { taggerId: 'ai', taggerName: 'AI', ai: { level }, botLevel: level, players }, solo: false,
-    settings: { matchSeconds: 600 }, rng, out: { emit: (e) => ev.push(e), sendTo() {} },
+    settings: { matchSeconds: 600, prepSeconds: 0 }, rng, out: { emit: (e) => ev.push(e), sendTo() {} },
   });
   return { m, ev };
 }

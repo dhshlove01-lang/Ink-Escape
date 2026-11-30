@@ -18,6 +18,8 @@ export const MSG = {
   VIEW: 'view',            // { tagger: bool }  (혼자 테스트에서 화면 전환)
   PONG: 'pong',            // { at }
   AUG_PICK: 'augpick',     // { side: 'player'|'tagger', key }  보급 증강 고르기
+  WELL: 'well',            // { x, z }  술래: 잉크병 놓기 (2026-11-30)
+  ERASE: 'erase',          // { id | null }  플레이어: 잉크병 지우기 시작·그만 (E 길게)
 
   // host → client
   WELCOME: 'welcome',      // { id, host: bool }
@@ -30,6 +32,7 @@ export const MSG = {
   PING: 'ping',            // { at }
   ERROR: 'err',            // { message }
   OFFER: 'offer',          // { side, cards:[key], sec }  나에게 온 증강 카드 3장
+  WELL_RESULT: 'wellres',  // { ok, reason }  잉크병 놓기 결과 (술래에게)
 };
 
 export const EV = {
@@ -60,6 +63,10 @@ export const EV = {
   PUDDLE: 'puddle',        // { x, z, r, sec }  끈적 잉크 웅덩이
   HEART: 'heart',          // { id }            두 번째 심장 발동
   LEVEL: 'level',          // { id, level }     경험치로 레벨업 (증강 카드가 따라온다)
+  WELL_ADD: 'welladd',     // { id, x, z, grownAt }  잉크병 놓임 (준비 시간엔 술래에게만)
+  WELL_GONE: 'wellgone',   // { id, by }        잉크병 지워짐
+  WELL_SYNC: 'wellsync',   // { list:[{id,x,z,grownAt}], max }  준비가 끝날 때 모두에게 병 목록
+  PREP_END: 'prepend',     // { pos: { id: [x, z] } }  준비 시간 끝 — 플레이어는 가운데로 모여 시작
 };
 
 export const ROLE = { TAGGER: 'tagger', PLAYER: 'player', RANDOM: 'random', NONE: 'none' };

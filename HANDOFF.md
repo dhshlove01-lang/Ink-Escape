@@ -157,7 +157,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - **보이기**: 병 주변에 작고 은은한 빨간 오로라(효과만, 진짜 조명 아님) — 가까이(10~12m) 와야 보이고 벽 너머로는 안 보임. 플레이어 화면엔 "남은 잉크병 n/최대" 개수만(위치는 안 알려 줌, 기존 폰트 토큰). 술래 지도엔 자기 병 전부.
   - **기존 맵 장식 잉크병은 모두 제거** (`maps.js` 궁전·미로 inkbottle 소품 — 원래 세션이 maps.js 를 고치는 중이라 그쪽에 부탁함 11-30).
   - AI 술래(준비 시간에 병 배치·나중에 다시 그리기)와 봇(병 찾아 지우기)도 같이 → 모의전으로 숫자 다듬기.
-  - 진행: [ ] 준비 시간 [ ] 잉크병 서버 [ ] 술래 화면 [ ] 플레이어 화면 [ ] AI·봇·모의전 [ ] 시험·확인
+  - 진행: [x] 준비 시간 [x] 잉크병 서버 [x] 술래 화면 [x] 플레이어 화면 [x] AI·봇·모의전 [x] 시험(`npm test` 55/55) [ ] **브라우저 확인(남음)** [ ] main 에 합치기·푸시(남음)
+  - **코드 위치 (아직 main 아님 — 원격 브랜치 `origin/feat-xp-levelup` 에 WIP 커밋으로 올려 둠, 다른 기기에선 `git fetch` 후 그 브랜치에서 이어서)**:
+    - 서버: `src/server/systems/InkWellSystem.js`(새), `src/shared/inkwell.js`(새 — 놓을 자리 규칙·최대 수·회복 배율, 서버와 술래 화면이 같이 씀), `Match.js`(prepLeft·prepTick·wells·스냅샷 prep/wn/wellIn/er·맞으면 지우기 취소·준비 없으면 바로 자동 배치), `core.js` InkSystem(회복 × 병 배율), `commands.js`(MSG.WELL·MSG.ERASE, 준비 중 수류탄 막음), `SpawnSystem.js`(준비 중 소환 거절), `Lobby.js`(settings.prepSeconds), `AiTagger.tryWell`, `BotPlayers.wellFor`(병 찾아 지우기), `balance.js` `inkwell` 블록·`match.prepSec/prepChoices`·`ai.wellEvery/wellReserve`, `protocol.js` MSG.WELL/ERASE/WELL_RESULT · EV.WELL_ADD/WELL_GONE/WELL_SYNC/PREP_END.
+    - 화면: `client/render/InkWells.js`(새 — 병 3D + 빨간 오로라, `WorldRenderer` 에 연결), `GameSession`(wells·prepLeft·wellGrowth), `TaggerView`(잉크병 버튼·개수·놓기·준비 타이머·배너), `TopDownMap`(미니맵 병 표시), `PlayerView`(E 길게 지우기 — 부활 대상이 없을 때, PREP_END 에 가운데로 이동), `Hud`(남은 잉크병 n/최대·준비 타이머), `screens.js`(로비 준비 시간 30·60·90초), `OptionsView`(잉크병 탭), `style.css`(well-btn·hud-wells·timer.prep), `strings.js` ko/en.
+    - 시험: `tests/inkwell.test.mjs`(새 4개), 기존 시험은 `prepSeconds: 0`.
+  - **모의전 결과(명중 75%, AI 보통, 인원당 80판)**: 봇이 병을 지우니 술래 회복이 크게 줄어 술래 승률 1인 6% · 2인 9% · 3인 6% · 4인 26% (병 전에는 27~44%). 숫자(baseRegen 0.4·비용 15·자라는 시간 25초·쿨다운 20초 등)는 사용자 확인 뒤 모의전으로 다듬기 — 아직 안 맞춤.
+  - **남은 것**: ① 브라우저에서 방 만들기 + 봇으로 준비 시간·병 배치·오로라·E 지우기·개수 표시 확인 ② `git rebase origin/main` → `npm test` → `git push origin HEAD:main` ③ 기존 맵 장식 잉크병 제거(원래 세션에 부탁함 — maps.js 를 그쪽이 고치는 중, 안 됐으면 maps.js 커밋 뒤 inkbottle 소품 줄 삭제: 궁전 ~165·191~195, 미로 bottle ~360~363) ④ 미술실 맵이 생기면 `inkwell.maxByMap.artroom: 4` 추가.
 
 ## 사용자와 의논 중 (2026-11-30 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다, 사용자 지시)
 

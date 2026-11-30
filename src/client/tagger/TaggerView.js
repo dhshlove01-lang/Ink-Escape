@@ -12,6 +12,7 @@ import { buildCutout } from '../render/PaperCutout.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { t, tr } from '../i18n.js';
 import { augChips, augName } from '../ui/AugmentPicker.js';
+import { maxWells, startWells, wellSpotProblem } from '../../shared/inkwell.js';
 
 // 술래 화면 (IMG_1239 스타일 2분할)
 //   왼쪽 = 실시간 3D 탑뷰(플레이어 카드는 위, 미니맵은 아래, 화면 전환은 오른쪽 아래)
@@ -59,6 +60,10 @@ export class TaggerView {
     });
     this._off = [
       session.on('spawnResult', (r) => this.onSpawnResult(r)),
+      // 잉크병·준비 시간 (2026-11-30)
+      session.on('wellResult', (r) => (r.ok ? this.banner.show(t('tagger.wellPlaced'), { kind: 'info', ms: 1400 }) : toast(r.reason ? tr(r.reason) : t('tagger.badSpot'), 'warn'))),
+      session.on(EV.WELL_GONE, (e) => this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000 })),
+      session.on(EV.PREP_END, () => this.banner.show(t('tagger.prepEnd'), { kind: 'boss', ms: 2600 })),
       session.on('snap', () => this.onSnap()),
       session.on(EV.BOSS, () => this.sfx.play('siren')),
       session.on(EV.DOOR_OPEN, () => this.banner.show(t('tagger.frenzy'), { kind: 'boss', ms: 3500 })),
@@ -182,6 +187,10 @@ export class TaggerView {
     this.previewEl = el('div', { class: 'tg-preview' });
     this.slots = el('div', { class: 'tg-slots' });
     this.spawnBtn = el('button', { class: 'spawn-btn', onclick: () => (this.placing ? this.cancelPlace() : this.beginPlace(this.pad.getStrokes(), true)) }, 'SPAWN');
+    // 잉크병 놓기 (2026-11-30): 개수 · 비용 · 버튼 → 무대 클릭
+    this.wellCount = el('span', { class: 'well-count' });
+    this.wellBtn = el('button', { class: 'well-btn', onclick: () => (this.placing?.well ? this.cancelPlace() : this.beginWell()) }, '🧪 ', (this.wellLabel = el('span', {}, t('tagger.wellBtn'))));
+    this.wellRow = el('div', { class: 'tg-wellrow' }, this.wellCount, this.wellBtn);
 
     const right = el('section', { class: 'tg-right' },
       dirHead,
@@ -191,6 +200,7 @@ export class TaggerView {
       this.toolRow,
       this.previewEl,
       el('div', { class: 'tg-slots-wrap' }, el('span', { class: 'slots-label' }, t('tagger.recall')), this.slots),
+      this.wellRow,
       this.spawnBtn);
 
     this.root.append(left, right);
@@ -315,7 +325,34 @@ export class TaggerView {
 
   onSnap() {
     const s = this.session.latest;
+    this.refreshWells(s);
+    if (s.prep > 0) {
+      this.timer.textContent = t('tagger.prep', { t: fmtTime(s.prep) });
+      this.timer.classList.add('prep');
+      if (!this._prepShown) {
+        this._prepShown = true;
+        this.banner.show(t('tagger.prepBanner', { n: startWells(this.b, this.session.map.id) }), { kind: 'info', ms: 5000 });
+      }
+      return this.snapRest(s);
+    }
+    this.timer.classList.remove('prep');
     this.timer.textContent = s.open ? t('tagger.doorOpen') : fmtTime(s.left);
+    this.snapRest(s);
+  }
+
+  // 잉크병 칸: 놓인 수 / 최대, 버튼은 놓을 수 있을 때만 (준비 중엔 처음 병 수까지 공짜, 경기 중엔 비용·쿨다운)
+  refreshWells(s) {
+    const S = this.session, max = maxWells(this.b, S.map.id);
+    const n = S.wells.size, prep = s.prep > 0;
+    const limit = prep ? startWells(this.b, S.map.id) : max;
+    this.wellCount.textContent = t('tagger.wellCount', { n, max });
+    const cd = !prep && s.wellIn > 0;
+    this.wellLabel.textContent = this.placing?.well ? t('tagger.placingBtn') : cd ? `${Math.ceil(s.wellIn)}s` : prep ? t('tagger.wellBtn') : `${t('tagger.wellBtn')} · ${t('tagger.inkCost', { n: this.b.inkwell.cost })}`;
+    this.wellBtn.disabled = !this.placing?.well && (n >= limit || cd || (!prep && !s.open && s.ink < this.b.inkwell.cost));
+    this.wellBtn.classList.toggle('placing', !!this.placing?.well);
+  }
+
+  snapRest(s) {
     this.timer.classList.toggle('warn', s.left <= 60 || s.open);
     // PENCIL INK 게이지 (%) — 문이 열리면 무제한
     const pct = s.open ? 100 : Math.max(0, Math.min(100, (s.ink / Math.max(1, s.inkMax)) * 100));
@@ -356,21 +393,46 @@ export class TaggerView {
     this.showPlacing(false);
   }
 
+  beginWell() {
+    if (this.wellBtn.disabled) return;
+    this.placing = { well: true };
+    this.showPlacing(true);
+  }
+
   showPlacing(on) {
+    const well = on && this.placing?.well;
     this.stage.classList.toggle('placing', on);
     this.placeHint.hidden = !on;
-    this.spawnBtn.classList.toggle('placing', on);
-    this.spawnBtn.textContent = on ? t('tagger.placingBtn') : 'SPAWN';
+    this.placeHint.textContent = well ? t('tagger.wellHint') : t('tagger.placeHint');
+    this.spawnBtn.classList.toggle('placing', on && !well);
+    this.spawnBtn.textContent = on && !well ? t('tagger.placingBtn') : 'SPAWN';
+    if (this.session.latest) this.refreshWells(this.session.latest);
     this.refreshPreview();
   }
 
+  // 잉크병을 놓을 수 없는 이유 키 (null = 놓을 수 있음) — 방장과 같은 규칙
+  wellProblem(w) {
+    const S = this.session;
+    const players = S.players().map((p) => ({ x: p.x, z: p.z, alive: p.st === PSTATE.ALIVE }));
+    return wellSpotProblem({ b: this.b, map: S.map, x: w.x, z: w.z, wells: [...S.wells.values()], players, prep: S.prepLeft > 0 });
+  }
+
   validSpot(w) {
+    if (this.placing?.well) return !this.wellProblem(w);
     return validSpawnSpot({ session: this.session, balance: this.b, map: this.session.map, p: w });
   }
 
   onPick(w) {
     this.cam.target = w;
     if (!this.placing) return;
+    if (this.placing.well) {
+      const problem = this.wellProblem(w);
+      if (problem) return toast(t(problem), 'warn');
+      this.placing = null;
+      this.showPlacing(false);
+      this.session.send({ t: MSG.WELL, x: w.x, z: w.z });
+      return;
+    }
     if (!this.validSpot(w)) return toast(t('tagger.badSpot'), 'warn');
     const { strokes, fromPad } = this.placing;
     this.placing = null;

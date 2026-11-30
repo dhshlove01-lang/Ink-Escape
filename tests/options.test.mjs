@@ -10,6 +10,7 @@ const keyOf = (p) => {
   if (k[0] === 'aug') return ['aug.' + k[1] + '.name', 'opt.augp.' + k[2]];
   if (k[0] === 'ink' && k[1] === 'byPlayers') return ['opt.ink.' + k[3]];
   if (k[0] === 'xp' && k[1] === 'byPlayers') return ['opt.xp.byPlayers'];
+  if (k[0] === 'inkwell' && k[1] === 'maxByMap') return ['opt.inkwell.maxByMap', 'map.' + k[2]];
   if (k[0] === 'ink' && k[1] === 'byMap') return ['opt.ink.map.' + k[3], 'map.' + k[2]];
   return ['opt.' + p];
 };

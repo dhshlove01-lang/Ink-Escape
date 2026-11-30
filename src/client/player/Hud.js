@@ -5,6 +5,7 @@ import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { t } from '../i18n.js';
 import { augChips } from '../ui/AugmentPicker.js';
 import { grenadeMax } from '../../shared/augmentMath.js';
+import { maxWells } from '../../shared/inkwell.js';
 
 // 플레이어 HUD: 타이머, 보스 HP, 팀원, 내 HP·상태이상·하트, 탄약·지우개, 조준점, 부활 게이지, 안내.
 
@@ -48,7 +49,8 @@ export class Hud {
     this.bossName = el('div', { class: 'hud-boss-label' });
     this.bossFill = el('div', { class: 'hud-boss-fill' });
     this.boss = el('div', { class: 'hud-boss', hidden: true }, this.bossName, el('div', { class: 'hud-boss-bar' }, this.bossFill));
-    this.root.append(el('div', { class: 'hud-top' }, this.timer, this.timerSub, this.boss));
+    this.wells = el('div', { class: 'hud-wells', hidden: true }); // 남은 잉크병 개수만 (위치는 안 알려 줌, 2026-11-30)
+    this.root.append(el('div', { class: 'hud-top' }, this.timer, this.timerSub, this.wells, this.boss));
 
     this.team = el('div', { class: 'hud-team' });
     this.teamRows = new Map();
@@ -123,11 +125,20 @@ export class Hud {
     }
     const s = this.session.latest;
     if (s) {
-      if (s.open) {
+      setHidden(this.wells, !(s.wn >= 0));
+      if (s.wn >= 0) setText(this.wells, t('hud.wells', { n: s.wn, max: maxWells(this.b, this.session.map.id) }));
+      if (s.prep > 0) {
+        // 준비 시간: 술래가 준비하는 동안 둘러보기 (처음 한 번 안내)
+        setText(this.timer, t('hud.prep', { t: fmtTime(s.prep) }));
+        setClass(this.timer, 'prep', true);
+        setText(this.timerSub, t('hud.prepBanner'));
+      } else if (s.open) {
+        setClass(this.timer, 'prep', false);
         setText(this.timer, t('hud.escape'));
         setClass(this.timer, 'open', true);
         setText(this.timerSub, t('hud.escapeSub'));
       } else {
+        setClass(this.timer, 'prep', false);
         setText(this.timer, fmtTime(s.left));
         setClass(this.timer, 'warn', s.left <= 60);
         setText(this.timerSub, this.session.doorRevealed >= 0 ? t('hud.doorHint') : '');

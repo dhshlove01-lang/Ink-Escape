@@ -270,6 +270,8 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .hud-timer { font-family: var(--font-num); font-size: 40px; color: var(--paper); text-shadow: 0 2px 0 #000, 0 0 18px rgba(0,0,0,0.8); }
 .hud-timer.warn { color: var(--red-2); }
 .hud-timer.open { color: var(--good); }
+.hud-timer.prep { color: #9fd8ff; font-size: 34px; }
+.hud-wells { font-family: var(--font-display); font-size: 16px; color: #ff9aa6; text-shadow: 0 1px 2px #000; margin-top: 2px; }
 .hud-timer-sub { font-family: var(--font-hand); font-size: 18px; color: var(--chalk); text-shadow: 0 1px 2px #000; min-height: 20px; }
 .hud-boss { width: 100%; display: grid; gap: 4px; justify-items: center; margin-top: 4px; }
 .hud-boss-label { font-family: var(--font-display); font-size: 22px; color: var(--paper); text-shadow: 0 2px 0 #000; }
@@ -518,6 +520,17 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .spawn-btn:hover:not(:disabled) { background: linear-gradient(180deg, #ff4a5e, #d8283f); }
 .spawn-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #6d0d1a; }
 .spawn-btn.placing { animation: pulse 0.9s ease-in-out infinite; }
+/* 잉크병 놓기 (2026-11-30) */
+.tg-wellrow { display: flex; align-items: center; gap: 8px; }
+.well-count { font-family: var(--font-display); font-size: 15px; color: #ff9aa6; white-space: nowrap; }
+.well-btn {
+  flex: 1; font-family: var(--font-display); font-size: 16px; color: #fff; padding: 6px 12px;
+  background: linear-gradient(180deg, #7a2a8a, #4f1a5e); border: 0; border-radius: 6px 14px 6px 14px; box-shadow: 0 3px 0 #2a0d33;
+}
+.well-btn:hover:not(:disabled) { filter: brightness(1.15); }
+.well-btn:disabled { opacity: 0.45; }
+.well-btn.placing { animation: pulse 0.9s ease-in-out infinite; }
+.tg-timer.prep { color: #9fd8ff; }
 @keyframes pulse { 50% { transform: scale(1.03); filter: brightness(1.2); } }
 @media (prefers-reduced-motion: reduce) { .spawn-btn.placing { animation: none; } }
 

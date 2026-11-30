@@ -15,6 +15,8 @@ export const BALANCE = {
     reviveInvulnSec: 2,
     soloLives: 2,            // 2인전(플레이어 1명) 목숨
     soloRespawnSec: 3,
+    prepSec: 60,             // 경기 전 술래 준비 시간(초) 기본값 — 로비에서 방장이 prepChoices 중 고름 (2026-11-30 사용자). 혼자 테스트는 0
+    prepChoices: [30, 60, 90],
   },
 
   player: {
@@ -131,6 +133,26 @@ export const BALANCE = {
     medkitTimes: [150, 300, 450], // 구급 상자가 떨어지는 시각 (2분 30초마다, 앞 상자가 남아 있으면 치우고 새로)
     healHp: 35,             // 구급 상자 HP 회복량
   },
+  // 잉크병 (2026-11-30 사용자 기획): 맵에 놓인 잉크병 수만큼 술래 잉크 회복이 빨라진다. 플레이어는 E 길게 눌러 지우고,
+  // 술래는 잉크로 다시 그려 놓는다(자라는 동안은 효과 없음). 회복 = 인원수 회복값 × (baseRegen + (1 - baseRegen) × 다 자란 병 / 최대)
+  inkwell: {
+    maxByMap: { palace: 6, maze: 5 }, // 맵마다 동시에 놓일 수 있는 최대 수 (없는 맵은 maxDefault). 미술실 맵이 생기면 artroom: 4 추가
+    maxDefault: 5,
+    baseRegen: 0.4,         // 병이 0개일 때 회복 비율 (0 이면 술래가 아무것도 못 함 — 사용자: 기본 회복은 있어야)
+    cost: 15,               // 경기 중 병 하나 그리는 잉크 (준비 시간의 처음 병 = 최대의 절반은 공짜·바로 완성)
+    growSec: 25,            // 그린 병이 다 자랄 때까지 (사용자: 20~30초)
+    cooldownSec: 20,        // 병을 놓고 다음 병까지
+    eraseSec: 2,            // 다 자란 병 지우기 (E 길게)
+    eraseGrowingSec: 1,     // 자라는 중인 병 지우기
+    eraseRange: 1.8,        // 지울 수 있는 거리 (m)
+    eraseMoveCancel: 0.6,   // 지우는 중 이만큼 움직이면 취소 (m) — 맞아도 취소
+    minSpawnDist: 12,       // 시작 지점(가운데)에서 이만큼 떨어진 곳에만
+    minWellDist: 10,        // 병끼리 거리
+    minPlayerDist: 10,      // 경기 중: 살아 있는 플레이어 근처 금지
+    seenDist: 20,           // 경기 중: 이 거리 안에서 플레이어 눈에 보이는(시야가 트인) 곳 금지
+    auraDist: 12,           // 플레이어 화면에서 빨간 오로라가 보이는 거리 (벽 너머로는 안 보임)
+    botSeek: 30,            // 봇이 병을 알아채고 지우러 가는 거리
+  },
   // 경험치 (2026-11-30 사용자): 몬스터를 잡으면 최대 HP 에 비례한 경험치. 그 몬스터 최대 HP 의 minShare 이상 피해를 넣은 사람끼리
   // 인원수만큼 똑같이 나눈다(막타 상관없음). 레벨이 오를 때마다 증강 카드 1번 (levels 개 = 한 판 최대 레벨).
   xp: {
@@ -207,6 +229,8 @@ export const BALANCE = {
     retrySec: 2,      // 소환이 거절되면(잉크 부족·자리 없음) 다시 해 볼 때까지
     placeTries: 20,   // 소환 자리 찾기 시도 수
     savedShare: 0.4,  // 저장된 사람 그림이 있으면 이 확률로 그것을 쓴다
+    wellEvery: 8,     // AI 술래가 잉크병을 다시 놓을지 보는 간격(초) (2026-11-30)
+    wellReserve: 20,  // 잉크병 비용 말고도 이만큼은 남겨 둔다 (몬스터 소환용)
   },
 
   net: {

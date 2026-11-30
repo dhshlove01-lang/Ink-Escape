@@ -16,6 +16,7 @@ export class SpawnSystem {
     const reply = (ok, reason) => m.sendTo(clientId, { t: MSG.SPAWN_RESULT, ok, reason });
     const t = m.tagger;
     if (clientId !== t.id) return reply(false, say('spawn.taggerOnly'));
+    if (m.prepLeft > 0) return reply(false, say('spawn.prep')); // 준비 시간엔 그림만 — 소환은 시작 뒤 (2026-11-30)
     const strokes = sanitizeStrokes(msg.strokes, this.paletteLength);
     if (!strokes) return reply(false, say('spawn.badData'));
     const x = Number(msg.x), z = Number(msg.z);

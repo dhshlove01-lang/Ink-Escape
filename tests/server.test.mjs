@@ -24,6 +24,7 @@ const blob = () => {
 
 async function setup(n) {
   const srv = new GameServer({ balance: BALANCE, judge, paletteLength: PALETTE.length, createMap, solo: false });
+  srv.lobby.settings.prepSeconds = 0; // 준비 시간 없이 바로 경기 (준비 시간은 따로 시험)
   const cs = [];
   for (let i = 0; i < n; i++) {
     const [a, b] = MemoryLink.pair();

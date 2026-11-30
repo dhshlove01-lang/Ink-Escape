@@ -153,6 +153,13 @@ export class PlayerView {
       }),
       s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good' })),
       s.on(EV.PDAMAGE, (e) => e.id === s.me && this.sfx.play('hurt')),
+      // 준비 시간 · 잉크병 (2026-11-30): 끝나면 가운데로 모여 시작
+      s.on(EV.PREP_END, (e) => {
+        const p = e.pos?.[s.me];
+        if (p) this.ctrl.setPosition(p[0], p[1]);
+        this.banner.show(t('hud.prepEnd'), { kind: 'boss', ms: 2600 });
+      }),
+      s.on(EV.WELL_GONE, (e) => this.banner.show(t('player.wellErased', { name: name(e.by) }), { kind: 'good', ms: 1800 })),
       // 구급 상자 · 레벨업 (2026-11-30)
       s.on(EV.SUPPLY, () => this.banner.show(t('supply.drop'), { kind: 'good', ms: 3500 })),
       s.on(EV.SUPPLY_TAKE, (e) => e.heal > 0 && this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800 })),
@@ -293,7 +300,29 @@ export class PlayerView {
       this.revTarget = target;
       this.session.send({ t: MSG.REVIVE, target });
     }
-    return { prompt, ring: target ? Math.max(0.02, ring) : 0 };
+    if (prompt) return { prompt, ring: target ? Math.max(0.02, ring) : 0 };
+    return this.updateErase(me, holding); // 근처에 살릴 팀원이 없으면 잉크병 지우기 (같은 E 키)
+  }
+
+  // 가까운 잉크병 지우기 (E 길게, 2026-11-30) — 진행도는 방장이 계산(snap 의 er), 맞거나 움직이면 방장이 취소
+  updateErase(me, holding) {
+    let prompt = null, target = null;
+    if (me && me.st === PSTATE.ALIVE && !(this.session.prepLeft > 0)) {
+      let best = null, bd = this.b.inkwell.eraseRange;
+      for (const [id, w] of this.session.wells) {
+        const d = Math.hypot(w.x - this.ctrl.x, w.z - this.ctrl.z);
+        if (d <= bd) (bd = d), (best = id);
+      }
+      if (best != null) {
+        prompt = t('player.eraseHold');
+        if (holding) target = best;
+      }
+    }
+    if (target !== this.eraseTarget) {
+      this.eraseTarget = target;
+      this.session.send({ t: MSG.ERASE, id: target });
+    }
+    return { prompt, ring: target != null ? Math.max(0.02, me?.er || 0) : 0 };
   }
 
   update(dt) {

@@ -33,11 +33,13 @@ export class GameSession extends Emitter {
     this.playerAugs = new Map(); // 플레이어 id → { 증강키: 개수 }
     this.taggerAugs = {}; // 술래 증강
     this.puddles = []; // 끈적 잉크 웅덩이 { x, z, r, until }
+    this.wells = new Map(); // 잉크병 id → { x, z, grownAt(경기 시각) } — 준비 중엔 술래만 안다 (2026-11-30)
 
     this._off = [
       conn.on(MSG.SNAP, (s) => this.onSnap(s)),
       conn.on(MSG.EVENT, (ev) => this.onEvent(ev)),
       conn.on(MSG.SPAWN_RESULT, (r) => this.emit('spawnResult', r)),
+      conn.on(MSG.WELL_RESULT, (r) => this.emit('wellResult', r)),
       conn.on(MSG.OFFER, (o) => this.emit('offer', o)), // 나에게 온 증강 카드 (AugmentPicker 가 보여 줌)
     ];
   }
@@ -149,12 +151,32 @@ export class GameSession extends Emitter {
           this.playerAugs.set(ev.id, a);
         }
         break;
+      case EV.WELL_ADD:
+        this.wells.set(ev.id, { x: ev.x, z: ev.z, grownAt: ev.grownAt });
+        break;
+      case EV.WELL_GONE:
+        this.wells.delete(ev.id);
+        break;
+      case EV.WELL_SYNC:
+        this.wells = new Map(ev.list.map((w) => [w.id, { x: w.x, z: w.z, grownAt: w.grownAt }]));
+        break;
       case EV.PUDDLE:
         this.puddles = this.puddles.filter((w) => w.until > now);
         this.puddles.push({ x: ev.x, z: ev.z, r: ev.r, until: now + ev.sec * 1000 });
         break;
     }
     this.emit(ev.e, ev);
+  }
+
+  // 준비 시간 남은 초 (0 = 경기 중)
+  get prepLeft() {
+    return this.latest?.prep || 0;
+  }
+
+  // 잉크병이 다 자랐나 (0~1 진행도) — 경기 시각 기준
+  wellGrowth(w, growSec) {
+    const now = this.latest?.time ?? 0;
+    return w.grownAt <= now ? 1 : Math.max(0, 1 - (w.grownAt - now) / growSec);
   }
 
   myPlayer() {

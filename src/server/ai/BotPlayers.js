@@ -57,6 +57,18 @@ export class BotPlayers {
       const crate = this.crateFor(m, p);
       if (crate) goal = { x: crate.x, z: crate.z, key: 'crate:' + crate.id };
     }
+    // 잉크병 지우기 (2026-11-30): 알아챈(botSeek 안) 가장 가까운 병으로 가서 E 길게. 위험하면 그만
+    let erasing = null;
+    if (!goal && !stay && !danger && !(m.prepLeft > 0)) {
+      const w = this.wellFor(m, p);
+      if (w) {
+        if (Math.hypot(p.x - w.x, p.z - w.z) <= this.b.inkwell.eraseRange - 0.4) {
+          stay = true;
+          erasing = w.id;
+        } else goal = { x: w.x, z: w.z, key: 'well:' + w.id };
+      }
+    }
+    if ((p.erasing?.id ?? null) !== erasing) COMMANDS[MSG.ERASE](m, p, { id: erasing });
     let strafe = null;
     if (foe) {
       this.fight(m, p, br, foe, dt);
@@ -151,6 +163,18 @@ export class BotPlayers {
       if ([...m.monsters.values()].some((mon) => Math.hypot(mon.x - t.x, mon.z - t.z) < this.S.safeDist)) continue;
       const d = Math.hypot(t.x - p.x, t.z - p.z);
       if (d < bestD) (bestD = d), (best = t);
+    }
+    return best;
+  }
+
+  // 알아챈 잉크병: botSeek 거리 안에서 가장 가까운 것 (사람도 오로라를 보고 찾아다닌다고 보고, 근처 몬스터가 있으면 미룸)
+  wellFor(m, p) {
+    let best = null, bestD = this.b.inkwell.botSeek;
+    for (const w of m.wells.values()) {
+      const d = Math.hypot(w.x - p.x, w.z - p.z);
+      if (d >= bestD) continue;
+      if ([...m.monsters.values()].some((mon) => Math.hypot(mon.x - w.x, mon.z - w.z) < this.S.safeDist)) continue;
+      (bestD = d), (best = w);
     }
     return best;
   }

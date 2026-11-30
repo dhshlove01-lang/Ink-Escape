@@ -3,6 +3,7 @@ import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
 import { PLAYER_ANIMALS, TAGGER_ANIMAL, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
+import { BALANCE } from '../../config/balance.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
@@ -242,6 +243,7 @@ export class LobbyView {
     this.roleRow = el('div', { class: 'role-btns role-3' });
     this.aiBox = el('div', { class: 'ai-box' }); // 술래 자리가 비면: AI 술래 안내 + 난이도
     this.timeRow = el('div', { class: 'role-btns time-btns' });
+    this.prepRow = el('div', { class: 'role-btns time-btns' }); // 술래 준비 시간 (2026-11-30)
     this.mapRow = el('div', { class: 'role-btns map-btns' });
     this.rulesLine = el('div', { class: 'lobby-rules' }); // 방장이 옵션 창에서 바꾼 규칙 (마우스를 올리면 목록)
     this.actionRow = el('div', { class: 'lobby-actions' });
@@ -257,7 +259,8 @@ export class LobbyView {
             (this.h3Char = el('h3', {}, t('lobby.character'))), this.animalGrid,
             (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow, this.aiBox,
             (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
-            (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow, this.rulesLine,
+            (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow,
+            (this.h3Prep = el('h3', {}, t('lobby.prep'))), this.prepRow, this.rulesLine,
             this.actionRow,
             this.note,
           ),
@@ -278,6 +281,7 @@ export class LobbyView {
       this.h3Role.textContent = t('lobby.role');
       this.h3Map.textContent = t('lobby.map');
       this.h3Time.textContent = t('lobby.time');
+      this.h3Prep.textContent = t('lobby.prep');
       if (this.state) this.render(this.state);
     });
   }
@@ -355,6 +359,11 @@ export class LobbyView {
     // 경기 시간
     this.timeRow.replaceChildren(...[[180, t('lobby.min3')], [300, t('lobby.min5')], [600, t('lobby.min10')]].map(([sec, label]) =>
       el('button', { class: 'btn small' + (state.settings.matchSeconds === sec ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, matchSeconds: sec }) }, label)));
+
+    // 술래 준비 시간 (방장만, 혼자 테스트는 없음)
+    this.h3Prep.hidden = this.prepRow.hidden = this.solo;
+    this.prepRow.replaceChildren(...BALANCE.match.prepChoices.map((sec) =>
+      el('button', { class: 'btn small' + ((state.settings.prepSeconds ?? BALANCE.match.prepSec) === sec ? ' on' : ''), disabled: !owner, onclick: () => send({ t: MSG.SETTINGS, prepSeconds: sec }) }, t('lobby.prepSec', { n: sec }))));
 
     // 이 방 규칙 (방장 옵션)
     const rl = describeRules(state.rules);

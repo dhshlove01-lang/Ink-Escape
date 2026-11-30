@@ -30,7 +30,8 @@ export class InkSystem {
       t.ink = t.max; // 최후 발악: 잉크 무제한
       return;
     }
-    t.ink = Math.min(t.max, t.ink + t.regen * dt);
+    const wells = m.inkwells ? m.inkwells.regen(m) : 1; // 잉크병 수만큼 빨라짐 (0개여도 기본 회복, 2026-11-30)
+    t.ink = Math.min(t.max, t.ink + t.regen * wells * dt);
   }
 }
 

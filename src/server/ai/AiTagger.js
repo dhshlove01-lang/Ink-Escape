@@ -27,6 +27,7 @@ export class AiTagger {
   }
 
   update(m) {
+    this.tryWell(m);
     if (m.time < this.nextAt || m.result) return;
     const ok = this.trySpawn(m);
     const [a, b] = this.L.gapSec;
@@ -59,6 +60,18 @@ export class AiTagger {
       return m.pending.length > before;
     }
     return false;
+  }
+
+  // 잉크병 다시 놓기 (2026-11-30): wellEvery 초마다, 병이 최대보다 적고 잉크가 비용 + wellReserve 이상이면
+  // 규칙을 지키며 다른 병들과 가장 먼 자리에. 준비 시간의 처음 병은 자동 배치에 맡긴다 (준비 중엔 이 시스템이 안 돈다)
+  tryWell(m) {
+    if (!m.inkwells || m.time < (this.nextWellAt || 0)) return;
+    this.nextWellAt = m.time + this.cfg.wellEvery;
+    const t = m.tagger;
+    if (m.wells.size >= m.inkwells.max(m) || m.time < (t.wellReadyAt || 0)) return;
+    if (!m.doorOpen && t.ink < m.b.inkwell.cost + this.cfg.wellReserve) return;
+    const spot = m.inkwells.autoSpot(m, false);
+    if (spot) m.inkwells.request(m, t.id, spot);
   }
 
   // 노리는 플레이어 둘레의 바닥 한 곳. smart 면 그 사람이 보는 쪽(앞길)에, 아니면 아무 방향.

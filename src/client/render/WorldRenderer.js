@@ -6,6 +6,7 @@ import { RemotePlayers } from '../player/RemotePlayers.js';
 import { Effects } from '../player/Effects.js';
 import { surfaceAt } from '../player/surface.js';
 import { SupplyCrates } from './SupplyCrates.js';
+import { InkWells } from './InkWells.js';
 
 // 3D 전장 그리기 묶음: 맵 + 몬스터 + 동물 플레이어 + 연출 + 문 상태.
 // 카메라는 모른다 — 플레이어 1인칭(PlayerView)과 술래 무대(TaggerCam)가 같이 쓴다.
@@ -27,6 +28,7 @@ export class WorldRenderer {
     this.monsters = new MonsterRenderer({ scene: this.scene, session, palette, attributes, sfx, effects: this.effects });
     this.remotes = new RemotePlayers({ scene: this.scene, session, skipId: skipPlayerId });
     this.crates = new SupplyCrates({ scene: this.scene, session, sfx });
+    this.wells = new InkWells({ scene: this.scene, session, balance, seeAll: skipPlayerId === null }); // 술래 카메라는 자기 병 전부
 
     if (session.doorRevealed >= 0) this.world.revealDoor(session.doorRevealed);
     // 이미 열린 뒤에 화면이 만들어진 경우(늦게 접속·화면 전환)는 연출 없이 열린 모습으로
@@ -63,12 +65,14 @@ export class WorldRenderer {
     this.remotes.update(dt, time);
     this.effects.update(dt);
     this.crates.update(time);
+    this.wells.update(time, camera);
   }
 
   dispose() {
     this._off.forEach((f) => f());
     this.monsters.dispose();
     this.crates.dispose();
+    this.wells.dispose();
   }
 }
 

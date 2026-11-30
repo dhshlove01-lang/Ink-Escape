@@ -43,7 +43,7 @@ export const COMMANDS = {
   },
 
   [MSG.GRENADE](m, p, msg) {
-    if (!p || p.state !== PSTATE.ALIVE || p.afk || p.grenades <= 0) return;
+    if (!p || p.state !== PSTATE.ALIVE || p.afk || p.grenades <= 0 || m.prepLeft > 0) return; // 준비 시간엔 수류탄 안 씀 (총은 연습 가능)
     const g = m.b.grenade;
     let x = num(msg.x), z = num(msg.z);
     const d = Math.hypot(x - p.x, z - p.z);
@@ -73,6 +73,15 @@ export const COMMANDS = {
 
   [MSG.SPAWN](m, _p, msg, clientId) {
     m.spawner.request(m, clientId, msg);
+  },
+
+  // 잉크병 (2026-11-30): 술래가 놓기 · 플레이어가 지우기 시작/그만
+  [MSG.WELL](m, _p, msg, clientId) {
+    m.inkwells.request(m, clientId, { x: num(msg.x), z: num(msg.z) });
+  },
+
+  [MSG.ERASE](m, p, msg) {
+    m.inkwells.erase(m, p, msg.id);
   },
 
   [MSG.VIEW](m, p, msg) {

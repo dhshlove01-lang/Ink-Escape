@@ -7,6 +7,7 @@ import { NavigationSystem, MonsterSystem, ProjectileSystem, GrenadeSystem, Playe
 import { ClockSystem, InkSystem, StatusSystem, EscapeSystem, VictorySystem } from './systems/core.js';
 import { SupplySystem } from './systems/SupplySystem.js';
 import { XpSystem } from './systems/XpSystem.js';
+import { InkWellSystem } from './systems/InkWellSystem.js';
 import { AiTagger } from './ai/AiTagger.js';
 import { BotPlayers } from './ai/BotPlayers.js';
 import { hitsPerSec, monsterDmgMult } from '../shared/augmentMath.js';
@@ -41,15 +42,20 @@ export class Match {
     this.crates = new Map();  // 구급 상자 id → { x, z, kind, opened:Set }
     this.offers = new Map();  // 'side:id' → { cards, until }  고르는 중인 증강 카드
     this.puddles = [];        // 끈적 잉크 웅덩이 { x, z, r, until, slow }
+    this.wells = new Map();   // 잉크병 id → { id, x, z, grownAt } (InkWellSystem)
+    // 준비 시간 (2026-11-30 사용자): 술래가 그림을 그리고 처음 잉크병을 놓는 시간. 이 동안 경기 시계(time)는 멈춰 있다. 혼자 테스트는 없음
+    this.prepLeft = solo ? 0 : Number(settings.prepSeconds ?? balance.match.prepSec) || 0;
 
     this.spawner = new SpawnSystem({ judge, paletteLength });
     this.supply = new SupplySystem({ rng });
     this.xp = new XpSystem();
+    this.inkwells = new InkWellSystem({ rng });
     const nav = new NavigationSystem(map);
     this.systems = [
       new ClockSystem(),
       this.supply,
       this.xp,
+      this.inkwells,
       new InkSystem(),
       this.spawner,
       nav,
@@ -65,6 +71,8 @@ export class Match {
     if (roster.ai) this.systems.splice(this.systems.indexOf(this.spawner), 0, new AiTagger({ balance, level: roster.ai.level, saved: savedDrawings, rng }));
     // 봇 플레이어가 있으면 길찾기 다음, 몬스터 앞에서 움직인다
     if (roster.players.some((p) => p.bot)) this.systems.splice(this.systems.indexOf(nav) + 1, 0, new BotPlayers({ balance, level: roster.botLevel || 'normal', rng }));
+    // 준비 시간이 없으면(혼자 테스트·모의전) 처음 잉크병을 바로 자동 배치
+    if (this.prepLeft <= 0) this.inkwells.finishPrep(this);
   }
 
   nextId() {
@@ -88,6 +96,7 @@ export class Match {
 
   tick(dt) {
     if (this.result) return;
+    if (this.prepLeft > 0) return this.prepTick(dt);
     this.time += dt;
     for (const p of this.players.values()) {
       const rate = hitsPerSec(this.b, p.aug); // 연사·관통 증강이면 더 많이
@@ -99,6 +108,21 @@ export class Match {
     }
   }
 
+  // 준비 시간: 경기 시스템은 멈추고(몬스터·시계·보급 없음) 술래의 잉크병 놓기만 받는다. AI 술래는 자동 배치에 맡긴다.
+  //  끝나면 못 놓은 병 자동 배치 → 모두에게 병 목록 → 플레이어는 시작 지점(가운데)으로 모여 시작
+  prepTick(dt) {
+    this.prepLeft = Math.max(0, this.prepLeft - dt);
+    if (this.prepLeft > 0) return;
+    this.inkwells.finishPrep(this);
+    const n = this.players.size, pos = {};
+    [...this.players.values()].forEach((p, i) => {
+      const ang = (i / Math.max(1, n)) * Math.PI * 2; // createPlayer 와 같은 둘레 자리
+      Object.assign(p, { x: this.map.spawn.x + Math.cos(ang) * 2, z: this.map.spawn.z + Math.sin(ang) * 2, y: 0, erasing: null });
+      pos[p.id] = [p.x, p.z];
+    });
+    this.emit(EV.PREP_END, { pos });
+  }
+
   handle(clientId, msg) {
     const fn = COMMANDS[msg.t];
     if (fn) fn(this, this.players.get(clientId) || null, msg, clientId);
@@ -107,6 +131,7 @@ export class Match {
   damagePlayer(p, amount, { onHit, silent } = {}) {
     if (p.state !== PSTATE.ALIVE || p.afk || this.time < p.invulnUntil || amount <= 0) return;
     p.hp -= amount;
+    p.erasing = null; // 맞으면 잉크병 지우기 취소
     if (onHit) this.applyOnHit(p, onHit);
     if (!silent) this.emit(EV.PDAMAGE, { id: p.id, amount: Math.round(amount) });
     if (p.hp <= 0 && p.aug.heart && !p.heartUsed) {
@@ -241,6 +266,7 @@ export class Match {
         resIn: dead && p.respawnAt > 0 ? r1(p.respawnAt - this.time) : -1,
         revLeft: p.revivesLeft, lives: p.lives, prog: r2(p.reviveProg), bits, gren: p.grenades,
         lv: p.level, xp: r2(XpSystem.progress(this.b, p)), // 경험치 칸 (지금 레벨 안 진행도 0~1)
+        er: r2(p.eraseProg || 0), // 잉크병 지우기 진행도
         slow: p.slow ? r2(p.slow.amount) : 0,
       });
     }
@@ -256,6 +282,9 @@ export class Match {
       ink: r1(t.ink),
       inkMax: t.max,
       bossIn: r1(Math.max(0, t.bossReadyAt - this.time)),
+      prep: r1(this.prepLeft), // 준비 시간 남은 초 (0 = 경기 중)
+      wn: this.prepLeft > 0 ? -1 : this.wells.size, // 남은 잉크병 수 (준비 중엔 숨김)
+      wellIn: r1(Math.max(0, (t.wellReadyAt || 0) - this.time)), // 술래: 다음 병까지
       p: players,
       m: monsters,
     };
