@@ -19,8 +19,10 @@ export const SFX_DEFS = {
   mon_attack: { n: 3, gain: 0.6, pitch: 0.06, far: 18 },
   mon_throw: { gain: 0.5, pitch: 0.06, far: 25 },
   proj_hit: { gain: 0.5, pitch: 0.06, far: 20 },
-  step: { n: 4, gain: 0.22, pitch: 0.08 },
-  reload: { gain: 0.7 },
+  // 2026-12-01 사용자 파일로 교체 ("너무 게임 같고 유아틱 → 실제 소리처럼"): 발소리 = footstep_0_to_4s.m4a 의 7걸음을 한 발씩 잘라 최대 -1dB 로 맞춤,
+  // 재장전 = ElevenLabs "무기 교체·짧은 금속성 딸깍" 2개 (0.36초). 실제 녹음이라 예전 합성 파일보다 평균 크기가 작아 gain 을 올림 (출처·라이선스: assets/sfx/CREDITS.md)
+  step: { n: 7, gain: 1.2, pitch: 0.06 },
+  reload: { n: 2, gain: 1.2, pitch: 0.03 },
   pending: { gain: 0.4, far: 40 },
   spawn: { gain: 0.55, far: 40 },
   boom: { gain: 0.85, far: 45 },
