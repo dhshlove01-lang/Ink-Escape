@@ -152,6 +152,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
+- **궁전 왕좌 계단·갑옷 다시 뽑기 (2026-11-30 사용자: 코드 계단 "너무 구리다" → 그림으로 다시)**: TRELLIS 가 구멍을 낸 원인 = 난간 기둥 사이 가는 틈·얇은 부분(계단), 몸에서 떨어져 떠 있는 팔·가는 창·가는 받침대(갑옷). 새 프롬프트는 틈 없는 통짜·두툼한 모양으로.
+  - [x] 계단 새 그림 `art/models/palace_throne_stairs/ref_gemini_v2.webp` (사용자가 Gemini 로 뽑음, 통짜 돌 난간벽 + 금색 손잡이). ✦ 워터마크 없음
+  - [ ] 계단 TRELLIS 변환 (ComfyUI 있는 기기, `FACES=12000`) → `assets/models/palace_throne_stairs.glb` + `config/models.js` 줄을 `prop('palace_throne_stairs', 4.2, 'bottom', TRELLIS)` 로 되돌림 (지금은 코드 계단 `procedural: 'throneStairs'`)
+  - [ ] 갑옷 새 그림 (프롬프트는 대화에서 줌: 전신 갑옷·두 손으로 큰 칼을 바닥에 짚음·떠 있는 부품 없음) → 변환 → 교체
+
 
 - **방장(계산 담당) 자동 선택 — 경기 시작 때** (2026-11-30 16:40~, 사용자 "방장 자동 선택 시작"). 판 도중 이전은 Steam 때(예전 결정). 설계(AI):
   - **용어**: "방 주인" = 방 만든 사람(설정·시작 버튼 권한, 그대로) / "계산 PC(호스트)" = `GameServer` 를 돌리는 PC. 바뀌는 건 계산 PC 뿐.
