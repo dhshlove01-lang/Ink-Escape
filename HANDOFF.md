@@ -164,7 +164,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
     - 화면: `client/render/InkWells.js`(새 — 병 3D + 빨간 오로라, `WorldRenderer` 에 연결), `GameSession`(wells·prepLeft·wellGrowth), `TaggerView`(잉크병 버튼·개수·놓기·준비 타이머·배너), `TopDownMap`(미니맵 병 표시), `PlayerView`(E 길게 지우기 — 부활 대상이 없을 때, PREP_END 에 가운데로 이동), `Hud`(남은 잉크병 n/최대·준비 타이머), `screens.js`(로비 준비 시간 30·60·90초), `OptionsView`(잉크병 탭), `style.css`(well-btn·hud-wells·timer.prep), `strings.js` ko/en.
     - 시험: `tests/inkwell.test.mjs`(새 4개), 기존 시험은 `prepSeconds: 0`.
   - **모의전 결과(명중 75%, AI 보통, 인원당 80판)**: 봇이 병을 지우니 술래 회복이 크게 줄어 술래 승률 1인 6% · 2인 9% · 3인 6% · 4인 26% (병 전에는 27~44%). 숫자(baseRegen 0.4·비용 15·자라는 시간 25초·쿨다운 20초 등)는 사용자 확인 뒤 모의전으로 다듬기 — 아직 안 맞춤.
-  - **남은 것**: ①② 끝 ③ 기존 맵 장식 잉크병 제거(원래 세션에 부탁함 — maps.js 를 그쪽이 고치는 중, 안 됐으면 maps.js 커밋 뒤 inkbottle 소품 줄 삭제: 궁전 ~165·191~195, 미로 bottle ~360~363) ④ 미술실 맵이 생기면 `inkwell.maxByMap.artroom: 4` 추가.
+  - **남은 것**: ①② 끝 ③ **끝 — 원래 세션의 미로 개편 커밋(6f3fb32)에서 장식 잉크병 모두 제거됨(maps.js 에 inkbottle 0개)** (예전 메모: 기존 맵 장식 잉크병 제거(원래 세션에 부탁함 — maps.js 를 그쪽이 고치는 중, 안 됐으면 maps.js 커밋 뒤 inkbottle 소품 줄 삭제: 궁전 ~165·191~195, 미로 bottle ~360~363) ④ 미술실 맵이 생기면 `inkwell.maxByMap.artroom: 4` 추가.
 
 ## 사용자와 의논 중 (2026-11-30 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다, 사용자 지시)
 
