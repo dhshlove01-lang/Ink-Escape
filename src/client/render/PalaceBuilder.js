@@ -196,18 +196,42 @@ export function buildMapProps(scene, map, theme) {
     chain.position.set(c.x, (WALL_H + c.top) / 2, c.z);
     scene.add(chain);
   }
+  // 2026-11-30 사용자: 통으로 퍼지는 큰 빛무리 대신 초마다 작은 불꽃 (효과만 — 진짜 조명 아님, 바닥 빛 웅덩이는 PalaceAtmosphere 그대로)
+  const flameTex = glowTexture('rgba(255,252,236,1)', 'rgba(255,214,120,0.75)', 'rgba(255,150,60,0)');
+  const flameMat = new THREE.SpriteMaterial({ map: flameTex, color: 0xfff0c8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const glowMat = new THREE.SpriteMaterial({ map: glow, color: 0xffe6b8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.22 });
   for (const c of chandeliers) {
     const top = c.y + 2.7;
     const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, WALL_H - top, 5), chainMat);
     chain.position.set(c.x, (WALL_H + top) / 2, c.z);
     scene.add(chain);
-    // 촛불 빛무리: 진한 주황 → 노랑 섞인 은은한 온기 (2026-11-29 사용자 지시)
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffe6b8, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.3 }));
-    halo.scale.set(4.2, 2.3, 1);
-    halo.position.set(c.x, c.y + 0.9, c.z);
-    scene.add(halo);
+    CHANDELIER_CANDLES.forEach(([x, y, z], i) => {
+      const at = new THREE.Vector3(c.x + x * CHANDELIER_SCALE, c.y + y * CHANDELIER_SCALE, c.z + z * CHANDELIER_SCALE);
+      const flame = new THREE.Sprite(flameMat); // 심지 위 작은 불꽃 (위아래로 길쭉)
+      flame.scale.set(0.16, 0.3, 1);
+      flame.position.copy(at).add(new THREE.Vector3(0, 0.15, 0));
+      const halo = new THREE.Sprite(glowMat); // 그 둘레 아주 작은 빛무리
+      halo.scale.setScalar(0.75);
+      halo.position.copy(at).add(new THREE.Vector3(0, 0.18, 0));
+      // 살랑살랑: 초마다 다른 박자로 크기만 흔든다 (그릴 때 계산 — 업데이트 루프 없이)
+      const seed = i * 1.7 + c.x * 0.31 + c.z * 0.17;
+      flame.onBeforeRender = () => {
+        const t = performance.now() / 1000;
+        const k = 1 + Math.sin(t * 9 + seed) * 0.08 + Math.sin(t * 23 + seed * 2) * 0.05;
+        flame.scale.set(0.16 * (2 - k), 0.3 * k, 1);
+      };
+      scene.add(flame, halo);
+    });
   }
 }
+
+// prop_chandelier.glb 의 초 6개 윗면 (GLB 원래 좌표 — 2026-11-30 정점에서 잼: 바닥 y=0, 가장 긴 변 1.0).
+// models.js 에서 가장 긴 변을 3.2m 로 맞추므로 ×CHANDELIER_SCALE. 모델을 바꾸면 이 표를 다시 잴 것.
+const CHANDELIER_SCALE = 3.2;
+const CHANDELIER_CANDLES = [
+  [-0.386, 0.28, -0.252], [-0.002, 0.256, -0.431], [0.34, 0.311, -0.258],
+  [0.385, 0.28, 0.23], [0.029, 0.28, 0.435], [-0.397, 0.327, 0.152],
+];
 
 // 붉은 러너 카펫 (긴 쪽이 z)
 function carpet(p, theme) {
