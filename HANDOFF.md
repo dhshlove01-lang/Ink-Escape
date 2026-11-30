@@ -150,13 +150,24 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- **맵 3 미술실 소품 3D 변환 이어서** (2026-11-30 15:15, 사무실 PC — 앞 세션이 변환 도중 끊김, 사용자 "handoff 보고 이어서"). 그림 원본 `art/models/art_*/ref_gemini.webp` 10장(목록 8개 + `art_cake` 케이크 거점 + `art_big_table` 큰 탁자), 워터마크 지운 PNG 는 앞 세션 임시 폴더에만 있었음(다른 기기엔 없음 — 다시 하려면 ✦ 지우고 PNG 로).
-  - 진행: [x] `art_cake`(면 1만, 1.1MB) [x] `art_easel`(0.54MB, ComfyUI 출력에서 줄여 설치) [ ] desk·stool·paint_bucket·shelf·canvas_stack·window·big_table (빠른 설정 면 6천) [ ] bust (랜드마크, 면 1만) [ ] glb_view 로 모양 확인 [x] `config/models.js` 등록(TRELLIS 재질) [~] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — 코드는 작성됨(아직 커밋 전, 남은 GLB 가 다 오면 브라우저 확인 후 한 번에 커밋·푸시):
+- **맵 3 미술실 임시 맵 + 소품 3D** (2026-11-30 15:15~, 사무실 PC). 사용자: "미술실 다 되면 그거 먼저 커밋" → 그다음 불빛 작업.
+  - ⚠ **코드는 아직 main 에 없다 — 브랜치 `wip-artroom` 에 있다** (2026-11-30 15:45 푸시, 끊겨도 이어받게. main 에 바로 올리면 GLB 없는 소품 4개가 404 + 임시 도형으로 배포되므로 브랜치로). 이어 하는 법:
+    1. `git fetch && git checkout main && git merge --ff-only origin/wip-artroom` (main 은 이 브랜치보다 앞선 커밋이 없어야 함 — 있으면 `git merge origin/wip-artroom`).
+    2. 남은 GLB 4개: `art_canvas_stack`·`art_window`·`art_big_table`(빠른 설정 기본값)·`art_bust`(`FACES=10000`). 워터마크 지운 입력 PNG 는 `art/models/<이름>/ref_clean.png` (이 브랜치에 넣음, 10장 모두).
+       - 사무실 PC 에서 변환이 이미 끝났을 수 있다: `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\3d\ink_art_<이름>_00001_.glb` 가 있으면 `node tools/glb_shrink.mjs <그 파일> assets/models/<이름>.glb` 로 설치만.
+       - 없으면 ComfyUI 켜고 `node tools/comfy_trellis.mjs art/models/art_canvas_stack/ref_clean.png ... --install` — ⚠ 그림 이름 = 모델 이름이라 PNG 를 `<이름>.png` 로 복사해서 넘길 것 (예: 임시 폴더에 `art_window.png`). 흉상은 `$env:FACES='10000'`. 한 장 5~8분(RTX 4060).
+       - NVIDIA 없는 기기면 변환 없이 커밋해도 됨(그 소품은 임시 도형으로 보임 — `PalaceBuilder` FALLBACK).
+    3. 모양 확인: `http://localhost:<포트>/tools/glb_view.html?m=art_shelf,art_canvas_stack,art_window,art_big_table,art_bust`. 크기·충돌 확인 — `maps.js buildArtRoom` 의 `ART` 표(solid·h) 가 실제 모델 비율과 맞는지 (가장 긴 변 = `models.js` 크기). 특히 **창문**(가로 5.2 가정, 아래끝 y 1.6), **선반**(폭 1.8 가정), **큰 탁자**(4×2 가정). 맞추고 나면 겹침·보스 길 다시 확인(아래).
+    4. 혼자 테스트 → 로비 맵 "햇살 미술실" → 1인칭·술래 탑뷰 둘러보기, `npm test`, smoke. 그다음 main 에 푸시(= 배포) + 작업 기록 맨 위에 기록 + 이 "지금 진행 중" 항목 지우기.
+  - 소품 변환 진행: [x] cake(면 1만) [x] easel [x] desk [x] stool [x] paint_bucket [x] shelf [ ] canvas_stack(변환 중 15:39~) [ ] window [ ] big_table [ ] bust(면 1만) — 모두 Gemini 그림 → TRELLIS.2 빠른 설정.
+  - 겹침·보스 길 검사(이번에 쓴 임시 스크립트, 저장소엔 없음): 소품 모서리가 벽 칸에 들어가는지, 소품끼리·시작점과 겹치는지, 0.5m 격자에서 반지름 1.6 원이 지나가는 칸으로 시작점 → 모든 방 가운데·문 앞까지 BFS. 필요하면 다시 짜서 `tools/` 에 넣을 것.
+  - [x] `config/models.js` 등록(TRELLIS 재질) [x] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — 코드 작성·확인 완료(브랜치 `wip-artroom`):
     - `maps.js buildArtRoom`(id `artroom`, 49×49, 방 9 + 복도, 탈출문 북·서·동, 소품 95개 — 칸 좌표 `put()` + 고정 씨앗), `PLAYABLE_MAP_IDS` 에 추가 · `themes.js artroom`(밝은 낮: 반구광 1.6·키 1.6, `post`/`topPost` 노출 1.2/1.05, `kitColors` 로 걸레받이·외곽선·벽 윗면 색, `floorTile`·`ceilingColor` 새 테마 값) · `assets.js tex.art_*` · `PalaceBuilder` FALLBACK·MODEL_OF(kind: cake·bust·easel·desk·bigtable·stool·paintbucket·shelf·canvases·artwindow) · `strings.js map.artroom` · `balance.inkwell.maxByMap.artroom 4` · `bots.test`·`sim.mjs` 맵 목록.
     - 새 테마 값 쓰는 곳: `SceneBuilder`(floorTile·kitColors), `DungeonKit.ceilingMaterial`(ceilingColor), `PlayerView`(post), `TaggerCam`(topPost).
     - 확인: `npm test` 55/55, 소품 겹침·보스 길 검사 스크립트 문제 0, 브라우저에서 1인칭·술래 탑뷰 확인(처음엔 하얗게 날아가서 빛·노출 낮춤).
     - 모의전(명중 75%, 인원당 60판): 미술실 술래 승률 17~32% (같은 조건 미로 25~50%) — **밸런스는 증강 뒤 한 번에(사용자)** 라 `ink.byMap.artroom` 은 아직 안 넣음.
-  - 텍스처 `assets/tex/art_floor|wall|ceiling.jpg` 는 만들어 둠(아직 `themes.js` 에 미연결), 원본 `art/textures/art_*_ref_gemini.webp`.
+    - 텍스처 `assets/tex/art_floor|wall|ceiling.jpg` (`themes.js artroom` 에 연결함), 원본 `art/textures/art_*_ref_gemini.webp`.
+    - 브라우저에서 본 것: 미술실 1 책상 줄(GLB)·전시실 케이크 잘 나옴. 벽에 2m 마다 세로 줄(벽 칸 외곽선 이음매)이 벽지 판처럼 보임 — 그대로 둠. 창문은 GLB 오기 전 하얀 판.
 
 - **잉크병 기믹 + 술래 준비 시간** (2026-11-30, 포크 세션 · worktree `콘텐츠 자동화\Ink-Escape-xp` 브랜치 `feat-xp-levelup` → main). 기획(사용자 확정, 아래 "사용자가 확정한 결정"에도 있음):
   - **준비 시간**: 경기 전 준비 시간(로비에서 방장이 30·60·90초, 기본 60). 10분 타이머는 준비가 끝난 뒤부터. 술래: 몬스터 그림을 미리 그려 저장 + 처음 잉크병(맵 최대의 절반, 바로 완성)을 지도에 배치. 못 놓은 병은 끝날 때 자동 배치(규칙 지켜 흩어 놓기). 술래는 준비 시간에 소환 불가. 플레이어: 맵을 돌아다니고 총(연습)도 쏠 수 있지만 술래가 놓은 병·오로라는 안 보이고 지우기 불가. 준비가 끝나면 플레이어는 다시 가운데(시작 지점)로 모여 시작. 술래 지도에는 준비 중에도 플레이어가 보임. 혼자 테스트는 준비 시간 없음.
@@ -185,7 +196,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **방장 자동 선택**: 좋다 (핑 기준, 경기 시작 때 고르기부터).
 - **소리**: 사용자가 나중에 "필요한 소리 목록" 달라고 하면 목록을 준다 → 파일을 사용자가 만든다.
 - **무기 레이어**: 고민 중 — **맨 마지막**에.
-- **1인칭 앞발 그립**: 지금 좋음(더 안 고침). 캐릭터 **대기·피격·사망·재장전·부활** 동작은 사용자가 "지금 캐릭터 기준으로 ComfyUI 돌리면?" 질문 → AI 답: ComfyUI TRELLIS 는 **움직이지 않는 모델만** 만든다(뼈대·동작 없음) — 동작은 다른 방법 필요 (답한 내용은 아래 작업 기록/대화 정리 참고, 사용자 선택 대기).
+- **1인칭 앞발 그립**: 지금 좋음(더 안 고침). 캐릭터 **대기·피격·사망·재장전·부활** 동작은 사용자가 "지금 캐릭터 기준으로 ComfyUI 돌리면?" 질문 → AI 답: ComfyUI TRELLIS 는 **움직이지 않는 모델만** 만든다(뼈대·동작 없음) — 동작은 다른 방법 필요 (AI 가 제안한 방법: ① 코드 동작(피격 움찔·사망 쓰러짐·부활 통통·대기 숨쉬기 — 추천, 설치 없음) ② Mixamo 자동 리깅+클립(Adobe, 상업 무료, GLB 합치려면 Blender 필요)). → **2026-11-30 15:33 사용자: "일단 모션은 대기" — 보류, 하자고 할 때까지 손대지 않음.**
 - **상태 이상 아이콘·증강 아이콘**: 사용자가 곧 준다.
 
 사용자 답(11-30):
