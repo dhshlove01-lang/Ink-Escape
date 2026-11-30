@@ -212,6 +212,23 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **ComfyUI 3D 모델 주의**: Microsoft **TRELLIS / TRELLIS.2 = MIT** (상업 OK). Stable Fast 3D·SPAR3D = Stability 커뮤니티 라이선스(연 매출 100만 달러 미만 무료). **Hunyuan3D 계열은 라이선스가 한국을 제외 → 쓰지 말 것.**
 - 기획안의 "2층 발코니" 는 지금 맵 구조(한 층 격자)가 지원하지 않아 뺀다.
 
+**ComfyUI 설치 기록 (2026-11-30 사무실 PC — 다른 기기엔 없음, 기기마다 다시 해야 함)**
+- 이 PC: NVIDIA **RTX 4060 (VRAM 8GB)**, RAM 63GB, C: 여유 300GB+. (AMD 내장 그래픽도 있지만 안 씀)
+- 사용자가 **ComfyUI Desktop** (comfy.org, v0.46.4 Stable, NVIDIA 선택, 기본 위치)을 설치. 켜 두면 서버가 `http://127.0.0.1:8188` 에서 돈다 → AI 가 HTTP API(`/system_stats`, `/object_info`, `/prompt`, `/upload/image`, `/view`)로 대신 돌릴 수 있다. EULA 동의는 사용자가 직접.
+- 설치 폴더: 프로그램 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Installs\ComfyUI`, **모델 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models\<종류>\`**, 입력·출력 `...\ComfyUI-Shared\input`·`output`.
+- 2D→3D 는 **ComfyUI 기본 내장 TRELLIS.2 노드** + 템플릿 `3d_pixal3d_trellis2_image_to_model` (그림 → 배경 제거 → GLB). 사용자 허락 받고 받은 모델(합계 약 9GB, Hugging Face `Comfy-Org` 공식 저장소):
+  | 폴더 | 파일 | 크기 | 하는 일 | 라이선스 |
+  | --- | --- | --- | --- | --- |
+  | diffusion_models | trellis_2_int8_convrot.safetensors | 4.89GB | TRELLIS.2 본체(3D 생성, 8GB 그래픽카드용 int8) | MIT |
+  | vae | trellis_2_shape_vae_bf16.safetensors | 1.02GB | 3D 모양 복원 | MIT |
+  | vae | trellis_2_texture_vae_bf16.safetensors | 0.88GB | 색·텍스처 | MIT |
+  | clip_vision | dino_v3_L_naf_fp32.safetensors | 1.13GB | 그림 특징 읽기 | Meta DINOv3 라이선스(상업 허용, 군사 용도 금지 — 출시 전 원문 재확인) |
+  | background_removal | birefnet.safetensors | 0.41GB | 배경 제거 | MIT |
+  | geometry_estimation | moge_2_vitl_normal_fp16.safetensors | 0.62GB | 깊이·형태 추정 | MIT |
+  - 안 받은 것: `pixal3d_int8_convrot`(5.2GB, 같은 템플릿의 다른 생성기, 라이선스 미확인) — 필요하면 나중에.
+- 다른 기기에서 할 일: ComfyUI Desktop 설치 → 위 표 파일을 같은 폴더 이름에 받기 (주소: `https://huggingface.co/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/<파일>`, VAE·DINO 는 `Comfy-Org/Pixal3D/.../vae|clip_vision/`, `Comfy-Org/BiRefNet/.../background_removal/`, `Comfy-Org/MoGe/.../geometry_estimation/`). VRAM 8GB 미만이면 안 될 수 있다.
+- 상태: 모델 받는 중 → 다음은 시험 그림 1장으로 GLB 생성 확인 (작업 기록에 결과 적을 것).
+
 | 우선 | 이름 (파일) | 물체 | 긴 변(m) | 쓰는 곳 · 메모 |
 | --- | --- | --- | --- | --- |
 | ★ | `art_easel` | 그림이 걸린 나무 이젤 | 2.2 | 방마다 여러 개, 엄폐물. 걸린 그림은 알록달록 |
