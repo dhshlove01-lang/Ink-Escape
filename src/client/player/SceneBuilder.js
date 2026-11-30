@@ -8,6 +8,7 @@ import {
 } from '../render/DungeonKit.js';
 import { EscapeGate } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
+import { applyWorldUv } from '../render/worldUv.js';
 import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
 import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
@@ -200,6 +201,7 @@ export function buildScene(map) {
   }
   if (round) wallCells.push(...round.cells);
   const wallMat = round?.wallMat || kit.mats.stone;
+  if (!round && theme.wallWorldTile) applyWorldUv(wallMat, theme.wallWorldTile); // 벽돌 크기 = 테마 값(m), 칸 경계에서도 이어짐
   const box = new THREE.BoxGeometry(CELL, WALL_H, CELL);
   const walls = new THREE.InstancedMesh(box, wallMat, wallCells.length);
   const m4 = new THREE.Matrix4();

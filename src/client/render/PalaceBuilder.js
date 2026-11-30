@@ -139,6 +139,17 @@ const FALLBACK = {
   sigil: () => new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.1, 32).translate(0, 0.05, 0), lam(0x4a1420)),
   tiles: () => new THREE.Group(), // 바닥 깨진 조각은 못 받으면 안 그림
   standard: () => new THREE.Mesh(new THREE.BoxGeometry(1.0, 3.0, 0.05).translate(0, 1.6, 0), lam(0x6a1830)),
+  // 미로 이야기 소품 (2026-11-30)
+  skulls: () => new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xd8d0b8)),
+  bones: () => new THREE.Group(),
+  candles: () => new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.5, 8).translate(0, 0.25, 0), lam(0xe8dcc0)),
+  coffin: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 2.0).translate(0, 0.45, 0), lam(0x3a2c20)),
+  cage: () => new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.6, 10, 1, true).translate(0, 0.8, 0), lam(0x3a3430)),
+  signpost: () => new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.2, 6).translate(0, 1.1, 0), lam(0x6b4a2c)),
+  chainpile: () => new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.12, 6, 12).rotateX(Math.PI / 2).translate(0, 0.12, 0), lam(0x5a3a2a)),
+  tombstone: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.3).translate(0, 0.6, 0), lam(0x6a6a70)),
+  rockpile: () => new THREE.Mesh(new THREE.DodecahedronGeometry(0.8).translate(0, 0.5, 0), lam(0x5a5a60)),
+  boneflag: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.05).translate(0, 1.6, 0), lam(0x4a5060)),
 };
 
 const MODEL_OF = {
@@ -146,6 +157,8 @@ const MODEL_OF = {
   throne: 'palace_throne', window: 'palace_window', chandelier: 'prop_chandelier',
   statue: 'palace_statue', candelabra: 'palace_candelabra', treasure: 'palace_treasure', stairs: 'palace_throne_stairs',
   armor: 'palace_armor', sigil: 'palace_sigil', tiles: 'palace_broken_tiles', standard: 'palace_banner',
+  skulls: 'maze_skull_pile', bones: 'maze_bones', coffin: 'maze_coffin', cage: 'maze_cage', signpost: 'maze_signpost',
+  chainpile: 'maze_chain_pile', tombstone: 'maze_tombstone', candles: 'maze_candles', rockpile: 'maze_rubble', boneflag: 'maze_banner',
 };
 
 // 스테인드글라스: 빛이 비쳐 보이게 텍스처를 스스로 빛나게

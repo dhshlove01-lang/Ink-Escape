@@ -161,9 +161,7 @@ function buildPalace() {
   add({ kind: 'sigil', x: cx, z: sigilZ, ry: 0, y: -0.42 }); // 바닥 판(두께 0.58)을 묻어 테두리만 살짝 — 밟고 지나감
   add({ kind: 'carpet', x: cx, z: (cz - 14 + sigilZ - 3.1) / 2, ry: 0, len: sigilZ - 3.1 - (cz - 14), w: 2.4 });
   add({ kind: 'carpet', x: cx, z: (sigilZ + 3.1 + throneZ - 5.2) / 2, ry: 0, len: throneZ - 5.2 - (sigilZ + 3.1), w: 2.4 });
-  for (const [dx, dz] of [[-2.3, 0.4], [2.3, 0.4], [-2.6, -2.6], [2.6, -2.6], [-2.5, -5.0], [2.5, -5.0]]) {
-    add({ kind: 'inkbottle', x: cx + dx, z: throneZ + dz, ry: dx * 0.7, solid: { r: 0.3 }, h: 0.6 });
-  }
+  // (왕좌 곁 장식 잉크병 6개는 2026-11-30 사용자 지시로 뺌 — 잉크병은 새 "잉크병" 놀이 요소로만 쓴다)
   // 왕좌 곁: 촛대 · 뒤 깃발 (대칭) + 왕좌의 방 북쪽 입구 양옆 깃발 (2026-11-30)
   for (const sx of [-1, 1]) {
     add({ kind: 'candelabra', x: cx + sx * 3.3, z: throneZ - 0.2, ry: 0, solid: { r: 0.3 } });
@@ -188,11 +186,11 @@ function buildPalace() {
     }
   };
   pile(45, [['barrel', -1.6, 1.3], ['barrel', -0.5, 1.2], ['crate', 1.0, 1.3]]);
-  pile(105, [['crate', -0.6, 1.3], ['inkbottle', 0.6, 1.0], ['barrel', 1.6, 1.2]]);
+  pile(105, [['crate', -0.6, 1.3], ['barrel', 1.6, 1.2]]); // 장식 잉크병은 뺌 (2026-11-30 사용자)
   pile(160, [['barrel', -1.2, 1.2], ['crate', 0.2, 1.3], ['crate', 0.4, 2.5]]);
-  pile(225, [['crate', -1.0, 1.3], ['barrel', 0.4, 1.2], ['inkbottle', 1.4, 1.0]]);
+  pile(225, [['crate', -1.0, 1.3], ['barrel', 0.4, 1.2]]);
   pile(285, [['barrel', -0.8, 1.2], ['barrel', 0.4, 1.3]]);
-  pile(330, [['crate', -1.4, 1.3], ['barrel', -0.1, 1.2], ['inkbottle', 0.9, 1.0]]);
+  pile(330, [['crate', -1.4, 1.3], ['barrel', -0.1, 1.2]]);
   // 둘레 가운데쯤 엄폐용 상자 더미
   for (const d of [70, 200, 250, 20]) {
     const w = onWall(d, 7.5);
@@ -304,19 +302,20 @@ function buildMaze() {
   roomDefs.forEach(([, x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
   corrDefs.forEach(([x0, y0, x1, y1]) => rect(x0, y0, x1, y1));
 
-  // 기둥: 큰 방 안쪽 (출입구에서 2칸 이상 떨어진 곳 — 보스가 지나갈 폭을 남긴다)
-  const pillar = (x, y) => {
-    if (cells[y * W + x] === TILE.FLOOR) cells[y * W + x] = TILE.PILLAR;
-  };
-  [[25, 25], [31, 25], [25, 31], [31, 31]].forEach(([x, y]) => pillar(x, y)); // 홀 네 모서리
-  [[7, 8], [13, 8], [7, 13]].forEach(([x, y]) => pillar(x, y));               // A
-  [[26, 6], [29, 10]].forEach(([x, y]) => pillar(x, y));                     // B
-  [[43, 8], [49, 8], [43, 13], [49, 13]].forEach(([x, y]) => pillar(x, y));  // C
-  [[8, 30], [10, 34]].forEach(([x, y]) => pillar(x, y));                     // D
-  [[46, 34], [50, 38]].forEach(([x, y]) => pillar(x, y));                    // F
-  [[7, 44], [12, 49]].forEach(([x, y]) => pillar(x, y));                     // H
-  [[26, 44], [32, 49]].forEach(([x, y]) => pillar(x, y));                    // I
-  [[49, 49]].forEach(([x, y]) => pillar(x, y));                              // J
+  // 기둥 → 2026-11-30 사용자: "미로는 기둥 빼고 그 자리에 어울리는 오브젝트" — 기둥 칸은 바닥으로 두고,
+  // 아래 "이야기 소품" 에서 같은 자리(pillarSpots)에 돌무더기·관·묘비·해골·깃발을 놓는다 (엄폐물 역할 이어받음).
+  // (예전 기둥: 큰 방 안쪽, 출입구에서 2칸 이상 — 보스가 지나갈 폭)
+  const pillarSpots = [
+    [25, 25, 'rockpile'], [31, 25, 'coffin'], [25, 31, 'skulls'], [31, 31, 'tombstone'], // 홀 네 모서리
+    [7, 8, 'rockpile'], [13, 8, 'coffin'], [7, 13, 'boneflag'],                         // A
+    [26, 6, 'rockpile'], [29, 10, 'skulls'],                                            // B
+    [43, 8, 'tombstone'], [49, 8, 'rockpile'], [43, 13, 'skulls'], [49, 13, 'boneflag'], // C
+    [8, 30, 'coffin'], [10, 34, 'tombstone'],                                           // D
+    [46, 34, 'rockpile'], [50, 38, 'coffin'],                                           // F
+    [7, 44, 'skulls'], [12, 49, 'tombstone'],                                           // H
+    [26, 44, 'boneflag'], [32, 49, 'rockpile'],                                         // I
+    [49, 49, 'coffin'],                                                                 // J
+  ];
 
   // 탈출문 3곳 (북·서·동 바깥벽). 문은 3칸(6m) 폭 — 보스 지름 3.2m 가 넉넉히 지난다
   const doors = [];
@@ -352,15 +351,75 @@ function buildMaze() {
     torches.push({ x: c.x, z: c.z, nx: c.nx, nz: c.nz });
   }
 
-  // 소품 (충돌 있음): 방 벽 쪽 통·상자·잉크병. 작은 막다른 방(E·G)에는 두지 않는다 (보스가 못 지나감)
+  // 소품 (충돌 있음): 방 벽 쪽 통·상자. 작은 막다른 방(E·G)에는 두지 않는다 (보스가 못 지나감)
+  // (장식 잉크병 5개는 2026-11-30 사용자 지시로 뺌 — 잉크병은 새 "잉크병" 놀이 요소로만 쓴다)
   const props = [];
   const prop = (kind, cx, cy, ry, solid, h) => props.push({ kind, x: (cx + 0.5) * CELL, z: (cy + 0.5) * CELL, ry, solid, h });
   const barrel = (cx, cy) => prop('barrel', cx, cy, (cx * 7 + cy * 3) * 0.4, { r: 0.5 }, 1.1);
   const crate = (cx, cy) => prop('crate', cx, cy, (cx + cy) * 0.2, { hx: 0.55, hz: 0.55 }, 1.05);
-  const bottle = (cx, cy) => prop('inkbottle', cx, cy, cx * 0.7, { r: 0.3 }, 0.6);
   [[6, 7], [44, 7], [46, 7], [5, 29], [45, 33], [51, 33], [6, 43], [25, 43], [44, 50]].forEach(([x, y]) => barrel(x, y));
   [[14, 9], [10, 7], [25, 5], [50, 9], [10, 35], [51, 39], [13, 50], [33, 50], [50, 44]].forEach(([x, y]) => crate(x, y));
-  [[6, 15], [46, 14], [5, 35], [6, 50], [30, 50]].forEach(([x, y]) => bottle(x, y));
+
+  // 이야기 소품 (2026-11-30, 사용자 ComfyUI 모델 — 귀여운 으스스함). 방마다 주제: A 감옥(철창·사슬), E 막다른 방(해골·뼈·초),
+  // G 막다른 방(작은 묘지), C·I 큰 방(관·묘비), 갈림길(표지판), 북 탈출문 안쪽 깃발(문 양옆이라 대칭).
+  // 사용자: 대칭이 필요 없는 건 흩어 놓기 → 칸 안에서 조금씩 어긋나게·돌려 놓는다 (고정 씨앗: 모두 같은 맵).
+  // 칸 좌표(소수 가능). 막다른 방·좁은 통로에는 보스(지름 3.2m)가 지나갈 폭을 남기고 벽가에 둔다.
+  let seed = 571129;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const deco = (kind, cx, cy, extra = {}) => props.push({
+    kind, x: (cx + 0.5 + (rnd() - 0.5) * 0.5) * CELL, z: (cy + 0.5 + (rnd() - 0.5) * 0.5) * CELL, ry: rnd() * Math.PI * 2, ...extra,
+  });
+  const facing = (ry) => ({ ry: ry + (rnd() - 0.5) * 0.5 }); // 앞을 봐야 하는 것(관·묘비·표지판)은 대충 그 방향
+  // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
+  deco('cage', 10, 11, { hang: 2.2 });
+  deco('cage', 12.5, 14, { hang: 2.2 });
+  deco('chainpile', 14.6, 15.4, { solid: { r: 0.55 }, h: 0.6 });
+  deco('skulls', 5.3, 11.5, { solid: { r: 0.6 }, h: 0.9 });
+  deco('bones', 9, 14.5);
+  // E 서쪽 막다른 방: 해골 무더기 · 뼈 · 초
+  deco('skulls', 4.6, 18.8, { solid: { r: 0.6 }, h: 0.9 });
+  deco('bones', 7, 22.5);
+  deco('candles', 5.4, 20.6);
+  // G 동쪽 막다른 방: 작은 묘지 (묘비 2 · 초 · 뼈)
+  deco('tombstone', 46, 17.4, { ...facing(0), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
+  deco('tombstone', 49.4, 17.6, { ...facing(0), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
+  deco('candles', 47.7, 18.2);
+  deco('bones', 48, 21.4);
+  // C 북동 성채 홀: 관 2 (엄폐물) · 묘비 · 초
+  deco('coffin', 40, 10.5, { ...facing(Math.PI / 2), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
+  deco('coffin', 50.5, 12.5, { ...facing(-Math.PI / 2), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
+  deco('tombstone', 41, 14.6, { ...facing(Math.PI), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
+  deco('candles', 41.2, 9);
+  // I 남쪽 큰 방: 관 (벽가) · 해골 · 뼈 · 초
+  deco('coffin', 29, 51.2, { ...facing(0), solid: { hx: 0.5, hz: 1.0 }, h: 1.0 });
+  deco('skulls', 33.7, 44.5, { solid: { r: 0.6 }, h: 0.9 });
+  deco('bones', 30.5, 46.5);
+  deco('candles', 27, 49.5);
+  // H 남서 방: 철창 · 사슬 · 돌무더기
+  deco('cage', 9.5, 47, { hang: 2.2 });
+  deco('chainpile', 13.4, 42.6, { solid: { r: 0.55 }, h: 0.6 });
+  deco('rockpile', 5, 47.5, { solid: { r: 0.9 }, h: 1.1 });
+  // D 서쪽 창고 · J 남동 방: 돌무더기 · 묘비 · 뼈
+  deco('rockpile', 10.6, 30, { solid: { r: 0.9 }, h: 1.1 });
+  deco('rockpile', 47.5, 45.5, { solid: { r: 0.9 }, h: 1.1 });
+  deco('tombstone', 50.7, 47.5, { ...facing(-Math.PI / 2), solid: { hx: 0.45, hz: 0.25 }, h: 1.3 });
+  deco('bones', 45, 48);
+  // 갈림길 표지판 (중앙 홀 모서리 · B 현관 · F 동쪽 방) — 길 찾기 도움
+  deco('signpost', 24.2, 32.6, { ...facing(Math.PI / 4), solid: { r: 0.3 } });
+  deco('signpost', 30.6, 12.4, { ...facing(Math.PI), solid: { r: 0.3 } });
+  deco('signpost', 44.6, 38.6, { ...facing(Math.PI / 2), solid: { r: 0.3 } });
+  // 예전 기둥 자리 (엄폐물 — 기둥을 뺀 대신, 2026-11-30)
+  const SPOT = {
+    rockpile: { solid: { r: 0.9 }, h: 1.1 },
+    coffin: { solid: { hx: 0.5, hz: 1.0 }, h: 1.0 },
+    tombstone: { solid: { hx: 0.45, hz: 0.25 }, h: 1.3 },
+    skulls: { solid: { r: 0.6 }, h: 0.9 },
+    boneflag: { solid: { r: 0.2 } },
+  };
+  for (const [cx, cy, kind] of pillarSpots) deco(kind, cx, cy, SPOT[kind]);
+  // 북 탈출문 안쪽 양옆 깃발 (대칭)
+  props.push({ kind: 'boneflag', x: 27.3 * CELL, z: 4.6 * CELL, ry: 0, solid: { r: 0.2 } });
+  props.push({ kind: 'boneflag', x: 31.6 * CELL, z: 4.6 * CELL, ry: 0, solid: { r: 0.2 } });
 
   const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
 

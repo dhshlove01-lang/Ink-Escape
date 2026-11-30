@@ -74,6 +74,17 @@ export const MODEL_DEFS = {
   ...prop('palace_sigil', 6.0, 'bottom', TRELLIS),
   ...prop('palace_broken_tiles', 2.0, 'bottom', TRELLIS),
   ...prop('palace_banner', 3.5, 'bottom', TRELLIS),
+  // 미로 이야기 소품 (2026-11-30, 같은 방법). 배치는 maps.js buildMaze.
+  ...prop('maze_skull_pile', 1.3, 'bottom', TRELLIS),
+  ...prop('maze_bones', 1.8, 'bottom', TRELLIS),
+  ...prop('maze_coffin', 2.1, 'bottom', TRELLIS),
+  ...prop('maze_cage', 2.2, 'bottom', TRELLIS),
+  ...prop('maze_signpost', 2.2, 'bottom', TRELLIS),
+  ...prop('maze_chain_pile', 1.3, 'bottom', TRELLIS),
+  ...prop('maze_tombstone', 1.3, 'bottom', TRELLIS),
+  ...prop('maze_candles', 1.1, 'bottom', TRELLIS),
+  ...prop('maze_rubble', 2.2, 'bottom', TRELLIS),
+  ...prop('maze_banner', 3.0, 'bottom', TRELLIS),
 
   // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.
   // 기둥은 원본이 35도 대각선이라 세워 둔 파일을 쓴다 (assets/models/arch_pillar_ornate.glb).

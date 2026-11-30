@@ -40,7 +40,9 @@ export const THEMES = {
   maze: {
     // 2026-11-29 사용자: 맵끼리 물건이 겹치면 안 된다(다른 맵이니까) → 궁전 고딕 기둥·금장 벽 패널·궁전 천장 무늬를 미로에서 뺌.
     // 기둥은 돌벽 텍스처 돌기둥(DungeonKit), 천장은 어두운 돌 천장(코드 그림)
-    tex: { wall: 'tex.wall', floor: 'tex.floor', pillar: 'tex.pillar' },
+    // 2026-11-30 사용자: Gemini 이끼 돌 텍스처로 (벽돌 크게 · 바닥 살짝 어둡게 · 들보 천장). 원본 art/textures/maze_*_ref_gemini.webp
+    tex: { wall: 'tex.maze_wall', floor: 'tex.maze_floor', pillar: 'tex.pillar', ceiling: 'tex.maze_ceiling' },
+    wallWorldTile: 7, // 벽 텍스처 한 장 = 가로 7m × 세로 7m (칸마다 2m 로 붙이면 벽돌이 자글거렸다, 4m 도 14m 벽엔 잘았다 — render/worldUv.js)
     background: 0x06070c,
     fog: { color: 0x0a0e18, near: 30, far: 130 }, // 2026-11-29: 복도 끝도 또렷하게 // 복도 끝이 어둠에 잠기게
     // 횃불을 뺀 뒤(2026-11-29) 기본 환경광을 조금 올려 너무 어둡지 않게
