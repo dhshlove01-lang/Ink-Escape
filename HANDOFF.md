@@ -157,6 +157,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
+> **마무리 메모 (2026-11-30 20:15, 이 세션)**: 고치다 만 코드 없음 — 모두 커밋·푸시됨, `npm test` 59/59. 아래는 전부 **사용자 확인** 또는 **ComfyUI 되는 기기**를 기다리는 일. 이 PC(AMD RX 9070 XT)는 ComfyUI TRELLIS 가 아직 안 됨(작업 기록 "효과음 파일 46개" 끝 줄). 새로 시작할 일은 "다음 할 일"에서 사용자에게 먼저 물어보고 고른다.
+
 - **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인. 의자(stool)는 모델 밑이 고리 가로대라 못 지나감.
   - **밑 뚫린 새 의자 (2026-11-30 사용자 요청)**: [x] 그림 `art/models/art_stool/ref_gemini_v2.webp` (Gemini, 다리가 판 폭보다 긴 키 큰 의자, 다리 넷 굵고 가로대 없음, ✦ 워터마크 없음) [ ] TRELLIS 변환 (ComfyUI 기기: `node tools/comfy_trellis.mjs art_stool.png --install` — 깨짐 검사 자동 + 여러 각도 눈 확인) [ ] 게임: `config/models.js` art_stool 크기를 높이 기준 약 2.6m 로(밑 2m 넘게 빔) + `maps.js` ART.stool 을 `under`(앉는 판 밑 높이) + 다리 넷 `parts` 로 (모델을 잘라 재기 — 이번 큰 탁자·책상처럼)
 
