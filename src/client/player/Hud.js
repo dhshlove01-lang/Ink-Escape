@@ -4,6 +4,7 @@ import { faceCanvas } from '../render/AnimalModels.js';
 import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { t } from '../i18n.js';
 import { augChips } from '../ui/AugmentPicker.js';
+import { grenadeMax } from '../../shared/augmentMath.js';
 
 // 플레이어 HUD: 타이머, 보스 HP, 팀원, 내 HP·상태이상·하트, 탄약·지우개, 조준점, 부활 게이지, 안내.
 
@@ -81,7 +82,9 @@ export class Hud {
     this.root.append(el('div', { class: 'hud-bl' }, this.augs, this.status, this.hearts, el('div', { class: 'hp-row' }, el('span', { class: 'hp-label' }, 'HP'), this.hpText), el('div', { class: 'hp-bar' }, this.hpFill), this.xp, this.stam));
 
     this.ammo = el('div', { class: 'ammo' });
-    this.gren = el('div', { class: 'gren' });
+    // 지우개 수류탄: 가질 수 있는 칸만큼 그림을 놓고 쓸 수 있는 것만 또렷하게 (2026-11-30 사용자: "지우개 2 (G)" 글씨가 잘 안 보임)
+    this.grenSlots = el('div', { class: 'gren-slots' });
+    this.gren = el('div', { class: 'gren' }, this.grenSlots, el('span', { class: 'gren-key' }, 'G'));
     this.root.append(el('div', { class: 'hud-br' }, this.ammo, this.gren));
 
     this.cross = el('div', { class: 'crosshair' }, el('i'), el('i'), el('i'), el('i'));
@@ -160,7 +163,7 @@ export class Hud {
       if (me.bits & STATUS_BIT.INVULN) icons.push(t('hud.invuln'));
       setText(this.status, icons.join('  '));
       setText(this.hearts, this.session.playerCount === 1 ? '❤'.repeat(Math.max(0, me.lives)) + '🖤'.repeat(Math.max(0, 2 - me.lives)) : '');
-      setText(this.gren, t('hud.grenades', { n: me.gren }));
+      this.updateGrenades(me);
     }
     if (weapon) {
       setHtml(this.ammo, weapon.reloading ? `<b>${t('hud.reloading')}</b>` : `<b>${weapon.ammo}</b> / ∞`);
@@ -180,6 +183,20 @@ export class Hud {
       }
       setWidth(this.bossFill, boss.hp / boss.maxHp);
     }
+  }
+
+  // 지우개 칸: 최대 개수(증강 '지우개 장인'이면 늘어남)만큼 그림, 가진 만큼 또렷하게. 값이 바뀔 때만 다시 그린다
+  updateGrenades(me) {
+    const max = Math.max(me.gren, grenadeMax(this.b, this.session.playerAugs?.get(me.id) || {}));
+    const key = me.gren + '/' + max;
+    if (this.grenSlots._key === key) return;
+    const gained = this.grenSlots._n !== undefined && me.gren > this.grenSlots._n;
+    this.grenSlots._key = key;
+    this.grenSlots._n = me.gren;
+    this.grenSlots.replaceChildren(...Array.from({ length: max }, (_, i) =>
+      el('span', { class: 'gren-slot' + (i < me.gren ? ' on' : '') + (gained && i === me.gren - 1 ? ' pop' : '') }, icon('vfx.grenade', '🧽'))));
+    this.gren.title = t('hud.grenades', { n: me.gren });
+    this.gren.setAttribute('aria-label', this.gren.title);
   }
 
   flashDamage() {
