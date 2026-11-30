@@ -13,6 +13,8 @@ import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
 import { buildWindowLight } from '../render/WindowLight.js';
 import { buildWindowViews } from '../render/WindowView.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
+import { getModelLibrary } from '../render/AnimalModels.js';
+import { buildHeightHaze } from '../render/HeightHaze.js';
 import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
 
 // 맵 → 3D 장면. 어두운 낙서 던전 (돌벽 + 분필 낙서 + 횃불 + 소품 + 탈출문).
@@ -247,6 +249,9 @@ export function buildScene(map) {
   if (theme.models?.pillar && pillarCells.length) {
     // GLB 기둥은 모델이 도착하면 그 자리에서 돌 기둥을 가린다 (늘어난 기둥 길이만큼 x·z 도 맞춘다)
     const box = [pillars, pillarCap, pillarBase, pillarOutline];
+    // 받는 동안 돌 상자 기둥이 잠깐 보이지 않게 (2026-11-30 사용자) — 못 받았을 때만 다시 보인다
+    box.forEach((m) => (m.visible = false));
+    getModelLibrary()?.onFail(theme.models.pillar, () => box.forEach((m) => (m.visible = true)));
     const g = instancedModel(theme.models.pillar, pillarCells.map(([x, y]) => ({ x: (x + 0.5) * CELL, z: (y + 0.5) * CELL })), {
       fit: { x: CELL * 0.95, y: WALL_H },
       cast: true,
@@ -303,6 +308,8 @@ export function buildScene(map) {
 
   // 공기·빛 (마왕 궁전): 따뜻한 빛 웅덩이·스테인드글라스 빛줄기·붉은 불티·바닥 안개
   const atmosphere = map.bounds ? buildPalaceAtmosphere(scene, map, theme) : null;
+  // 높은 곳 안개 (테마 haze — 미로): 벽 윗부분·천장이 뿌옇고 어둡게. 플레이어만 본다
+  const highHaze = theme.haze ? buildHeightHaze(scene, map, theme.haze, CEILING_LAYER) : null;
   // 그림자: 불투명한 것만 (반투명·가산 효과는 그림자를 만들지 않는다). 바닥·천장·카펫은 받기만
   applyShadows(scene);
 
@@ -314,6 +321,7 @@ export function buildScene(map) {
       const dt = last < 0 ? 0 : Math.min(0.05, Math.max(0, time - last));
       last = time;
       atmosphere?.update(time);
+      highHaze?.update(time);
       windowLight?.update(time);
       for (const t of torches) {
         t.f = 0.85 + Math.sin(time * 9 + t.phase) * 0.08 + Math.sin(time * 23 + t.phase * 2) * 0.05;

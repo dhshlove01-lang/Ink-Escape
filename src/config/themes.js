@@ -46,6 +46,8 @@ export const THEMES = {
     wallWorldTile: 7, // 벽 텍스처 한 장 = 가로 7m × 세로 7m (칸마다 2m 로 붙이면 벽돌이 자글거렸다, 4m 도 14m 벽엔 잘았다 — render/worldUv.js)
     background: 0x06070c,
     fog: { color: 0x0a0e18, near: 30, far: 130 }, // 2026-11-29: 복도 끝도 또렷하게 // 복도 끝이 어둠에 잠기게
+    // 2026-11-30 사용자: 윗부분이 안개 낀 것처럼 살짝 뿌옇고 어둡게 → 천장 쪽 반투명 안개 판 여러 겹 (render/HeightHaze.js)
+    haze: { color: 0x161b27, from: 5.5, to: 13.6, layers: 8, opacity: [0.07, 0.32], drift: 0.006 },
     // 횃불을 뺀 뒤(2026-11-29) 기본 환경광을 조금 올려 너무 어둡지 않게
     hemi: { sky: 0x8fa2d8, ground: 0x3a3230, intensity: 4.8 },
     key: { color: 0xd8e4ff, intensity: 2.2 },

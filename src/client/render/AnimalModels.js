@@ -39,8 +39,12 @@ export function createGunMesh(decorate = () => {}) {
     holder.add(obj);
     decorate(holder);
   };
-  put(library?.get('gun') || primitiveGun());
-  if (library && !library.has('gun')) library.onReady('gun', () => put(library.get('gun')));
+  // 받는 동안은 비워 둔다 — 코드 총은 못 받았을 때만 (2026-11-30 사용자: 옛 임시 모델이 잠깐씩 보임)
+  if (library?.has('gun')) put(library.get('gun'));
+  else if (library?.defs?.gun) {
+    library.onReady('gun', () => put(library.get('gun')));
+    library.onFail('gun', () => put(primitiveGun()));
+  } else put(primitiveGun());
   return holder;
 }
 
@@ -97,13 +101,12 @@ export function createAnimalModel(kind, { gun = true } = {}) {
     holder.userData.rig = rig;
   };
   if (library?.has(kind)) put(library.get(kind));
-  else {
-    put(primitiveAnimal(kind, { gun: false }));
-    if (library) {
-      library.onReady(kind, () => put(library.get(kind)));
-      if (library.defs[kind]) library.load(kind); // lazy 캐릭터: 누가 이 동물을 고르면 그때 받는다
-    }
-  }
+  else if (library?.defs?.[kind]) {
+    // 받는 동안은 비워 둔다 — 공·상자 임시 모델은 못 받았을 때만 (2026-11-30 사용자)
+    library.onReady(kind, () => put(library.get(kind)));
+    library.onFail(kind, () => put(primitiveAnimal(kind, { gun: false })));
+    library.load(kind); // lazy 캐릭터: 누가 이 동물을 고르면 그때 받는다
+  } else put(primitiveAnimal(kind, { gun: false }));
   holder.userData.kind = kind;
   return holder;
 }
@@ -478,13 +481,11 @@ function putPaw(hand, kind, pose) {
     }
     pose.onBuilt?.();
   };
-  build();
-  if (!library) return;
-  if (library.has(pose.name)) build();
-  else {
-    library.onReady(pose.name, build);
-    library.load(pose.name); // lazy 모델: 이 동물로 플레이할 때만 받는다
-  }
+  // 받는 동안은 비워 둔다 — 코드 앞발은 못 받았을 때만 (2026-11-30 사용자: 옛 임시 모델이 잠깐씩 보임)
+  if (!library || !library.defs?.[pose.name] || library.has(pose.name)) return build();
+  library.onReady(pose.name, build);
+  library.onFail(pose.name, build);
+  library.load(pose.name); // lazy 모델: 이 동물로 플레이할 때만 받는다
 }
 
 // GLB 앞발을 쥐는 손으로: 모델은 정규화 프레임 그대로(손목이 y=0, x/z 중심) 둔다 —

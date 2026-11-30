@@ -4,6 +4,8 @@ import { clone as cloneSkinned } from '../../../vendor/addons/utils/SkeletonUtil
 import { PROCEDURAL_MODELS } from './models/index.js';
 
 // GLB 모델 불러오기·보정·복제. 못 불러오면 null 을 주고, 쓰는 쪽은 임시 모델로 대체한다.
+// 2026-11-30 사용자: 모델이 오기 전에 옛 임시 도형이 잠깐씩 보였다 → 쓰는 쪽은 받는 동안 아무것도 안 보이고,
+// 임시 모델은 진짜로 못 받았을 때만(onFail) 보여 준다.
 // procedural(코드 모델)은 복제하지 않고 쓸 때마다 새로 만든다 (뼈대가 있는 SkinnedMesh 는 clone 하면 깨진다).
 // 리깅된 GLB(Tripo 캐릭터)는 SkeletonUtils.clone 으로 복제하고, 애니메이션 클립도 같이 넘긴다.
 // 불러오기가 늦게 끝나면 onReady 로 바꿔 끼울 수 있다.
@@ -15,6 +17,8 @@ export class ModelLibrary {
     this.waiters = new Map();
     this.factories = new Map(); // 코드 모델: 이름 → 보정까지 한 새 모델을 돌려주는 함수
     this.pending = new Map(); // 불러오는 중인 약속 (같은 모델을 두 번 받지 않는다)
+    this.failed = new Set(); // 못 받은 모델 이름
+    this.failWaiters = new Map();
     this.loader = new GLTFLoader();
   }
 
@@ -53,7 +57,10 @@ export class ModelLibrary {
       this.waiters.delete(name);
     } catch (e) {
       console.warn(`[model] ${name} 불러오기 실패 — 임시 모델 사용`, e);
-      this.waiters.delete(name); // 기다리던 자리는 임시 모델 그대로 — 바꿔 끼울 함수(와 그 화면)를 붙잡아 두지 않는다 (2026-11-30)
+      this.waiters.delete(name); // 바꿔 끼울 함수(와 그 화면)를 붙잡아 두지 않는다 (2026-11-30)
+      this.failed.add(name);
+      for (const fn of this.failWaiters.get(name) || []) fn();
+      this.failWaiters.delete(name);
     }
   }
 
@@ -122,6 +129,14 @@ export class ModelLibrary {
     if (this.models.has(name)) return fn();
     if (!this.waiters.has(name)) this.waiters.set(name, []);
     this.waiters.get(name).push(fn);
+  }
+
+  // 못 받았을 때 (이미 못 받았으면 바로). 정의가 없는 이름도 "못 받음"으로 본다
+  onFail(name, fn) {
+    if (!this.defs[name] || this.failed.has(name)) return fn();
+    if (this.models.has(name)) return;
+    if (!this.failWaiters.has(name)) this.failWaiters.set(name, []);
+    this.failWaiters.get(name).push(fn);
   }
 }
 
