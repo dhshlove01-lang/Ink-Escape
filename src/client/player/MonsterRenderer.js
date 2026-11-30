@@ -190,6 +190,9 @@ export class MonsterRenderer {
     bar.add(bg, fg);
     bar.visible = false;
     group.add(drawOnTop(bar, 31));
+    // 빨간 막대는 늘 검은 바탕 다음에 (2026-11-30: 같은 순서면 둘 다 반투명 스프라이트라 거리순으로 그려져,
+    // 각도에 따라 바탕이 막대를 덮어 체력바가 까맣게만 보였다)
+    fg.renderOrder = 32;
 
     this.scene.add(group);
     this.items.set(e.id, {
