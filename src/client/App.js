@@ -246,6 +246,7 @@ export class App {
     applyRules(m.rules);
     this.setScreen(null);
     this.music?.setTrack(MAP_MUSIC[m.mapId]);
+    this.sfx?.pickShot?.(); // 판마다 총소리 둘 중 하나 (2026-12-01 사용자)
     const map = this.createMap(m.mapId);
     const session = new GameSession({ start: m, map, conn: this.conn });
     this.session = session;

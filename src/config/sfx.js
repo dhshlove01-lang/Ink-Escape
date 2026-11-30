@@ -10,14 +10,16 @@
 
 export const SFX_DIR = 'assets/sfx/';
 
-// 총소리 고르기: 주소에 ?gun=b 면 단발 녹음판(shotb) — 사용자가 두 소리를 비교해 고를 때까지 (2026-12-01)
-export const SHOT_KEY = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gun') === 'b' ? 'shotb' : 'shot';
+// 총소리: 판이 시작될 때마다 둘 중 무작위 하나 (2026-12-01 사용자 "둘 다 괜찮다 — 게임 시작할 때 랜덤"). Sfx.pickShot
+// 시험용으로 주소에 ?gun=a(연사판) / ?gun=b(단발판) 를 붙이면 그 소리로 고정
+export const SHOT_KEYS = ['shot', 'shotb'];
+export const SHOT_FORCE = typeof location !== 'undefined' ? { a: 'shot', b: 'shotb' }[new URLSearchParams(location.search).get('gun')] || null : null;
 
 export const SFX_DEFS = {
   // 총소리 (2026-12-01 사용자 파일, 출처는 assets/sfx/CREDITS.md). 높낮이·크기 흔들기는 config/gunfeel.js sound
   //  shot  = 연사 녹음(gun-fire, 초당 10발 — 게임과 같은 박자)에서 한 발씩 5개. 묵직하고 둔탁
   //  shotb = 단발 녹음(gun-shot)의 "탕"만 0.2초 (긴 울림·메아리는 잘라 냄). 날카롭고 또렷
-  //  기본은 shot, 주소 끝에 ?gun=b 를 붙이면 shotb 로 바꿔 들어 볼 수 있다 (SHOT_KEY)
+  //  판마다 둘 중 무작위 (SHOT_KEYS · Sfx.pickShot)
   shot: { n: 5, gain: 0.9 },
   shotb: { n: 5, gain: 0.85 },
   hit: { n: 3, gain: 0.45, pitch: 0.06 },
