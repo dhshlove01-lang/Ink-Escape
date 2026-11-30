@@ -31,8 +31,9 @@ export const THEMES = {
     banner: false,
     // GLB 로 그릴 것 (없으면 코드 도형)
     models: { pillar: 'arch_pillar_ornate', torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } },
-    // 건축 모듈 (ArchKit): 벽 몰딩 패널·벽-천장 아치 리브·천장 서까래 (전부 InstancedMesh)
-    arch: { panel: 'arch_wall_molding', rib: 'arch_wall_arch_rib', rafter: 'ceil_rafter_module' },
+    // 건축 모듈 (ArchKit): 벽 몰딩 패널·벽-천장 아치 리브 (전부 InstancedMesh).
+    // 천장 서까래(아치 들보 고리, ceil_rafter_module)는 2026-11-30 사용자 지시로 뺌 — 기둥 위 다리로 바꿔 보다가 원래대로 하고 아치만 없앰
+    arch: { panel: 'arch_wall_molding', rib: 'arch_wall_arch_rib' },
     lobby: { window: 'palace_window' }, // 대기실 뒷벽 가운데 (banner 자리)
   },
   // 어둠의 미로 성채 (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
