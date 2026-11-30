@@ -532,15 +532,20 @@ function buildArtRoom() {
   // 2026-11-30 사용자: 케이크를 빙 돌아 오르는 계단 → 마카롱 기둥(한 칸 1m 안팎, 점프 1.22m 로 오름).
   //  바닥에서 1·2·3·4m (케이크 옆, 남동쪽부터 시계 방향) → 1층 4.5 → 1층 위 5.5·6.5·7.5·8.5 → 2층 9.45 → 3층 10.35
   const cakeX = 49, cakeZ = 49;
+  // 1층 둘레 딸기 6개 (모델을 잰 자리 — 케이크 ry 0.4 기준, 꼭대기 6.5m) → 그림 없는 충돌(cakeberry, 올라서지 못함 — 몸이 딸기를 뚫지 않게)
+  const BERRIES = [[4.04, 3.0], [-0.64, 5.0], [-4.88, 1.52], [-2.29, -4.35], [2.3, -4.44], [4.89, -1.14]];
   props.push({ kind: 'cake', x: cakeX, z: cakeZ, ry: 0.4 });
   const TIERS = [[6.0, 4.5], [4.26, 9.45], [2.64, 10.35]]; // [반지름, 윗면] — 모델(13.5m)을 잰 값
   for (const [r, h] of TIERS) props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r }, h, tall: true });
   props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r: 1.25 }, tall: true }); // 꼭대기 큰 체리 (올라서지 못함 — 3층 둘레에 선다)
+  for (const [dx, dz] of BERRIES) props.push({ kind: 'cakeberry', x: cakeX + dx, z: cakeZ + dz, ry: 0, solid: { r: 0.9 }, h: 6.5 });
   const around = (deg, dist) => ({ x: cakeX + Math.cos((deg * Math.PI) / 180) * dist, z: cakeZ + Math.sin((deg * Math.PI) / 180) * dist });
   let tint = 0;
   const macaron = (deg, dist, r, y, h) => props.push({ kind: 'macaron', ...around(deg, dist), ry: deg * 0.05, y, h, solid: { r }, tint: tint++ });
-  [1, 2, 3, 4].forEach((h, i) => macaron(30 + i * 15, 6.85, 0.85, 0, h)); // 바닥 → 4m (1층 옆면에 붙음)
-  [5.5, 6.5, 7.5, 8.5].forEach((h, i) => macaron(95 + i * 17, 5.1, 0.75, TIERS[0][1], h)); // 1층 위 → 8.5 (2층 옆면 앞)
+  // 2026-11-30 사용자: 1층 딸기와 겹친 하늘색 마카롱은 뺀다 (딸기만 줄이는 건 케이크와 한 덩어리 모델이라 이음새가 찢어져 못 함).
+  //  → 바닥 기둥을 6m 까지 (케이크 옆, 딸기에 안 닿게 반지름 7.0) → 1층 위 마카롱 7·8·9 (두 딸기 사이, 반지름 5.0) → 2층 9.45 → 3층 10.35
+  [1, 2, 3, 4, 5, 6].forEach((h, i) => { if (i === 4) tint++; macaron(30 + i * 15, 7.0, 0.85, 0, h); }); // 하늘색(4번 색)은 건너뜀
+  [7, 8, 9].forEach((h, i) => macaron(117 + i * 13, 5.0, 0.55, TIERS[0][1], h));
   // 전시실 네 모서리 (네 팔 입구 사이): 이젤·흉상·캔버스·물감통 — 케이크를 본다
   place('easel', 40.5, 40.5, face(40.5, 40.5, cakeX, cakeZ));
   place('bust', 58, 40.5, face(58, 40.5, cakeX, cakeZ));

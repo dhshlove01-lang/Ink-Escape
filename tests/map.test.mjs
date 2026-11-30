@@ -70,6 +70,13 @@ test('미술실: 키 작은 몸은 탁자·책상 밑으로, 큰 몸은 막힘 �
   }
   const steps = m.props.filter((p) => p.kind === 'macaron');
   const tiers = m.props.filter((p) => p.kind === 'caketier').map((p) => p.h);
-  const heights = [0, ...steps.slice(0, 4).map((s) => s.h), tiers[0], ...steps.slice(4).map((s) => s.h), tiers[1], tiers[2]];
+  const floor = steps.filter((s) => !s.y), up = steps.filter((s) => s.y);
+  const heights = [0, ...floor.map((s) => s.h), ...up.map((s) => s.h), tiers[1], tiers[2]];
+  // 마카롱은 딸기·서로와 겹치지 않는다 (2026-11-30 사용자: 딸기와 겹친 하늘색 마카롱)
+  const round = [...steps, ...m.props.filter((p) => p.kind === 'cakeberry')];
+  for (let i = 0; i < round.length; i++) for (let j = i + 1; j < round.length; j++) {
+    const a = round[i], b = round[j];
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= a.solid.r + b.solid.r - 0.01, `${a.kind}(${a.h}) · ${b.kind}(${b.h}) 겹침`);
+  }
   for (let i = 1; i < heights.length; i++) assert.ok(heights[i] - heights[i - 1] <= 1.0 + 1e-9, `계단 ${heights[i - 1]} → ${heights[i]}`);
 });
