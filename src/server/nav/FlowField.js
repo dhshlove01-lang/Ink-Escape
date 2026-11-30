@@ -3,8 +3,10 @@
 const N4 = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
 export class FlowField {
-  constructor(map) {
+  // top = 몸 머리 높이: 맵의 under 소품(탁자 밑 등)을 다 지나갈 만큼 작으면 그 칸도 길로 본다
+  constructor(map, top = Infinity) {
     this.map = map;
+    this.low = map.isLow(top);
     this.dist = new Int16Array(map.w * map.h);
     this.queue = new Int32Array(map.w * map.h);
   }
@@ -14,7 +16,7 @@ export class FlowField {
     const dist = this.dist;
     const q = this.queue;
     dist.fill(-1);
-    if (cx < 0 || cy < 0 || cx >= w || cy >= h || this.map.blocked(cx, cy)) return this;
+    if (cx < 0 || cy < 0 || cx >= w || cy >= h || this.map.blocked(cx, cy, this.low)) return this;
     let head = 0;
     let tail = 0;
     dist[cy * w + cx] = 0;
@@ -29,7 +31,7 @@ export class FlowField {
         const ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
         const j = ny * w + nx;
-        if (dist[j] !== -1 || this.map.blocked(nx, ny)) continue;
+        if (dist[j] !== -1 || this.map.blocked(nx, ny, this.low)) continue;
         dist[j] = d;
         q[tail++] = j;
       }
@@ -53,7 +55,7 @@ export class FlowField {
         if (!dx && !dy) continue;
         const d = this.at(cx + dx, cy + dy);
         if (d < 0) continue;
-        if (dx && dy && (this.map.blocked(cx + dx, cy) || this.map.blocked(cx, cy + dy))) continue;
+        if (dx && dy && (this.map.blocked(cx + dx, cy, this.low) || this.map.blocked(cx, cy + dy, this.low))) continue;
         const score = d + (dx && dy ? 0.4 : 0);
         if (score < bestD) {
           bestD = score;

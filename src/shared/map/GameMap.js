@@ -23,7 +23,8 @@ export class GameMap {
     this.roomCenters = roomCenters;
     this.rooms = rooms;          // [{ x0, z0, x1, z1 }] 월드 좌표 (카메라 위치 계산용)
     this.bounds = bounds;        // { x, z, r } 둥근 바깥벽 (없으면 격자만)
-    this.props = props;          // [{ kind, x, z, ry, s, y?, solid?: { r } | { hx, hz }, h?, tall?, ramp? }] — h: 윗면 높이 (올라설 수 있음), ramp: 앞에서 뒤로 0→h 경사(계단, 상자 solid 만)
+    this.props = props;          // [{ kind, x, z, ry, s, y?, solid?: { r } | { hx, hz }, h?, tall?, ramp?, under? }] — h: 윗면 높이 (올라설 수 있음), ramp: 앞에서 뒤로 0→h 경사(계단, 상자 solid 만)
+    //   under: 밑 빈 높이(m) — 키(발 + 몸 높이)가 이 이하인 것은 밑으로 지나간다 (탁자·책상 밑, 2026-11-30 미술실). 다리·가로대는 따로 solid 소품
     this.solids = props.filter((p) => p.solid);
     this.ramps = this.solids.filter((p) => p.ramp);
     this.openDoor = -1;
@@ -39,9 +40,15 @@ export class GameMap {
       return m;
     });
     // 몬스터 길찾기용: 소품이 차지한 칸 (칸 가운데가 소품 안). 경사(계단)는 걸어 오를 수 있으니 길로 둔다
+    // _lowCells: 밑으로 지나갈 수 있는 소품(under)을 뺀 것 — 키 작은 몸(underMin 이하)의 길찾기용
+    this.underMin = Math.min(...this.solids.filter((p) => p.under !== undefined).map((p) => p.under));
+    if (!Number.isFinite(this.underMin)) this.underMin = 0;
     this._propCells = new Set();
+    this._lowCells = new Set();
     for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
-      if (this.solids.some((p) => !p.ramp && insideProp(p, (cx + 0.5) * CELL, (cy + 0.5) * CELL, 0.2))) this._propCells.add(cy * w + cx);
+      const hit = this.solids.filter((p) => !p.ramp && insideProp(p, (cx + 0.5) * CELL, (cy + 0.5) * CELL, 0.2));
+      if (hit.length) this._propCells.add(cy * w + cx);
+      if (hit.some((p) => p.under === undefined)) this._lowCells.add(cy * w + cx);
     }
   }
 
@@ -84,9 +91,14 @@ export class GameMap {
     return Math.hypot(x - b.x, z - b.z) <= b.r - pad || this.inMouth(x, z);
   }
 
-  // 몬스터 길찾기: 벽 + 소품 칸
-  blocked(cx, cy) {
-    return this.solid(cx, cy) || this._propCells.has(cy * this.w + cx);
+  // 몬스터 길찾기: 벽 + 소품 칸. low = 밑으로 지나갈 수 있는 소품(under)은 길로 본다 (키 작은 몸)
+  blocked(cx, cy, low = false) {
+    return this.solid(cx, cy) || (low ? this._lowCells : this._propCells).has(cy * this.w + cx);
+  }
+
+  // 키(top = 머리 높이)가 이 맵의 모든 under 소품 밑을 지나갈 만큼 작은가
+  isLow(top) {
+    return this.underMin > 0 && top <= this.underMin;
   }
 
   setOpenDoor(i) {
@@ -111,9 +123,11 @@ export class GameMap {
 
   // 원(플레이어·몬스터)을 벽·둥근 벽·소품 밖으로 밀어낸다.
   // y = 발 높이: 소품 윗면(h)보다 높이 있으면 그 소품은 막지 않는다 (점프해서 위로 넘어가 올라섬). 몬스터는 y 없이 = 늘 막힘
-  collideCircle(x, z, r, y = 0) {
+  // top = 머리 높이: 소품 밑 빈 높이(under) 이하면 그 소품 밑으로 지나간다 (모르면 늘 막힘)
+  collideCircle(x, z, r, y = 0, top = Infinity) {
     for (let iter = 0; iter < 2; iter++) {
       for (const p of this.solids) {
+        if (p.under !== undefined && top <= p.under) continue;
         // 경사: 지금 자리의 경사 높이가 발보다 STEP 이내면 막지 않는다 (앞에서 걸어 들어옴). 옆·뒤는 높아서 막힘
         const over = p.ramp ? y >= rampHeight(p, x, z) - STEP : p.h !== undefined && y >= p.h - ON_TOP;
         if (!over) ({ x, z } = pushOut(p, x, z, r));
@@ -215,7 +229,7 @@ export class GameMap {
 
   // 몸 반지름 r 인 것이 a → b 로 곧장 걸어갈 수 있나 (2026-11-29: 큰 보스가 벽 모서리·통·상자에 막혀 제자리걸음하던 것).
   // 가운데·양 옆 가장자리 세 줄로 벽을 보고, 길 위 소품(둥근 것·상자)을 몸 폭만큼 넓혀 본다. 높이 낮은 소품도 막는다(몬스터는 땅에서 움직인다).
-  clearPath(ax, az, bx, bz, r) {
+  clearPath(ax, az, bx, bz, r, top = Infinity) {
     const dx = bx - ax, dz = bz - az;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return true;
@@ -226,6 +240,7 @@ export class GameMap {
       if (this.raycast(sx, sz, dx, dz, d) < d - 0.05) return false;
     }
     for (const p of this.solids) {
+      if (p.under !== undefined && top <= p.under) continue;
       const pr = p.solid.r !== undefined ? p.solid.r : Math.hypot(p.solid.hx, p.solid.hz);
       const t = Math.max(0, Math.min(d, (p.x - ax) * ux + (p.z - az) * uz)); // 선분 위 가장 가까운 점
       if (Math.hypot(ax + ux * t - p.x, az + uz * t - p.z) < pr + r * 0.95) return false;

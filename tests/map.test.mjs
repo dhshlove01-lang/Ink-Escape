@@ -44,3 +44,32 @@ test('소품 위에 올라서기: 점프로 닿는 높이(윗면 근처 이상)�
   const th = m.solids.find((p) => p.kind === 'throne');
   assert.ok(th.h > 7 * 7 / (2 * 20));
 });
+
+// 2026-11-30 사용자 "거대 나라" 미술실: 소품 3배 · 탁자·책상 밑으로 지나가기 · 케이크를 빙 도는 마카롱 계단
+test('미술실: 키 작은 몸은 탁자·책상 밑으로, 큰 몸은 막힘 · 보스도 모든 방·문에 간다 · 마카롱 계단은 한 칸 1m 이하', async () => {
+  const { FlowField } = await import('../src/server/nav/FlowField.js');
+  const { CELL } = await import('../src/shared/map/GameMap.js');
+  const { BALANCE } = await import('../src/config/balance.js');
+  const m = createMap('artroom');
+  const H = BALANCE.player.height;
+  const table = m.props.find((p) => p.kind === 'bigtable');
+  const at = { x: table.x, z: table.z + 1.6 }; // 탁자 앞쪽 반 밑
+  let q = m.collideCircle(at.x, at.z, 0.45, 0, H);
+  assert.ok(Math.hypot(q.x - at.x, q.z - at.z) < 0.01, '플레이어는 탁자 밑에 선다');
+  q = m.collideCircle(at.x, at.z, 0.45, 0, 3);
+  assert.ok(Math.hypot(q.x - at.x, q.z - at.z) > 1, '키 3m 몬스터는 밀려난다');
+  q = m.collideCircle(table.x, table.z, 0.45, 0, H);
+  assert.ok(Math.hypot(q.x - table.x, q.z - table.z) > 0.3, '가운데 긴 가로대는 막는다');
+  const desk = m.props.find((p) => p.kind === 'desk');
+  q = m.collideCircle(desk.x, desk.z + 0.5, 0.45, 0, H);
+  assert.ok(Math.hypot(q.x - desk.x, q.z - desk.z - 0.5) < 0.01, '책상 무릎 자리에 들어간다');
+  for (const top of [Infinity, H]) {
+    const f = new FlowField(m, top).build(Math.floor(m.spawn.x / CELL), Math.floor(m.spawn.z / CELL));
+    for (const c of m.roomCenters) assert.ok(f.at(Math.floor(c.x / CELL), Math.floor(c.z / CELL)) >= 0, `방 (${c.x},${c.z}) 길 있음`);
+    for (const d of m.doors) assert.ok(f.at(d.cells[0][0] - d.dir.x * 2, d.cells[0][1] - d.dir.z * 2) >= 0, d.name + ' 길 있음');
+  }
+  const steps = m.props.filter((p) => p.kind === 'macaron');
+  const tiers = m.props.filter((p) => p.kind === 'caketier').map((p) => p.h);
+  const heights = [0, ...steps.slice(0, 4).map((s) => s.h), tiers[0], ...steps.slice(4).map((s) => s.h), tiers[1], tiers[2]];
+  for (let i = 1; i < heights.length; i++) assert.ok(heights[i] - heights[i - 1] <= 1.0 + 1e-9, `계단 ${heights[i - 1]} → ${heights[i]}`);
+});

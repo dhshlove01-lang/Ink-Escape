@@ -90,11 +90,11 @@ export class FpsController {
       const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
       const wx = fx * cos + fz * sin;
       const wz = -fx * sin + fz * cos;
-      const p = this.map.collideCircle(this.x + wx * speed * dt, this.z + wz * speed * dt, this.b.radius, this.y);
+      const p = this.map.collideCircle(this.x + wx * speed * dt, this.z + wz * speed * dt, this.b.radius, this.y, this.y + this.b.height);
       this.x = p.x;
       this.z = p.z;
     } else {
-      const p = this.map.collideCircle(this.x, this.z, this.b.radius, this.y);
+      const p = this.map.collideCircle(this.x, this.z, this.b.radius, this.y, this.y + this.b.height);
       this.x = p.x;
       this.z = p.z;
     }

@@ -87,3 +87,9 @@ export function createMonster(id, pending, balance) {
     attacking: false,
   };
 }
+
+// 몬스터 머리 높이: 나는 몬스터는 떠 있는 높이 + 키, 걷는 몬스터는 발 + 키
+export function monsterTop(mon) {
+  const s = mon.stats;
+  return (s.fly ? s.flyY || 0 : mon.y || 0) + (s.height || 0);
+}

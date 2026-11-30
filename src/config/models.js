@@ -87,16 +87,17 @@ export const MODEL_DEFS = {
   ...prop('maze_rubble', 2.2, 'bottom', TRELLIS),
   ...prop('maze_banner', 3.0, 'bottom', TRELLIS),
   // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
-  // 아직 GLB 가 없는 것은 임시 도형(PalaceBuilder FALLBACK)으로 그려진다.
-  ...prop('art_cake', 4.5, 'bottom', TRELLIS),
-  ...prop('art_bust', 1.9, 'bottom', TRELLIS),
-  ...prop('art_easel', 2.2, 'bottom', TRELLIS),
-  ...prop('art_desk', 2.0, 'bottom', TRELLIS),
-  ...prop('art_big_table', 4.0, 'bottom', TRELLIS),
-  ...prop('art_stool', 0.6, 'bottom', TRELLIS),
-  ...prop('art_paint_bucket', 0.6, 'bottom', TRELLIS),
-  ...prop('art_shelf', 2.4, 'bottom', TRELLIS),
-  ...prop('art_canvas_stack', 1.6, 'bottom', TRELLIS),
+  // 2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품을 모두 3배 (예전 크기 × 3). 부딪힘 치수는 maps.js ART 표.
+  ...prop('art_cake', 13.5, 'bottom', TRELLIS),
+  ...prop('art_bust', 5.7, 'bottom', TRELLIS),
+  ...prop('art_easel', 6.6, 'bottom', TRELLIS),
+  ...prop('art_desk', 6.0, 'bottom', TRELLIS),
+  ...prop('art_big_table', 12.0, 'bottom', TRELLIS),
+  ...prop('art_stool', 1.8, 'bottom', TRELLIS),
+  ...prop('art_paint_bucket', 1.8, 'bottom', TRELLIS),
+  ...prop('art_shelf', 7.2, 'bottom', TRELLIS),
+  ...prop('art_canvas_stack', 4.8, 'bottom', TRELLIS),
+  art_macaron: { procedural: 'macaron', size: 1, rotateY: 0, anchor: 'bottom', lazy: true }, // 케이크 오르는 마카롱 계단 (코드 모델, 놓을 때 크기를 맞춤)
   ...prop('art_window', 5.2, 'bottom', TRELLIS),
 
   // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.

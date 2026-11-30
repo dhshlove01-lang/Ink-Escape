@@ -23,7 +23,7 @@ export class BotPlayers {
     for (const p of m.players.values()) {
       if (!p.bot || p.state !== PSTATE.ALIVE) continue;
       let br = this.brain.get(p.id);
-      if (!br) this.brain.set(p.id, (br = { field: new FlowField(m.map), goalKey: '', goalAt: -1, aim: null, shotAcc: 0, ammo: this.b.gun.mag, reloadUntil: 0, runLeft: this.b.player.stamina.sec }));
+      if (!br) this.brain.set(p.id, (br = { field: new FlowField(m.map, this.b.player.height), goalKey: '', goalAt: -1, aim: null, shotAcc: 0, ammo: this.b.gun.mag, reloadUntil: 0, runLeft: this.b.player.stamina.sec }));
       this.think(m, p, br, dt);
     }
   }
@@ -100,7 +100,7 @@ export class BotPlayers {
     if (dir) {
       const slow = p.slow && m.time < p.slow.until ? 1 - p.slow.amount : 1;
       const v = (running ? this.b.player.run : this.b.player.walk) * slow * dt;
-      const pos = m.map.collideCircle(p.x + dir.x * v, p.z + dir.z * v, this.b.player.radius, p.y || 0);
+      const pos = m.map.collideCircle(p.x + dir.x * v, p.z + dir.z * v, this.b.player.radius, p.y || 0, (p.y || 0) + this.b.player.height);
       p.x = pos.x;
       p.z = pos.z;
       p.y = m.map.rampGroundAt(p.x, p.z, p.y || 0); // 경사(계단)를 걸어 오르내림 (2026-11-30)
@@ -208,7 +208,7 @@ export class BotPlayers {
     const dx = goal.x - p.x, dz = goal.z - p.z;
     const d = Math.hypot(dx, dz);
     if (d < 0.3) return null;
-    if (goal.direct || m.map.clearPath(p.x, p.z, goal.x, goal.z, this.b.player.radius)) return { x: dx / d, z: dz / d };
+    if (goal.direct || m.map.clearPath(p.x, p.z, goal.x, goal.z, this.b.player.radius, (p.y || 0) + this.b.player.height)) return { x: dx / d, z: dz / d };
     const gx = Math.floor(goal.x / CELL), gz = Math.floor(goal.z / CELL);
     const key = goal.key + ':' + gx + ',' + gz;
     if (br.goalKey !== key || m.time - br.goalAt > GOAL_REBUILD) {

@@ -1,6 +1,7 @@
 import { EV, PSTATE } from '../../shared/protocol.js';
 import { CELL } from '../../shared/map/GameMap.js';
 import { FlowField } from '../nav/FlowField.js';
+import { monsterTop } from '../entities.js';
 import { monsterSpeedMult, monsterDmgMult, grenadeMax, grenadeRecharge, reviveHoldSec, reviveHpRatio } from '../../shared/augmentMath.js';
 
 // 몬스터 행동: 가장 가까운(갈 수 있는 길 기준) 살아 있는 플레이어를 쫓는다.
@@ -9,7 +10,8 @@ import { monsterSpeedMult, monsterDmgMult, grenadeMax, grenadeRecharge, reviveHo
 export class NavigationSystem {
   constructor(map) {
     this.map = map;
-    this.fields = new Map(); // playerId → FlowField
+    this.fields = new Map(); // playerId → FlowField (큰 몸: under 소품도 막힘)
+    this.lowFields = new Map(); // playerId → FlowField (키 작은 몸: 탁자·책상 밑도 길) — under 소품이 있는 맵만
     this.timer = 0;
   }
 
@@ -20,15 +22,22 @@ export class NavigationSystem {
     const live = new Set();
     for (const p of m.targets()) {
       live.add(p.id);
+      const cx = Math.floor(p.x / CELL), cy = Math.floor(p.z / CELL);
       let f = this.fields.get(p.id);
       if (!f) this.fields.set(p.id, (f = new FlowField(this.map)));
-      f.build(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
+      f.build(cx, cy);
+      if (this.map.underMin > 0) {
+        let lf = this.lowFields.get(p.id);
+        if (!lf) this.lowFields.set(p.id, (lf = new FlowField(this.map, this.map.underMin)));
+        lf.build(cx, cy);
+      }
     }
-    for (const id of this.fields.keys()) if (!live.has(id)) this.fields.delete(id);
+    for (const id of this.fields.keys()) if (!live.has(id)) (this.fields.delete(id), this.lowFields.delete(id));
   }
 
-  field(id) {
-    return this.fields.get(id);
+  // top = 몸 머리 높이 (모르면 큰 몸 길)
+  field(id, top = Infinity) {
+    return (this.map.isLow(top) && this.lowFields.get(id)) || this.fields.get(id);
   }
 }
 
@@ -57,6 +66,7 @@ export class MonsterSystem {
       }
       const tgt = mon.target;
       let vx = 0, vz = 0;
+      const top = monsterTop(mon); // 머리 높이 — 탁자 밑을 지나갈 수 있나
 
       if (mon.dashUntil > m.time && mon.dashDir) {
         vx = mon.dashDir.x * s.speed * spd * mb.dashMult;
@@ -81,11 +91,11 @@ export class MonsterSystem {
         // 이동: 몸 폭으로 곧장 갈 수 있으면 곧장, 아니면 길 따라 (길찾기 표는 벽·소품 칸을 피해 돌아간다).
         // 2026-11-29: 예전엔 가는 선 하나(시야)로만 봐서 큰 보스가 통·상자·벽 모서리 앞에서 제자리걸음했다.
         //  막혀서 거의 못 움직이면(STUCK) 잠깐(detourSec) 길 따라가기로 돌린다.
-        const straight = dist < 1.5 || (m.time >= (mon.detourUntil || 0) && los && m.map.clearPath(mon.x, mon.z, tgt.x, tgt.z, s.radius));
+        const straight = dist < 1.5 || (m.time >= (mon.detourUntil || 0) && los && m.map.clearPath(mon.x, mon.z, tgt.x, tgt.z, s.radius, top));
         let dir = null;
         if (straight) dir = dist > 0.01 ? { x: dx / dist, z: dz / dist } : null;
         else {
-          const f = this.nav.field(tgt.id);
+          const f = this.nav.field(tgt.id, top);
           const step = f && f.next(Math.floor(mon.x / CELL), Math.floor(mon.z / CELL));
           if (step) {
             const sx = (step[0] + 0.5) * CELL - mon.x, sz = (step[1] + 0.5) * CELL - mon.z;
@@ -114,7 +124,7 @@ export class MonsterSystem {
 
       // 걷는 몬스터는 경사(계단)를 오르내린다 (2026-11-30) — 발 높이 = mon.y (나는 몬스터는 그대로)
       const footY = s.fly ? 0 : mon.y || 0;
-      const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius, footY);
+      const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius, footY, top);
       // 막힘 감지: 가려는 거리의 STUCK.ratio 도 못 갔으면 쌓고, STUCK.sec 넘게 쌓이면 잠깐 길 따라가기
       const want = Math.hypot(vx, vz) * dt;
       if (want > 1e-4 && mon.dashUntil <= m.time) {
@@ -147,7 +157,7 @@ export class MonsterSystem {
     let best = null, bestD = Infinity;
     const cx = Math.floor(mon.x / CELL), cy = Math.floor(mon.z / CELL);
     for (const p of targets) {
-      const f = this.nav.field(p.id);
+      const f = this.nav.field(p.id, monsterTop(mon));
       let d = f ? f.at(cx, cy) * CELL : -1;
       if (d < 0) d = Math.hypot(p.x - mon.x, p.z - mon.z) + 1000; // 길이 없으면 뒤로
       if (d < bestD) {

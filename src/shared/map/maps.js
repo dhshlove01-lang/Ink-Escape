@@ -486,110 +486,132 @@ function buildArtRoom() {
   door('door.west', span(23, 25, (y) => [[0, y], [1, y]]), { x: -1, z: 0 });
   door('door.east', span(23, 25, (y) => [[W - 1, y], [W - 2, y]]), { x: 1, z: 0 });
 
-  // 소품. 좌표는 칸 단위(소수 가능, 칸 가운데 = 정수). solid·h·tall 은 ART 표 (models.js 크기에 맞춘 값).
+  // 소품 (2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품이 모두 예전의 3배 — config/models.js).
+  // 좌표는 월드 m. ART 표 = 부딪힘 치수(모델을 잘라 잰 값, 앞(+Z)이 ry 쪽을 봄):
+  //   solid·h(윗면, 올라섬)·tall(총알·시야 막음)·under(밑 빈 높이 — 키가 이하면 밑으로 지나감, GameMap)
+  //   parts: 밑으로 지나갈 때도 막는 다리·가로대·서랍장 [소품 기준 x, z, solid] → 그림 없는 'artpart' 소품
+  // 방 크기는 그대로, 소품 수를 줄였다. 문·방 입구 앞(보스 지름 3.2m)은 비운다.
   const ART = {
-    cake: { solid: { r: 2.0 }, tall: true },                   // 4.1 × 4.5(높이) — 전시실 랜드마크
-    bust: { solid: { hx: 0.5, hz: 0.45 }, tall: true },         // 받침대 위 돼지 흉상 1.9 (1.2 × 1.0)
-    easel: { solid: { r: 0.45 } },                              // 2.2 높이, 발 넓이 ~1m
-    desk: { solid: { hx: 1.0, hz: 0.6 }, h: 0.95 },             // 2.0 × 1.2 — 올라설 수 있음
-    bigtable: { solid: { hx: 2.0, hz: 0.9 }, h: 1.2 },          // 4.0 × 1.9, 높이 1.2
-    stool: { solid: { r: 0.3 }, h: 0.55 },
-    paintbucket: { solid: { r: 0.3 }, h: 0.5 },
-    shelf: { solid: { hx: 1.0, hz: 0.5 }, tall: true },         // 문 열린 찬장 2.0 × 2.1(문 포함) × 2.4 — 벽에서 1.8m 띄워 놓는다
-    canvases: { solid: { hx: 0.8, hz: 0.6 }, h: 1.0 },          // 1.6 × 1.2, 높이 1.0
-    artwindow: { y: 1.6 },                                      // 벽에 붙음 (부딪힘 없음)
+    // 책상 6 × 3.66, 높이 3.54. 오른쪽(+x)은 서랍장(막힘), 가운데 무릎 자리 + 왼쪽은 다리만 → 밑(1.9m)으로 들어가 숨는다.
+    //  막는 것: 서랍장 · 무릎 자리 뒤판 · 무릎 자리와 왼쪽 사이 옆판 · 왼쪽 끝 다리 둘
+    desk: { solid: { hx: 3.0, hz: 1.83 }, tall: true, under: 1.9, parts: [
+      [2.0, 0, { hx: 1.0, hz: 1.83 }], [0, -1.6, { hx: 1.0, hz: 0.23 }], [-1.15, 0, { hx: 0.12, hz: 1.83 }],
+      [-2.8, -1.65, { r: 0.2 }], [-2.8, 1.65, { r: 0.2 }]] },
+    // 큰 탁자 12 × 5.64, 높이 3.6. 밑 2.2m — 네 다리·양끝 가로대·가운데 긴 가로대(높이 0.7~1.6m) 때문에 앞·뒤 반쪽으로 나뉜다
+    bigtable: { solid: { hx: 6.0, hz: 2.82 }, under: 2.2, parts: [
+      [-5.1, -2.25, { r: 0.55 }], [5.1, -2.25, { r: 0.55 }], [-5.1, 2.25, { r: 0.55 }], [5.1, 2.25, { r: 0.55 }],
+      [-5.15, 0, { hx: 0.45, hz: 1.7 }], [5.15, 0, { hx: 0.45, hz: 1.7 }], [0, 0, { hx: 4.6, hz: 0.42 }]] },
+    // 이젤 2.9 × 3.0, 높이 6.6. 다리 넷 사이(받침대 높이 1.65m 밑)로 지나간다
+    easel: { solid: { hx: 1.45, hz: 1.5 }, under: 1.65, parts: [[-1.2, 1.25, { r: 0.3 }], [1.2, 1.25, { r: 0.3 }], [-0.85, -1.25, { r: 0.3 }], [0.85, -1.25, { r: 0.3 }]] },
+    stool: { solid: { r: 0.9 }, h: 1.75 },                          // 1.8 × 1.75 (밑에 고리 가로대 — 못 지나감, 점프로도 못 오름)
+    paintbucket: { solid: { r: 0.88 }, h: 1.58, tall: true },       // 1.8 × 1.58
+    canvases: { solid: { hx: 2.4, hz: 1.85 }, h: 3.0, tall: true }, // 4.8 × 3.75, 높이 3.0
+    bust: { solid: { hx: 1.5, hz: 1.35 }, tall: true },             // 받침대 위 흉상 5.7
+    shelf: { solid: { hx: 3.0, hz: 3.1 }, tall: true },             // 문 열린 찬장 6 × 6.3 × 7.2
   };
   const props = [];
-  let seed = 20261130;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const put = (kind, cx, cy, ry = 0, jitter = 0) => props.push({
-    kind,
-    x: (cx + 0.5 + (rnd() - 0.5) * jitter) * CELL,
-    z: (cy + 0.5 + (rnd() - 0.5) * jitter) * CELL,
-    ry: ry + (rnd() - 0.5) * jitter * 0.6,
-    ...structuredClone(ART[kind]),
-  });
+  const place = (kind, x, z, ry = 0) => {
+    const a = ART[kind];
+    props.push({ kind, x, z, ry, solid: { ...a.solid }, ...(a.h !== undefined && { h: a.h }), ...(a.tall && { tall: true }), ...(a.under !== undefined && { under: a.under }) });
+    const c = Math.cos(ry), sn = Math.sin(ry);
+    for (const [lx, lz, solid] of a.parts || []) props.push({ kind: 'artpart', x: x + lx * c + lz * sn, z: z - lx * sn + lz * c, ry, solid: { ...solid } });
+  };
   const S = 0, N = Math.PI, E = Math.PI / 2, Wd = -Math.PI / 2; // 앞(+Z)이 보는 방향: 남·북·동·서
+  const face = (x, z, tx, tz) => Math.atan2(tx - x, tz - z); // (x,z) 에서 (tx,tz) 를 보는 ry
 
-  // 창문: 바깥쪽 벽면에 붙여 방 안을 봄 (면 위치 = 칸 경계, 0.12m 띄움)
-  const win = (wx, wz, ry) => props.push({ kind: 'artwindow', x: wx, z: wz, ry, ...ART.artwindow });
+  // 창문: 바깥쪽 벽면에 붙여 방 안을 봄 (면 위치 = 칸 경계, 0.12m 띄움) — 창은 예전 크기 그대로
+  const win = (wx, wz, ry) => props.push({ kind: 'artwindow', x: wx, z: wz, ry, y: 1.6 });
   win(14, 3 * CELL + 0.12, S); win(24, 3 * CELL + 0.12, S);   // A 북쪽 벽
   win(3 * CELL + 0.12, 17, E);                                // A 서쪽 벽
   win(76, 3 * CELL + 0.12, S); win(86, 3 * CELL + 0.12, S);   // C 북쪽 벽
   win(46 * CELL - 0.12, 17, Wd);                              // C 동쪽 벽
   win(3 * CELL + 0.12, 72, E);                                // E 서쪽 벽
-  win(44, 46 * CELL - 0.12, N); win(52, 46 * CELL - 0.12, N); // H 남쪽 벽 (흉상 사이)
+  win(44, 46 * CELL - 0.12, N); win(52, 46 * CELL - 0.12, N); // H 남쪽 벽
 
-  // 전시실: 북서쪽 큰 케이크 (네 팔 입구를 막지 않게), 흉상 3 (엄폐물), 둘레 이젤·캔버스
-  // 케이크: 층마다 올라설 수 있다 (2026-11-30 사용자). 모델(4.5m)을 재서 층 = 원기둥 3개(충돌·윗면 높이, 그림 없음 'caketier').
-  // 점프는 1.22m 라 1층(1.5m)·2층(3.15m)에 바로 못 오름 → 사용자 선택: 옆에 발판 소품(물감통 0.5 → 캔버스 더미 1.0 → 1층 1.5),
-  // 1층 가장자리 위 물감통(윗면 2.0) → 2층 3.15 → 3층 3.45. 케이크 쪽 발판은 시작 지점(남동쪽)을 본다.
-  const CAKE = { cx: 21.5, cy: 21.5 };
-  const cakeX = (CAKE.cx + 0.5) * CELL, cakeZ = (CAKE.cy + 0.5) * CELL;
+  // 전시실 (26m): 가운데 거대 케이크 13.5m. 층마다 올라선다 — 그림 없는 원기둥 3개(caketier)가 충돌·윗면 높이.
+  // 2026-11-30 사용자: 케이크를 빙 돌아 오르는 계단 → 마카롱 기둥(한 칸 1m 안팎, 점프 1.22m 로 오름).
+  //  바닥에서 1·2·3·4m (케이크 옆, 남동쪽부터 시계 방향) → 1층 4.5 → 1층 위 5.5·6.5·7.5·8.5 → 2층 9.45 → 3층 10.35
+  const cakeX = 49, cakeZ = 49;
   props.push({ kind: 'cake', x: cakeX, z: cakeZ, ry: 0.4 });
-  rnd(); rnd(); rnd(); // 예전 put('cake') 이 쓰던 난수 3개 — 뒤 소품들의 흩어진 자리가 그대로 남게
-  for (const [r, h] of [[2.0, 1.5], [1.42, 3.15], [0.88, 3.45]]) props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r }, h, tall: true });
+  const TIERS = [[6.0, 4.5], [4.26, 9.45], [2.64, 10.35]]; // [반지름, 윗면] — 모델(13.5m)을 잰 값
+  for (const [r, h] of TIERS) props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r }, h, tall: true });
+  props.push({ kind: 'caketier', x: cakeX, z: cakeZ, ry: 0, solid: { r: 1.25 }, tall: true }); // 꼭대기 큰 체리 (올라서지 못함 — 3층 둘레에 선다)
   const around = (deg, dist) => ({ x: cakeX + Math.cos((deg * Math.PI) / 180) * dist, z: cakeZ + Math.sin((deg * Math.PI) / 180) * dist });
-  const st1 = around(45, 3.6), st2 = around(45, 2.62), ledge = around(105, 1.71);
-  props.push({ kind: 'paintbucket', ...st1, ry: 0.3, solid: { r: 0.3 }, h: 0.5 }); // 바닥 → 0.5
-  props.push({ kind: 'canvases', ...st2, ry: Math.PI / 4 + Math.PI / 2, solid: { hx: 0.8, hz: 0.6 }, h: 1.0 }); // → 1.0 (긴 변이 케이크 둘레를 따라)
-  props.push({ kind: 'paintbucket', ...ledge, y: 1.5, ry: 1.1, solid: { r: 0.28 }, h: 2.0 }); // 1층 위 → 2.0 → 2층
-  put('bust', 27.5, 21, S); put('bust', 21, 27.5, E); put('bust', 27.5, 27.5, N + 0.6);
-  // 둘레(네 팔 입구 사이 벽 구간)에 이젤·캔버스 전시, 케이크 둘레 물감통 — 26m 홀이 비어 보이지 않게
-  put('easel', 18.7, 28.4, E + 0.4, 0.3); put('easel', 29.5, 19.5, Wd + 0.5, 0.4); put('easel', 21.4, 29.6, N, 0.3);
-  put('easel', 18.7, 19.4, E - 0.5, 0.3); put('easel', 28.4, 18.6, S, 0.3); put('easel', 29.6, 28.3, Wd - 0.3, 0.3);
-  put('canvases', 29.4, 29.5, N - 0.7); put('canvases', 19.6, 18.6, S + 0.3);
-  put('paintbucket', 18.8, 29.5, 0, 0.6); put('paintbucket', 19.6, 23.2, 0, 0.4); put('paintbucket', 23.3, 19.7, 0, 0.4);
-  put('stool', 20, 28.6, 0.7, 0.3); put('stool', 27.2, 19.2, 2.1, 0.3);
-  // A 미술실 1: 책상 2줄 × 3 + 의자, 서쪽 벽 이젤, 북쪽 벽 선반(창 사이)
-  for (const cx of [6.5, 9.5, 12.5]) for (const cy of [7, 11]) {
-    put('desk', cx, cy, S);
-    put('stool', cx + (rnd() - 0.5) * 0.4, cy + 0.9, rnd() * 6);
-  }
-  put('shelf', 9.5, 3.4, S); put('easel', 3.6, 5, E, 0.3); put('easel', 3.6, 12.2, E, 0.3);
-  put('paintbucket', 13.5, 4, 0, 0.6); put('paintbucket', 4, 9, 0, 0.6);
-  // B 현관: 문 안쪽 양옆 캔버스 더미 (대칭) + 물감통
-  put('canvases', 22.1, 4.5, E); put('canvases', 26.9, 4.5, Wd);
-  put('paintbucket', 21.8, 9.4, 0, 0.6);
-  // C 미술실 2: 큰 탁자 + 의자 둘레, 이젤 3, 선반, 캔버스
-  put('bigtable', 39.5, 8, S);
-  for (const [dx, dy] of [[-1.3, -1.1], [0, -1.1], [1.3, -1.1], [-1.3, 1.1], [0, 1.1], [1.3, 1.1]]) put('stool', 39.5 + dx, 8 + dy, rnd() * 6, 0.2);
-  put('easel', 35, 12.3, N + 0.4, 0.3); put('easel', 44.5, 12.3, N - 0.4, 0.3); put('easel', 44.4, 5.5, Wd, 0.3);
-  put('shelf', 34.4, 6, E); put('canvases', 35.3, 3.5, S); put('paintbucket', 43, 3.8, 0, 0.6);
-  // D 그림 교실: 모델 흉상을 둘러싼 이젤 반원 (그림 면은 전시실 쪽 입구를 봄) + 의자
-  put('bust', 6.2, 24.5, E);
-  for (const a of [-0.9, -0.3, 0.3, 0.9]) put('easel', 6.2 + Math.cos(a) * 3.6, 24.5 + Math.sin(a) * 3.6, E - a);
-  put('stool', 9.3, 21.3, 0, 0.4); put('stool', 9.3, 27.6, 0, 0.4); put('shelf', 4.5, 20.4, S);
-  // E 캔버스 창고 (막다른 방): 벽가에 캔버스 더미·물감통 — 보스 지나갈 폭은 비움
-  put('canvases', 3.6, 34.5, E); put('canvases', 3.6, 37.2, E, 0.3); put('canvases', 7.3, 37.8, N, 0.2);
-  put('paintbucket', 5.5, 38.4, 0, 0.5);
-  // F 동쪽 방: 책상 2 + 의자, 흉상, 이젤
-  put('desk', 41, 21.5, S); put('stool', 41, 22.5, 1.1); put('desk', 41, 27, N); put('stool', 41, 26, 2.3);
-  put('bust', 44.4, 20.6, Wd + 0.4); put('easel', 38, 27.6, N + 0.5, 0.3);
-  // G 재료 창고 (막다른 방): 선반 줄 + 물감통 무더기
-  put('shelf', 41.5, 34.4, S); put('shelf', 44.5, 34.4, S); put('shelf', 44.6, 37.5, Wd);
-  put('paintbucket', 40.6, 38.6, 0, 0.5); put('paintbucket', 41.4, 38.9, 0, 0.4); put('paintbucket', 42.4, 38.8, 0, 0.5);
-  // H 조소실: 흉상 줄 (엄폐물) + 큰 탁자 + 의자, 캔버스
-  for (const cx of [19.5, 23.5, 27.5]) put('bust', cx, 44.4, N, 0.3);
-  put('bigtable', 24.5, 40.5, S);
-  put('stool', 22.6, 39.2, 0.2); put('stool', 26.4, 41.8, 1.4); put('stool', 26.2, 39.2, 2.6);
-  put('easel', 30.2, 37.2, Wd + 0.5, 0.3); put('easel', 17.8, 41.5, E, 0.3); put('canvases', 30.4, 44.4, N - 0.6);
-  put('paintbucket', 18.2, 37, 0, 0.6); put('paintbucket', 29.5, 42, 0, 0.6);
+  let tint = 0;
+  const macaron = (deg, dist, r, y, h) => props.push({ kind: 'macaron', ...around(deg, dist), ry: deg * 0.05, y, h, solid: { r }, tint: tint++ });
+  [1, 2, 3, 4].forEach((h, i) => macaron(30 + i * 15, 6.85, 0.85, 0, h)); // 바닥 → 4m (1층 옆면에 붙음)
+  [5.5, 6.5, 7.5, 8.5].forEach((h, i) => macaron(95 + i * 17, 5.1, 0.75, TIERS[0][1], h)); // 1층 위 → 8.5 (2층 옆면 앞)
+  // 전시실 네 모서리 (네 팔 입구 사이): 이젤·흉상·캔버스·물감통 — 케이크를 본다
+  place('easel', 40.5, 40.5, face(40.5, 40.5, cakeX, cakeZ));
+  place('bust', 58, 40.5, face(58, 40.5, cakeX, cakeZ));
+  place('canvases', 40.5, 58, face(40.5, 58, cakeX, cakeZ));
+  place('paintbucket', 59, 59, 0.4);
+
+  // A 미술실 1: 책상 2 (무릎 자리가 남쪽) + 의자, 남서쪽 이젤, 물감통
+  place('desk', 12, 13, S); place('desk', 21.5, 13, S);
+  place('stool', 12, 17.6, 0.3); place('stool', 21.5, 17.6, 1.2);
+  place('easel', 9, 24.5, face(9, 24.5, 18, 18));
+  place('paintbucket', 27, 9, 0.7);
+  // B 현관: 북쪽 문 안쪽 양옆 캔버스 더미 (대칭) + 물감통
+  place('canvases', 43.9, 9.5, E); place('canvases', 54.1, 9.5, Wd);
+  place('paintbucket', 44, 12.9, 1.9);
+  // C 미술실 2: 큰 탁자 가운데 + 남쪽 의자, 이젤, 물감통
+  place('bigtable', 80, 14, S);
+  place('stool', 76.5, 19.8, 0.5); place('stool', 83.5, 19.8, 2.0); place('stool', 71.4, 14, 1.1);
+  place('easel', 89, 24.5, face(89, 24.5, 80, 14));
+  place('paintbucket', 90, 9, 2.4);
+  // D 그림 교실 (문·입구가 넷 — 가운데 길은 비움): 북쪽 두 모서리 이젤, 남동 모서리 흉상(모델), 의자
+  place('easel', 9, 43.5, face(9, 43.5, 20.5, 56)); place('easel', 21, 43.5, face(21, 43.5, 20.5, 56));
+  place('bust', 20.5, 56, face(20.5, 56, 15, 44));
+  place('stool', 8, 56.5, 0.9);
+  // E 캔버스 창고 (막다른 방): 벽가 캔버스 더미 둘 + 물감통 — 보스 지나갈 폭은 비움
+  place('canvases', 9, 75.5, S); place('canvases', 8, 70, E);
+  place('paintbucket', 16, 68.5, 0.2);
+  // F 동쪽 방: 남서쪽 책상(무릎 자리가 북쪽) · 남동쪽 흉상 · 북서쪽 이젤
+  place('desk', 78.5, 55.6, N);
+  place('bust', 89.5, 56.2, face(89.5, 56.2, 80, 47));
+  place('easel', 77.5, 43.5, face(77.5, 43.5, 86, 50));
+  // G 재료 창고 (막다른 방): 큰 찬장 + 물감통 무더기
+  place('shelf', 88.5, 76.6, Wd);
+  place('paintbucket', 82.4, 78.4, 0.3); place('paintbucket', 84.3, 79.0, 1.4);
+  // H 조소실: 큰 탁자 + 의자, 남쪽 벽 흉상 둘·가운데 캔버스, 서쪽 벽 이젤
+  place('bigtable', 49, 83, S);
+  place('stool', 41, 81, 0.8); place('stool', 57.5, 84.6, 2.2);
+  place('bust', 38, 88.5, N); place('bust', 60, 88.5, N);
+  place('canvases', 49, 90, N);
+  place('easel', 37, 82, E);
 
   const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
-  return new GameMap({
+  roomCenters[0] = { x: 49, z: 59 }; // 전시실 가운데는 케이크 속 → 남쪽 빈자리 (시작 지점)
+  const map = new GameMap({
     id: 'artroom',
     name: 'map.artroom',
     w: W,
     h: H,
     cells,
-    spawn: { x: 24.5 * CELL, z: 24.5 * CELL }, // 전시실 가운데 (케이크 남동쪽 8.5m)
+    spawn: { x: 49, z: 59 }, // 전시실 남쪽 (가운데는 거대 케이크 — 남쪽 팔 입구 앞)
     doors,
     torches: [],
     roomCenters,
     rooms,
     props,
   });
+  // 방 가운데가 거대 소품(케이크·큰 탁자·찬장) 속이면 가장 가까운 빈 바닥으로 (몬스터가 돌아다닐 목표점)
+  map.roomCenters = roomCenters.map((c) => nearestFloor(map, c));
+  return map;
+}
+
+// (x,z) 에서 가장 가까운 빈 바닥 (0.5m 간격 고리로 넓혀 찾음, 몸이 들어갈 1m 여유)
+function nearestFloor(map, c) {
+  const free = (x, z) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dz]) => map.isFloor(x + dx, z + dz));
+  for (let r = 0; r <= 12; r += 0.5) {
+    for (let k = 0, n = Math.max(1, Math.round(r * 8)); k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+      if (free(x, z)) return { x, z };
+    }
+  }
+  return c;
 }
 
 export const MAPS = {

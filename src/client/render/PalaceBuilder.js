@@ -163,6 +163,11 @@ const FALLBACK = {
   canvases: () => new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.8).translate(0, 0.75, 0), lam(0xfaf6ee)),
   artwindow: () => new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4).translate(0, 1.7, 0), new THREE.MeshBasicMaterial({ color: 0xcfeeff })),
 };
+// 미술실 소품은 2026-11-30 "거대 나라"로 3배 (config/models.js) — 못 받았을 때 도형도 같은 배율
+const FALLBACK_SCALE = { cake: 3, bust: 3, easel: 3, desk: 3, bigtable: 3, stool: 3, paintbucket: 3, shelf: 3, canvases: 3 };
+// 쌓아 올리는 소품: 모델 하나를 바닥(y)부터 윗면(h)까지 unit 높이쯤으로 쌓는다 (지름 = solid.r × 2)
+const STACKED = { macaron: { model: 'art_macaron', unit: 0.5 } };
+const MACARON_COLORS = [0xf6b6c8, 0xbfe3c0, 0xc9b8f0, 0xfde2a6, 0xa9d8f2, 0xf7c9a5];
 
 const MODEL_OF = {
   barrel: 'prop_barrel', crate: 'prop_crate', inkbottle: 'prop_inkbottle', pad: 'prop_pad',
@@ -196,9 +201,15 @@ export function buildMapProps(scene, map, theme) {
       scene.add(carpet(p, theme));
       continue;
     }
+    if (STACKED[p.kind]) {
+      scene.add(stack(p, STACKED[p.kind]));
+      continue;
+    }
     const name = MODEL_OF[p.kind];
     if (!name) continue;
-    const holder = placeModel(name, { fallback: FALLBACK[p.kind]?.(), decorate: GLOWING.has(p.kind) ? glowGlass : null });
+    const fb = FALLBACK[p.kind]?.();
+    if (fb && FALLBACK_SCALE[p.kind]) fb.scale.setScalar(FALLBACK_SCALE[p.kind]);
+    const holder = placeModel(name, { fallback: fb, decorate: GLOWING.has(p.kind) ? glowGlass : null });
     let y = p.y ?? 0;
     if (p.kind === 'window') y = Math.max(0.8, VIEW_H - 5.2); // 창 위끝이 VIEW_H
     if (p.kind === 'chandelier') {
@@ -228,6 +239,24 @@ export function buildMapProps(scene, map, theme) {
     chain.position.set(c.x, (WALL_H + top) / 2, c.z);
     scene.add(chain);
   }
+}
+
+// 마카롱 기둥: 바닥(p.y 또는 0)부터 윗면(p.h)까지 마카롱을 쌓는다. 기둥마다 한 색 (p.tint)
+function stack(p, { model, unit }) {
+  const g = new THREE.Group();
+  const y0 = p.y || 0;
+  const n = Math.max(1, Math.round((p.h - y0) / unit));
+  const step = (p.h - y0) / n;
+  const d = p.solid.r * 2;
+  const color = MACARON_COLORS[(p.tint || 0) % MACARON_COLORS.length];
+  const tint = (m) => m.traverse((o) => o.isMesh && o.material.userData.shell && o.material.color.setHex(color));
+  for (let i = 0; i < n; i++) {
+    const one = placeModel(model, { fit: { x: d, z: d, y: step }, decorate: tint });
+    one.position.set(p.x, y0 + i * step, p.z);
+    one.rotation.y = (p.ry || 0) + i * 0.7;
+    g.add(one);
+  }
+  return g;
 }
 
 // 붉은 러너 카펫 (긴 쪽이 z)

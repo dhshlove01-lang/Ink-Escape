@@ -1,6 +1,6 @@
 import { EV, MSG, PSTATE } from '../../shared/protocol.js';
 import { sanitizeStrokes } from '../../shared/judge/Judge.js';
-import { createMonster } from '../entities.js';
+import { createMonster, monsterTop } from '../entities.js';
 import { msg as say } from '../../shared/i18n/strings.js';
 import { minPlayerDist, spawnDelay, bossCooldown, bossSizeMult, monsterHpMult } from '../../shared/augmentMath.js';
 
@@ -91,7 +91,7 @@ export class SpawnSystem {
       const hk = monsterHpMult(m.b, m.tagger.aug);
       mon.hp = mon.maxHp = Math.round(mon.maxHp * hk);
       mon.cost = p.cost || 0;
-      const pos = m.map.collideCircle(mon.x, mon.z, mon.stats.radius);
+      const pos = m.map.collideCircle(mon.x, mon.z, mon.stats.radius, 0, monsterTop(mon));
       mon.x = pos.x;
       mon.z = pos.z;
       m.monsters.set(mon.id, mon);

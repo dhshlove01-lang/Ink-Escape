@@ -3,4 +3,5 @@
 export const PROCEDURAL_MODELS = {
   shiba: () => import('./shiba.js').then((m) => m.createShibaModel),
   throneStairs: () => import('./throneStairs.js').then((m) => m.createThroneStairsModel), // 궁전 왕좌 계단 (2026-11-30)
+  macaron: () => import('./macaron.js').then((m) => m.createMacaronModel), // 미술실 케이크 계단 마카롱 (2026-11-30)
 };
