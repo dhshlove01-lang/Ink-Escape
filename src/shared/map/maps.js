@@ -489,14 +489,14 @@ function buildArtRoom() {
   // 소품. 좌표는 칸 단위(소수 가능, 칸 가운데 = 정수). solid·h·tall 은 ART 표 (models.js 크기에 맞춘 값).
   const ART = {
     cake: { solid: { r: 2.0 }, tall: true },                   // 4.1 × 4.5(높이) — 전시실 랜드마크
-    bust: { solid: { hx: 0.42, hz: 0.42 }, tall: true },        // 받침대 위 흉상 1.9
+    bust: { solid: { hx: 0.5, hz: 0.45 }, tall: true },         // 받침대 위 돼지 흉상 1.9 (1.2 × 1.0)
     easel: { solid: { r: 0.45 } },                              // 2.2 높이, 발 넓이 ~1m
     desk: { solid: { hx: 1.0, hz: 0.6 }, h: 0.95 },             // 2.0 × 1.2 — 올라설 수 있음
-    bigtable: { solid: { hx: 2.0, hz: 1.0 }, h: 1.0 },
+    bigtable: { solid: { hx: 2.0, hz: 0.9 }, h: 1.2 },          // 4.0 × 1.9, 높이 1.2
     stool: { solid: { r: 0.3 }, h: 0.55 },
     paintbucket: { solid: { r: 0.3 }, h: 0.5 },
-    shelf: { solid: { hx: 0.9, hz: 0.3 }, tall: true },
-    canvases: { solid: { hx: 0.7, hz: 0.4 }, h: 1.5 },
+    shelf: { solid: { hx: 1.0, hz: 0.5 }, tall: true },         // 문 열린 찬장 2.0 × 2.1(문 포함) × 2.4 — 벽에서 1.8m 띄워 놓는다
+    canvases: { solid: { hx: 0.8, hz: 0.6 }, h: 1.0 },          // 1.6 × 1.2, 높이 1.0
     artwindow: { y: 1.6 },                                      // 벽에 붙음 (부딪힘 없음)
   };
   const props = [];
@@ -537,7 +537,7 @@ function buildArtRoom() {
   put('shelf', 9.5, 3.4, S); put('easel', 3.6, 5, E, 0.3); put('easel', 3.6, 12.2, E, 0.3);
   put('paintbucket', 13.5, 4, 0, 0.6); put('paintbucket', 4, 9, 0, 0.6);
   // B 현관: 문 안쪽 양옆 캔버스 더미 (대칭) + 물감통
-  put('canvases', 21.6, 4.5, E); put('canvases', 27.2, 4.5, Wd);
+  put('canvases', 22.1, 4.5, E); put('canvases', 26.9, 4.5, Wd);
   put('paintbucket', 21.8, 9.4, 0, 0.6);
   // C 미술실 2: 큰 탁자 + 의자 둘레, 이젤 3, 선반, 캔버스
   put('bigtable', 39.5, 8, S);
@@ -549,13 +549,13 @@ function buildArtRoom() {
   for (const a of [-0.9, -0.3, 0.3, 0.9]) put('easel', 6.2 + Math.cos(a) * 3.6, 24.5 + Math.sin(a) * 3.6, E - a);
   put('stool', 9.3, 21.3, 0, 0.4); put('stool', 9.3, 27.6, 0, 0.4); put('shelf', 4.5, 20.4, S);
   // E 캔버스 창고 (막다른 방): 벽가에 캔버스 더미·물감통 — 보스 지나갈 폭은 비움
-  put('canvases', 3.6, 34.5, E); put('canvases', 3.6, 37.2, E, 0.3); put('canvases', 7.4, 38.1, N, 0.2);
+  put('canvases', 3.6, 34.5, E); put('canvases', 3.6, 37.2, E, 0.3); put('canvases', 7.3, 37.8, N, 0.2);
   put('paintbucket', 5.5, 38.4, 0, 0.5);
   // F 동쪽 방: 책상 2 + 의자, 흉상, 이젤
   put('desk', 41, 21.5, S); put('stool', 41, 22.5, 1.1); put('desk', 41, 27, N); put('stool', 41, 26, 2.3);
   put('bust', 44.4, 20.6, Wd + 0.4); put('easel', 38, 27.6, N + 0.5, 0.3);
   // G 재료 창고 (막다른 방): 선반 줄 + 물감통 무더기
-  put('shelf', 41.5, 34.4, S); put('shelf', 44.5, 34.4, S); put('shelf', 45.25, 37.5, Wd);
+  put('shelf', 41.5, 34.4, S); put('shelf', 44.5, 34.4, S); put('shelf', 44.6, 37.5, Wd);
   put('paintbucket', 40.6, 38.6, 0, 0.5); put('paintbucket', 41.4, 38.9, 0, 0.4); put('paintbucket', 42.4, 38.8, 0, 0.5);
   // H 조소실: 흉상 줄 (엄폐물) + 큰 탁자 + 의자, 캔버스
   for (const cx of [19.5, 23.5, 27.5]) put('bust', cx, 44.4, N, 0.3);

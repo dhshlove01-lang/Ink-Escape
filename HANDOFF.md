@@ -150,24 +150,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- **맵 3 미술실 임시 맵 + 소품 3D** (2026-11-30 15:15~, 사무실 PC). 사용자: "미술실 다 되면 그거 먼저 커밋" → 그다음 불빛 작업.
-  - ⚠ **코드는 아직 main 에 없다 — 브랜치 `wip-artroom` 에 있다** (2026-11-30 15:45 푸시, 끊겨도 이어받게. main 에 바로 올리면 GLB 없는 소품 4개가 404 + 임시 도형으로 배포되므로 브랜치로). 이어 하는 법:
-    1. `git fetch && git checkout main && git merge --ff-only origin/wip-artroom` (main 은 이 브랜치보다 앞선 커밋이 없어야 함 — 있으면 `git merge origin/wip-artroom`).
-    2. 남은 GLB 4개: `art_canvas_stack`·`art_window`·`art_big_table`(빠른 설정 기본값)·`art_bust`(`FACES=10000`). 워터마크 지운 입력 PNG 는 `art/models/<이름>/ref_clean.png` (이 브랜치에 넣음, 10장 모두).
-       - 사무실 PC 에서 변환이 이미 끝났을 수 있다: `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\3d\ink_art_<이름>_00001_.glb` 가 있으면 `node tools/glb_shrink.mjs <그 파일> assets/models/<이름>.glb` 로 설치만.
-       - 없으면 ComfyUI 켜고 `node tools/comfy_trellis.mjs art/models/art_canvas_stack/ref_clean.png ... --install` — ⚠ 그림 이름 = 모델 이름이라 PNG 를 `<이름>.png` 로 복사해서 넘길 것 (예: 임시 폴더에 `art_window.png`). 흉상은 `$env:FACES='10000'`. 한 장 5~8분(RTX 4060).
-       - NVIDIA 없는 기기면 변환 없이 커밋해도 됨(그 소품은 임시 도형으로 보임 — `PalaceBuilder` FALLBACK).
-    3. 모양 확인: `http://localhost:<포트>/tools/glb_view.html?m=art_shelf,art_canvas_stack,art_window,art_big_table,art_bust`. 크기·충돌 확인 — `maps.js buildArtRoom` 의 `ART` 표(solid·h) 가 실제 모델 비율과 맞는지 (가장 긴 변 = `models.js` 크기). 특히 **창문**(가로 5.2 가정, 아래끝 y 1.6), **선반**(폭 1.8 가정), **큰 탁자**(4×2 가정). 맞추고 나면 겹침·보스 길 다시 확인(아래).
-    4. 혼자 테스트 → 로비 맵 "햇살 미술실" → 1인칭·술래 탑뷰 둘러보기, `npm test`, smoke. 그다음 main 에 푸시(= 배포) + 작업 기록 맨 위에 기록 + 이 "지금 진행 중" 항목 지우기.
-  - 소품 변환 진행: [x] cake(면 1만) [x] easel [x] desk [x] stool [x] paint_bucket [x] shelf [ ] canvas_stack(변환 중 15:39~) [ ] window [ ] big_table [ ] bust(면 1만) — 모두 Gemini 그림 → TRELLIS.2 빠른 설정.
-  - 겹침·보스 길 검사(이번에 쓴 임시 스크립트, 저장소엔 없음): 소품 모서리가 벽 칸에 들어가는지, 소품끼리·시작점과 겹치는지, 0.5m 격자에서 반지름 1.6 원이 지나가는 칸으로 시작점 → 모든 방 가운데·문 앞까지 BFS. 필요하면 다시 짜서 `tools/` 에 넣을 것.
-  - [x] `config/models.js` 등록(TRELLIS 재질) [x] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — 코드 작성·확인 완료(브랜치 `wip-artroom`):
-    - `maps.js buildArtRoom`(id `artroom`, 49×49, 방 9 + 복도, 탈출문 북·서·동, 소품 95개 — 칸 좌표 `put()` + 고정 씨앗), `PLAYABLE_MAP_IDS` 에 추가 · `themes.js artroom`(밝은 낮: 반구광 1.6·키 1.6, `post`/`topPost` 노출 1.2/1.05, `kitColors` 로 걸레받이·외곽선·벽 윗면 색, `floorTile`·`ceilingColor` 새 테마 값) · `assets.js tex.art_*` · `PalaceBuilder` FALLBACK·MODEL_OF(kind: cake·bust·easel·desk·bigtable·stool·paintbucket·shelf·canvases·artwindow) · `strings.js map.artroom` · `balance.inkwell.maxByMap.artroom 4` · `bots.test`·`sim.mjs` 맵 목록.
-    - 새 테마 값 쓰는 곳: `SceneBuilder`(floorTile·kitColors), `DungeonKit.ceilingMaterial`(ceilingColor), `PlayerView`(post), `TaggerCam`(topPost).
-    - 확인: `npm test` 55/55, 소품 겹침·보스 길 검사 스크립트 문제 0, 브라우저에서 1인칭·술래 탑뷰 확인(처음엔 하얗게 날아가서 빛·노출 낮춤).
-    - 모의전(명중 75%, 인원당 60판): 미술실 술래 승률 17~32% (같은 조건 미로 25~50%) — **밸런스는 증강 뒤 한 번에(사용자)** 라 `ink.byMap.artroom` 은 아직 안 넣음.
-    - 텍스처 `assets/tex/art_floor|wall|ceiling.jpg` (`themes.js artroom` 에 연결함), 원본 `art/textures/art_*_ref_gemini.webp`.
-    - 브라우저에서 본 것: 미술실 1 책상 줄(GLB)·전시실 케이크 잘 나옴. 벽에 2m 마다 세로 줄(벽 칸 외곽선 이음매)이 벽지 판처럼 보임 — 그대로 둠. 창문은 GLB 오기 전 하얀 판.
+- **미술실 창밖 하늘·들판 + 창 햇살** (2026-11-30 16:00, 사용자 "창문 뒤에 하늘이랑 들판 그림, 궁전처럼 빛 들어오는데 색상 어울리게"). 할 일: [ ] 창 유리 뒤 하늘·들판 그림 [ ] 궁전 `PalaceAtmosphere` 의 창 빛줄기·바닥 창 모양 빛을 격자 맵 창(`artwindow`)에도 — 따뜻한 햇빛 색(테마 값) [ ] 브라우저 확인·커밋. 그다음: 불빛 작은 불꽃(다음 할 일 0) → 방장 자동 선택.
 
 - **잉크병 기믹 + 술래 준비 시간** (2026-11-30, 포크 세션 · worktree `콘텐츠 자동화\Ink-Escape-xp` 브랜치 `feat-xp-levelup` → main). 기획(사용자 확정, 아래 "사용자가 확정한 결정"에도 있음):
   - **준비 시간**: 경기 전 준비 시간(로비에서 방장이 30·60·90초, 기본 60). 10분 타이머는 준비가 끝난 뒤부터. 술래: 몬스터 그림을 미리 그려 저장 + 처음 잉크병(맵 최대의 절반, 바로 완성)을 지도에 배치. 못 놓은 병은 끝날 때 자동 배치(규칙 지켜 흩어 놓기). 술래는 준비 시간에 소환 불가. 플레이어: 맵을 돌아다니고 총(연습)도 쏠 수 있지만 술래가 놓은 병·오로라는 안 보이고 지우기 불가. 준비가 끝나면 플레이어는 다시 가운데(시작 지점)로 모여 시작. 술래 지도에는 준비 중에도 플레이어가 보임. 혼자 테스트는 준비 시간 없음.
@@ -257,7 +240,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 3. 소리: 효과음 교체·배경음악 (사용자와 의논한 우선순위 4번)
 4. 명예 투표 + 그림 갤러리 (이때 Firebase 같은 저장소 검토)
 5. 무기 레이어 (칼 휘두르기·총 쏘기)
-6. 맵 3 (한밤의 미술실, 한밤의 책상 위) — 지금 궁전·미로 성채 2개
+6. 맵 3 — 2026-11-30 **햇살 미술실 임시 맵 완료**(작업 기록). 남은 것: 창밖 하늘·들판 + 창 햇살(진행 중), 사용자 2D(벽 포스터·물감 자국), ☆ 소품(조명·건조대·개수대·팔레트·붓통·크레파스·모빌), 케이크 거점 오르기(경사), 밸런스(`ink.byMap.artroom` — 증강 뒤 한 번에)
 7. 신고·다른 사람 그림 숨기기·스트리머 모드
 8. 1인칭 앞발 — 2026-11-29 Tripo 3D 손 4종 + **관통 0·그립 각도 일치 보정 완료**. 남은 건 손가락이 그립을 감싸는 느낌(모델 자체가 C자 주먹) — Tripo 에서 그립 전용 손을 뽑으면 가장 좋다 · 효과음 파일
 9. 캐릭터 **대기(idle) 클립** — 지금은 정지 시 바인드(A포즈)다. Tripo 에서 idle 을 뽑아 `assets/models/<동물>.glb` 안에 넣으면 `CharacterRig` 가 `pickClip(clips,'idle')` 로 자동 재생(코드 한 줄 추가). 있으면 로비 단상도 훨씬 살아난다.
@@ -442,6 +425,15 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-30 · 맵 3 "햇살 미술실" 임시 맵 + 소품 10개 3D
+- **사용자**: 미술실은 귀엽고 밝게(낮 햇살), "AI 가 임시로 짜고 사용자가 바꿔 끼움", "미술실 다 되면 그거 먼저 커밋". 3D 는 빠른 설정(결정 그대로).
+- **소품 3D 10개** (Gemini 그림 → `tools/comfy_trellis.mjs` 빠른 설정 → `assets/models/art_*.glb`, 합 약 7MB): 케이크(면 1만)·돼지 석고 흉상(면 1만)·이젤·책상·큰 탁자·의자·물감통·찬장(문 열림)·캔버스 더미·창문. 입력 그림(워터마크 지움) `art/models/<이름>/ref_clean.png`, 원본 `ref_gemini.webp`. 한 장 1~9분(RTX 4060). 등록 `config/models.js` (`TRELLIS` 재질), kind→모델 `PalaceBuilder` `MODEL_OF`·`FALLBACK`(파스텔 임시 도형).
+- **맵** `shared/map/maps.js buildArtRoom` (id `artroom`, 로비 맵 고르기 3번째 "햇살 미술실"/"Sunny Art Room"): 49×49, 가운데 전시실(케이크 조형물·흉상·이젤 전시) + 미술실 1(책상 6·의자) · 현관(북문) · 미술실 2(큰 탁자) · 서쪽 그림 교실(서문, 흉상 둘레 이젤 반원) · 동쪽 방(동문) · 조소실(흉상 줄·큰 탁자) · 막다른 캔버스 창고·재료 창고. 복도 3~4칸(보스 지름 3.2m), 창문 10개(바깥쪽 벽, 아래끝 1.6m). 소품 95개 — 칸 좌표 `put()` + `ART` 표(충돌·높이, 측정한 모델 비율), 흩기는 고정 씨앗. 겹침·보스 길(반지름 1.6 BFS) 검사 문제 0.
+- **테마** `themes.js artroom` + 새 테마 값(다른 맵엔 영향 없음): `kitColors`(걸레받이 나무색·외곽선 진갈색·벽 윗면 하늘색 — `SceneBuilder`), `floorTile` 4m(`SceneBuilder`), `ceilingColor`(`DungeonKit.ceilingMaterial`), `post` 노출 1.2·색보정 약하게(`PlayerView`), `topPost` 술래 탑뷰 노출 1.05(`TaggerCam`). 빛: 반구광 1.6·햇빛 키 1.6 (처음 2.6 은 하얗게 날아감), 안개는 아주 멀리. 텍스처 `assets/tex/art_wall|floor|ceiling.jpg`(Gemini).
+- 같이: `balance.inkwell.maxByMap.artroom 4`, `tests/bots.test.mjs` 맵 목록에 미술실, `tools/sim.mjs` 기본 맵에 미술실.
+- **모의전**(명중 75%, 인원당 60판): 미술실 술래 승률 17~32% (같은 조건 미로 25~50%) — 밸런스는 증강 뒤 한 번에(사용자) → 그때 `ink.byMap.artroom`.
+- **검증**: `npm test` 55/55, 로컬 smoke `{"monsters":1,"errors":[]}`, 브라우저(8775) 혼자 테스트 미술실 — 1인칭(미술실 1 책상·창문, 조소실 흉상·큰 탁자, 전시실 케이크)·술래 탑뷰, GLB 10개·텍스처 3장 200, 콘솔 오류 없음.
 
 ### 2026-11-30 · 미로 개편: 기둥 → 이야기 소품, 이끼 돌 텍스처(큰 벽돌), 장식 잉크병 제거
 - **사용자**: 미로에 해골 같은 소품 + "벽돌 크게(자글거리지 않게), 천장 좋음, 바닥 살짝 어둡게, 기둥은 빼고 그 자리에 어울리는 오브젝트 — 너무 비어 보이지 않게" + (포크 세션 경유) 장식 잉크병 전부 빼기 + "미로 끝나면 바로 커밋".
