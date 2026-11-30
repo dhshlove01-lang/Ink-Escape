@@ -4,6 +4,12 @@
 //   node tools/comfy_trellis.mjs <png...> [--out <폴더>] [--install]
 //     --out      원본 GLB 저장 폴더 (기본: 시스템 임시 폴더 ink-glb)
 //     --install  끝나면 tools/glb_shrink.mjs 로 줄여서 assets/models/<이름>.glb 에 넣는다
+//     --broken-ok 일부러 깨뜨린 모양(부서진 타일·잔해 등)이라 깨짐 검사를 건너뛴다
+//
+//   깨짐 검사 (2026-11-30 사용자: "ComfyUI 작업할 때 그래픽 안 깨지게 — 일부러 깨뜨린 모양 제외"):
+//     뽑을 때마다 tools/glb_check.mjs 로 구멍·뜯김·떠 있는 부스러기·뒤집힌 면·겹친(접힌) 면을 잰다.
+//     깨졌으면 면 수를 늘려 자동으로 다시 뽑고(FACES → ×1.6 → ×2.5, 최대 20000), 그래도 깨지면 설치하지 않고 BROKEN 으로 알린다.
+//     통과해도 tools/glb_view.html 로 여러 각도·가까이에서 눈으로 한 번 더 본다 (숫자로 못 잡는 텍스처 번짐 등).
 //     --dry      API 그래프만 출력
 //   환경변수 FACES(면 수, 기본 6000 — 크게 보이는 거점·랜드마크만 10000~15000) · TEX(텍스처 크기, 기본 1024) · QUALITY=high(느린 원래 품질)
 //
@@ -17,6 +23,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { checkGlb } from './glb_check.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const API = 'http://127.0.0.1:8188';
@@ -33,7 +40,7 @@ const TEX = Number(process.env.TEX || 1024);
 // 샘플링 단계 ~40% 줄이고 형태 키우기 1536 → 1024. 게임에선 면·텍스처를 줄여 쓰니 결과 차이가 작고 시간은 크게 준다.
 // 템플릿 원래 품질이 필요할 때만 QUALITY=high.
 const FAST = process.env.QUALITY !== 'high';
-const OVERRIDE = {
+const override = (FACES) => ({
   ...(FAST ? { 3: { steps: 8 }, 18: { steps: 12 }, 23: { steps: 8 }, 12: { steps: 8 }, 94: { target_resolution: 1024 } } : {}),
   316: { value: true },          // true = TRELLIS.2 (Pixal3D 모델은 안 받음)
   288: { value: TEX },           // UV·텍스처 크기
@@ -41,13 +48,14 @@ const OVERRIDE = {
   224: { resolution: TEX, texture_size: TEX },
   233: { resolution: TEX, texture_size: TEX },
   186: { target_face_count: FACES, faces: FACES, target_faces: FACES },
-};
+});
 
 const WIDGET = new Set(['INT', 'FLOAT', 'STRING', 'BOOLEAN', 'COMBO', 'COLOR', 'COMFY_DYNAMICCOMBO_V3', 'LOAD_3D']);
 const isWidget = (spec) => Array.isArray(spec[0]) || (WIDGET.has(spec[0]) && !spec[1]?.forceInput);
 const CONTROL = new Set(['fixed', 'increment', 'decrement', 'randomize']);
 
-function convert(imageName) {
+function convert(imageName, faces = FACES) {
+  const OVERRIDE = override(faces);
   const nodes = new Map(tpl.nodes.map((n) => [n.id, n]));
   const links = new Map(tpl.links.map((l) => [l[0], l]));
   const skip = (n) => /Note$/.test(n.type) || n.mode === 2 || n.mode === 4;
@@ -134,9 +142,9 @@ async function upload(file) {
   return (await r.json()).name;
 }
 
-async function run(file) {
+async function run(file, faces = FACES) {
   const name = await upload(file);
-  const prompt = convert(name);
+  const prompt = convert(name, faces);
   const r = await fetch(API + '/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, client_id: 'ink-escape' }) });
   const q = await r.json();
   if (!q.prompt_id) throw new Error('큐 실패: ' + JSON.stringify(q).slice(0, 1500));
@@ -162,14 +170,27 @@ const files = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--ou
 if (argv.includes('--dry')) {
   console.log(JSON.stringify(convert('x.png'), null, 1));
 } else {
+  const brokenOk = argv.includes('--broken-ok');
+  const tries = [...new Set([FACES, Math.round(FACES * 1.6), Math.round(FACES * 2.5)].map((n) => Math.min(20000, n)))];
   for (const f of files) {
     try {
-      const r = await run(f);
-      console.log(`OK ${basename(f)} → ${r.out} ${r.kb} KB, ${r.sec}s`);
+      let r = null, check = null;
+      for (const faces of brokenOk ? [FACES] : tries) {
+        r = await run(f, faces);
+        check = brokenOk ? null : checkGlb(r.out);
+        console.log(`${check && !check.ok ? 'BROKEN' : 'OK'} ${basename(f)} (면 ${faces}) → ${r.out} ${r.kb} KB, ${r.sec}s${check && !check.ok ? '  ← ' + check.why.join(', ') : ''}`);
+        if (!check || check.ok) break;
+      }
+      if (check && !check.ok) {
+        console.log(`  ✗ 면을 늘려도 깨짐 — 설치하지 않음. 그림을 고쳐(얇은 부분·떠 있는 조각·틈 없애기) 다시 뽑을 것: ${r.out}`);
+        continue;
+      }
       if (argv.includes('--install')) {
         const dst = join(HERE, '..', 'assets', 'models', basename(r.out));
         const s = spawnSync(process.execPath, [join(HERE, 'glb_shrink.mjs'), r.out, dst], { encoding: 'utf8' });
         console.log(s.stdout.trim() || s.stderr.trim());
+        const after = brokenOk ? null : checkGlb(dst); // 줄인 뒤에도 한 번 더
+        if (after && !after.ok) console.log(`  ✗ 줄인 뒤 깨짐: ${after.why.join(', ')} — ${dst}`);
       }
     } catch (e) {
       console.log(`FAIL ${basename(f)}: ${e.message}`);

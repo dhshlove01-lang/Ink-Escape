@@ -81,7 +81,7 @@
 - 방향: 무섭기보다 **귀여운 으스스함** (만화 해골, 둥근 모서리). 궁전 = 검붉은 돌·금장식, 미로 = 이끼 낀 회색 돌·녹슨 쇠.
 - **엄폐물(★엄)** 은 시야·동선을 바꿔 맵 밸런스가 달라지니 넣은 뒤 `node tools/sim.mjs --maps <맵>` 으로 다시 재서 `ink.byMap` 조정.
 - 넣는 법: 위 3D 목록과 같음 (`assets/models/<이름>.glb` + `config/models.js` `prop()` 한 줄, 배치는 `maps.js` props). 파일 조건은 미술실 목록과 같음.
-- **ComfyUI 순서**: TRELLIS 는 그림 → 3D 라서 ① 글→그림으로 참고 그림 ② 그 그림을 TRELLIS 에. 그림 프롬프트 공통 앞말: `single game prop, centered, whole object visible, 3/4 front view, plain white background, soft even lighting, stylized cartoon, chunky rounded beveled shapes, hand-painted texture,` + 맵별 끝말 (궁전 `dark demon king palace, deep crimson and gold, black stone` / 미로 `cute spooky dungeon keep, mossy grey stone, rusty iron`).
+- **ComfyUI 순서**: TRELLIS 는 그림 → 3D 라서 ① 글→그림으로 참고 그림 ② 그 그림을 TRELLIS 에. 그림 프롬프트 공통 앞말: `single game prop, centered, whole object visible, 3/4 front view, plain white background, soft even lighting, stylized cartoon, chunky rounded beveled shapes, hand-painted texture,` + 맵별 끝말 + **깨지지 않게 쓰는 끝말 (2026-11-30, 일부러 부서진 모양 제외)**: `Every part is thick, solid and connected: no thin parts, no floating pieces, no see-through gaps or openings, no railings with holes. Nothing else in the image: no floor, no shadow, no text, no watermark.` — TRELLIS 는 가는 막대·난간 틈·몸에서 떨어진 조각에서 면이 접히고 겹쳐 깨진다(왕좌 계단·갑옷 사례) (궁전 `dark demon king palace, deep crimson and gold, black stone` / 미로 `cute spooky dungeon keep, mossy grey stone, rusty iron`).
 
 **궁전 (대마왕의 궁전)**
 
