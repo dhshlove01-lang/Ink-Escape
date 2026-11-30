@@ -151,7 +151,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 ## 지금 진행 중
 
 - **맵 3 미술실 소품 3D 변환 이어서** (2026-11-30 15:15, 사무실 PC — 앞 세션이 변환 도중 끊김, 사용자 "handoff 보고 이어서"). 그림 원본 `art/models/art_*/ref_gemini.webp` 10장(목록 8개 + `art_cake` 케이크 거점 + `art_big_table` 큰 탁자), 워터마크 지운 PNG 는 앞 세션 임시 폴더에만 있었음(다른 기기엔 없음 — 다시 하려면 ✦ 지우고 PNG 로).
-  - 진행: [x] `art_cake`(면 1만, 1.1MB) [x] `art_easel`(0.54MB, ComfyUI 출력에서 줄여 설치) [ ] desk·stool·paint_bucket·shelf·canvas_stack·window·big_table (빠른 설정 면 6천) [ ] bust (랜드마크, 면 1만) [ ] glb_view 로 모양 확인 [ ] `config/models.js` 등록(TRELLIS 재질) — 맵 3 배치는 사용자에게 물어본 뒤.
+  - 진행: [x] `art_cake`(면 1만, 1.1MB) [x] `art_easel`(0.54MB, ComfyUI 출력에서 줄여 설치) [ ] desk·stool·paint_bucket·shelf·canvas_stack·window·big_table (빠른 설정 면 6천) [ ] bust (랜드마크, 면 1만) [ ] glb_view 로 모양 확인 [ ] `config/models.js` 등록(TRELLIS 재질) [ ] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — `maps.js` 새 맵 + `themes.js` 밝은 낮 테마 + 텍스처 연결 + `inkwell.maxByMap` + 모의전 byMap.
   - 텍스처 `assets/tex/art_floor|wall|ceiling.jpg` 는 만들어 둠(아직 `themes.js` 에 미연결), 원본 `art/textures/art_*_ref_gemini.webp`.
 
 - **잉크병 기믹 + 술래 준비 시간** (2026-11-30, 포크 세션 · worktree `콘텐츠 자동화\Ink-Escape-xp` 브랜치 `feat-xp-levelup` → main). 기획(사용자 확정, 아래 "사용자가 확정한 결정"에도 있음):
@@ -171,6 +171,18 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - **남은 것**: ①② 끝 ③ **끝 — 원래 세션의 미로 개편 커밋(6f3fb32)에서 장식 잉크병 모두 제거됨(maps.js 에 inkbottle 0개)** (예전 메모: 기존 맵 장식 잉크병 제거(원래 세션에 부탁함 — maps.js 를 그쪽이 고치는 중, 안 됐으면 maps.js 커밋 뒤 inkbottle 소품 줄 삭제: 궁전 ~165·191~195, 미로 bottle ~360~363) ④ 미술실 맵이 생기면 `inkwell.maxByMap.artroom: 4` 추가.
 
 ## 사용자와 의논 중 (2026-11-30 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다, 사용자 지시)
+
+사용자 답 5차(2026-11-30 15:30, 남은 작업 정리 보여 준 뒤):
+- **잉크병 숫자**: 증강을 새로 만든 뒤 **밸런스와 한 번에** 맞춘다 (지금 술래 승률 6~26% 그대로 둠).
+- **맵 3 미술실 임시 맵**: OK — 소품 변환이 끝나면 바로 짠다.
+- **증강**: 사용자가 새로 만든다 → 그 뒤 전체 밸런스(`tools/sim.mjs`) 한 번에.
+- **좋아요 투표**: 사람 판에서 눌러 보기는 사용자가 나중에.
+- **불빛 작은 불꽃**(다음 할 일 0): 해야 함 — 미술실 다음 후보.
+- **방장 자동 선택**: 좋다 (핑 기준, 경기 시작 때 고르기부터).
+- **소리**: 사용자가 나중에 "필요한 소리 목록" 달라고 하면 목록을 준다 → 파일을 사용자가 만든다.
+- **무기 레이어**: 고민 중 — **맨 마지막**에.
+- **1인칭 앞발 그립**: 지금 좋음(더 안 고침). 캐릭터 **대기·피격·사망·재장전·부활** 동작은 사용자가 "지금 캐릭터 기준으로 ComfyUI 돌리면?" 질문 → AI 답: ComfyUI TRELLIS 는 **움직이지 않는 모델만** 만든다(뼈대·동작 없음) — 동작은 다른 방법 필요 (답한 내용은 아래 작업 기록/대화 정리 참고, 사용자 선택 대기).
+- **상태 이상 아이콘·증강 아이콘**: 사용자가 곧 준다.
 
 사용자 답(11-30):
 - **3D 모델**: 다른 기기에서 11-29 에 진행함. 피격·사망 동작은 사용자가 나중에.
