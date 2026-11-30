@@ -152,6 +152,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
+- **곰 1인칭 앞발 = 편 손** (2026-11-30 17:00~, 사용자: "곰 손이 주먹 쥐고 있어서 어색 — 손만 핀 그림으로 다시"). 사용자 그림(Gemini, 프롬프트는 AI 가 써 줌: 1인칭 화면 자세 그대로, 왼팔이 왼쪽 아래에서, 손바닥 위로 편 손, 총 없음) → `art/models/paw_bear_open/ref_user.webp` → TRELLIS.2(`FACES=10000`) → `assets/models/paw_bear_open.glb`. 할 일: [ ] 변환 [ ] `config/models.js` 곰 앞발 교체(예전 `paw_bear.glb` 남김) [ ] `AnimalModels` 곰 전용 자리(손바닥 위에 총 앞몸통이 얹히게, 총 관통 0, 잘린 팔 끝 화면 밖) [ ] 브라우저 확인 [ ] 커밋. 끊기면: 변환된 GLB 가 있으면 등록부터, 없으면 `node tools/comfy_trellis.mjs <png 이름=paw_bear_open.png> --install` (PNG 는 ref_user.webp 를 PNG 로).
+
 - **방장(계산 담당) 자동 선택 — 경기 시작 때** (2026-11-30 16:40~, 사용자 "방장 자동 선택 시작"). 판 도중 이전은 Steam 때(예전 결정). 설계(AI):
   - **용어**: "방 주인" = 방 만든 사람(설정·시작 버튼 권한, 그대로) / "계산 PC(호스트)" = `GameServer` 를 돌리는 PC. 바뀌는 건 계산 PC 뿐.
   - **흐름**: 방 주인이 시작 → (사람 2명 이상, 혼자 테스트 아님) 서버가 모두에게 "서로 핑 재기"(MSG.PROBE: 다른 사람 주소 목록) → 손님끼리 직접 핑(네트워크 `measure(addr)`, PeerJS 는 손님 Peer 가 핑 연결을 받아 답함) → 결과(MSG.PROBE_RESULT) → 순수 함수 `shared/hostElection.js pickHost` = **다른 사람까지 가장 나쁜 핑이 가장 작은 사람**, 지금 호스트보다 `balance.net.host.minGainMs` 이상 좋을 때만 옮김.
