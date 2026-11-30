@@ -5,7 +5,7 @@
 //     --out      원본 GLB 저장 폴더 (기본: 시스템 임시 폴더 ink-glb)
 //     --install  끝나면 tools/glb_shrink.mjs 로 줄여서 assets/models/<이름>.glb 에 넣는다
 //     --dry      API 그래프만 출력
-//   환경변수 FACES(기본 40000, 작은 소품은 25000) · TEX(텍스처 크기, 기본 1024)
+//   환경변수 FACES(면 수, 기본 6000 — 크게 보이는 거점·랜드마크만 10000~15000) · TEX(텍스처 크기, 기본 1024) · QUALITY=high(느린 원래 품질)
 //
 // 템플릿(UI 형식)을 이 ComfyUI 버전의 /object_info 에 맞춰 API 형식으로 바꾼다:
 //  · 미리보기 노드는 받은 것을 넘기기만 → 출처를 따라 올라감 · 선택(Switch) 노드는 고른 쪽으로 바로 이음
@@ -27,9 +27,14 @@ const tpl = await (await fetch(`${API}/templates/${TEMPLATE}.json`)).json();
 const oi = await (await fetch(API + '/object_info')).json();
 
 // 게임 소품에 맞춘 값 (노드 id → { 입력 이름: 값 })
-const FACES = Number(process.env.FACES || 40000);
+const FACES = Number(process.env.FACES || 6000); // 2026-11-30 사용자 결정: 기본 6천 (기존 Tripo 소품 ~1만보다 가볍게)
 const TEX = Number(process.env.TEX || 1024);
+// 빠른 설정이 기본 (2026-11-30 사용자: "너무 퀄 좋게 안 해도 됨, 어차피 최적화 — 앞으로 이 설정으로") —
+// 샘플링 단계 ~40% 줄이고 형태 키우기 1536 → 1024. 게임에선 면·텍스처를 줄여 쓰니 결과 차이가 작고 시간은 크게 준다.
+// 템플릿 원래 품질이 필요할 때만 QUALITY=high.
+const FAST = process.env.QUALITY !== 'high';
 const OVERRIDE = {
+  ...(FAST ? { 3: { steps: 8 }, 18: { steps: 12 }, 23: { steps: 8 }, 12: { steps: 8 }, 94: { target_resolution: 1024 } } : {}),
   316: { value: true },          // true = TRELLIS.2 (Pixal3D 모델은 안 받음)
   288: { value: TEX },           // UV·텍스처 크기
   147: { texture_size: TEX },
