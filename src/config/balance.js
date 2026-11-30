@@ -237,6 +237,14 @@ export const BALANCE = {
     tickHz: 30,
     snapHz: 15,
     hitsPerSecMax: 13,
+    // 계산 PC(호스트) 자동 선택 — 경기 시작 때 (2026-11-30 사용자, server/HostMigration.js)
+    host: {
+      auto: true,       // 끄면 방 만든 PC 가 계속 계산
+      minGainMs: 30,    // 새 후보의 "가장 나쁜 핑"이 지금 호스트보다 이만큼 좋을 때만 옮김 (괜히 옮기지 않게)
+      probeMs: 2500,    // 손님끼리 핑 재기 기다리는 시간
+      readyMs: 6000,    // 새 호스트가 새 방을 여는 시간 (넘으면 그냥 예전 호스트가 시작)
+      rejoinMs: 8000,   // 새 호스트가 모두 다시 들어오기를 기다리는 시간 (넘으면 온 사람끼리 시작)
+    },
   },
 
   // 결과 화면 점수 정산 (플레이어·술래 각각)

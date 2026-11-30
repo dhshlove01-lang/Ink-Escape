@@ -47,11 +47,13 @@ const app = new App({
   attributes: ATTRIBUTES,
   judge,
   createMap,
-  createServer: ({ solo }) => new GameServer({ balance: BALANCE, judge, paletteLength: PALETTE.length, createMap, solo, savedDrawings: () => DrawingStore.load() }),
+  // restore: 계산 PC 를 옮겨 받을 때 예전 호스트의 로비 상태 (server/HostMigration.js)
+  createServer: ({ solo, restore = null }) => new GameServer({ balance: BALANCE, judge, paletteLength: PALETTE.length, createMap, solo, restore, savedDrawings: () => DrawingStore.load() }),
   network: {
     randomRoomCode: PeerNetwork.randomRoomCode,
     hostRoom: PeerNetwork.hostRoom,
     joinRoom: PeerNetwork.joinRoom,
+    measure: PeerNetwork.measure, // 손님끼리 핑 재기 (계산 PC 자동 선택) — Steam 판은 Steam 핑 API 로
   },
   sfx: new Sfx(),
   updates,

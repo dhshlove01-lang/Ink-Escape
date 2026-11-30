@@ -2,6 +2,7 @@ import { currentRules } from '../config/balanceStore.js';
 import { MSG, TAGGER_ANIMAL } from '../shared/protocol.js';
 import { Lobby } from './Lobby.js';
 import { Match } from './Match.js';
+import { HostMigration } from './HostMigration.js';
 import { msg as say } from '../shared/i18n/strings.js';
 
 // 방장 PC 의 서버. 연결(Link)들을 받아 로비 → 경기 → 결과 → 로비를 돈다.
@@ -9,7 +10,8 @@ import { msg as say } from '../shared/i18n/strings.js';
 
 export class GameServer {
   // savedDrawings(): 이 PC 에 저장된 사람 술래 그림 (AI 술래가 같이 씀 — 클라이언트 DrawingStore 를 main.js 가 넣어 준다)
-  constructor({ balance, judge, paletteLength, createMap, solo = false, now = () => performance.now(), savedDrawings = () => [] }) {
+  // restore: 계산 PC 를 옮겨 받은 새 호스트 — 예전 호스트의 로비 상태(Lobby.snapshot). 모두 다시 오면 바로 경기 시작
+  constructor({ balance, judge, paletteLength, createMap, solo = false, now = () => performance.now(), savedDrawings = () => [], restore = null }) {
     this.b = balance;
     this.judge = judge;
     this.paletteLength = paletteLength;
@@ -18,15 +20,26 @@ export class GameServer {
     this.now = now;
     this.savedDrawings = savedDrawings;
     this.links = new Map();
-    this.lobby = new Lobby();
+    this.lobby = restore ? Lobby.fromSnapshot(restore) : new Lobby();
     this.match = null;
     this.seq = 0;
     this._loop = null;
     this._ping = setInterval(() => this.broadcast({ t: MSG.PING, at: this.now() }), 2000);
+    // 계산 PC 옮기기 (2026-11-30): 손님 주소(핑 재기용), 내 PC 의 클라이언트 id, 옮겨 간 새 주소(있으면 새로 오는 사람을 넘김)
+    this.addrs = new Map();
+    this.localId = null;
+    this.movedTo = null;
+    this.migration = new HostMigration(this);
+    if (restore) {
+      this.autoStart = true;
+      this._rejoin = setTimeout(() => this.rejoinDone(), this.b.net.host?.rejoinMs ?? 8000);
+    }
   }
 
-  attach(link) {
+  // local: 이 PC 의 클라이언트(메모리 연결) — 계산 PC 옮기기에서 "지금 호스트"
+  attach(link, { local = false } = {}) {
     const id = 'c' + ++this.seq;
+    if (local) this.localId = id;
     this.links.set(id, link);
     link.onMessage((msg) => this.onMessage(id, msg));
     link.onClose(() => this.onLeave(id));
@@ -60,10 +73,14 @@ export class GameServer {
     };
     switch (msg.t) {
       case MSG.HELLO:
+        if (this.movedTo) return this.send(id, { t: MSG.REDIRECT, addr: this.movedTo }); // 계산 PC 가 옮겨 감 → 새 주소로
         if (this.match) return this.error(id, say('err.inMatch'));
-        if (!this.lobby.join(id, msg.name)) return this.error(id, say('err.roomFull'));
+        if (!this.lobby.claim(id, msg.name, msg.resume) && !this.lobby.join(id, msg.name)) return this.error(id, say('err.roomFull'));
+        if (msg.addr) this.addrs.set(id, String(msg.addr));
         this.send(id, { t: MSG.WELCOME, id });
-        return this.broadcastLobby();
+        this.broadcastLobby();
+        if (this.autoStart && !this.lobby.reserved?.size) this.rejoinDone(); // 옮겨 받은 방: 모두 다시 왔으면 바로 시작
+        return;
       case MSG.PONG: {
         const m = this.lobby.members.get(id);
         if (m) m.ping = Math.round(this.now() - Number(msg.at || 0));
@@ -79,15 +96,28 @@ export class GameServer {
       case MSG.SETTINGS:
         return lobbyOnly(() => this.lobby.setSettings(id, msg));
       case MSG.START:
-        if (this.match) return;
+        if (this.match || this.migration.busy || this.movedTo) return;
         if (id !== this.lobby.ownerId) return this.error(id, say('err.hostOnlyStart'));
+        if (this.migration.begin(id)) return; // 핑 재고 계산 PC 고르기 → 그대로면 HostMigration 이 startMatch
         return this.startMatch(id);
       default:
+        if (this.migration.onMessage(id, msg)) return;
         if (this.match) this.match.handle(id, msg);
     }
   }
 
+  // 옮겨 받은 방: 다시 오기를 기다리는 시간이 끝났거나 모두 왔다 → 온 사람끼리 바로 경기 시작
+  rejoinDone() {
+    clearTimeout(this._rejoin);
+    if (!this.autoStart) return;
+    this.autoStart = false;
+    this.lobby.dropReserved();
+    this.broadcastLobby();
+    if (this.lobby.ownerId && !this.match) this.startMatch(this.lobby.ownerId);
+  }
+
   startMatch(id) {
+    if (this.match) return;
     let roster;
     if (this.solo) {
       const me = this.lobby.members.get(id);
@@ -167,6 +197,7 @@ export class GameServer {
 
   onLeave(id) {
     this.links.delete(id);
+    this.addrs.delete(id);
     this.lobby.leave(id);
     if (this.match) {
       this.match.leave(id);
@@ -184,6 +215,8 @@ export class GameServer {
     }
     this.stopLoop();
     clearInterval(this._ping);
+    this.migration.close();
+    clearTimeout(this._rejoin);
     return new Promise((resolve) =>
       setTimeout(() => {
         for (const l of this.links.values()) l.close();
@@ -195,6 +228,8 @@ export class GameServer {
   close() {
     this.stopLoop();
     clearInterval(this._ping);
+    this.migration.close();
+    clearTimeout(this._rejoin);
     for (const l of this.links.values()) l.close();
   }
 }

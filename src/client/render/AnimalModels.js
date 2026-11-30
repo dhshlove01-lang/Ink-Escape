@@ -290,7 +290,8 @@ const PAW2 = {
 const FRONT2 = { rot: [-0.25, 0.25, 0.2], dx: -0.045, dy: 0.045, dz: -0.1 };
 // 엄지가 총 왼쪽 면에 딱 닿는 좌우 자리 (동물마다 손 모양이 조금씩 달라 따로 잰 값 — 총 안으로 들어간 앞발 점 1~2개, 2026-11-29 사용자 "엄지 닿을 정도로")
 const FRONT2_DX = { shiba: -0.03, rabbit: -0.039, bear: -0.047, cat: -0.047 };
-const tune2 = () => ({}); // 값을 맞춰 볼 때 여기서 덮어쓰면 poseHands 가 바로 반영한다 (예: globalThis.__paw2)
+const FRONT2_ROT_NEW = [-0.4, 0.25, 0.2]; // 새 총용 앞발 기울기 (FRONT2.rot 의 x 만 -0.25 → -0.4)
+const tune2 = () => globalThis.__paw2 || {}; // 값을 맞춰 볼 때 콘솔에서 globalThis.__paw2 = { dx, dy, dz, rot } 를 주면 poseHands 가 바로 반영한다
 
 export function createViewModel(kind) {
   const g = new THREE.Group();
@@ -399,7 +400,8 @@ export function createViewModel(kind) {
     // 왼발: 앞몸통 바로 아래(x 0)에서 발바닥으로 받친다 (총을 관통하지 않게 8mm 아래).
     // 종마다 발바닥 홈 깊이가 달라 손을 조금 더 띄운다 (시바는 발가락이 두꺼워 총몸을 파고들었다)
     if (front.v2) {
-      const T = { ...FRONT2, dx: FRONT2_DX[kind] ?? FRONT2.dx, ...tune2() };
+      // 2026-11-30 새 총(사용자 낙서 소총): 엄지가 총을 뚫어 0.005 더 왼쪽 + 팔을 조금 더 눕힘 → 시바 관통 점 0 (브라우저에서 레이 홀짝 검사)
+      const T = { ...FRONT2, rot: FRONT2_ROT_NEW, dx: (FRONT2_DX[kind] ?? FRONT2.dx) - 0.005, ...tune2() };
       placeRigid(front, T.rot, new THREE.Vector3(hg.x + T.dx, hg.y - T.dy, hg.z + T.dz));
     } else {
       const frontTarget = new THREE.Vector3(FRONT_TARGET.x + hg.x, FRONT_TARGET.y - (rig.frontLift || 0), hg.z);
@@ -470,8 +472,10 @@ function putPaw(hand, kind, pose) {
     // 손 크기·좌우 미러는 fist 그룹 자체에 — 팔뚝 자리(placeArm)가 같은 배율을 쓴다
     const m = hand.v2 ? (PAW2.mirror ? -1 : 1) : pose.mirror ? -sc : sc;
     hand.fist.scale.set(m, hand.v2 ? 1 : sc, hand.v2 ? 1 : sc);
-    if (glb) hand.fist.add(glb);
-    else {
+    if (glb) {
+      if (hand.v2) extendForearm(glb);
+      hand.fist.add(glb);
+    } else {
       const paw = buildPawView(L, kind, { size: pose.pawSize, padsUp: false });
       paw.rotation.copy(pose.fallbackRot);
       hand.fist.add(paw);
@@ -485,6 +489,53 @@ function putPaw(hand, kind, pose) {
     library.onReady(pose.name, build);
     library.load(pose.name); // lazy 모델: 이 동물로 플레이할 때만 받는다
   }
+}
+
+// 앞발(v2) 팔뚝 늘리기 (2026-11-30 사용자: "팔 아래 잘린 게 보임"). 모델의 팔뚝은 바닥(y 최소)에서 잘려 있어
+// 총이 커지면 잘린 끝이 화면 안으로 들어온다 → 잘린 끝 단면에서 팔뚝 방향으로 같은 굵기의 원기둥을 길게 이어 붙인다.
+// 색은 잘린 끝 근처 텍스처 한 점(UV 평균)을 그대로 써서 이음새가 안 보이게. 총·자세가 바뀌어도 항상 화면 아래 밖까지.
+function extendForearm(root) {
+  root.traverse((mesh) => {
+    if (!mesh.isMesh || mesh.userData.forearmExt) return;
+    const geo = mesh.geometry;
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    geo.computeBoundingBox();
+    const { min, max } = geo.boundingBox;
+    const H = max.y - min.y;
+    const cap = [], band = [];
+    const p = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i);
+      if (p.y < min.y + H * 0.04) cap.push(i);
+      else if (p.y < min.y + H * 0.22) band.push(i);
+    }
+    if (cap.length < 8 || band.length < 8) return;
+    const avg = (ids) => ids.reduce((a, i) => a.add(p.fromBufferAttribute(pos, i)), new THREE.Vector3()).divideScalar(ids.length);
+    const c = avg(cap); // 잘린 끝 가운데
+    const d = c.clone().sub(avg(band)).normalize(); // 팔뚝이 뻗는 방향 (위쪽 띠 → 잘린 끝)
+    // 굵기: 팔뚝 방향에 수직인 거리의 평균 (잘린 끝 단면)
+    let r = 0;
+    for (const i of cap) {
+      p.fromBufferAttribute(pos, i).sub(c);
+      r += p.addScaledVector(d, -p.dot(d)).length();
+    }
+    r = (r / cap.length) * 1.02;
+    const len = H * 1.6;
+    const cyl = new THREE.CylinderGeometry(r, r * 1.08, len, 18, 1, true);
+    cyl.translate(0, -len / 2 + H * 0.02, 0); // 위끝이 잘린 끝보다 살짝 안쪽에서 시작 (틈 없게)
+    cyl.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), d));
+    cyl.translate(c.x, c.y, c.z);
+    if (uv) {
+      let u = 0, v = 0;
+      for (const i of cap) { u += uv.getX(i); v += uv.getY(i); }
+      const uvs = new Float32Array(cyl.attributes.position.count * 2);
+      for (let k = 0; k < uvs.length; k += 2) { uvs[k] = u / cap.length; uvs[k + 1] = v / cap.length; }
+      cyl.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    }
+    const ext = new THREE.Mesh(cyl, mesh.material);
+    ext.userData.forearmExt = true;
+    mesh.add(ext);
+  });
 }
 
 // GLB 앞발을 쥐는 손으로: 모델은 정규화 프레임 그대로(손목이 y=0, x/z 중심) 둔다 —

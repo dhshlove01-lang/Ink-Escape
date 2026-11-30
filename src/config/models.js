@@ -18,12 +18,15 @@ const TRELLIS = { material: { metalness: 0, roughness: 0.85 } };
 const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88 } };
 
 export const MODEL_DEFS = {
+  // 2026-11-30 사용자 총(흰 낙서·왕관 레드도트 검은 소총) — 사용자 2D(art/models/gun_scribble/ref_user.webp) → TRELLIS.2(면 1.5만).
+  // 예전 Tripo 총은 assets/models/gun.glb 에 그대로 (되돌리려면 url·rotateY -Math.PI/2·darkenNeutral 0.3).
+  // 손잡이·앞몸통 자리는 ModelLibrary(findGrip·findHandguard)가 모델에서 재므로 앞발은 자동으로 맞는다.
   gun: {
-    url: 'assets/models/gun.glb',
-    rotateY: -Math.PI / 2, // Tripo 원본은 총구가 -X
-    size: 0.62,
+    url: 'assets/models/gun_scribble.glb',
+    rotateY: Math.PI, // TRELLIS 결과는 총구가 +Z → -Z 로
+    size: 0.8, // 예전 총(0.62)보다 날씬함 + 2026-11-30 사용자 "총 크기 좀 더 키워도" → 0.8
     tip: '-z', // 총구 끝 = 가장 앞쪽(-Z) 점들 → 불꽃·총알 궤적 시작점
-    material: { metalness: 0, roughness: 0.65, darkenNeutral: 0.3 },
+    material: { metalness: 0, roughness: 0.65 }, // 흰 낙서가 어두워지지 않게 darkenNeutral 없음
   },
   // 캐릭터 (Tripo 원본은 +Z 를 보므로 반 바퀴 돌려 -Z 를 보게 한다)
   // 기본 캐릭터(시바)만 시작할 때 받고, 나머지는 방에서 누가 고를 때 받는다 (lazy — 2026-11-29 램 줄이기)

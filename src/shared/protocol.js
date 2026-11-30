@@ -20,6 +20,9 @@ export const MSG = {
   AUG_PICK: 'augpick',     // { side: 'player'|'tagger', key }  보급 증강 고르기
   WELL: 'well',            // { x, z }  술래: 잉크병 놓기 (2026-11-30)
   ERASE: 'erase',          // { id | null }  플레이어: 잉크병 지우기 시작·그만 (E 길게)
+  // 계산 PC(호스트) 옮기기 — 경기 시작 때 핑 좋은 사람으로 (2026-11-30, server/HostMigration.js)
+  PROBE_RESULT: 'proberes',  // { rtt: { 상대 id: ms } }  다른 손님까지 잰 핑
+  MIGRATE_READY: 'migready', // { addr }  새 호스트: 새 주소로 방을 열었음
 
   // host → client
   WELCOME: 'welcome',      // { id, host: bool }
@@ -33,6 +36,10 @@ export const MSG = {
   ERROR: 'err',            // { message }
   OFFER: 'offer',          // { side, cards:[key], sec }  나에게 온 증강 카드 3장
   WELL_RESULT: 'wellres',  // { ok, reason }  잉크병 놓기 결과 (술래에게)
+  PROBE: 'probe',          // { targets: [{ id, addr }] }  이 사람들까지 핑을 재서 알려 줘
+  MIGRATE: 'migrate',      // { snapshot }  네가 새 호스트 — 이 로비 상태로 새 방을 열어 줘
+  MIGRATE_GO: 'miggo',     // { addr, host, name }  모두 새 주소로 다시 접속 (HELLO 에 resume = 예전 id)
+  REDIRECT: 'redirect',    // { addr }  이 방은 옮겨 갔다 — 새 주소로
 };
 
 export const EV = {

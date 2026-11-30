@@ -18,15 +18,54 @@ export class Lobby {
   }
 
   get full() {
-    return this.members.size >= MAX_MEMBERS;
+    return this.members.size + (this.reserved?.size || 0) >= MAX_MEMBERS;
   }
 
   join(id, name) {
     if (this.full) return false;
     const animal = this.freeAnimal(null);
     this.members.set(id, { id, name: cleanName(name), role: ROLE.RANDOM, animal, ready: false, ping: 0 });
-    if (!this.ownerId) this.ownerId = id;
+    if (!this.ownerId && !this.ownerKey) this.ownerId = id;
     return true;
+  }
+
+  // ── 계산 PC(호스트) 옮기기 (2026-11-30, server/HostMigration.js) ──
+  // 새 호스트로 넘길 로비 상태: 사람마다 예전 id(key)·이름·역할·동물·준비 + 방 주인 + 설정
+  snapshot() {
+    return {
+      members: [...this.members.values()].map((m) => ({ key: m.id, name: m.name, role: m.role, animal: m.animal, ready: m.ready })),
+      ownerKey: this.ownerId,
+      settings: { ...this.settings },
+    };
+  }
+
+  // 새 호스트의 로비: 사람 자리는 비워 두고(reserved) 다시 접속하면(HELLO resume = 예전 id) 그 자리로
+  static fromSnapshot(snap) {
+    const l = new Lobby();
+    Object.assign(l.settings, snap.settings || {});
+    l.reserved = new Map((snap.members || []).map((m) => [m.key, m]));
+    l.ownerKey = snap.ownerKey ?? null;
+    return l;
+  }
+
+  // 예전 자리 되찾기. 자리가 있으면 true (역할·동물·준비·방 주인 그대로)
+  claim(id, name, key) {
+    const r = key != null && this.reserved?.get(key);
+    if (!r) return false;
+    this.reserved.delete(key);
+    this.members.set(id, { id, name: cleanName(name || r.name), role: r.role, animal: r.animal, ready: r.ready, ping: 0 });
+    if (key === this.ownerKey) {
+      this.ownerId = id;
+      this.ownerKey = null;
+    }
+    return true;
+  }
+
+  // 다시 오지 않은 자리를 비운다 (기다리는 시간이 끝났을 때). 방 주인이 안 왔으면 첫 사람이 방 주인
+  dropReserved() {
+    this.reserved?.clear();
+    this.ownerKey = null;
+    if (!this.ownerId || !this.members.has(this.ownerId)) this.ownerId = this.members.keys().next().value || null;
   }
 
   leave(id) {

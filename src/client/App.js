@@ -2,6 +2,7 @@ import { applyRules, loadLocalRules } from '../config/balanceStore.js';
 import { MSG } from '../shared/protocol.js';
 import { MemoryLink } from '../net/Link.js';
 import { Connection } from './Connection.js';
+import { measureAll, openMigratedRoom } from './HostSwitch.js';
 import { GameSession } from './state/GameSession.js';
 import { TitleView, LobbyView, ResultView } from './ui/screens.js';
 import { PlayerView } from './player/PlayerView.js';
@@ -123,7 +124,7 @@ export class App {
     this.server = server;
     this.hosting = hosting;
     const [a, b] = MemoryLink.pair();
-    this.localId = server.attach(a);
+    this.localId = server.attach(a, { local: true });
     this.connect(b, name, code, false);
   }
 
@@ -143,18 +144,37 @@ export class App {
     this.connect(b, name, '', true);
   }
 
-  connect(link, name, code, solo) {
+  // resume: 계산 PC 를 옮겨 다시 접속할 때 예전 id (새 호스트가 같은 자리·역할·동물로 받는다)
+  connect(link, name, code, solo, resume = null) {
     const conn = new Connection(link);
     this.disconnected = false;
     this.quitting = false;
     this.conn = conn;
-    this.roomCode = code;
+    this.roomCode = code; // 화면에 보이는 방 코드는 처음 코드 그대로 (옮겨 가도 예전 호스트가 새 주소로 넘겨 준다)
     this.solo = solo;
+    this.myName = name;
     conn.on(MSG.WELCOME, (m) => {
       this.me = m.id;
+      if (this.lobby) {
+        // 계산 PC 를 옮겨 다시 들어옴 → 새 연결로 로비 화면을 새로
+        if (this.screen === this.lobby) this.screen = null;
+        this.lobby.destroy();
+      }
       this.lobby = new LobbyView(this.root, { conn, me: m.id, code, solo, onLeave: () => this.showTitle() });
       this.setScreen(this.lobby);
     });
+    // 계산 PC 자동 선택 (2026-11-30, server/HostMigration.js · client/HostSwitch.js)
+    conn.on(MSG.PROBE, async (m) => conn.send({ t: MSG.PROBE_RESULT, rtt: await measureAll(this.network, m.targets) }));
+    conn.on(MSG.MIGRATE, async (m) => {
+      try {
+        this.nextHost = await openMigratedRoom({ createServer: this.createServer, network: this.network, snapshot: m.snapshot });
+        if (this.conn === conn) conn.send({ t: MSG.MIGRATE_READY, addr: this.nextHost.addr });
+      } catch (e) {
+        console.warn('[host] 새 방 열기 실패 — 예전 호스트가 그대로 시작', e);
+      }
+    });
+    conn.on(MSG.MIGRATE_GO, (m) => this.switchHost(conn, m));
+    conn.on(MSG.REDIRECT, (m) => this.rejoin(conn, m.addr, null));
     conn.on(MSG.LOBBY, (st) => {
       applyRules(st.rules); // 이 방의 밸런스 = 방장 규칙 (내가 방장이면 내 규칙 그대로)
       this.lastLobby = st;
@@ -173,7 +193,50 @@ export class App {
       if (this.screen instanceof ResultView) this.disconnected = true;
       else this.showTitle();
     });
-    conn.send({ t: MSG.HELLO, name });
+    conn.send({ t: MSG.HELLO, name, addr: link.addr || null, resume });
+  }
+
+  // 계산 PC 가 옮겨 감: 내가 새 호스트면 내 새 서버에 메모리 연결, 아니면 새 주소로 접속.
+  // 예전 호스트(나)는 서버·방 코드를 그대로 열어 두고(relay) 새로 오는 사람을 새 주소로 넘긴다.
+  async switchHost(oldConn, m) {
+    if (this.conn !== oldConn) return;
+    toast(t('net.hostMoved', { name: m.name }), 'info');
+    const next = this.nextHost;
+    this.nextHost = null;
+    if (next && m.host === this.me) {
+      if (this.server) this.relay = { server: this.server, hosting: this.hosting };
+      this.server = next.server;
+      this.hosting = next.hosting;
+      const [a, b] = MemoryLink.pair();
+      this.localId = next.server.attach(a, { local: true });
+      this.conn = null;
+      oldConn.close();
+      return this.connect(b, this.myName, this.roomCode, false, this.me);
+    }
+    next?.server.close();
+    next?.hosting.close();
+    if (this.server) {
+      this.relay = { server: this.server, hosting: this.hosting };
+      this.server = null;
+      this.hosting = null;
+    }
+    return this.rejoin(oldConn, m.addr, this.me);
+  }
+
+  // 새 주소로 다시 접속 (계산 PC 옮김 · 옮겨 간 방의 예전 코드로 들어온 경우)
+  async rejoin(oldConn, addr, resume) {
+    if (this.conn !== oldConn) return;
+    let link;
+    try {
+      link = await this.network.joinRoom(addr);
+    } catch (e) {
+      toast(tr(e.message), 'warn');
+      return this.showTitle();
+    }
+    if (this.conn !== oldConn) return link.close();
+    this.conn = null;
+    oldConn.close();
+    this.connect(link, this.myName, this.roomCode, false, resume);
   }
 
   startMatch(m) {
@@ -257,6 +320,13 @@ export class App {
     this.conn = null;
     this.server = null;
     this.hosting = null;
+    // 계산 PC 를 넘겨준 예전 서버(새 주소 안내만 하던 것)·열다 만 새 방도 닫는다
+    for (const r of [this.relay, this.nextHost]) {
+      r?.server.close();
+      r?.hosting?.close();
+    }
+    this.relay = null;
+    this.nextHost = null;
     if (server) {
       // 손님들에게 결과를 먼저 보낸 뒤 닫는다
       server.shutdown(this.localId).then(() => {
