@@ -1,11 +1,13 @@
 import { Emitter } from '../Emitter.js';
 import { EV, MSG } from '../../shared/protocol.js';
 import { t } from '../i18n.js';
+import { GALLERY } from '../../config/gallery.js';
 
 // 클라이언트가 보는 경기 상태. 방장이 보낸 스냅샷·이벤트를 쌓고, 보간된 위치를 돌려준다.
 // 술래 화면과 플레이어 화면이 같은 세션을 본다.
 
 const INTERP_DELAY = 110; // ms
+const DRAWINGS_MAX = GALLERY.maxShow; // 결과 화면 좋아요 칸에 보여 줄 그림 수
 
 export class GameSession extends Emitter {
   constructor({ start, map, conn }) {
@@ -21,6 +23,8 @@ export class GameSession extends Emitter {
     this.snaps = [];
     this.latest = null;
     this.monsterMeta = new Map();
+    this.drawings = [];         // 이번 판 술래 그림 (keepDrawing)
+    this.drawingKeys = new Set();
     this.pending = new Map();
     this.projectiles = new Map();
     this.doorRevealed = -1;
@@ -92,6 +96,15 @@ export class GameSession extends Emitter {
     this.map.setOpenDoor(i);
   }
 
+  // 이번 판 술래가 소환한 그림 (중복 없이, 앞에서부터 DRAWINGS_MAX 장) — 결과 화면 좋아요 칸 (2026-11-30)
+  keepDrawing(strokes) {
+    if (!Array.isArray(strokes) || !strokes.length || this.drawings.length >= DRAWINGS_MAX) return;
+    const key = JSON.stringify(strokes);
+    if (this.drawingKeys.has(key)) return;
+    this.drawingKeys.add(key);
+    this.drawings.push(strokes);
+  }
+
   onEvent(ev) {
     const now = performance.now();
     switch (ev.e) {
@@ -101,6 +114,7 @@ export class GameSession extends Emitter {
       case EV.MSPAWN:
         this.pending.delete(ev.id);
         this.monsterMeta.set(ev.id, { strokes: ev.strokes, st: ev.st, x: ev.x, z: ev.z, born: now });
+        this.keepDrawing(ev.strokes);
         break;
       case EV.MDIE:
         this.monsterMeta.delete(ev.id);

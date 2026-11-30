@@ -19,6 +19,8 @@ import { UpdateWatcher } from './client/UpdateWatcher.js';
 import { mountPerfOverlay } from './client/ui/PerfOverlay.js';
 import { gfx } from './client/render/GraphicsSettings.js';
 import { DrawingStore } from './client/state/DrawingStore.js';
+import { createGallery } from './net/gallery/index.js';
+import { GALLERY } from './config/gallery.js';
 
 // 새 배포 감지 (서비스 워커 등록·배포 전용 주소는 index.html 이 한다)
 // 성능 표시 (F3)
@@ -53,6 +55,7 @@ const app = new App({
   },
   sfx: new Sfx(),
   updates,
+  gallery: createGallery(GALLERY), // 그림 좋아요 저장소 (지금 Firebase, 나중에 Steam — config/gallery.js)
 });
 
 window.addEventListener('pointerdown', () => app.sfx.unlock(), { once: true });

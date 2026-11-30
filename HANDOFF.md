@@ -120,6 +120,29 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **밸런스 목표** (2026-11-26, **11-30 수정**): 술래:플레이어 승률 50:50, **플레이어 명중률 75% 기준** (11-30 사용자 — 예전 40~50% 초보 기준을 바꿈), **1~4인 모두 50:50**, 모의전의 술래는 **AI '보통' = 평범한 사람 술래**로 본다. 숫자는 모두 다시 계산해 최적으로 (11-30 사용자). → 11-30 `tools/sim.mjs` 로 맞춤 (작업 기록). 달리기는 기력(4초) 제한, 지우개 수류탄은 일반 몬스터 최대 HP 60% (즉사 아님).
 - **보급 = 그 판 동안 영구 증강** (2026-11-26 확인): 3·6·9분에 10장 중 3장 → 1장. 목록은 `docs/gdd_v1.1.md` 10장 (플레이어 10 · 술래 10). 수치형은 2번까지 중첩, 효과형은 한 번만. 플레이어는 맵에 떨어진 상자를 주워서, 술래는 자동 카드 (2026-11-26 사용자 결정).
 
+## Steam 이전 체크리스트 (2026-11-30 사용자: "스팀으로 옮길 때 이상 없게 미리 잘 써 놔")
+
+지금은 브라우저 + GitHub Pages. Steam 판으로 갈 때 바꿀 곳을 **인터페이스 단위로** 모아 둔다 — 게임 로직(`src/server`, `src/shared`)은 그대로 쓴다.
+
+| # | 무엇 | 지금 | Steam 판 | 바꿀 곳 |
+| --- | --- | --- | --- | --- |
+| 1 | **실행 껍데기** | 브라우저 탭 | Electron(또는 NW.js) + Steamworks 연결 라이브러리(예: steamworks.js) | 새 폴더(예: `desktop/`). 게임 파일은 그대로 싣는다 |
+| 2 | **통신** | PeerJS(WebRTC, 공용 PeerJS 서버 의존) + 방 코드 | Steam Networking(P2P + Steam 중계 SDR) + Steam 로비(친구 초대·초대 코드) | `src/net/Link.js` 인터페이스에 새 구현 하나 + `main.js` 의 `network` 3개 함수(randomRoomCode·hostRoom·joinRoom). 방장 권한 구조 그대로 |
+| 3 | **방장 고르기·이전** | 방 만든 사람 = 방장, 나가면 판 끝 | 핑 좋은 사람 방장(Steam 핑 API), 판 도중 이전 | 다음 할 일 2 — 선출·상태 넘기기 로직은 Link 와 무관하게 짜 두면 재사용 |
+| 4 | **그림 좋아요(갤러리)** | Firebase(Firestore REST + 익명 로그인) | Steam Workshop(그림 = UGC 아이템, 좋아요 = 투표) 또는 자체 서버. 로그인 = Steam ID | `src/net/gallery/` 에 새 구현(같은 4개: available·counts·like·likedHere) + `index.js` PROVIDERS 한 줄 + `config/gallery.js` provider. 화면(`LikeStrip`)은 그대로 |
+| 5 | **Firebase 데이터 옮기기** | `drawings/{id}` { s: 획 JSON, likes } | 내보내서 새 저장소로. 좋아요한 사람(익명 uid)은 Steam 계정과 연결이 안 되므로 **좋아요 수만** 옮긴다 | 그림 id = 획의 SHA-256 앞 32자리(`shared/drawingId.js`) — 어디서나 같은 값이라 그대로 키로 쓰면 된다 |
+| 6 | **자동 업데이트** | `sw.js` + `index.html` 의 `v/<배포시각>/` 로더 + `UpdateWatcher` | Steam 이 업데이트하므로 **끈다** (서비스 워커 등록 안 함, 그냥 `src/main.js` 를 부름) | `index.html` 로더, `main.js` 의 `UpdateWatcher` |
+| 7 | **이 PC 저장** | localStorage: 내 그림(`ink.drawings.v1`), 옵션 규칙(`ink.rules.v1`), 좋아요 표시·익명 토큰(`ink.gallery.*`), 그래픽 설정 | Steam Cloud 로 동기화할 파일로 (그림·옵션만. 토큰은 Steam 판에선 필요 없음) | `DrawingStore`·`balanceStore`·`GraphicsSettings` |
+| 8 | **외부 접속** | three·peerjs 는 `vendor/` 로컬(좋음), 폰트 로컬, Firebase 는 fetch | 인터넷 없이도 혼자·AI 판이 돼야 함 → 지금도 갤러리 실패는 조용히 넘어감(`NullGallery`·`?` 표시) | 확인만 |
+| 9 | **AI 생성 콘텐츠 공개** | 3D: Tripo(유료 구독 때 생성), ComfyUI TRELLIS/TRELLIS.2(MIT) · 효과음: ComfyUI 모델(예: Stable Audio Open — 연 매출 100만 달러 미만 무료 라이선스) · 2D: 사용자 생성 | Steam 출시 설문의 "AI 생성 콘텐츠" 항목에 적어야 한다. **Hunyuan3D 는 한국 제외 라이선스라 쓰지 않음** | 새 에셋을 넣을 때마다 도구·라이선스를 작업 기록에 남긴다 |
+| 10 | **사용자 그림(UGC) 관리** | 없음 | 신고·숨기기·스트리머 모드 필요 (Steam·Workshop 운영) | 다음 할 일 7 |
+| 11 | **저장소·배포** | 공개 저장소 + GitHub Pages | 비공개 전환 검토 (위 "사용자가 확정한 결정") | — |
+| 12 | **개인정보** | 익명 uid 만 (이름·이메일 저장 안 함) | Steam ID 를 쓰면 개인정보 처리방침 필요 | 갤러리 구현 |
+| 13 | **조작** | 키보드·마우스 (모바일 미지원 확정) | Steam Deck·패드 지원 여부 결정 | 입력 처리 |
+
+- 밸런스 모의전(`tools/sim.mjs`)·시험(`npm test`)은 Steam 판에서도 그대로 쓴다 (서버 로직이 같으므로).
+- 원칙: **새 외부 서비스는 항상 인터페이스 뒤에** (Link·DrawingGallery 처럼). 화면·게임 로직이 Firebase·PeerJS 를 직접 부르지 않게.
+
 ## 지금 진행 중
 
 (없음)
@@ -135,10 +158,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **맵 3 소품**: "AI 가 대충 짜 주고, 만들 오브젝트 목록을 알려 주면 사용자가 만들어 교체" → 위 "맵 3 낮 미술실 오브젝트 목록" 표. 사용자는 **ComfyUI** 로 만들어 볼 예정.
 - **렌더링 정리(MSAA ④)**: 아직 안 함 (사용자 확정).
 - **좋아요 투표**: Firebase 연결 필요 → 사용자가 Firebase 프로젝트를 만든다 (아래 "Firebase 준비" — 사용자 진행 대기).
-- 다음 작업 후보: 맵 3 임시 소품 맵 짜기 (사용자 OK 대기) / 좋아요 투표 (Firebase 설정 값 받으면).
+- 다음 작업 후보: 맵 3 임시 소품 맵 짜기 (사용자 OK 대기). 좋아요 투표는 11-30 코드 완료 — 사용자의 규칙 게시 대기 (아래 Firebase 준비).
 
 ### Firebase 준비 (사용자가 할 일, 2026-11-30 안내)
-- **진행 상황**: 2026-11-30 사용자가 프로젝트 생성 완료 — 프로젝트 ID `ink-escape` (https://console.firebase.google.com/project/ink-escape/overview), Gemini·애널리틱스 끔. 2~5번 진행 중.
+- **진행 상황**: 2026-11-30 1~5번 모두 완료 — 프로젝트 ID `ink-escape` (https://console.firebase.google.com/project/ink-escape/overview), Gemini·애널리틱스 끔, Firestore **(default) · asia-northeast3 서울 · 프로덕션 모드**, 익명 로그인 켬 + **자동 정리(30일) 켬**, 승인된 도메인에 github.io 추가(API 로 확인함), 웹 앱 등록 → 설정 값은 `src/config/gallery.js`.
+- **남은 것 (사용자)**: 저장소 루트 `firestore.rules` 를 콘솔 → Firestore Database → **규칙** 탭에 통째로 붙여 넣고 **게시**. 게시 전에는 기본 규칙(모두 거부)이라 좋아요 수가 `?` 로 나오고 누르면 실패 안내가 뜬다.
+- **실제 서버 시험**: 규칙 게시 후, 사용자 허락을 받고 로컬(8775)에서 좋아요 1번 → 익명 계정 1개 + 시험 그림 1장이 생긴다 (콘솔에서 지울 수 있음).
 1. https://console.firebase.google.com → **새 프로젝트 추가** → 이름(예: `ink-escape`) → Google 애널리틱스는 끔. **픽셀 오디세이 프로젝트에 앱으로 붙이지 말고 따로 만든다** (2026-11-30 사용자 질문 "두 개 동시에 무료로 되나" → 무료 한도는 프로젝트마다 따로라 둘 다 무료. 한 프로젝트에 섞으면 한도·보안 규칙·데이터를 나눠 쓰게 되고 Steam 으로 옮길 때도 번거롭다. 무료 요금제는 계정당 프로젝트를 보통 5~10개 만들 수 있다).
 2. 빌드 → **Firestore Database** → 데이터베이스 만들기 → 위치 `asia-northeast3 (서울)` → **프로덕션 모드**로 시작 (규칙은 AI 가 써 줌).
 3. 빌드 → **Authentication** → 시작하기 → 로그인 방법 → **익명** 사용 설정 (중복 투표 막기용, 무료).
@@ -318,6 +343,14 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 효과음은 아직 임시.
 
 ## 작업 기록
+
+### 2026-11-30 · 술래 그림 좋아요 (Firebase, Steam 으로 바꿀 수 있게)
+- **사용자**: "보스가 그린 그림이 마음에 들면 사람들이 자율로 좋아요" + Firebase 무료 안에서 + Steam 으로 옮길 때 문제없게.
+- **구조 (SOLID)**: 저장소는 통신 `Link` 처럼 인터페이스 뒤 — `src/net/gallery/index.js`(DrawingGallery 설명 · `NullGallery` · `createGallery` 공장), Firebase 구현 `FirestoreGallery.js`(SDK 없이 REST/fetch, 익명 로그인 토큰은 localStorage, 1시간마다 새로 받기, 30일 정리돼도 새 익명 계정), `GalleryError.js`. 설정 `src/config/gallery.js`(provider·firebase 값·maxShow 12·maxChars 10만). 그림 id `src/shared/drawingId.js`(SHA-256 앞 32자리 — 같은 그림이면 어디서나 같은 id). 화면 `src/client/ui/LikeStrip.js`(저장소를 모르고 인터페이스만 씀). `GameSession.keepDrawing` 이 이번 판 술래 그림을 중복 없이 12장까지 모음 → `App.likeStrip()` 이 결과 화면 아래(로비 버튼 위)에 넣음. **사람 술래 판만**(AI 술래·혼자 테스트는 안 나옴), 술래 본인은 받은 수만 보고 못 누름.
+- **저장 모양·비용**: 좋아요를 처음 받을 때만 그림을 저장(`drawings/{id}` { s, v, likes, at }) — 아무도 안 누른 그림은 저장 안 함. 좋아요 = 한 묶음(commit)에 그림 likes +1 + `drawings/{id}/likes/{uid}`. 결과 화면 읽기 = 그림 수만큼(likes 칸만). 무료 한도(읽기 5만/일·쓰기 2만/일·1GiB)에 비해 아주 작다.
+- **보안 규칙** `firestore.rules`(저장소 루트 = 원본): 누구나 읽기, 쓰기는 익명 로그인 + 1인 1회(내 likes 문서가 이번에 처음 생길 때만) + likes 는 정확히 +1 + 그림 크기 10만 자 이하·칸 이름 제한 + id 형식 검사. 지우기·고치기 거부. **사용자가 콘솔 규칙 탭에 게시해야 동작** (Firebase 준비 칸).
+- **시험**: `tests/gallery.test.mjs` 5개(가짜 fetch — id, 읽기, 새 그림 묶음, 있는 그림 +1·뒤집어 재시도, 이미 누름·크기·NullGallery). `npm test` 45/45. 브라우저(8775)에서 가짜 저장소로 결과 화면 좋아요 칸 표시·누르기 확인(스크린샷), 콘솔 오류 없음, smoke 통과. **실제 Firebase 로는 아직 안 눌러 봄** (규칙 게시 + 사용자 허락 뒤).
+- 화면 글씨 `likes.*` ko·en, 스타일 `style.css` `.like-*` (폰트 토큰만).
 
 ### 2026-11-30 · 맵별 밸런스 (궁전·미로 모두 술래 승률 ~50%)
 - **사용자**: "맵별로 맞추기" (보정 전 AI 보통 기준 궁전 ~40% · 미로 ~60%).

@@ -433,7 +433,8 @@ export class LobbyView {
 
 // 결과: 가운데 단상의 3D 캐릭터 + 왼쪽 플레이 요약 뱃지 + 오른쪽 점수 정산.
 export class ResultView {
-  constructor(parent, { result, me, onBack, disconnected = false }) {
+  // likes: 술래 그림 좋아요 칸 (App.likeStrip 이 만든 요소, 없으면 null)
+  constructor(parent, { result, me, onBack, disconnected = false, likes = null }) {
     const youTagger = result.tagger.id === me;
     const draw = !result.winner;
     const won = !draw && (result.winner === 'tagger') === youTagger;
@@ -491,6 +492,7 @@ export class ResultView {
           ranking,
         ),
         el('div', { class: 'result-bottom' },
+          likes,
           el('button', { class: 'btn primary big', onclick: onBack }, disconnected ? t('result.toTitle') : t('result.toLobby')),
         ),
       ),

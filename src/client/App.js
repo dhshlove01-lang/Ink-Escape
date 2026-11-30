@@ -7,6 +7,7 @@ import { TitleView, LobbyView, ResultView } from './ui/screens.js';
 import { PlayerView } from './player/PlayerView.js';
 import { TaggerView } from './tagger/TaggerView.js';
 import { AugmentPicker } from './ui/AugmentPicker.js';
+import { LikeStrip } from './ui/LikeStrip.js';
 import { toast, el } from './ui/dom.js';
 import { t, tr } from './i18n.js';
 import { gfx } from './render/GraphicsSettings.js';
@@ -15,8 +16,9 @@ import { gfx } from './render/GraphicsSettings.js';
 // 필요한 것은 모두 생성자로 주입받는다 (main.js 가 조립).
 
 export class App {
-  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, updates = null }) {
+  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, updates = null, gallery = null }) {
     Object.assign(this, { root, balance, palette, attributes, judge, createMap, createServer, network, sfx });
+    this.gallery = gallery; // 그림 좋아요 저장소 (src/net/gallery — DrawingGallery 인터페이스)
     // 새 배포가 나오면: 시작 화면이면 바로 새로고침, 방·경기 중이면 알리고 시작 화면으로 돌아갈 때 새로고침
     this.updatePending = false;
     this.updates = updates;
@@ -218,12 +220,20 @@ export class App {
     this.session = null;
   }
 
+  // 결과 화면 좋아요 칸: 사람 술래의 그림만 (AI 술래·혼자 테스트는 없음). 술래 본인은 받은 수만 본다.
+  likeStrip(session) {
+    if (!this.gallery?.available || !session || session.solo || session.roster?.ai || !session.drawings.length) return null;
+    return new LikeStrip({ gallery: this.gallery, drawings: session.drawings, palette: this.palette, canLike: session.role !== 'tagger' }).root;
+  }
+
   endMatch(result) {
+    const likes = this.likeStrip(this.session);
     this.disposeMatch();
     this.setScreen(
       new ResultView(this.root, {
         result,
         me: this.me,
+        likes,
         disconnected: this.disconnected,
         onBack: () => {
           if (this.disconnected || !this.lobby) return this.showTitle();

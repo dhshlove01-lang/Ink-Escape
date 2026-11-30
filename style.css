@@ -234,7 +234,17 @@ input {
 .rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .rank-total { font-family: var(--font-num); font-weight: 400; font-size: 16px; font-variant-numeric: tabular-nums; }
 
-.result-bottom { grid-column: 1 / -1; display: flex; justify-content: center; }
+.result-bottom { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* 술래 그림 좋아요 (2026-11-30, client/ui/LikeStrip.js) */
+.like-strip { background: rgba(13,11,16,0.78); border: 2px solid var(--line); border-radius: 16px; padding: 8px 12px 10px; backdrop-filter: blur(4px); max-width: min(920px, 100%); }
+.like-title { font-family: var(--font-hand); font-size: 17px; color: var(--paper-2); text-align: center; margin-bottom: 6px; }
+.like-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.like-card { display: grid; justify-items: center; gap: 4px; flex: 0 0 auto; background: var(--ink-3); border: 1.5px solid var(--line); border-radius: 12px; padding: 6px; }
+.like-thumb { width: 64px; height: 64px; object-fit: contain; }
+.like-btn { font-family: var(--font-num); font-size: 15px; color: var(--paper-2); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 10px; cursor: pointer; min-width: 56px; }
+.like-btn:hover:not(:disabled) { border-color: var(--red-2); color: var(--red-2); }
+.like-btn.on { background: var(--red-2); border-color: var(--red-2); color: #fff; }
+.like-btn:disabled:not(.on) { opacity: 0.7; cursor: default; }
 .result-bottom .btn.big { width: auto; min-width: 260px; margin-top: 0; }
 .table-wrap { overflow-x: auto; margin: 16px 0 20px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

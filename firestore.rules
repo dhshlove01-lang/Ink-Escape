@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Ink Escape 그림 좋아요 보안 규칙 (2026-11-30). 코드: src/net/gallery/FirestoreGallery.js
+// 바꾸면 Firebase 콘솔 → Firestore Database → 규칙 탭에 통째로 붙여 넣고 "게시" (이 파일이 원본).
+//
+// drawings/{id}             { s: 획 JSON 문자열, v: 1, likes: 정수, at: 처음 저장 시각 }  — 누구나 읽기
+// drawings/{id}/likes/{uid} { at }                                              — 익명 로그인 1인 1회
+// 좋아요 = 그림 likes +1 과 내 likes/{uid} 생성을 한 묶음으로만 허용. 지우기·고치기·다른 칸 쓰기는 모두 거부.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function drawPath(d) { return /databases/$(database)/documents/drawings/$(d); }
+    function myLikePath(d) { return /databases/$(database)/documents/drawings/$(d)/likes/$(request.auth.uid); }
+    // 이번 묶음에서 내 좋아요 표시가 처음 생긴다 (이미 눌렀으면 거부)
+    function likingNow(d) { return existsAfter(myLikePath(d)) && !exists(myLikePath(d)); }
+
+    match /drawings/{d} {
+      allow read: if true;
+
+      // 처음 좋아요를 받는 그림: 그림 저장 + likes = 1
+      allow create: if request.auth != null
+        && d.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['s', 'v', 'likes', 'at'])
+        && request.resource.data.s is string
+        && request.resource.data.s.size() > 2
+        && request.resource.data.s.size() <= 100000   // config/gallery.js maxChars 와 같게
+        && request.resource.data.v == 1
+        && request.resource.data.likes == 1
+        && request.resource.data.at == request.time
+        && likingNow(d);
+
+      // 이미 있는 그림: likes 만 정확히 +1
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && request.resource.data.likes == resource.data.likes + 1
+        && likingNow(d);
+
+      match /likes/{uid} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow create: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time
+          && getAfter(drawPath(d)).data.likes == (exists(drawPath(d)) ? get(drawPath(d)).data.likes : 0) + 1;
+      }
+    }
+  }
+}
