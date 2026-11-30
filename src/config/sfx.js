@@ -10,8 +10,16 @@
 
 export const SFX_DIR = 'assets/sfx/';
 
+// 총소리 고르기: 주소에 ?gun=b 면 단발 녹음판(shotb) — 사용자가 두 소리를 비교해 고를 때까지 (2026-12-01)
+export const SHOT_KEY = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gun') === 'b' ? 'shotb' : 'shot';
+
 export const SFX_DEFS = {
-  shot: { n: 4, gain: 0.5 }, // 높낮이·크기 흔들기는 config/gunfeel.js sound
+  // 총소리 (2026-12-01 사용자 파일, 출처는 assets/sfx/CREDITS.md). 높낮이·크기 흔들기는 config/gunfeel.js sound
+  //  shot  = 연사 녹음(gun-fire, 초당 10발 — 게임과 같은 박자)에서 한 발씩 5개. 묵직하고 둔탁
+  //  shotb = 단발 녹음(gun-shot)의 "탕"만 0.2초 (긴 울림·메아리는 잘라 냄). 날카롭고 또렷
+  //  기본은 shot, 주소 끝에 ?gun=b 를 붙이면 shotb 로 바꿔 들어 볼 수 있다 (SHOT_KEY)
+  shot: { n: 5, gain: 0.9 },
+  shotb: { n: 5, gain: 0.85 },
   hit: { n: 3, gain: 0.45, pitch: 0.06 },
   hitKill: { gain: 0.6 },
   kill: { gain: 0.55, far: 35 },
@@ -45,7 +53,7 @@ export const SFX_DEFS = {
   draw: { gain: 0.22, loop: true },
   click: { gain: 0.35 },
   empty: { gain: 0.6 },
-  shell: { gain: 0.3, pitch: 0.1 },
+  shell: { n: 3, gain: 0.8, pitch: 0.1 }, // 2026-12-01: 연사 녹음 사이사이 쇠소리 3개 (탄피가 바닥에 떨어질 때)
   tick: { gain: 0.45 },
 };
 

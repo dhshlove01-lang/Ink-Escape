@@ -1,5 +1,5 @@
 import { GUN_FEEL } from '../../config/gunfeel.js';
-import { SFX_DIR, SFX_DEFS } from '../../config/sfx.js';
+import { SFX_DIR, SFX_DEFS, SHOT_KEY } from '../../config/sfx.js';
 import { audioSettings } from './AudioSettings.js';
 
 // 효과음: config/sfx.js 표의 파일(assets/sfx)을 쓰고, 아직 못 받았거나 없는 소리는 WebAudio 합성음으로 대신한다.
@@ -150,7 +150,7 @@ export class Sfx {
       const { pitch: pr, volume: vr } = GUN_FEEL.sound;
       const p = pr[0] + Math.random() * (pr[1] - pr[0]);
       const v = vr[0] + Math.random() * (vr[1] - vr[0]);
-      if (this._playFile(name, v * near, p)) return;
+      if (this._playFile(SHOT_KEY, v * near, p)) return;
     } else if (this._playFile(name, near)) return;
     this._synth(name);
   }
