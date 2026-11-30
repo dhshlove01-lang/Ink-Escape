@@ -151,7 +151,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 ## 지금 진행 중
 
 - **맵 3 미술실 소품 3D 변환 이어서** (2026-11-30 15:15, 사무실 PC — 앞 세션이 변환 도중 끊김, 사용자 "handoff 보고 이어서"). 그림 원본 `art/models/art_*/ref_gemini.webp` 10장(목록 8개 + `art_cake` 케이크 거점 + `art_big_table` 큰 탁자), 워터마크 지운 PNG 는 앞 세션 임시 폴더에만 있었음(다른 기기엔 없음 — 다시 하려면 ✦ 지우고 PNG 로).
-  - 진행: [x] `art_cake`(면 1만, 1.1MB) [x] `art_easel`(0.54MB, ComfyUI 출력에서 줄여 설치) [ ] desk·stool·paint_bucket·shelf·canvas_stack·window·big_table (빠른 설정 면 6천) [ ] bust (랜드마크, 면 1만) [ ] glb_view 로 모양 확인 [ ] `config/models.js` 등록(TRELLIS 재질) [ ] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — `maps.js` 새 맵 + `themes.js` 밝은 낮 테마 + 텍스처 연결 + `inkwell.maxByMap` + 모의전 byMap.
+  - 진행: [x] `art_cake`(면 1만, 1.1MB) [x] `art_easel`(0.54MB, ComfyUI 출력에서 줄여 설치) [ ] desk·stool·paint_bucket·shelf·canvas_stack·window·big_table (빠른 설정 면 6천) [ ] bust (랜드마크, 면 1만) [ ] glb_view 로 모양 확인 [x] `config/models.js` 등록(TRELLIS 재질) [~] **맵 3 임시 맵 짜기 (사용자 OK 11-30 15:30)** — 코드는 작성됨(아직 커밋 전, 남은 GLB 가 다 오면 브라우저 확인 후 한 번에 커밋·푸시):
+    - `maps.js buildArtRoom`(id `artroom`, 49×49, 방 9 + 복도, 탈출문 북·서·동, 소품 95개 — 칸 좌표 `put()` + 고정 씨앗), `PLAYABLE_MAP_IDS` 에 추가 · `themes.js artroom`(밝은 낮: 반구광 1.6·키 1.6, `post`/`topPost` 노출 1.2/1.05, `kitColors` 로 걸레받이·외곽선·벽 윗면 색, `floorTile`·`ceilingColor` 새 테마 값) · `assets.js tex.art_*` · `PalaceBuilder` FALLBACK·MODEL_OF(kind: cake·bust·easel·desk·bigtable·stool·paintbucket·shelf·canvases·artwindow) · `strings.js map.artroom` · `balance.inkwell.maxByMap.artroom 4` · `bots.test`·`sim.mjs` 맵 목록.
+    - 새 테마 값 쓰는 곳: `SceneBuilder`(floorTile·kitColors), `DungeonKit.ceilingMaterial`(ceilingColor), `PlayerView`(post), `TaggerCam`(topPost).
+    - 확인: `npm test` 55/55, 소품 겹침·보스 길 검사 스크립트 문제 0, 브라우저에서 1인칭·술래 탑뷰 확인(처음엔 하얗게 날아가서 빛·노출 낮춤).
+    - 모의전(명중 75%, 인원당 60판): 미술실 술래 승률 17~32% (같은 조건 미로 25~50%) — **밸런스는 증강 뒤 한 번에(사용자)** 라 `ink.byMap.artroom` 은 아직 안 넣음.
   - 텍스처 `assets/tex/art_floor|wall|ceiling.jpg` 는 만들어 둠(아직 `themes.js` 에 미연결), 원본 `art/textures/art_*_ref_gemini.webp`.
 
 - **잉크병 기믹 + 술래 준비 시간** (2026-11-30, 포크 세션 · worktree `콘텐츠 자동화\Ink-Escape-xp` 브랜치 `feat-xp-levelup` → main). 기획(사용자 확정, 아래 "사용자가 확정한 결정"에도 있음):
