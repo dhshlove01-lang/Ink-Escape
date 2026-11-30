@@ -71,8 +71,9 @@ export class Match {
     if (roster.ai) this.systems.splice(this.systems.indexOf(this.spawner), 0, new AiTagger({ balance, level: roster.ai.level, saved: savedDrawings, rng }));
     // 봇 플레이어가 있으면 길찾기 다음, 몬스터 앞에서 움직인다
     if (roster.players.some((p) => p.bot)) this.systems.splice(this.systems.indexOf(nav) + 1, 0, new BotPlayers({ balance, level: roster.botLevel || 'normal', rng }));
-    // 준비 시간이 없으면(혼자 테스트·모의전) 처음 잉크병을 바로 자동 배치
-    if (this.prepLeft <= 0) this.inkwells.finishPrep(this);
+    // 준비 시간이 없으면(혼자 테스트·모의전) 처음 잉크병을 첫 틱에 자동 배치
+    // (생성자에서 바로 하면 경기 시작 메시지보다 먼저 알려서 화면이 병 목록을 놓친다)
+    this.autoWells = this.prepLeft <= 0;
   }
 
   nextId() {
@@ -97,6 +98,10 @@ export class Match {
   tick(dt) {
     if (this.result) return;
     if (this.prepLeft > 0) return this.prepTick(dt);
+    if (this.autoWells) {
+      this.autoWells = false;
+      this.inkwells.finishPrep(this);
+    }
     this.time += dt;
     for (const p of this.players.values()) {
       const rate = hitsPerSec(this.b, p.aug); // 연사·관통 증강이면 더 많이

@@ -58,7 +58,8 @@ test('준비 시간: 시계가 멈추고, 술래 병은 술래에게만 알리�
 
 test('경기 중 병: 잉크 비용·자라는 시간·쿨다운, 최대 개수', () => {
   const { m } = match({ prep: 0 });
-  assert.equal(m.wells.size, startWells(BALANCE, 'palace'), '준비 시간이 없으면 처음 병 바로 자동');
+  m.tick(1 / 30);
+  assert.equal(m.wells.size, startWells(BALANCE, 'palace'), '준비 시간이 없으면 처음 병 첫 틱에 자동');
   for (const p of m.players.values()) p.state = PSTATE.DEAD; // 플레이어 규칙(근처·시야) 빼고 보기
   const t = m.tagger;
   const ink = t.ink;
@@ -86,6 +87,7 @@ test('경기 중 병: 잉크 비용·자라는 시간·쿨다운, 최대 개수'
 
 test('지우기: 다 자란 병 2초 · 자라는 병 1초, 맞거나 움직이면 취소, 지우면 회복이 느려짐', () => {
   const { m, ev } = match({ prep: 0 });
+  m.tick(1 / 30);
   const p = [...m.players.values()][0];
   const grown = [...m.wells.values()][0];
   const before = m.inkwells.regen(m);

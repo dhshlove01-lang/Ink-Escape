@@ -17,7 +17,8 @@ function parts() {
   const glow = glowTexture('rgba(255,90,90,0.9)', 'rgba(220,30,50,0.35)', 'rgba(160,0,30,0)');
   shared = {
     aura: new THREE.SpriteMaterial({ map: glow, color: 0xff3a4a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }),
-    ringGeo: new THREE.RingGeometry(0.35, 0.95, 28),
+    ringGeo: new THREE.PlaneGeometry(2.2, 2.2), // 바닥에 부드럽게 번지는 빛 (가장자리 없는 그라데이션 — 사용자: 은은하게)
+    floorTex: glow,
     fallback: () => new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.5, 12).translate(0, 0.25, 0), new THREE.MeshLambertMaterial({ color: 0x2a1c44 })),
   };
   return shared;
@@ -41,7 +42,7 @@ export class InkWells {
     const aura = new THREE.Sprite(p.aura.clone());
     aura.scale.setScalar(1.6);
     aura.position.y = 0.55;
-    const ring = new THREE.Mesh(p.ringGeo, new THREE.MeshBasicMaterial({ color: 0xff2a3c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(p.ringGeo, new THREE.MeshBasicMaterial({ map: p.floorTex, color: 0xff3040, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.03;
     ring.userData.noCast = true;
@@ -74,8 +75,8 @@ export class InkWells {
       }
       const pulse = 0.75 + Math.sin(time * 2.2 + it.seed) * 0.25;
       it.aura.visible = it.ring.visible = k > 0.01;
-      it.aura.material.opacity = 0.42 * k * pulse * (0.5 + 0.5 * g);
-      it.ring.material.opacity = 0.2 * k * pulse;
+      it.aura.material.opacity = 0.3 * k * pulse * (0.5 + 0.5 * g);
+      it.ring.material.opacity = 0.32 * k * pulse;
       it.aura.position.y = 0.45 + Math.sin(time * 1.3 + it.seed) * 0.08;
     }
   }
