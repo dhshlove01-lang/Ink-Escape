@@ -152,7 +152,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- **곰 1인칭 앞발 = 편 손** (2026-11-30 17:00~, 사용자: "곰 손이 주먹 쥐고 있어서 어색 — 손만 핀 그림으로 다시"). 사용자 그림(Gemini, 프롬프트는 AI 가 써 줌: 1인칭 화면 자세 그대로, 왼팔이 왼쪽 아래에서, 손바닥 위로 편 손, 총 없음) → `art/models/paw_bear_open/ref_user.webp` → TRELLIS.2(`FACES=10000`) → `assets/models/paw_bear_open.glb`. 할 일: [ ] 변환 [ ] `config/models.js` 곰 앞발 교체(예전 `paw_bear.glb` 남김) [ ] `AnimalModels` 곰 전용 자리(손바닥 위에 총 앞몸통이 얹히게, 총 관통 0, 잘린 팔 끝 화면 밖) [ ] 브라우저 확인 [ ] 커밋. 끊기면: 변환된 GLB 가 있으면 등록부터, 없으면 `node tools/comfy_trellis.mjs <png 이름=paw_bear_open.png> --install` (PNG 는 ref_user.webp 를 PNG 로).
 
 - **방장(계산 담당) 자동 선택 — 경기 시작 때** (2026-11-30 16:40~, 사용자 "방장 자동 선택 시작"). 판 도중 이전은 Steam 때(예전 결정). 설계(AI):
   - **용어**: "방 주인" = 방 만든 사람(설정·시작 버튼 권한, 그대로) / "계산 PC(호스트)" = `GameServer` 를 돌리는 PC. 바뀌는 건 계산 PC 뿐.
@@ -208,6 +207,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록
+
+### 2026-11-30 · 곰 편 손 앞발·참고 그림 각도 시도 → 사용자 지시로 손·총 원래대로
+- **사용자**: 곰 1인칭 앞발이 주먹이라 어색 → AI 가 써 준 프롬프트로 편 손 그림(Gemini) → 3D 요청. 이어서 참고 그림(`art/style/reference/fps_viewmodel_ref_1130.webp` — 총이 오른쪽 아래 구석에서 조준점 쪽으로 비스듬히·크게, 앞손이 아래서 받침) 각도를 요청 → 마지막에 **"걍 손이랑 총 원래대로 돌려줘"** → 코드는 그 전 상태 그대로(커밋하지 않음).
+- **남겨 둔 것(다시 할 때)**: `assets/models/paw_bear_open.glb`(TRELLIS.2 면 1만, 원본 `art/models/paw_bear_open/ref_user.webp`) — 결과는 팔이 Z 방향(손 +Z), 등록 시 `rotateY: Math.PI`. 손바닥 방향을 텍스처 색으로 찾으려 했으나 분홍 젤리가 텍스처에서 안 잡힘(확인 못 함). 참고 그림 각도는 `Weapon.js` 값 `VIEW_POS [0.46,-0.33,-0.33]`·`VIEW_SCALE 2.6`·`AIM_DIST 4` 로 비슷하게 나왔다(브라우저 콘솔 `weapon.vm` 으로 바로 바꿔 볼 수 있음, `_aimed = null` 이면 다시 겨눔).
+- 나머지 세 동물(고양이·토끼·시바) 편 손 그림은 채팅에 붙였지만 파일로 저장되지 않았다(이미지 폴더에 없음) — 쓰려면 다시 붙여야 함.
 
 ### 2026-11-30 · 총·손 되돌림 + HANDOFF 정리
 - **사용자**: (새 총에서 "손이 접혀 총이 주먹 위에 올라간 것 같다" 뒤) "걍 총이랑 손을 총 이미지 바꾸기 전으로 돌려줘 — 총이랑 손만".
