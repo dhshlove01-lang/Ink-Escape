@@ -92,8 +92,38 @@ export class GameMap {
   }
 
   // 몬스터 길찾기: 벽 + 소품 칸. low = 밑으로 지나갈 수 있는 소품(under)은 길로 본다 (키 작은 몸)
-  blocked(cx, cy, low = false) {
-    return this.solid(cx, cy) || (low ? this._lowCells : this._propCells).has(cy * this.w + cx);
+  // r = 몸 반지름: 칸 가운데에서 가장 가까운 벽·소품까지 여유(clearance)가 이보다 작으면 막힌 칸 (큰 몸이 좁은 틈에 끼지 않게)
+  blocked(cx, cy, low = false, r = 0) {
+    if (this.solid(cx, cy) || (low ? this._lowCells : this._propCells).has(cy * this.w + cx)) return true;
+    return r > 0 && this.clearance(cx, cy) < r;
+  }
+
+  // 칸 가운데에서 가장 가까운 벽(격자·둥근 벽)·소품 가장자리까지 거리 (m, 최대 CLEAR_MAX). 처음 부를 때 한 번 잰다 (2026-12-01 초대형이 소품 틈에 낌)
+  clearance(cx, cy) {
+    if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h) return 0;
+    if (!this._clear) this._clear = this._measureClearance();
+    return this._clear[cy * this.w + cx];
+  }
+
+  _measureClearance() {
+    const { w, h } = this;
+    const out = new Float32Array(w * h);
+    const reach = Math.ceil(CLEAR_MAX / CELL) + 1;
+    const props = this.solids.filter((p) => !p.ramp);
+    for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) {
+      const px = (cx + 0.5) * CELL, pz = (cy + 0.5) * CELL;
+      let c = CLEAR_MAX;
+      for (let y = cy - reach; y <= cy + reach; y++) for (let x = cx - reach; x <= cx + reach; x++) {
+        const t = this.tile(x, y);
+        if (t !== TILE.WALL && t !== TILE.PILLAR) continue; // 문 칸은 열릴 수 있으니 길로 본다
+        const dx = Math.max(x * CELL - px, 0, px - (x + 1) * CELL), dz = Math.max(y * CELL - pz, 0, pz - (y + 1) * CELL);
+        c = Math.min(c, Math.hypot(dx, dz));
+      }
+      if (this.bounds && !this.inMouth(px, pz)) c = Math.min(c, Math.max(0, this.bounds.r - Math.hypot(px - this.bounds.x, pz - this.bounds.z)));
+      for (const p of props) c = Math.min(c, propGap(p, px, pz));
+      out[cy * w + cx] = c;
+    }
+    return out;
   }
 
   // 키(top = 머리 높이)가 이 맵의 모든 under 소품 밑을 지나갈 만큼 작은가
@@ -328,6 +358,17 @@ export class GameMap {
   get worldH() {
     return this.h * CELL;
   }
+}
+
+const CLEAR_MAX = 4; // 칸 여유는 이 거리(m)까지만 잰다 (큰 몸 반지름 1.6 보다 넉넉히)
+
+// 점에서 소품 가장자리까지 거리 (안이면 0)
+function propGap(p, x, z) {
+  const s = p.solid;
+  if (s.r !== undefined) return Math.max(0, Math.hypot(x - p.x, z - p.z) - s.r);
+  const c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0);
+  const lx = (x - p.x) * c - (z - p.z) * sn, lz = (x - p.x) * sn + (z - p.z) * c;
+  return Math.hypot(Math.max(0, Math.abs(lx) - s.hx), Math.max(0, Math.abs(lz) - s.hz));
 }
 
 // 소품 모양(원 또는 ry 로 돈 상자) 안인가 (pad 만큼 넓혀서)

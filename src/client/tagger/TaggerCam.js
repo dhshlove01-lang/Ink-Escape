@@ -27,6 +27,9 @@ const FOLLOW = {
   sens: 0.005, // 마우스 1px 당 회전(rad)
   wallPad: 0.35, // 벽에서 띄우는 거리(m)
 };
+// 탑뷰 돌리기 (2026-12-01 사용자: 벽에 가려진 곳에 소환하기 불편 → 오른쪽 버튼 끌기로 돌림). 맵 가운데를 축으로
+//  좌우 = 둘러보기(yaw), 위아래 = 기울기(pitch). 끌지 않고 우클릭만 하면 예전처럼 소환 취소
+const TOP_ROT = { sens: 0.006, minPitch: 0.55, maxPitch: 1.4, dragPx: 4 };
 const RENDER_FPS = 40; // 술래는 천천히 봐도 되므로 3D 를 40fps 로만 그린다 (성능)
 
 export class TaggerCam extends Emitter {
@@ -48,12 +51,21 @@ export class TaggerCam extends Emitter {
     this.root = document.createElement('div');
     this.root.className = 'stage3d';
 
-    this.root.addEventListener('contextmenu', (e) => e.preventDefault());
+    // 오른쪽 버튼으로 끌어 돌렸으면 그 우클릭은 소환 취소로 쓰지 않는다 (TaggerView 의 contextmenu 보다 먼저 등록됨)
+    this.root.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (this._rotDragged) {
+        this._rotDragged = false;
+        e.stopImmediatePropagation();
+      }
+    });
+    this.topYaw = 0;
+    this.topPitch = null; // init 에서 맵 종류에 따라
     this.orbit = { yaw: null, pitch: FOLLOW.pitch, dist: FOLLOW.dist }; // yaw null = 처음엔 캐릭터 뒤
     this.root.addEventListener('pointerdown', (e) => {
-      if (e.button === 2 && this.mode !== 'top') {
-        // 관전 중 오른쪽 버튼 끌기 = 카메라 돌리기 (왼쪽 클릭은 그대로 소환 자리)
-        this.rotating = { x: e.clientX, y: e.clientY };
+      if (e.button === 2) {
+        // 오른쪽 버튼 끌기 = 카메라 돌리기 (관전: 캐릭터 둘레, 탑뷰: 맵 가운데 둘레). 왼쪽 클릭은 그대로 소환 자리
+        this.rotating = { x: e.clientX, y: e.clientY, moved: 0 };
         try { this.root.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
         return;
       }
@@ -63,11 +75,23 @@ export class TaggerCam extends Emitter {
       try { this.root.setPointerCapture(e.pointerId); } catch { /* 무시 */ }
     });
     this.root.addEventListener('pointermove', (e) => {
+      if (this.rotating && this.mode === 'top') {
+        const dx = e.clientX - this.rotating.x, dy = e.clientY - this.rotating.y;
+        this.rotating.moved += Math.abs(dx) + Math.abs(dy);
+        this.topYaw -= dx * TOP_ROT.sens;
+        this.topPitch = Math.max(TOP_ROT.minPitch, Math.min(TOP_ROT.maxPitch, this.topPitch + dy * TOP_ROT.sens));
+        this.rotating.x = e.clientX;
+        this.rotating.y = e.clientY;
+        this.aimTop();
+        return;
+      }
       if (this.rotating) {
+        this.rotating.moved = (this.rotating.moved || 0) + Math.abs(e.clientX - this.rotating.x) + Math.abs(e.clientY - this.rotating.y);
         const o = this.orbit;
         if (o.yaw !== null) o.yaw -= (e.clientX - this.rotating.x) * FOLLOW.sens;
         o.pitch = Math.max(FOLLOW.minPitch, Math.min(FOLLOW.maxPitch, o.pitch + (e.clientY - this.rotating.y) * FOLLOW.sens));
-        this.rotating = { x: e.clientX, y: e.clientY };
+        this.rotating.x = e.clientX;
+        this.rotating.y = e.clientY;
         return;
       }
       const w = this.pickFloor(e);
@@ -76,6 +100,7 @@ export class TaggerCam extends Emitter {
     });
     this.root.addEventListener('pointerup', (e) => {
       if (e.button === 2) {
+        this._rotDragged = (this.rotating?.moved || 0) > TOP_ROT.dragPx;
         this.rotating = null;
         return;
       }
@@ -127,14 +152,11 @@ export class TaggerCam extends Emitter {
     const m = this.session.map;
     this.center = new THREE.Vector3(m.worldW / 2, 0, m.worldH / 2);
     this.topCam = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
-    const pitch = m.bounds ? TOP_PITCH : GRID_TOP_PITCH;
-    this.topCam.position.set(
-      this.center.x,
-      TOP_DIST * Math.sin(pitch),
-      this.center.z + TOP_DIST * Math.cos(pitch),
-    );
+    this.topPitch = m.bounds ? TOP_PITCH : GRID_TOP_PITCH;
+    this.topDir = new THREE.Vector3();
+    this._setTopDir();
+    this.topCam.position.copy(this.center).addScaledVector(this.topDir, TOP_DIST);
     this.topCam.lookAt(this.center);
-    this.topDir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
 
     this.followCam = new THREE.PerspectiveCamera(65, 1, 0.1, 220); // 어깨 너머 관전이라 조금 넓게
     this.camPos = new THREE.Vector3();
@@ -260,9 +282,26 @@ export class TaggerCam extends Emitter {
     this.followCam.aspect = aspect;
     this.followCam.updateProjectionMatrix();
 
-    // 탑뷰: 원근 카메라를 비스듬히 두고, 맵 네 귀가 화면에 다 들어오는 거리를 찾는다
     this.topCam.aspect = aspect;
     this.topCam.updateProjectionMatrix();
+    this._fitTop();
+  }
+
+  // 카메라가 맵 가운데에서 어느 쪽·얼마나 위에 있나 (topYaw·topPitch → 단위 벡터)
+  _setTopDir() {
+    const cp = Math.cos(this.topPitch);
+    this.topDir.set(Math.sin(this.topYaw) * cp, Math.sin(this.topPitch), Math.cos(this.topYaw) * cp);
+  }
+
+  // 오른쪽 버튼으로 돌린 뒤: 방향을 바꾸고 맵이 다 들어오는 거리를 다시 잰다
+  aimTop() {
+    if (!this.ready) return;
+    this._setTopDir();
+    this._fitTop();
+  }
+
+  // 탑뷰: 원근 카메라를 비스듬히 두고, 맵 네 귀가 화면에 다 들어오는 거리를 찾는다
+  _fitTop() {
     const m = this.session.map;
     const corners = [[0, 0], [m.worldW, 0], [0, m.worldH], [m.worldW, m.worldH]].map(([x, z]) => new THREE.Vector3(x, 0, z));
     let lo = 8, hi = 420;

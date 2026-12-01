@@ -316,8 +316,8 @@ function buildMaze() {
     [7, 8, 'rockpile'], [13, 8, 'coffin'], [7, 13, 'boneflag'],                         // A
     [26, 6, 'rockpile'], [29, 10, 'skulls'],                                            // B
     [43, 8, 'tombstone'], [49, 8, 'rockpile'], [43, 13, 'skulls'], [49, 13, 'boneflag'], // C
-    [8, 30, 'coffin'], [10, 34, 'tombstone'],                                           // D
-    [46, 34, 'rockpile'], [50, 38, 'coffin'],                                           // F
+    [9, 35.4, 'coffin', 0], [10, 34, 'tombstone'],                                      // D (관은 남쪽 벽을 따라 눕힘 — 12-01 동쪽 입구 앞에서 옮김)
+    [48.25, 32.75, 'rockpile'], [50, 38, 'coffin'],                                     // F (돌무더기는 북쪽 벽 가운데 — 12-01 서쪽 입구 앞에서 옮김)
     [7, 44, 'skulls'], [12, 49, 'tombstone'],                                           // H
     [26, 44, 'boneflag'], [32, 49, 'rockpile'],                                         // I
     [49, 49, 'coffin'],                                                                 // J
@@ -422,7 +422,7 @@ function buildMaze() {
   put('chainpile', 13.4, 42.6);
   put('rockpile', 5.8, 47.5);
   // D 서쪽 창고 · J 남동 방: 돌무더기 · 묘비 · 뼈
-  put('rockpile', 10.6, 30);
+  put('rockpile', 5.3, 35.2); // 2026-12-01: 동쪽 입구(3칸) 바로 앞이라 큰 몬스터가 못 들어왔다 → 남서 구석
   put('rockpile', 47.5, 45.5);
   put('tombstone', 50.7, 47.5, -Math.PI / 2);
   put('bones', 45, 48);
@@ -431,7 +431,11 @@ function buildMaze() {
   put('signpost', 30.6, 12.4, Math.PI);
   put('signpost', 44.6, 38.6, Math.PI / 2);
   // 예전 기둥 자리 (엄폐물 — 기둥을 뺀 대신, 2026-11-30)
-  for (const [cx, cy, kind] of pillarSpots) put(kind, cx, cy);
+  // 4번째 값 = 고정 방향(대충 아니라 정확히 — 벽에 붙여 눕힐 때). 난수 쓰는 횟수는 같게 둔다 (뒤 소품 자리가 그대로이도록)
+  for (const [cx, cy, kind, ry] of pillarSpots) {
+    put(kind, cx, cy);
+    if (ry !== undefined) props[props.length - 1].ry = ry;
+  }
   // 북 탈출문 안쪽 양옆 깃발 (대칭)
   props.push({ kind: 'boneflag', x: 27.6 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });
   props.push({ kind: 'boneflag', x: 31.3 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });

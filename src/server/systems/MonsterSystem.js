@@ -7,11 +7,16 @@ import { monsterSpeedMult, monsterDmgMult, grenadeMax, grenadeRecharge, reviveHo
 // 몬스터 행동: 가장 가까운(갈 수 있는 길 기준) 살아 있는 플레이어를 쫓는다.
 // 근접 공격 · 돌진 · 원거리 발사. 처치되기 전엔 사라지지 않는다.
 
+// 큰 몸(보스·초대형, 반지름 from 이상)은 벽·소품까지 여유가 clear 이상인 칸으로만 다닌다 (2026-12-01 사용자: 초대형이 소품 틈에 낌).
+// 길찾기 동작 값이라 여기 둔다. clear 는 보스 최대 반지름 1.6 보다 조금 작게 (부딪힘이 미끄러지며 비켜 준다)
+const BIG_BODY = { from: 1.0, clear: 1.5 };
+
 export class NavigationSystem {
   constructor(map) {
     this.map = map;
-    this.fields = new Map(); // playerId → FlowField (큰 몸: under 소품도 막힘)
+    this.fields = new Map(); // playerId → FlowField (보통 몸: under 소품도 막힘)
     this.lowFields = new Map(); // playerId → FlowField (키 작은 몸: 탁자·책상 밑도 길) — under 소품이 있는 맵만
+    this.bigFields = new Map(); // playerId → FlowField (큰 몸: 좁은 틈은 막힘) — 큰 몬스터가 있을 때만
     this.timer = 0;
   }
 
@@ -20,6 +25,8 @@ export class NavigationSystem {
     if (this.timer > 0) return;
     this.timer = 0.4;
     const live = new Set();
+    let big = false;
+    for (const mon of m.monsters.values()) if (mon.stats.radius >= BIG_BODY.from) big = true;
     for (const p of m.targets()) {
       live.add(p.id);
       const cx = Math.floor(p.x / CELL), cy = Math.floor(p.z / CELL);
@@ -31,12 +38,21 @@ export class NavigationSystem {
         if (!lf) this.lowFields.set(p.id, (lf = new FlowField(this.map, this.map.underMin)));
         lf.build(cx, cy);
       }
+      if (big) {
+        let bf = this.bigFields.get(p.id);
+        if (!bf) this.bigFields.set(p.id, (bf = new FlowField(this.map, Infinity, BIG_BODY.clear)));
+        bf.build(cx, cy);
+      }
     }
-    for (const id of this.fields.keys()) if (!live.has(id)) (this.fields.delete(id), this.lowFields.delete(id));
+    for (const id of this.fields.keys()) if (!live.has(id)) (this.fields.delete(id), this.lowFields.delete(id), this.bigFields.delete(id));
   }
 
-  // top = 몸 머리 높이 (모르면 큰 몸 길)
-  field(id, top = Infinity) {
+  // top = 몸 머리 높이, r = 몸 반지름 (모르면 보통 몸 길)
+  field(id, top = Infinity, r = 0) {
+    if (r >= BIG_BODY.from) {
+      const bf = this.bigFields.get(id);
+      if (bf) return bf;
+    }
     return (this.map.isLow(top) && this.lowFields.get(id)) || this.fields.get(id);
   }
 }
@@ -96,8 +112,11 @@ export class MonsterSystem {
         let dir = null;
         if (straight) dir = dist > 0.01 ? { x: dx / dist, z: dz / dist } : null;
         else {
-          const f = this.nav.field(tgt.id, top);
-          const step = f && f.next(Math.floor(mon.x / CELL), Math.floor(mon.z / CELL));
+          const mcx = Math.floor(mon.x / CELL), mcy = Math.floor(mon.z / CELL);
+          const f = this.nav.field(tgt.id, top, s.radius);
+          let step = f && f.next(mcx, mcy);
+          // 큰 몸 길표에 길이 없으면(넓은 길로는 못 감) 보통 길표로라도 간다 — 예전처럼
+          if (!step && s.radius > 0) step = this.nav.field(tgt.id, top)?.next(mcx, mcy);
           if (step) {
             const sx = (step[0] + 0.5) * CELL - mon.x, sz = (step[1] + 0.5) * CELL - mon.z;
             const sl = Math.hypot(sx, sz) || 1;
@@ -168,7 +187,7 @@ export class MonsterSystem {
     let best = null, bestD = Infinity;
     const cx = Math.floor(mon.x / CELL), cy = Math.floor(mon.z / CELL);
     for (const p of targets) {
-      const f = this.nav.field(p.id, monsterTop(mon));
+      const f = this.nav.field(p.id, monsterTop(mon), mon.stats.radius);
       let d = f ? f.at(cx, cy) * CELL : -1;
       if (d < 0) d = Math.hypot(p.x - mon.x, p.z - mon.z) + 1000; // 길이 없으면 뒤로
       if (d < bestD) {

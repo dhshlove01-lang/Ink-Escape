@@ -3,13 +3,13 @@ import { GUN_FEEL } from '../../config/gunfeel.js';
 
 // 탄피 배출 (1인칭 내 화면에만): 총 오른쪽 배출구에서 튀어나와 빙글 돌며 떨어지고, 바닥에서 통통 튀다 사라진다.
 // 전장 장면(scene)에 두어 바닥에 닿는다. 숫자는 config/gunfeel.js shells.
+// 소리는 없다 (2026-12-01 사용자: "탄피 배출 소리를 빼줘" — 늦게·두 번 들려서).
 
 const rand = ([a, b]) => a + Math.random() * (b - a);
 
 export class Shells {
-  constructor({ scene, sfx, cfg = GUN_FEEL.shells }) {
+  constructor({ scene, cfg = GUN_FEEL.shells }) {
     this.scene = scene;
-    this.sfx = sfx;
     this.c = cfg;
     const s = cfg.size;
     // 5.56mm 탄피: 황동 원기둥 (위가 +y)
@@ -29,7 +29,7 @@ export class Shells {
     m.rotation.set(Math.random() * 3, Math.random() * 3, Math.PI / 2);
     const spin = new THREE.Vector3(rand([-1, 1]), rand([-1, 1]), rand([-1, 1])).normalize().multiplyScalar(c.spin);
     this.scene.add(m);
-    this.items.push({ m, vel, spin, life: c.life, age: 0, clinked: false });
+    this.items.push({ m, vel, spin, life: c.life });
   }
 
   update(dt) {
@@ -42,12 +42,6 @@ export class Shells {
         this.remove(it);
         this.items.splice(i, 1);
         continue;
-      }
-      // 탄피 소리: 튀어나온 뒤 clinkSec 에 한 번 (바닥에 닿을 때는 화면 밖이라 소리가 늦게 들렸다)
-      it.age += dt;
-      if (!it.clinked && it.age >= c.clinkSec) {
-        it.clinked = true;
-        this.sfx?.play?.('shell');
       }
       it.vel.y -= 9.8 * h;
       it.m.position.addScaledVector(it.vel, h);

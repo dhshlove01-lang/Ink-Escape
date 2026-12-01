@@ -102,3 +102,19 @@ test('높은 곳: 날개 몬스터는 케이크 꼭대기 플레이어까지 날
   assert.ok(map.sightLine(cake.x + 12, 1.5, cake.z, cake.x + 5.5, 4.5 + 0.9, cake.z), '1층 가장자리는 보임');
   assert.equal(map.sightLine(cake.x + 12, 1.5, cake.z, cake.x + 1.9, top + 0.9, cake.z), false, '꼭대기 가운데는 가려짐');
 });
+
+// 2026-12-01 사용자: 초대형이 소품 틈에 낀다 → 큰 몸(반지름 1.6)은 여유 1.5m 이상인 칸으로만 다니고, 그 길로 모든 방·탈출문에 갈 수 있어야 한다
+test('큰 몸 길: 세 맵 모두 시작 지점에서 모든 방과 탈출문까지 넓은 길이 있다', async () => {
+  const { FlowField } = await import('../src/server/nav/FlowField.js');
+  for (const id of ['palace', 'maze', 'artroom']) {
+    const map = createMap(id);
+    const f = new FlowField(map, Infinity, 1.5).build(Math.floor(map.spawn.x / 2), Math.floor(map.spawn.z / 2));
+    const near = (x, z) => {
+      const cx = Math.floor(x / 2), cy = Math.floor(z / 2);
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (f.at(cx + dx, cy + dy) >= 0) return true;
+      return false;
+    };
+    for (const c of map.roomCenters) assert.ok(near(c.x, c.z), `${id} 방 (${c.x.toFixed(0)},${c.z.toFixed(0)})`);
+    for (const d of map.doors) assert.ok(near(d.center.x - d.dir.x * 6, d.center.z - d.dir.z * 6), `${id} ${d.name}`);
+  }
+});

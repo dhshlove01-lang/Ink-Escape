@@ -57,7 +57,7 @@ export class PlayerView {
     this.ctrl.recoil = this.recoil;
     this.fovPunch = new FovPunch(this.camera);
     this.bloom = new CrosshairBloom();
-    this.shells = new Shells({ scene: this.scene, sfx });
+    this.shells = new Shells({ scene: this.scene });
     this.deathFx = new DeathFx({ root: this.root, canvas: this.renderer.domElement }); // 쓰러질 때 낙서체 연출 (2026-12-01)
     this.weapon = new Weapon({
       balance,
