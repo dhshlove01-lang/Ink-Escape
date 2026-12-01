@@ -145,10 +145,12 @@ export class PlayerView {
       }),
       s.on(EV.PDEATH, (e) => {
         if (e.id === s.me) {
-        this.sfx.play('death'); // 기획: 나중에 '펑' 소리로 교체 (HANDOFF 쓰러짐 연출)
-        this.deathFx.start(this.camera);
-      }
-        else this.banner.show(t('player.downed', { name: name(e.id) }), { kind: 'warn', ms: 1800 });
+          this.sfx.play('poof'); // 쓰러질 때 '펑' (예전 death 소리 대신, 2026-12-01)
+          this.deathFx.start(this.camera);
+        } else {
+          if (e.x != null) this.sfx.play('poof', { x: e.x, z: e.z }); // 남이 쓰러지면 거리만큼 작게
+          this.banner.show(t('player.downed', { name: name(e.id) }), { kind: 'warn', ms: 1800 });
+        }
       }),
       s.on(EV.PREVIVE, (e) => {
         this.sfx.play('revive');

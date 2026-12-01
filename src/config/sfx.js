@@ -40,6 +40,8 @@ export const SFX_DEFS = {
   boss: { gain: 0.85 },
   dash: { gain: 0.6, pitch: 0.05, far: 25 },
   death: { gain: 0.75 },
+  // 쓰러질 때 '펑' (2026-12-01 사용자 파일 둘을 겹침: 묵직한 쿵 + 파직 터짐, 1.3초) — 내가 쓰러지면 크게, 남이면 거리만큼
+  poof: { gain: 0.9, far: 35 },
   revive: { gain: 0.65 },
   heart: { gain: 0.7 },
   siren: { gain: 0.55 },
