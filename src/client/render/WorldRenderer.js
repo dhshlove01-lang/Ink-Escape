@@ -26,7 +26,7 @@ export class WorldRenderer {
     this.scene = this.world.scene;
     this.effects = new Effects(this.scene, { holeSec: balance?.gun.holeSec, holeMax: balance?.gun.holeMax });
     this.monsters = new MonsterRenderer({ scene: this.scene, session, palette, attributes, sfx, effects: this.effects });
-    this.remotes = new RemotePlayers({ scene: this.scene, session, skipId: skipPlayerId });
+    this.remotes = new RemotePlayers({ scene: this.scene, session, skipId: skipPlayerId, effects: this.effects });
     this.crates = new SupplyCrates({ scene: this.scene, session, sfx });
     this.wells = new InkWells({ scene: this.scene, session, balance, seeAll: skipPlayerId === null }); // 술래 카메라는 자기 병 전부
 

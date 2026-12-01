@@ -57,6 +57,11 @@ export const IMAGE_DEFS = {
   'icon.st_slow': A + 'ui/icons/status_slow.webp',
   'icon.st_poison': A + 'ui/icons/status_poison.webp',
   'icon.st_invuln': A + 'ui/icons/status_invuln.webp',
+  // 쓰러진 캐릭터 종이 그림 (2026-12-01 사용자가 Gemini 로 뽑음 — 기절한 전신 + 흰 스티커 테두리). 없으면 3D 몸을 눕힌다
+  'ko.shiba': A + 'ui/knockout/shiba.webp',
+  'ko.bear': A + 'ui/knockout/bear.webp',
+  'ko.rabbit': A + 'ui/knockout/rabbit.webp',
+  'ko.cat': A + 'ui/knockout/cat.webp',
   // 공용 UI 키트 (tools/process_ui_kit.py → assets/ui/kit). 모두 불러와지면 body 에 art-kit (style.css)
   'kit.btn_primary': A + 'ui/kit/btn_primary.webp',
   'kit.btn_primary_hover': A + 'ui/kit/btn_primary_hover.webp',

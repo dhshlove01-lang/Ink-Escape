@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { createAnimalModel, ANIMAL_LOOK } from '../render/AnimalModels.js';
+import { texture } from '../render/Images.js';
 
 // 다른 플레이어(동물)와 시체 표시.
 
@@ -26,9 +27,10 @@ function nameSprite(text, color) {
 
 export class RemotePlayers {
   // skipId: 그리지 않을 플레이어 (1인칭의 내 몸). 술래 카메라는 null → 모두 그림
-  constructor({ scene, session, skipId = null }) {
+  constructor({ scene, session, skipId = null, effects = null }) {
     this.scene = scene;
     this.session = session;
+    this.effects = effects; // 쓰러질 때 펑 (Effects.poof)
     this.items = new Map();
     for (const p of session.roster.players) {
       if (p.id === skipId) continue;
@@ -43,7 +45,7 @@ export class RemotePlayers {
       ring.rotation.x = -Math.PI / 2;
       ring.visible = false;
       scene.add(model, ring);
-      this.items.set(p.id, { model, ring, tag, lastX: 0, lastZ: 0, t: Math.random() * 5 });
+      this.items.set(p.id, { model, ring, tag, animal: p.animal, lastX: 0, lastZ: 0, t: Math.random() * 5 });
     }
   }
 
@@ -54,11 +56,22 @@ export class RemotePlayers {
       const m = it.model;
       m.visible = p.st === PSTATE.ALIVE || p.st === PSTATE.DEAD;
       it.ring.visible = p.st === PSTATE.DEAD && p.revIn >= 0;
-      if (!m.visible) continue;
+      if (!m.visible) {
+        if (it.down) this.standUp(it); // 탈출·나감: 종이 그림도 치운다
+        continue;
+      }
       m.position.set(p.x, p.y, p.z);
       if (p.st === PSTATE.DEAD) {
-        m.rotation.set(0, p.yaw, Math.PI / 2);
-        m.position.y = 0.55;
+        // 쓰러짐 (2026-12-01 사용자): 몸 전체가 펑 → 전신 종이 그림이 서 있다가 뒤로 팔랑 넘어가 바닥에 눕는다.
+        // 그림이 없으면(못 불러옴) 예전처럼 3D 몸을 옆으로 눕힌다
+        if (!it.down) this.knockDown(it, p);
+        if (it.card) {
+          m.visible = false;
+          this.fallCard(it, p, dt);
+        } else {
+          m.rotation.set(0, p.yaw, Math.PI / 2);
+          m.position.y = 0.55;
+        }
         it.ring.position.set(p.x, 0.05, p.z);
         const ready = p.revIn === 0;
         it.ring.material.color.set(ready ? 0x5dff9a : 0xff4050);
@@ -66,6 +79,7 @@ export class RemotePlayers {
         it.tag.visible = false;
         continue;
       }
+      if (it.down) this.standUp(it); // 살아나면 연출 없이 바로 3D 로 (사용자)
       it.tag.visible = !(p.bits & STATUS_BIT.AFK);
       const moved = Math.hypot(p.x - it.lastX, p.z - it.lastZ) / Math.max(dt, 1e-3);
       it.lastX = p.x;
@@ -84,6 +98,51 @@ export class RemotePlayers {
       }
       m.visible = !(p.bits & STATUS_BIT.INVULN) || Math.floor(time * 10) % 2 === 0;
     }
+  }
+
+  // 쓰러지는 순간: 펑 + 종이 그림 카드 (카드 = 발을 축으로 넘어가는 판, 앞면이 바라보던 쪽)
+  knockDown(it, p) {
+    it.down = true;
+    it.fallT = 0;
+    const h = it.height || (it.height = Math.max(1.2, new THREE.Box3().setFromObject(it.model).getSize(new THREE.Vector3()).y || 1.7));
+    this.effects?.poof(p.x, p.z, h);
+    const tex = texture('ko.' + it.animal);
+    if (!tex) return;
+    if (!it.card) {
+      const a = tex.image.width / tex.image.height;
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(h * a, h).translate(0, h / 2, 0), // 아래 끝(발)이 축
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side: THREE.DoubleSide }),
+      );
+      plane.userData.noCast = true;
+      it.card = new THREE.Group();
+      it.card.add(plane);
+      this.scene.add(it.card);
+    }
+    it.card.visible = true;
+  }
+
+  // 0~FALL초: 서 있다가 뒤로 넘어감(점점 빠르게) → 바닥에서 살짝 튀었다 멈춤
+  fallCard(it, p, dt) {
+    const FALL = 0.55, STAND = 0.18; // 펑 연기 속에서 잠깐 서 있다가
+    it.fallT += dt;
+    const t = Math.max(0, it.fallT - STAND);
+    let ang;
+    if (t < FALL) ang = (t / FALL) ** 2 * (Math.PI / 2);
+    else {
+      const b = t - FALL; // 튀기
+      ang = Math.PI / 2 - Math.abs(Math.sin(b * 14)) * 0.18 * Math.max(0, 1 - b * 3);
+    }
+    const c = it.card;
+    c.position.set(p.x, 0.03, p.z);
+    c.rotation.set(0, 0, 0);
+    c.rotateY(p.yaw + Math.PI); // 앞면이 바라보던 쪽 (모델 앞 = -Z)
+    c.rotateX(-ang); // 뒤로 넘어감 → 앞면(그림)이 하늘을 본다
+  }
+
+  standUp(it) {
+    it.down = false;
+    if (it.card) it.card.visible = false;
   }
 
   // 부활 가능한 시체 (가장 가까운 것 찾기용)

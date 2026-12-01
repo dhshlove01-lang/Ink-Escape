@@ -22,6 +22,69 @@ const TRACER_GEO = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 
+// 펑 이펙트용 작은 그림 (처음 쓸 때 한 번): 노란 낙서 별 · 종이 조각 3종(공책 줄·흰 종이·모눈)
+let starTex = null;
+function doodleStar() {
+  if (starTex) return starTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 12 : 28, a = -Math.PI / 2 + (i * Math.PI) / 5;
+    g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r);
+  }
+  g.closePath();
+  g.fillStyle = '#ffd84a';
+  g.fill();
+  g.lineWidth = 4;
+  g.lineJoin = 'round';
+  g.strokeStyle = '#2b2433';
+  g.stroke();
+  starTex = new THREE.CanvasTexture(c);
+  starTex.colorSpace = THREE.SRGBColorSpace;
+  return starTex;
+}
+// 부드러운 연기 한 덩이 (가운데 진하고 가장자리로 사라지는 몽글몽글 원 3개)
+let puffTexture = null;
+function puffTex() {
+  if (puffTexture) return puffTexture;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  for (const [x, y, r] of [[64, 64, 52], [44, 56, 34], [84, 70, 32]]) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+    gr.addColorStop(0.6, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  puffTexture = new THREE.CanvasTexture(c);
+  return puffTexture;
+}
+const scrapTex = [];
+function paperScrap(kind) {
+  if (scrapTex[kind]) return scrapTex[kind];
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fbf6ea';
+  g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = kind === 0 ? 'rgba(80,120,190,0.7)' : 'rgba(120,140,170,0.35)';
+  g.lineWidth = 2;
+  if (kind === 0) for (let y = 10; y < 64; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); } // 공책 줄
+  if (kind === 2) for (let p = 8; p < 64; p += 12) { g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 64); g.moveTo(0, p); g.lineTo(64, p); g.stroke(); } // 모눈
+  g.strokeStyle = 'rgba(40,30,40,0.5)';
+  g.lineWidth = 3;
+  g.strokeRect(1, 1, 62, 62);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return (scrapTex[kind] = t);
+}
+
 // 총알 자국 그림 (처음 쓸 때 한 번 그림): 까만 구멍 + 그을음 + 금
 let holeTex = null;
 let puddleTex = null;
@@ -249,6 +312,50 @@ export class Effects {
     }
   }
 
+  // 캐릭터가 쓰러질 때 '펑' (2026-12-01 사용자): 몸 높이 전체를 감싸는 잉크·종이 연기 + 아주 작은 지우개 폭탄·보스 연필 모델이
+  // 사방으로 튀고 + 노란 낙서 별. h = 캐릭터 키(m). 연기는 커지며 옅어지고, 장난감 조각은 빙글 돌며 떨어지다 작아져 사라진다.
+  poof(x, z, h = 1.7) {
+    for (let i = 0; i < 14; i++) {
+      const dark = i % 3 === 0;
+      const s0 = 0.35 + Math.random() * 0.3;
+      const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), color: dark ? 0x3a3044 : 0xf4ecdc, transparent: true, opacity: 0.8, depthWrite: false }));
+      c.material.rotation = Math.random() * Math.PI * 2;
+      c.scale.setScalar(s0);
+      const a = Math.random() * Math.PI * 2, r = 0.25 + Math.random() * 0.35;
+      c.position.set(x + Math.cos(a) * r, 0.15 + Math.random() * h, z + Math.sin(a) * r);
+      this.scene.add(c);
+      this.items.push({ obj: c, life: 0.7 + Math.random() * 0.25, max: 0.9, kind: 'cloud', s0, vx: Math.cos(a) * 0.9, vz: Math.sin(a) * 0.9 });
+    }
+    const toys = [['grenade_eraser', 0.38], ['boss_pencil', 0.12], ['boss_inkbomb', 0.18]];
+    for (let i = 0; i < 9; i++) {
+      const [name, k] = toys[i % toys.length];
+      const g = new THREE.Group();
+      g.add(placeModel(name, { fallback: new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.25), new THREE.MeshLambertMaterial({ color: 0xf06a8a })) }));
+      g.scale.setScalar(k);
+      g.position.set(x, h * (0.35 + Math.random() * 0.4), z);
+      const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 3;
+      this.scene.add(g);
+      this.items.push({ obj: g, life: 0.9, max: 0.9, kind: 'toy', k, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 3 + Math.random() * 3, spin: new THREE.Vector3(Math.random() * 14, Math.random() * 14, Math.random() * 14) });
+    }
+    // 종이 조각 (사용자: 장난감 조각과 함께 섞어서) — 공책 종이·흰 종이가 팔랑팔랑 천천히 떨어진다
+    for (let i = 0; i < 14; i++) {
+      const w = 0.1 + Math.random() * 0.1;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * (0.7 + Math.random() * 0.6)), new THREE.MeshBasicMaterial({ map: paperScrap(i % 3), color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      m.position.set(x + (Math.random() - 0.5) * 0.4, h * (0.3 + Math.random() * 0.6), z + (Math.random() - 0.5) * 0.4);
+      const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 2.5;
+      this.scene.add(m);
+      this.items.push({ obj: m, life: 1.3 + Math.random() * 0.4, max: 1.6, kind: 'paper', vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 1.5 + Math.random() * 2.5, spin: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8), seed: Math.random() * 6 });
+    }
+    for (let i = 0; i < 5; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: doodleStar(), transparent: true, depthWrite: false }));
+      sp.scale.setScalar(0.32);
+      sp.position.set(x, h * 0.9, z);
+      const a = (i / 5) * Math.PI * 2 + Math.random() * 0.5;
+      this.scene.add(sp);
+      this.items.push({ obj: sp, life: 0.85, max: 0.85, kind: 'debris', vx: Math.cos(a) * 1.8, vz: Math.sin(a) * 1.8, vy: 2.5 + Math.random(), g: 4 });
+    }
+  }
+
   update(dt) {
     const keep = [];
     for (const it of this.items) {
@@ -260,7 +367,10 @@ export class Effects {
         if (it.mats) {
           it.mats.forEach((m) => m.dispose()); // 공유 도형(궤적·자국)은 지우지 않음
           it.geo?.dispose();
-        } else o.geometry?.dispose();
+        } else if (it.kind !== 'toy') {
+          o.geometry?.dispose(); // 장난감 조각은 모델 라이브러리의 공유 도형이라 지우지 않음
+          if (it.kind === 'cloud' || it.kind === 'paper' || o.isSprite) o.material?.dispose(); // 그림(map)은 공유라 그대로
+        }
         if (it.kind === 'hole') this.holes--;
         continue;
       }
@@ -284,6 +394,33 @@ export class Effects {
       } else if (it.kind === 'ring') {
         o.scale.setScalar(1 + k * 3.2);
         o.material.opacity = 1 - k;
+      } else if (it.kind === 'cloud') {
+        o.scale.setScalar(it.s0 * (1 + k * 2.2));
+        o.position.x += it.vx * dt;
+        o.position.z += it.vz * dt;
+        o.position.y += dt * 0.5;
+        o.material.opacity = 0.8 * (1 - k) * (1 - k);
+      } else if (it.kind === 'paper') {
+        // 공기 저항: 수평 속도는 줄고, 떨어지는 속도는 작게 제한 + 좌우로 살랑
+        it.vx *= 1 - 2.2 * dt;
+        it.vz *= 1 - 2.2 * dt;
+        it.vy = Math.max(-0.9, it.vy - 6 * dt);
+        o.position.x += (it.vx + Math.sin((it.seed + k * 9) * 2) * 0.6) * dt;
+        o.position.y = Math.max(0.02, o.position.y + it.vy * dt);
+        o.position.z += it.vz * dt;
+        o.rotation.x += it.spin.x * dt;
+        o.rotation.y += it.spin.y * dt;
+        o.rotation.z += it.spin.z * dt;
+        o.material.opacity = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1;
+      } else if (it.kind === 'toy') {
+        it.vy -= 12 * dt;
+        o.position.x += it.vx * dt;
+        o.position.y = Math.max(0.05, o.position.y + it.vy * dt);
+        o.position.z += it.vz * dt;
+        o.rotation.x += it.spin.x * dt;
+        o.rotation.y += it.spin.y * dt;
+        o.rotation.z += it.spin.z * dt;
+        o.scale.setScalar(it.k * (k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1)); // 끝에 작아지며 사라짐
       } else if (it.kind === 'debris') {
         it.vy -= (it.g ?? 12) * dt;
         o.position.x += it.vx * dt;
