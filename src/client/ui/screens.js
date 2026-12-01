@@ -311,7 +311,7 @@ export class LobbyView {
     const asTagger = !this.solo && me?.role === ROLE.TAGGER;
     this.animalGrid.replaceChildren(...(asTagger
       ? [el('button', { class: 'animal on', title: t('animal.' + TAGGER_ANIMAL), disabled: true }, faceCanvas(TAGGER_ANIMAL, 48), el('span', {}, t('animal.' + TAGGER_ANIMAL))),
-         el('p', { class: 'muted' }, t('lobby.taggerDevil'))]
+         el('p', { class: 'muted animal-note' }, t('lobby.taggerDevil'))] // 안내는 카드 옆 남은 칸을 다 써서 한 줄로 (2026-12-01 사용자)
       : PLAYER_ANIMALS.map((a) => {
           const taken = state.members.some((m) => m.animal === a && m.id !== this.me);
           return el('button', {

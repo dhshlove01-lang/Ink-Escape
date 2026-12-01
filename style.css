@@ -183,6 +183,8 @@ input {
 /* 이름표 글자는 두 줄 자리를 늘 비워 둔다 — 'Devil Bat-Cat' 처럼 긴 이름만 두 줄이 되어도 카드마다 글자 높이가 같다 (2026-11-28) */
 .animal > span { display: flex; align-items: flex-start; justify-content: center; min-height: 2.4em; text-align: center; }
 .animal.on { border-color: var(--pencil); background: rgba(240,189,30,0.12); }
+/* 술래(악마) 카드 옆 안내: 한 칸에 갇혀 세 줄로 꺾이던 것 → 남은 칸을 다 쓰고 가운데 높이에 (2026-12-01 사용자) */
+.animal-btns > .animal-note { grid-column: 2 / -1; align-self: center; margin: 0 0 0 6px; line-height: 1.45; }
 .lobby-actions { margin-top: auto; padding-top: 10px; }
 .lobby-actions .btn.big { margin-top: 0; padding: 12px 20px; font-size: 24px; }
 .lobby-note { font-size: 12.5px; line-height: 1.45; margin: 6px 0 0; }
