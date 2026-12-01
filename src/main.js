@@ -75,7 +75,8 @@ const loadFonts = () =>
   Promise.allSettled(['24px Jua', '24px "Luckiest Guy"', '16px Pretendard', '20px Gaegu'].map((f) => document.fonts.load(f, '가나다 ABC 123')));
 await Promise.race([Promise.all([loadImages(IMAGE_DEFS), loadFonts()]), new Promise((r) => setTimeout(r, 4000))]);
 // CSS 가 쓰는 UI 이미지: 불러온 것만 변수 + art-* 클래스로 켠다 (없으면 기존 CSS 모양)
-for (const [key, name] of [['ui.title_bg', 'title-bg'], ['ui.spawn_btn', 'spawn-btn'], ['ui.bar_hp', 'bar-hp'], ['ui.bar_boss', 'bar-boss'], ['ui.pencil', 'pencil'], ['ui.crosshair', 'crosshair']]) {
+for (const [key, name] of [['ui.title_bg', 'title-bg'], ['ui.spawn_btn', 'spawn-btn'], ['ui.bar_hp', 'bar-hp'], ['ui.bar_boss', 'bar-boss'], ['ui.pencil', 'pencil'], ['ui.crosshair', 'crosshair'],
+  ['ui.aug_panel_player', 'aug-panel-player'], ['ui.aug_panel_tagger', 'aug-panel-tagger'], ['ui.aug_card_player', 'aug-card-player'], ['ui.aug_card_tagger', 'aug-card-tagger']]) {
   const u = url(key);
   if (!u) continue;
   document.documentElement.style.setProperty(`--img-${name}`, `url("${u}")`);
