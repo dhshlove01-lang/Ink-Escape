@@ -5,11 +5,13 @@
 //   anchor     'center'(기본, 물체 중심이 원점) 또는 'bottom'(발이 바닥 y=0)
 //   tip        '-z' 이면 가장 앞쪽 끝 점을 찾아 userData.tip 에 저장 (총구 위치)
 //   procedural 코드로 만든 모델 이름 (src/client/render/models/index.js). url 대신 쓴다
+//   base·tint  다른 모델(base)을 그대로 쓰고 모자·목도리 색만 tint 로 바꿈 (render/HatTint.js) — 토끼 4색
 //   material   재질 보정: metalness·roughness 덮어쓰기,
 //              darkenNeutral = 무채색(회색) 텍스처를 이 배율로 어둡게 (Stable Fast 3D 가 밝게 구워서)
 //
 // 파일이 아직 없으면 그 줄을 넣지 않는다 (없는 파일은 404 가 되고, 임시 모델로 대신 그린다).
 
+import { PLAYER_COLORS } from '../shared/protocol.js';
 export const PAW_SIZE = 0.38; // 1인칭 앞발(주먹+팔뚝) 긴 변(m) — AnimalModels.PAW2 가 같은 값을 쓴다
 
 // ComfyUI TRELLIS.2 로 만든 소품 공통: 결과가 금속(1)으로 나와 어두우니 비금속으로 덮어쓴다 (2026-11-30)
@@ -26,10 +28,12 @@ export const MODEL_DEFS = {
     material: { metalness: 0, roughness: 0.65, darkenNeutral: 0.3 },
   },
   // 캐릭터 (Tripo 원본은 +Z 를 보므로 반 바퀴 돌려 -Z 를 보게 한다)
-  // 기본 캐릭터(시바)만 시작할 때 받고, 나머지는 방에서 누가 고를 때 받는다 (lazy — 2026-11-29 램 줄이기)
-  shiba: { url: 'assets/models/shiba.glb', ...CHARACTER },
+  // 2026-12-01 사용자: 플레이어는 모두 토끼 (모자·목도리 색만 1P 빨강·2P 노랑·3P 초록·4P 파랑) → 토끼만 시작할 때 받는다.
+  //  시바·곰·고양이는 파일만 남겨 둠 (lazy — 쓰는 곳이 없으면 안 받음)
+  shiba: { url: 'assets/models/shiba.glb', ...CHARACTER, lazy: true },
   bear: { url: 'assets/models/bear.glb', ...CHARACTER, lazy: true },
-  rabbit: { url: 'assets/models/rabbit.glb', ...CHARACTER, lazy: true },
+  rabbit: { url: 'assets/models/rabbit.glb', ...CHARACTER },
+  ...Object.fromEntries(PLAYER_COLORS.map((c) => ['rabbit_' + c.key, { base: 'rabbit', tint: c.hex }])),
   cat: { url: 'assets/models/cat.glb', ...CHARACTER, lazy: true },
   devil: { url: 'assets/models/devil.glb', ...CHARACTER, lazy: true },
 

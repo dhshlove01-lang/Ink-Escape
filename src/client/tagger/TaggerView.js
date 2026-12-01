@@ -1,6 +1,6 @@
 import { DrawingStore } from '../state/DrawingStore.js';
 import { el, fmtTime, Banner, toast, icon } from '../ui/dom.js';
-import { MSG, EV, PSTATE } from '../../shared/protocol.js';
+import { MSG, EV, PSTATE, playerColor } from '../../shared/protocol.js';
 import { DrawingPad, BRUSHES } from './DrawingPad.js';
 import { TopDownMap } from './TopDownMap.js';
 import { TaggerCam } from './TaggerCam.js';
@@ -108,7 +108,9 @@ export class TaggerView {
       const info = el('span', { class: 'tg-pinfo' });
       const augs = el('span', { class: 'tg-paugs' }); // 그 플레이어가 가진 보급 증강
       const face = faceCanvas(p.animal, 40);
-      const row = el('button', { class: 'tg-prow', title: t('tagger.followTitle', { name: p.name }), onclick: () => this.setView(this.leftViews.indexOf(p.id)) },
+      // 카드 배경 = 그 플레이어 토끼 모자·목도리 색 (2026-12-01 사용자 — 1P 빨강·2P 노랑·3P 초록·4P 파랑, 3D 화면 발밑 동그라미와 같은 색)
+      const pc = playerColor(p.animal);
+      const row = el('button', { class: 'tg-prow' + (pc ? ' tinted' : ''), style: pc ? { '--pc': pc.css } : null, title: t('tagger.followTitle', { name: p.name }), onclick: () => this.setView(this.leftViews.indexOf(p.id)) },
         el('span', { class: 'tg-pface' }, face),
         el('span', { class: 'tg-pbody' }, el('span', { class: 'tg-pname' }, p.name, info, augs), el('span', { class: 'mini-bar' }, hp), hpText));
       this.cards.append(row);

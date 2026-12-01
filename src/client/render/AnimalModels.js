@@ -2,6 +2,8 @@ import { PAW_SIZE } from '../../config/models.js';
 import * as THREE from 'three';
 import { img } from './Images.js';
 import { createCharacterRig } from './CharacterRig.js';
+import { PLAYER_COLORS, speciesOf, playerColor } from '../../shared/protocol.js';
+import { tintedHatImage } from './HatTint.js';
 
 // 동글동글 동물 4종을 공·원기둥으로 만든다 (임시 모델 — 나중에 진짜 3D 모델 파일로 교체).
 // 모든 모델은 -Z 쪽을 바라본다 (카메라와 같은 방향).
@@ -13,6 +15,8 @@ export const ANIMAL_LOOK = {
   cat: { fur: 0xf6efe4, belly: 0xffffff, inner: 0xf3b0a0, hat: 0x7b4fc9, ear: 'pointy', patch: [0xe08a3a, 0x2b2622], label: '#7b4fc9' },
   devil: { fur: 0x241d29, belly: 0x8e1f2c, inner: 0xd0303f, hat: 0xc41f30, ear: 'horn', devil: true, label: '#e0384a' },
 };
+// 플레이어 토끼 4색 (2026-12-01): 토끼 모양 그대로, 모자·이름표 색만 (1P 빨강·2P 노랑·3P 초록·4P 파랑)
+for (const c of PLAYER_COLORS) ANIMAL_LOOK['rabbit_' + c.key] = { ...ANIMAL_LOOK.rabbit, hat: c.hex, label: c.css };
 
 const mat = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 
@@ -115,6 +119,7 @@ export function createAnimalModel(kind, { gun = true } = {}) {
 
 function primitiveAnimal(kind, { gun = true } = {}) {
   const L = ANIMAL_LOOK[kind] || ANIMAL_LOOK.shiba;
+  const sp = speciesOf(kind); // 'rabbit_red' → 'rabbit' (모양은 종, 색은 L)
   const g = new THREE.Group();
   const body = sphere(0.58, L.fur, 1, 0.95, 0.95);
   body.position.y = 0.6;
@@ -137,7 +142,7 @@ function primitiveAnimal(kind, { gun = true } = {}) {
     shine.position.set(sx + 0.025, 0.8, -0.59);
     g.add(eye, shine);
   }
-  const nose = sphere(0.05, kind === 'bear' ? 0x1a1414 : 0xe88a9a);
+  const nose = sphere(0.05, sp === 'bear' ? 0x1a1414 : 0xe88a9a);
   nose.position.set(0, 0.68, -0.57);
   g.add(nose);
   // 귀
@@ -175,8 +180,8 @@ function primitiveAnimal(kind, { gun = true } = {}) {
   }
   // 모자
   if (!L.devil) {
-    const hat = sphere(0.36, L.hat, 1.1, kind === 'cat' ? 0.35 : 0.55, 1.1);
-    hat.position.set(kind === 'cat' ? 0.08 : 0, 1.08, 0.02);
+    const hat = sphere(0.36, L.hat, 1.1, sp === 'cat' ? 0.35 : 0.55, 1.1);
+    hat.position.set(sp === 'cat' ? 0.08 : 0, 1.08, 0.02);
     if (kind !== 'rabbit') g.add(hat);
     else {
       const cap = sphere(0.33, L.hat, 1, 0.45, 1);
@@ -296,6 +301,7 @@ const FRONT2_DX = { shiba: -0.03, rabbit: -0.039, bear: -0.047, cat: -0.047 };
 const tune2 = () => ({}); // 값을 맞춰 볼 때 여기서 덮어쓰면 poseHands 가 바로 반영한다 (예: globalThis.__paw2)
 
 export function createViewModel(kind) {
+  kind = speciesOf(kind); // 1인칭 앞발은 종마다 하나 (토끼 4색 모두 토끼 앞발)
   const g = new THREE.Group();
   const sightObj = () => g.userData.sightObj;
   let gun = null;
@@ -712,7 +718,10 @@ function toViewModelMaterial(root, gain = 1.5) {
 
 // 2D 초상화 (HUD·술래 패널)
 export function drawAnimalFace(ctx, kind, cx, cy, r, { dead = false } = {}) {
-  const face = img('face.' + kind);
+  const sp = speciesOf(kind);
+  const pc = playerColor(kind);
+  let face = img('face.' + sp);
+  if (face && pc) face = tintedHatImage(face, pc.hex); // 토끼 초상화의 모자·목도리를 그 플레이어 색으로
   if (face) {
     // 사용자 초상화 (머리 모양 그대로, 원 안에 맞춤)
     const k = (r * 2.5) / Math.max(face.width, face.height);
@@ -723,7 +732,7 @@ export function drawAnimalFace(ctx, kind, cx, cy, r, { dead = false } = {}) {
     ctx.restore();
     return;
   }
-  if (kind === 'devil') return drawDevilFace(ctx, cx, cy, r, dead);
+  if (sp === 'devil') return drawDevilFace(ctx, cx, cy, r, dead);
   const L = ANIMAL_LOOK[kind] || ANIMAL_LOOK.shiba;
   const hex = (n) => '#' + n.toString(16).padStart(6, '0');
   ctx.save();
@@ -770,7 +779,7 @@ export function drawAnimalFace(ctx, kind, cx, cy, r, { dead = false } = {}) {
   ctx.beginPath();
   ctx.ellipse(cx, cy + r * 0.35, r * 0.55, r * 0.4, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = kind === 'devil' ? '#8e1f2c' : '#1a1414';
+  ctx.fillStyle = sp === 'devil' ? '#8e1f2c' : '#1a1414';
   for (const s of [-1, 1]) {
     ctx.beginPath();
     if (dead) {
@@ -787,7 +796,7 @@ export function drawAnimalFace(ctx, kind, cx, cy, r, { dead = false } = {}) {
       ctx.fill();
     }
   }
-  ctx.fillStyle = kind === 'bear' ? '#1a1414' : '#e88a9a';
+  ctx.fillStyle = sp === 'bear' ? '#1a1414' : '#e88a9a';
   ctx.beginPath();
   ctx.arc(cx, cy + r * 0.2, r * 0.08, 0, Math.PI * 2);
   ctx.fill();

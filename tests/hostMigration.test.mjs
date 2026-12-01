@@ -96,7 +96,7 @@ test('경기 시작: 핑 좋은 손님으로 계산 PC 를 옮기고, 역할·�
   old.lobby.members.get(ids[1]).ping = 40; // A
   old.lobby.members.get(ids[2]).ping = 200; // B
   B.conn.send({ t: MSG.PICK_ROLE, role: 'tagger' });
-  A.conn.send({ t: MSG.PICK_ANIMAL, animal: 'cat' });
+  const aAnimal = old.lobby.members.get(ids[1]).animal; // 들어올 때 무작위로 받은 토끼 색 (2026-12-01)
   await sleep(10);
   H.conn.send({ t: MSG.START });
   await sleep(150);
@@ -106,7 +106,7 @@ test('경기 시작: 핑 좋은 손님으로 계산 PC 를 옮기고, 역할·�
   const starts = [H, A, B].map((c) => c.log.at(-1));
   assert.ok(starts.every(Boolean), '셋 다 새 호스트에서 경기 시작 메시지를 받음');
   assert.equal(starts[0].roster.taggerName, 'B'); // 술래 그대로
-  assert.equal(starts[0].roster.players.find((p) => p.name === 'A').animal, 'cat'); // 동물 그대로
+  assert.equal(starts[0].roster.players.find((p) => p.name === 'A').animal, aAnimal); // 토끼 색 그대로
   assert.equal(A.server.lobby.members.get(A.server.lobby.ownerId).name, 'H'); // 방 주인(설정·시작 권한)은 그대로 H
   assert.ok(A.server.match, '경기는 새 호스트 서버에서');
   assert.equal(old.match, null);

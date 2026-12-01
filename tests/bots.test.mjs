@@ -6,7 +6,7 @@ import { createMap } from '../src/shared/map/maps.js';
 import { createJudge } from '../src/shared/judge/Judge.js';
 import { BALANCE } from '../src/config/balance.js';
 import { PALETTE, ATTRIBUTES } from '../src/shared/attributes.js';
-import { ROLE, PSTATE } from '../src/shared/protocol.js';
+import { ROLE, PSTATE, PLAYER_ANIMALS } from '../src/shared/protocol.js';
 
 // 봇 플레이어 (2026-11-29 사용자: 방장이 0~3명, 사람처럼 다, 실력은 AI 난이도 하나로)
 
@@ -39,7 +39,7 @@ test('로비: 봇 수만큼 빈 플레이어 자리를 채운다 (사람+봇 최
 });
 
 function botMatch({ level = 'easy', n = 2, mapId = 'palace' } = {}) {
-  const players = Array.from({ length: n }, (_, i) => ({ id: 'bot' + (i + 1), name: 'BOT', animal: 'shiba', bot: true }));
+  const players = Array.from({ length: n }, (_, i) => ({ id: 'bot' + (i + 1), name: 'BOT', animal: PLAYER_ANIMALS[i % 4], bot: true }));
   let seed = 11;
   const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const ev = [];
@@ -83,19 +83,19 @@ test('봇: 쓰러진 팀원을 살린다', () => {
 });
 
 test('로비: 악마는 술래 전용 — 플레이어는 못 고르고, 술래는 악마로 보이고 경기에서도 악마 (2026-11-30)', () => {
-  const l = new Lobby();
+  const l = new Lobby({ rng: () => 0 }); // 빈 색 중 첫 번째 → a 빨강, b 노랑
   l.join('a', 'A');
   l.join('b', 'B');
   assert.ok(l.pickAnimal('a', 'devil'), '플레이어는 악마를 못 고른다');
-  l.pickAnimal('a', 'bear');
+  l.pickAnimal('a', 'rabbit_blue');
   l.pickRole('a', ROLE.TAGGER);
   l.pickRole('b', ROLE.PLAYER);
   const v = l.view();
   assert.equal(v.members.find((m) => m.id === 'a').animal, 'devil');
-  assert.equal(l.pickAnimal('b', 'bear'), null, '술래의 원래 동물은 남이 고를 수 있다');
+  assert.equal(l.pickAnimal('b', 'rabbit_blue'), null, '술래의 원래 색은 남이 가질 수 있다');
   l.pickRole('a', ROLE.PLAYER); // 다시 플레이어로 → 겹치면 빈 동물로
   const a = l.view().members.find((m) => m.id === 'a');
-  assert.notEqual(a.animal, 'bear');
+  assert.notEqual(a.animal, 'rabbit_blue');
   assert.notEqual(a.animal, 'devil');
   l.pickRole('a', ROLE.TAGGER);
   assert.equal(l.resolveRoster().taggerAnimal, 'devil');
@@ -105,4 +105,18 @@ test('로비: 악마는 술래 전용 — 플레이어는 못 고르고, 술래�
   r.join('y', 'Y');
   assert.equal(r.resolveRoster(() => 0).taggerAnimal, 'devil');
   assert.ok(r.resolveRoster(() => 0).players.every((p) => p.animal !== 'devil'));
+});
+
+// 2026-12-01 사용자: 플레이어는 모두 토끼, 고르지 않고 들어올 때 빈 색(1P 빨강·2P 노랑·3P 초록·4P 파랑) 중 무작위 — 방에 있는 동안 그대로
+test('로비: 들어올 때 서로 다른 토끼 색을 무작위로 받고, 역할을 바꿔도 그대로', () => {
+  let seed = 3;
+  const l = new Lobby({ rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) });
+  for (let i = 0; i < 4; i++) l.join('c' + i, 'P' + i);
+  const got = [...l.members.values()].map((m) => m.animal);
+  assert.equal(new Set(got).size, 4);
+  assert.ok(got.every((a) => PLAYER_ANIMALS.includes(a)));
+  const before = l.members.get('c2').animal;
+  l.pickRole('c2', ROLE.PLAYER);
+  l.setReady('c2', true);
+  assert.equal(l.members.get('c2').animal, before);
 });

@@ -77,10 +77,25 @@ export const EV = {
 };
 
 export const ROLE = { TAGGER: 'tagger', PLAYER: 'player', RANDOM: 'random', NONE: 'none' };
-export const ANIMALS = ['shiba', 'bear', 'rabbit', 'cat', 'devil'];
+// 2026-12-01 사용자: 플레이어는 모두 토끼, 모자·목도리 색만 다르게 — 1P 빨강 · 2P 노랑 · 3P 초록 · 4P 파랑.
+//  고르지 않고 로비에 들어올 때 빈 번호 중 무작위로 받고, 그 방에 있는 동안 유지 (Lobby). 캐릭터 키 = 'rabbit_<색>'.
+//  예전 동물(시바·곰·고양이) 모델은 파일만 남겨 둠 (고르는 목록에서 뺌).
+export const PLAYER_COLORS = [
+  { key: 'red', hex: 0xe23b3b, css: '#e23b3b' },
+  { key: 'yellow', hex: 0xf2c21e, css: '#f2c21e' },
+  { key: 'green', hex: 0x34b85a, css: '#34b85a' },
+  { key: 'blue', hex: 0x3a7be0, css: '#3a7be0' },
+];
+export const PLAYER_ANIMALS = PLAYER_COLORS.map((c) => 'rabbit_' + c.key); // 1P..4P 순서
 // 2026-11-30 사용자: 악마는 술래 전용. 플레이어는 악마를 못 고르고, 술래는 악마만 (로비 단상·결과 화면에만 나온다)
 export const TAGGER_ANIMAL = 'devil';
-export const PLAYER_ANIMALS = ANIMALS.filter((a) => a !== TAGGER_ANIMAL);
+export const ANIMALS = [...PLAYER_ANIMALS, TAGGER_ANIMAL];
+/** 종 이름 (모델 파일·앞발·초상화 그림은 종마다 하나): 'rabbit_red' → 'rabbit' */
+export const speciesOf = (kind) => String(kind || '').split('_')[0];
+/** 플레이어 번호 0..3 (1P..4P), 플레이어 캐릭터가 아니면 -1 */
+export const playerSlot = (kind) => PLAYER_ANIMALS.indexOf(kind);
+/** 플레이어 색 (없으면 null) */
+export const playerColor = (kind) => PLAYER_COLORS[playerSlot(kind)] || null;
 export const AI_LEVELS = ['easy', 'normal', 'hard']; // AI 술래 난이도 (로비에서 방장이 고름)
 // 캐릭터 이름은 번역 사전의 animal.키 (client/i18n.js 의 t('animal.' + 키))
 

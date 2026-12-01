@@ -11,7 +11,9 @@ const MAX_MEMBERS = 5;
 const MAX_PLAYERS = 4;
 
 export class Lobby {
-  constructor() {
+  // rng: 들어온 사람의 토끼 색(번호)을 고르는 무작위 (시험에서 고정)
+  constructor({ rng = Math.random } = {}) {
+    this.rng = rng;
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
     this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal', bots: 0, prepSeconds: BALANCE.match.prepSec }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
@@ -108,8 +110,10 @@ export class Lobby {
     return [...this.members.values()].some((o) => o.id !== id && this.shownAnimal(o) === animal);
   }
 
+  // 2026-12-01 사용자: 고르지 않고, 들어올 때 빈 번호(토끼 색) 중 무작위 — 방에 있는 동안 그대로
   freeAnimal(id) {
-    return PLAYER_ANIMALS.find((a) => !this.animalTaken(id, a)) || PLAYER_ANIMALS[0];
+    const free = PLAYER_ANIMALS.filter((a) => !this.animalTaken(id, a));
+    return free.length ? free[Math.floor(this.rng() * free.length)] : PLAYER_ANIMALS[0];
   }
 
   setReady(id, ready) {
@@ -160,7 +164,7 @@ export class Lobby {
     if (players.length + nBots < 1) return { error: msg('err.needPlayer') };
     const used = new Set([...players.map((m) => m.animal), tagger?.animal]);
     const spare = PLAYER_ANIMALS.filter((a) => !used.has(a));
-    const bots = Array.from({ length: nBots }, (_, i) => ({ id: BOT_ID(i + 1), name: 'BOT ' + (i + 1), animal: spare[i % spare.length] || 'shiba', bot: true }));
+    const bots = Array.from({ length: nBots }, (_, i) => ({ id: BOT_ID(i + 1), name: 'BOT ' + (i + 1), animal: spare[i % spare.length] || PLAYER_ANIMALS[0], bot: true }));
     const base = { players: [...players.map((m) => ({ id: m.id, name: m.name, animal: m.animal })), ...bots], botLevel: this.settings.aiLevel };
     if (ai) return { ...base, taggerId: AI_TAGGER_ID, taggerName: 'AI', taggerAnimal: TAGGER_ANIMAL, ai: { level: this.settings.aiLevel } };
     return { ...base, taggerId: tagger.id, taggerName: tagger.name, taggerAnimal: TAGGER_ANIMAL }; // 랜덤으로 술래가 된 사람도 악마

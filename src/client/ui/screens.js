@@ -3,7 +3,7 @@ import { url } from '../render/Images.js';
 import { faceCanvas } from '../render/AnimalModels.js';
 import { CharacterStage } from './CharacterStage.js';
 import { TitleFlyover } from './TitleFlyover.js';
-import { PLAYER_ANIMALS, TAGGER_ANIMAL, ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
+import { ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
 import { BALANCE } from '../../config/balance.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
 import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
@@ -236,7 +236,6 @@ export class LobbyView {
     this.stageMount = el('div', { class: 'lobby-stage' });
     this.stageHint = el('div', { class: 'stage-hint' }, '');
     this.memberList = el('div', { class: 'members' });
-    this.animalGrid = el('div', { class: 'animal-btns' });
     this.roleRow = el('div', { class: 'role-btns role-3' });
     this.aiBox = el('div', { class: 'ai-box' }); // 술래 자리가 비면: AI 술래 안내 + 난이도
     this.timeRow = el('div', { class: 'role-btns time-btns' });
@@ -253,7 +252,6 @@ export class LobbyView {
           el('div', { class: 'lobby-stage-wrap' }, this.stageMount, this.stageHint),
           el('aside', { class: 'lobby-side' },
             (this.h3Members = el('h3', {}, t('lobby.members'))), this.memberList,
-            (this.h3Char = el('h3', {}, t('lobby.character'))), this.animalGrid,
             (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow, this.aiBox,
             (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
             (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow,
@@ -278,7 +276,6 @@ export class LobbyView {
       this.settingsBtn.title = t('settings.title');
       this.settingsBtn.setAttribute('aria-label', t('settings.title'));
       this.h3Members.textContent = t('lobby.members');
-      this.h3Char.textContent = t('lobby.character');
       this.h3Role.textContent = t('lobby.role');
       this.h3Map.textContent = t('lobby.map');
       this.h3Time.textContent = t('lobby.time');
@@ -294,10 +291,9 @@ export class LobbyView {
     const send = (msg) => this.conn.send(msg);
     const taggerTaken = state.members.some((m) => m.role === ROLE.TAGGER && m.id !== this.me);
 
-    // 참가자: 한 줄에 [얼굴] 이름 👑 [역할] … READY · 방장/핑
+    // 참가자: 한 줄에 이름 👑 [역할] … READY · 방장/핑 (얼굴은 뺌 — 2026-12-01 사용자)
     this.memberList.replaceChildren(...state.members.map((m) =>
       el('div', { class: 'member' + (m.id === this.me ? ' me' : '') + (m.ready ? ' ready' : '') },
-        faceCanvas(m.animal, 34),
         el('div', { class: 'm-body' },
           el('b', { class: 'm-name' }, m.name),
           m.id === state.ownerId ? el('span', { class: 'm-crown', title: t('lobby.host') }, icon('kit.badge_crown', '👑')) : null,
@@ -307,20 +303,8 @@ export class LobbyView {
       ),
     ));
 
-    // 캐릭터: 플레이어 동물 4종. 술래를 고르면 악마로 고정 (2026-11-30 사용자 — 술래 전용 캐릭터)
-    const asTagger = !this.solo && me?.role === ROLE.TAGGER;
-    this.animalGrid.replaceChildren(...(asTagger
-      ? [el('button', { class: 'animal on', title: t('animal.' + TAGGER_ANIMAL), disabled: true }, faceCanvas(TAGGER_ANIMAL, 48), el('span', {}, t('animal.' + TAGGER_ANIMAL))),
-         el('p', { class: 'muted animal-note' }, t('lobby.taggerDevil'))] // 안내는 카드 옆 남은 칸을 다 써서 한 줄로 (2026-12-01 사용자)
-      : PLAYER_ANIMALS.map((a) => {
-          const taken = state.members.some((m) => m.animal === a && m.id !== this.me);
-          return el('button', {
-            class: 'animal' + (me?.animal === a ? ' on' : ''),
-            title: t('animal.' + a),
-            disabled: taken,
-            onclick: () => send({ t: MSG.PICK_ANIMAL, animal: a }),
-          }, faceCanvas(a, 48), el('span', {}, t('animal.' + a)));
-        })));
+    // 캐릭터는 고르지 않는다 (2026-12-01 사용자): 플레이어는 들어올 때 무작위 토끼 색(1P 빨강·2P 노랑·3P 초록·4P 파랑), 술래는 악마.
+    //  그래서 캐릭터 고르는 칸·참가자 얼굴을 뺐다 — 내 캐릭터는 왼쪽 단상에 보인다
 
     // 역할
     this.roleRow.replaceChildren(

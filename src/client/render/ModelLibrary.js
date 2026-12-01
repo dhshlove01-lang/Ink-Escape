@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../../vendor/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from '../../../vendor/addons/utils/SkeletonUtils.js';
 import { PROCEDURAL_MODELS } from './models/index.js';
+import { tintedHatImage } from './HatTint.js';
 
 // GLB 모델 불러오기·보정·복제. 못 불러오면 null 을 주고, 쓰는 쪽은 임시 모델로 대체한다.
 // 2026-11-30 사용자: 모델이 오기 전에 옛 임시 도형이 잠깐씩 보였다 → 쓰는 쪽은 받는 동안 아무것도 안 보이고,
@@ -37,7 +38,14 @@ export class ModelLibrary {
   async _load(name) {
     const def = this.defs[name];
     try {
-      if (def.procedural) {
+      if (def.base) {
+        // 다른 모델을 그대로 쓰고 모자·목도리 색만 바꾼다 (토끼 4색) — 원본은 한 번만 받는다
+        await this.load(def.base);
+        const m = this.get(def.base);
+        if (!m) throw new Error('base model missing: ' + def.base);
+        if (def.tint != null) tintModel(m, def.tint);
+        this.models.set(name, m);
+      } else if (def.procedural) {
         const make = await PROCEDURAL_MODELS[def.procedural]();
         const build = () => this.normalize(make(), def);
         build(); // 한 번 만들어 보아 오류를 여기서 잡는다
@@ -138,6 +146,22 @@ export class ModelLibrary {
     if (!this.failWaiters.has(name)) this.failWaiters.set(name, []);
     this.failWaiters.get(name).push(fn);
   }
+}
+
+// 모델 텍스처의 모자·목도리 색만 hex 로 (재질·텍스처는 복제 — 원본 모델은 그대로)
+function tintModel(root, hex) {
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    o.material = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => {
+      if (!m.map?.image) return m;
+      const c = m.clone();
+      c.map = m.map.clone();
+      c.map.image = tintedHatImage(m.map.image, hex);
+      c.map.needsUpdate = true;
+      return c;
+    });
+    if (o.material.length === 1) o.material = o.material[0];
+  });
 }
 
 // 채도가 낮은(회색) 픽셀만 어둡게. 보라·노랑·빨강처럼 색이 있는 부분은 유지.

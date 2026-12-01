@@ -404,6 +404,9 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.45); transition: border-color 0.15s, transform 0.1s;
 }
 .tg-prow:hover { border-color: var(--chalk); transform: translateX(2px); }
+/* 플레이어 색 카드 (2026-12-01): 배경을 그 플레이어 색으로 — 글씨가 읽히게 왼쪽은 진하게, 오른쪽은 어둡게 섞음 */
+.tg-prow.tinted { background: linear-gradient(100deg, color-mix(in srgb, var(--pc) 82%, #0e0b13), color-mix(in srgb, var(--pc) 45%, #0e0b13)); }
+.tg-prow.tinted .tg-pname, .tg-prow.tinted .tg-hpnum { text-shadow: 0 1px 2px rgba(0,0,0,0.85); }
 .tg-prow.watching { border-color: var(--pencil); box-shadow: 0 0 0 2px rgba(240,189,30,0.28), 0 4px 14px rgba(0,0,0,0.45); }
 .tg-prow.dead { opacity: 0.55; filter: saturate(0.35); }
 .tg-pface { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(circle at 50% 38%, #322a3d, #131019); }

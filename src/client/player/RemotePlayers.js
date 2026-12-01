@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
+import { PSTATE, STATUS_BIT, speciesOf, playerColor } from '../../shared/protocol.js';
 import { createAnimalModel, ANIMAL_LOOK } from '../render/AnimalModels.js';
-import { texture } from '../render/Images.js';
+import { texture, img } from '../render/Images.js';
+import { tintedHatImage } from '../render/HatTint.js';
 
 // 다른 플레이어(동물)와 시체 표시.
 
@@ -25,9 +26,26 @@ function nameSprite(text, color) {
   return s;
 }
 
+const MARKER = { inner: 0.62, outer: 0.82, lift: 0.04 }; // 술래 화면 색 동그라미 (m)
+
+// 쓰러짐 종이 그림: 종마다 한 장(ko.<종>) — 플레이어 토끼는 모자·목도리를 그 사람 색으로 (2026-12-01)
+const koCache = new Map();
+function koTexture(kind) {
+  const sp = speciesOf(kind), pc = playerColor(kind);
+  if (!pc) return texture('ko.' + sp);
+  if (koCache.has(kind)) return koCache.get(kind);
+  const im = img('ko.' + sp);
+  if (!im) return null;
+  const t = new THREE.CanvasTexture(tintedHatImage(im, pc.hex));
+  t.colorSpace = THREE.SRGBColorSpace;
+  koCache.set(kind, t);
+  return t;
+}
+
 export class RemotePlayers {
   // skipId: 그리지 않을 플레이어 (1인칭의 내 몸). 술래 카메라는 null → 모두 그림
-  constructor({ scene, session, skipId = null, effects = null }) {
+  // markers: 술래 화면 — 플레이어 발밑에 그 색(1P 빨강…) 동그라미, 몸과 같은 좌표로 매 프레임 옮겨 늘 가운데 (2026-12-01 사용자)
+  constructor({ scene, session, skipId = null, effects = null, markers = false }) {
     this.scene = scene;
     this.session = session;
     this.effects = effects; // 쓰러질 때 펑 (Effects.poof)
@@ -45,7 +63,19 @@ export class RemotePlayers {
       ring.rotation.x = -Math.PI / 2;
       ring.visible = false;
       scene.add(model, ring);
-      this.items.set(p.id, { model, ring, tag, animal: p.animal, lastX: 0, lastZ: 0, t: Math.random() * 5 });
+      const pc = playerColor(p.animal);
+      let marker = null;
+      if (markers && pc) {
+        marker = new THREE.Mesh(
+          new THREE.RingGeometry(MARKER.inner, MARKER.outer, 48),
+          new THREE.MeshBasicMaterial({ color: pc.hex, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+        );
+        marker.rotation.x = -Math.PI / 2;
+        marker.renderOrder = 3;
+        marker.userData.noCast = true;
+        scene.add(marker);
+      }
+      this.items.set(p.id, { model, ring, marker, tag, animal: p.animal, lastX: 0, lastZ: 0, t: Math.random() * 5 });
     }
   }
 
@@ -56,6 +86,11 @@ export class RemotePlayers {
       const m = it.model;
       m.visible = p.st === PSTATE.ALIVE || p.st === PSTATE.DEAD;
       it.ring.visible = p.st === PSTATE.DEAD && p.revIn >= 0;
+      if (it.marker) {
+        // 색 동그라미: 살아 있는 동안 몸과 똑같은 x·z (발 높이 살짝 위) — 보간된 같은 좌표라 늘 가운데
+        it.marker.visible = p.st === PSTATE.ALIVE;
+        it.marker.position.set(p.x, (p.y || 0) + MARKER.lift, p.z);
+      }
       if (!m.visible) {
         if (it.down) this.standUp(it); // 탈출·나감: 종이 그림도 치운다
         continue;
@@ -106,7 +141,7 @@ export class RemotePlayers {
     it.fallT = 0;
     const h = it.height || (it.height = Math.max(1.2, new THREE.Box3().setFromObject(it.model).getSize(new THREE.Vector3()).y || 1.7));
     this.effects?.poof(p.x, p.z, h);
-    const tex = texture('ko.' + it.animal);
+    const tex = koTexture(it.animal);
     if (!tex) return;
     if (!it.card) {
       const a = tex.image.width / tex.image.height;
