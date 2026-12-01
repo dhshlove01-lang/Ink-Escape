@@ -12,7 +12,8 @@ export const MUSIC_DEFS = {
   artroom: { url: 'assets/music/artroom.mp3', gain: 0.12, xfade: 3 }, // 143초
   // 결과 화면 (2026-12-01 사용자): 이긴 쪽은 승리 곡, 진 쪽은 패배 곡. 원본 "Resting_The_Blade.mp3" (63초, -14dB, 끝 2초 잦아듦)
   victory: { url: 'assets/music/victory.mp3', gain: 0.12, xfade: 3 },
-  // defeat: { url: 'assets/music/defeat.mp3', gain: 0.12, xfade: 3 }, // 패배 곡 — 사용자가 보내면 줄 풀기 (그 전엔 진 쪽은 조용)
+  // 패배 곡: 원본 "The_Villain_s_Tiptoe.mp3" (47초, -14dB, 놀리듯 살금살금 — 사용자 "약간 놀리는 느낌", 앞 0.9초·끝 2.4초 무음은 Music 이 자름)
+  defeat: { url: 'assets/music/defeat.mp3', gain: 0.12, xfade: 2 },
 };
 
 // 결과 화면 곡 (이겼나 → 위 표 이름). 표에 없으면 조용하다
