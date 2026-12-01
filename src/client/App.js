@@ -5,7 +5,7 @@ import { Connection } from './Connection.js';
 import { measureAll, openMigratedRoom } from './HostSwitch.js';
 import { GameSession } from './state/GameSession.js';
 import { TitleView, LobbyView, ResultView } from './ui/screens.js';
-import { MAP_MUSIC } from '../config/music.js';
+import { MAP_MUSIC, RESULT_MUSIC } from '../config/music.js';
 import { PlayerView } from './player/PlayerView.js';
 import { TaggerView } from './tagger/TaggerView.js';
 import { AugmentPicker } from './ui/AugmentPicker.js';
@@ -296,9 +296,11 @@ export class App {
 
   endMatch(result) {
     // 이겼으면 짧은 승리 소리, 졌으면 패배 소리 (중간에 끊긴 판은 없음)
+    let won = null;
     if (result?.winner) {
       const youTagger = result.tagger?.id === this.me;
-      this.sfx?.play((result.winner === 'tagger') === youTagger ? 'escape' : 'lose');
+      won = (result.winner === 'tagger') === youTagger;
+      this.sfx?.play(won ? 'escape' : 'lose');
     }
     const likes = this.likeStrip(this.session);
     const mapId = this.session?.map?.id;
@@ -319,6 +321,8 @@ export class App {
         },
       }),
     );
+    // 결과 화면 곡: 이긴 쪽은 승리 곡, 진 쪽은 패배 곡 (곡이 없으면 조용 — setScreen 이 먼저 끈 뒤)
+    if (won !== null) this.music?.setTrack(RESULT_MUSIC[won ? 'win' : 'lose']);
     // 로비 화면 객체는 살려 둔다
     this.lobby?.root.remove();
   }

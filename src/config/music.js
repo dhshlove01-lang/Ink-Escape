@@ -10,7 +10,13 @@ export const MUSIC_DEFS = {
   palace: { url: 'assets/music/palace.mp3', gain: 0.12, xfade: 3 }, // 162초
   maze: { url: 'assets/music/maze.mp3', gain: 0.12, xfade: 3 }, // 159초
   artroom: { url: 'assets/music/artroom.mp3', gain: 0.12, xfade: 3 }, // 143초
+  // 결과 화면 (2026-12-01 사용자): 이긴 쪽은 승리 곡, 진 쪽은 패배 곡. 원본 "Resting_The_Blade.mp3" (63초, -14dB, 끝 2초 잦아듦)
+  victory: { url: 'assets/music/victory.mp3', gain: 0.12, xfade: 3 },
+  // defeat: { url: 'assets/music/defeat.mp3', gain: 0.12, xfade: 3 }, // 패배 곡 — 사용자가 보내면 줄 풀기 (그 전엔 진 쪽은 조용)
 };
+
+// 결과 화면 곡 (이겼나 → 위 표 이름). 표에 없으면 조용하다
+export const RESULT_MUSIC = { win: 'victory', lose: 'defeat' };
 
 // 맵별 경기 곡 (맵 id → 위 표 이름). 새 맵 = 곡 파일 + 위 표 한 줄 + 여기 한 줄. 없으면 그 맵은 조용하다
 export const MAP_MUSIC = { palace: 'palace', maze: 'maze', artroom: 'artroom' };
