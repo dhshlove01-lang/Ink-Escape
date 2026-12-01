@@ -1,4 +1,5 @@
 import { BaseLink } from './Link.js';
+import { splitMessage, Reassembler } from './chunks.js';
 
 // PeerJS(WebRTC) 구현. 서버 없이 PC끼리 직접 연결한다.
 // 방 코드 → PeerJS 아이디 "adfps1-<코드>". 방장 PC가 그 아이디로 기다린다.
@@ -30,13 +31,19 @@ class PeerLink extends BaseLink {
   constructor(conn) {
     super();
     this.conn = conn;
-    conn.on('data', (d) => this._emitMessage(d));
+    // 16KB 넘는 메시지는 조각으로 오고 가고, 여기서 합친다 (net/chunks.js — 큰 그림을 보내면 끊기던 것)
+    this.joiner = new Reassembler();
+    conn.on('data', (d) => {
+      const msg = this.joiner.push(d);
+      if (msg !== null) this._emitMessage(msg);
+    });
     conn.on('close', () => this._emitClose());
     conn.on('error', () => this._emitClose());
   }
 
   send(msg) {
-    if (!this.closed && this.conn.open) this.conn.send(msg);
+    if (this.closed || !this.conn.open) return;
+    for (const part of splitMessage(msg)) this.conn.send(part);
   }
 
   close() {
