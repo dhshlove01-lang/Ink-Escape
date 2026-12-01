@@ -7,6 +7,14 @@ import { augChips } from '../ui/AugmentPicker.js';
 import { grenadeMax } from '../../shared/augmentMath.js';
 import { maxWells } from '../../shared/inkwell.js';
 
+// 상태 이상 표시 순서: [비트, 아이콘·글씨 키, 그림이 없을 때 글자]
+const STATUS_LIST = [
+  [STATUS_BIT.BURN, 'burn', '🔥'],
+  [STATUS_BIT.SLOW, 'slow', '❄'],
+  [STATUS_BIT.POISON, 'poison', '☠'],
+  [STATUS_BIT.INVULN, 'invuln', '✨'],
+];
+
 // 플레이어 HUD: 타이머, 보스 HP, 팀원, 내 HP·상태이상·하트, 탄약·지우개, 조준점, 부활 게이지, 안내.
 
 // 값이 바뀔 때만 DOM 에 쓴다 — 같은 값을 매 프레임 쓰면 브라우저가 스타일·배치를 매번 다시 계산한다 (2026-11-29 성능)
@@ -70,7 +78,13 @@ export class Hud {
     this.hpFill = el('div', { class: 'hp-fill' });
     this.hpText = el('div', { class: 'hp-text' });
     this.hearts = el('div', { class: 'hearts' });
+    // 상태 이상: 그림 아이콘 + 짧은 이름 (2026-12-01 — 예전엔 이모지 글자)
     this.status = el('div', { class: 'status-icons' });
+    this.statusChips = STATUS_LIST.map(([bit, key, emoji]) => {
+      const chip = el('span', { class: 'st-chip', hidden: true }, icon('icon.st_' + key, emoji), el('span', { class: 'st-name' }, t('status.' + key)));
+      this.status.append(chip);
+      return [bit, chip];
+    });
     // 가진 증강 (HP 위 아이콘 줄) + 구급 상자 방향 화살표 (화면 가장자리, 8방향 — 2026-11-30 사용자)
     this.augs = el('div', { class: 'hud-augs' });
     this.crate = el('div', { class: 'hud-medkit', hidden: true }, (this.crateArrow = el('span', { class: 'medkit-arrow' }, '▲')), el('span', { class: 'medkit-label' }, '➕ ', (this.crateDist = el('b', {}))));
@@ -167,12 +181,7 @@ export class Hud {
       setClass(this.xp, 'max', (me.lv ?? 0) >= this.b.xp.levels.length);
       if (this.lastHp !== null && me.hp <= this.lastHp - 3) this.flashDamage();
       if (this.lastHp === null || me.hp > this.lastHp || me.hp <= this.lastHp - 3) this.lastHp = me.hp;
-      const icons = [];
-      if (me.bits & STATUS_BIT.BURN) icons.push(t('hud.burn'));
-      if (me.bits & STATUS_BIT.SLOW) icons.push(t('hud.slow'));
-      if (me.bits & STATUS_BIT.POISON) icons.push(t('hud.poison'));
-      if (me.bits & STATUS_BIT.INVULN) icons.push(t('hud.invuln'));
-      setText(this.status, icons.join('  '));
+      for (const [bit, chip] of this.statusChips) setHidden(chip, !(me.bits & bit));
       setText(this.hearts, this.session.playerCount === 1 ? '❤'.repeat(Math.max(0, me.lives)) + '🖤'.repeat(Math.max(0, 2 - me.lives)) : '');
       this.updateGrenades(me);
     }

@@ -299,7 +299,10 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .mini-fill { height: 100%; background: var(--good); transition: width 0.2s; }
 
 .hud-bl { position: absolute; left: 18px; bottom: 18px; width: 280px; display: grid; gap: 4px; }
-.status-icons { font-size: 15px; min-height: 20px; text-shadow: 0 1px 2px #000; }
+.status-icons { font-size: 15px; min-height: 20px; text-shadow: 0 1px 2px #000; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.st-chip { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 14px; animation: st-pop 0.25s ease-out; }
+.st-chip .ico { width: 30px; height: 30px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
+@keyframes st-pop { from { transform: scale(0.6); opacity: 0; } }
 .hearts { font-size: 22px; min-height: 0; }
 .hp-row { display: flex; align-items: baseline; gap: 10px; }
 .hp-label { font-family: var(--font-num); font-size: 22px; color: var(--red-2); }

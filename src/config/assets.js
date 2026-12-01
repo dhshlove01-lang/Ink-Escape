@@ -52,6 +52,11 @@ export const IMAGE_DEFS = {
   'icon.fly': A + 'ui/icons/trait_fly.webp',
   'icon.dash': A + 'ui/icons/trait_dash.webp',
   'icon.ranged': A + 'ui/icons/trait_ranged.webp',
+  // 상태 이상 (2026-12-01 사용자가 Gemini 로 뽑음 — 둥근 사각 틀로 속성 아이콘과 구분, 워터마크 지움)
+  'icon.st_burn': A + 'ui/icons/status_burn.webp',
+  'icon.st_slow': A + 'ui/icons/status_slow.webp',
+  'icon.st_poison': A + 'ui/icons/status_poison.webp',
+  'icon.st_invuln': A + 'ui/icons/status_invuln.webp',
   // 공용 UI 키트 (tools/process_ui_kit.py → assets/ui/kit). 모두 불러와지면 body 에 art-kit (style.css)
   'kit.btn_primary': A + 'ui/kit/btn_primary.webp',
   'kit.btn_primary_hover': A + 'ui/kit/btn_primary_hover.webp',
