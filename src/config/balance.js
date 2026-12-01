@@ -173,26 +173,27 @@ export const BALANCE = {
     // 모의전(명중 75%, AI 보통)에서 레벨 1·2·3 이 대략 3·6·9분이 되게 맞춤 (2026-11-30)
     byPlayers: { 1: 0.65, 2: 0.8, 3: 1.0, 4: 1.2 },
   },
-  // 증강 수치. max = 같은 증강을 몇 번까지 가질 수 있나 (수치형 2, 효과형 1). 아이콘·순서는 config/augments.js
+  // 증강 수치. max = 같은 증강을 몇 번까지 가질 수 있나 — 2026-12-01 사용자 "증강 중첩 안 되게" → 모두 1 (예전: 수치형 2, 효과형 1).
+  //  한 번 고른 증강은 다음 카드에 다시 안 나온다 (SupplySystem.offer). 아이콘·순서는 config/augments.js
   aug: {
     // 플레이어
-    tummy: { max: 2, maxHp: 40 },
-    snack: { max: 2, healOnKill: 8 },
-    paws: { max: 2, fireRate: 0.25, reloadSec: 0.7 },
+    tummy: { max: 1, maxHp: 40 },
+    snack: { max: 1, healOnKill: 8 },
+    paws: { max: 1, fireRate: 0.25, reloadSec: 0.7 },
     pierce: { max: 1 },
     eraserShot: { max: 1, every: 5, radius: 1.5, dmg: 30 },
     heart: { max: 1, invulnSec: 2 },
     cheer: { max: 1, radius: 6, dmgBonus: 0.12 },
-    eraserPro: { max: 2, grenadeMax: 1, recharge: 0.65 },
-    swift: { max: 2, speed: 0.12 },
+    eraserPro: { max: 1, grenadeMax: 1, recharge: 0.65 },
+    swift: { max: 1, speed: 0.12 },
     rescue: { max: 1, holdSec: 0.8, reviveHp: 1, revives: 1 },
     // 술래
-    pencil: { max: 2, ink: 100 },
-    sharpener: { max: 2, regen: 0.35 },
+    pencil: { max: 1, ink: 100 },
+    sharpener: { max: 1, regen: 0.35 },
     twin: { max: 1, chance: 0.25 },
-    thick: { max: 2, hp: 0.2 },
-    sharp: { max: 2, dmg: 0.2 },
-    wind: { max: 2, speed: 0.15 },
+    thick: { max: 1, hp: 0.2 },
+    sharp: { max: 1, dmg: 0.2 },
+    wind: { max: 1, speed: 0.15 },
     recycle: { max: 1, refund: 0.3 },
     bigBrush: { max: 1, bossCooldownSec: 40, bossSize: 0.15 },
     sticky: { max: 1, sec: 4, radius: 1.6, slow: 0.4 },

@@ -95,3 +95,16 @@ test('경험치: 최대 HP 10% 이상 넣은 사람끼리 나눠 받고, 레벨�
   assert.equal(a.level, BALANCE.xp.levels.length);
   assert.equal(XpSystem.progress(BALANCE, a), 1);
 });
+
+// 2026-12-01 사용자: 증강 중첩 안 되게 — 모든 증강 max 1, 가진 증강은 카드에 다시 안 나온다
+test('증강: 같은 증강은 한 번만 — 가진 것은 다음 카드에서 빠진다', async () => {
+  const { AUGMENTS } = await import('../src/config/augments.js');
+  for (const a of [...AUGMENTS.player, ...AUGMENTS.tagger]) assert.equal(BALANCE.aug[a.key].max, 1, a.key);
+  const m = fakeMatch(1);
+  const p = m.players.get('p1');
+  const keys = AUGMENTS.player.map((a) => a.key);
+  for (const k of keys.slice(0, -2)) p.aug[k] = 1; // 둘 빼고 다 가짐
+  m.supply.offer(m, 'player', 'p1');
+  const o = m.offers.get('player:p1');
+  assert.deepEqual([...o.cards].sort(), keys.slice(-2).sort(), '안 가진 둘만 나온다');
+});
