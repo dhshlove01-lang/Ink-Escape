@@ -27,7 +27,7 @@ export class InkWellSystem {
 
   // 술래 잉크 회복 배율 (InkSystem)
   regen(m) {
-    return regenFactor(m.b, this.grownCount(m), this.max(m));
+    return regenFactor(m.b, this.grownCount(m), m.map.id);
   }
 
   // 술래가 놓기를 요청 (사람 술래는 MSG.WELL, AI 술래는 직접)

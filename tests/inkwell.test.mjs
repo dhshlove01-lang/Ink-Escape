@@ -113,7 +113,12 @@ test('지우기: 다 자란 병 2초 · 자라는 병 1초, 맞거나 움직이�
 });
 
 test('회복 배율: 0개여도 기본, 최대면 1', () => {
-  assert.equal(regenFactor(BALANCE, 0, 6), IB.baseRegen);
-  assert.equal(regenFactor(BALANCE, 6, 6), 1);
-  assert.ok(regenFactor(BALANCE, 3, 6) > IB.baseRegen && regenFactor(BALANCE, 3, 6) < 1);
+  assert.equal(regenFactor(BALANCE, 0, 'palace'), IB.baseRegen);
+  assert.ok(Math.abs(regenFactor(BALANCE, 6, 'palace') - 1) < 1e-9, '궁전 6개 다 자라면 원래 회복값'); // 예전 계산과 같은 기본값
+  assert.ok(regenFactor(BALANCE, 3, 'palace') > IB.baseRegen && regenFactor(BALANCE, 3, 'palace') < 1);
+  assert.ok(Math.abs(regenFactor(BALANCE, 9, 'palace') - 1) < 1e-9, '최대 수 넘게는 안 셈');
+  // 관리자 옵션에서 1개당 값을 바꾸면 그대로 따라감 (2026-12-01)
+  const b2 = structuredClone(BALANCE);
+  b2.inkwell.perWellByMap.palace = 0.3;
+  assert.ok(Math.abs(regenFactor(b2, 2, 'palace') - (IB.baseRegen + 0.6)) < 1e-9);
 });

@@ -10,10 +10,14 @@ export function startWells(b, mapId) {
   return Math.floor(maxWells(b, mapId) / 2);
 }
 
-/** 술래 잉크 회복 배율: 병이 0개여도 baseRegen, 다 자란 병이 최대면 1 */
-export function regenFactor(b, grown, max) {
-  const k = b.inkwell.baseRegen;
-  return k + (1 - k) * Math.min(1, grown / Math.max(1, max));
+/** 이 맵에서 다 자란 병 1개당 더해지는 회복 비율 (관리자 옵션) */
+export function perWell(b, mapId) {
+  return b.inkwell.perWellByMap?.[mapId] ?? b.inkwell.perWellDefault;
+}
+
+/** 술래 잉크 회복 배율: 병이 0개여도 baseRegen, 다 자란 병마다 perWell 씩 (최대 수까지만 셈) */
+export function regenFactor(b, grown, mapId) {
+  return b.inkwell.baseRegen + perWell(b, mapId) * Math.min(grown, maxWells(b, mapId));
 }
 
 /** 병이 다 자랐나 (grownAt = 다 자라는 경기 시각) */

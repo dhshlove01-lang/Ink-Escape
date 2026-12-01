@@ -143,6 +143,10 @@ export const BALANCE = {
     maxByMap: { palace: 6, maze: 5, artroom: 4 }, // 맵마다 동시에 놓일 수 있는 최대 수 (없는 맵은 maxDefault)
     maxDefault: 5,
     baseRegen: 0.4,         // 병이 0개일 때 회복 비율 (0 이면 술래가 아무것도 못 함 — 사용자: 기본 회복은 있어야)
+    // 다 자란 병 1개당 더해지는 회복 비율 (2026-12-01 사용자: 관리자 옵션에서 조정되게 — 예전엔 (1-baseRegen)/최대 수 로 자동 계산).
+    //  지금 값은 예전 계산과 같다: 최대 수만큼 다 자라면 baseRegen + 이 값 × 최대 = 1 (원래 인원수 회복값)
+    perWellByMap: { palace: 0.1, maze: 0.12, artroom: 0.15 },
+    perWellDefault: 0.12,
     cost: 15,               // 경기 중 병 하나 그리는 잉크 (준비 시간의 처음 병 = 최대의 절반은 공짜·바로 완성)
     growSec: 25,            // 그린 병이 다 자랄 때까지 (사용자: 20~30초)
     cooldownSec: 20,        // 병을 놓고 다음 병까지

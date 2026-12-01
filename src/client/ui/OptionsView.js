@@ -25,7 +25,7 @@ function labelOf(path) {
   if (ks[0] === 'aug') return `${augName(ks[1])} · ${t('opt.augp.' + ks[2])}`;
   if (ks[0] === 'ink' && ks[1] === 'byPlayers') return t('opt.ink.' + ks[3], { n: ks[2] });
   if (ks[0] === 'xp' && ks[1] === 'byPlayers') return t('opt.xp.byPlayers', { n: ks[2] });
-  if (ks[0] === 'inkwell' && ks[1] === 'maxByMap') return t('opt.inkwell.maxByMap', { map: t('map.' + ks[2]) });
+  if (ks[0] === 'inkwell' && ks[1].endsWith('ByMap')) return t('opt.inkwell.' + ks[1], { map: t('map.' + ks[2]) }); // maxByMap · perWellByMap
   if (ks[0] === 'ink' && ks[1] === 'byMap') return t('opt.ink.map.' + ks[3], { map: t('map.' + ks[2]) });
   return t('opt.' + path);
 }

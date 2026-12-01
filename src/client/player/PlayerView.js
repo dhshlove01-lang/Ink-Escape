@@ -136,9 +136,7 @@ export class PlayerView {
         this.sfx.play('siren');
         this.banner.show(t('player.oneMin'), { kind: 'warn' });
       }),
-      s.on(EV.DOOR_REVEAL, (e) => {
-        this.banner.show(t('player.doorReveal', { door: t(s.map.doors[e.door].name) }), { kind: 'info', ms: 3500 });
-      }),
+      // 어느 문인지는 글씨로 알려 주지 않는다 (2026-12-01 사용자) — 빛기둥만 서고, 열릴 때 "문이 열렸다!"
       s.on(EV.DOOR_OPEN, () => {
         this.sfx.play('door');
         this.banner.show(t('player.doorOpen'), { kind: 'boss', ms: 3500 });
