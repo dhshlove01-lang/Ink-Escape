@@ -157,6 +157,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
+- **플레이어 = 토끼 4색 (2026-12-01 사용자, 작업 중)**: 플레이어 캐릭터 4종을 모두 토끼로, 모자·목도리 색만 1P 빨강·2P 노랑·3P 초록·4P 파랑. 고르지 않음 — **로비에 들어오면 빈 번호 중 무작위, 방에 있는 동안 유지**. 술래(악마)는 그대로. 예전 시바·곰·고양이 모델 파일은 남겨 둠(목록에서만 뺌).
+  - 사용자 추가 요청: 로비의 **캐릭터 고르는 칸·참가자 목록 얼굴 빼기**, **술래 화면 플레이어 카드(이름표) 배경을 그 색 + 얼굴은 그 색 모자 토끼**, **술래 3D 화면에서 캐릭터 발밑에 그 색 동그라미**(몸과 같은 좌표로 매 프레임 — 늘 가운데).
+  - 방식: 캐릭터 키 = `rabbit_red|yellow|green|blue` (`shared/protocol.js PLAYER_COLORS·PLAYER_ANIMALS·speciesOf·playerSlot·playerColor`). 모델은 `config/models.js` 에 `{ base: 'rabbit', tint }` 4줄 → `ModelLibrary` 가 토끼를 받아 텍스처의 주황(모자·목도리)만 색을 바꿈(`render/HatTint.js tintedHatImage` — 색상만, 명암 그대로). 종마다 하나인 것(1인칭 앞발·초상화·쓰러짐 그림)은 `speciesOf` 로 토끼를 쓰고 초상화·쓰러짐 그림도 같은 색 바꾸기.
+  - [x] protocol 상수 [x] HatTint.js [x] ModelLibrary base·tint + models.js 4줄(토끼만 시작할 때 받음, 시바 lazy) [x] AnimalModels (ANIMAL_LOOK 4색·앞발 종·초상화 색) [x] RemotePlayers 색 동그라미(markers 옵션)·쓰러짐 그림 색
+  - [ ] WorldRenderer 가 술래 화면(skipPlayerId null)일 때 `markers: true` [ ] Lobby: 들어올 때 빈 번호 무작위(지금은 첫 빈 것), pickAnimal 막기 [ ] screens.js 캐릭터 칸·참가자 얼굴 빼기 [ ] TaggerView 카드 배경 색 [ ] strings `animal.rabbit_*` ko·en [ ] 시험 고치기(bots·lobby 시험이 shiba·bear 이름을 씀) [ ] 브라우저 확인(모자 색이 제대로 바뀌는지 — 갈색 눈·분홍 귀는 그대로여야)
+
 > **마무리 메모 (2026-11-30 20:15, 이 세션)**: 고치다 만 코드 없음 — 모두 커밋·푸시됨, `npm test` 59/59. 아래는 전부 **사용자 확인** 또는 **ComfyUI 되는 기기**를 기다리는 일. 이 PC(AMD RX 9070 XT)는 ComfyUI TRELLIS 가 아직 안 됨(작업 기록 "효과음 파일 46개" 끝 줄). 새로 시작할 일은 "다음 할 일"에서 사용자에게 먼저 물어보고 고른다.
 
 - **햇살 미술실 = 거대나라** — 1차 끝 (작업 기록 2026-11-30 "미술실 거대 나라"). 남은 것: 사용자가 직접 걸어 보고 크기·배치·계단 확인.
