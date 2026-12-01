@@ -7,6 +7,7 @@ import { WorldRenderer } from '../render/WorldRenderer.js';
 import { CEILING_LAYER } from './SceneBuilder.js';
 import { WALL_H } from '../../shared/map/GameMap.js';
 import { FpsController } from './FpsController.js';
+import { DeathFx } from './DeathFx.js';
 import { Weapon } from './Weapon.js';
 import { FrameRenderer } from '../render/FrameRenderer.js';
 import { CameraRecoil, FovPunch, CrosshairBloom } from './GunFeel.js';
@@ -57,6 +58,7 @@ export class PlayerView {
     this.fovPunch = new FovPunch(this.camera);
     this.bloom = new CrosshairBloom();
     this.shells = new Shells({ scene: this.scene, sfx });
+    this.deathFx = new DeathFx({ root: this.root, canvas: this.renderer.domElement }); // 쓰러질 때 낙서체 연출 (2026-12-01)
     this.weapon = new Weapon({
       balance,
       camera: this.camera,
@@ -142,7 +144,10 @@ export class PlayerView {
         this.banner.show(t('player.doorOpen'), { kind: 'boss', ms: 3500 });
       }),
       s.on(EV.PDEATH, (e) => {
-        if (e.id === s.me) this.sfx.play('death');
+        if (e.id === s.me) {
+        this.sfx.play('death'); // 기획: 나중에 '펑' 소리로 교체 (HANDOFF 쓰러짐 연출)
+        this.deathFx.start(this.camera);
+      }
         else this.banner.show(t('player.downed', { name: name(e.id) }), { kind: 'warn', ms: 1800 });
       }),
       s.on(EV.PREVIVE, (e) => {
@@ -362,11 +367,14 @@ export class PlayerView {
 
     let center = null;
     if (alive) {
+      this.deathFx.stop(); // 살아나면 연출 없이 바로 (사용자)
+      this.camera.rotation.z = 0;
       this.ctrl.enabled = this.active;
       this.ctrl.update(dt, { slow: me?.slow || 0 });
     } else {
       this.weapon.trigger = false;
-      center = this.spectate(me);
+      this.deathFx.update(dt, this.camera);
+      if (!this.deathFx.falling) center = this.spectate(me); // 쓰러지는 동안은 내 자리 카메라
     }
     this.updateSounds(me, alive);
     this.weapon.update(dt, this.time, { canFire: alive && this.active && this.ctrl.locked, moving: this.ctrl.moving });

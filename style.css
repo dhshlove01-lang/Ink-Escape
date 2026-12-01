@@ -792,3 +792,19 @@ h1.logo img { display: block; width: min(340px, 78%); height: auto; margin: 0 au
 
 /* 성능 표시 (F3) — ui/PerfOverlay.js */
 .perf-overlay { position: fixed; left: 8px; top: 8px; z-index: 9999; white-space: pre; pointer-events: none; padding: 6px 9px; border-radius: 8px; background: rgba(0,0,0,0.62); color: #b8ffb0; font: 12px/1.45 var(--font-body); }
+
+/* 내가 쓰러질 때 낙서체 연출 (2026-12-01, player/DeathFx.js) — 3D 캔버스는 흑백 연필화, 위에 공책 줄 + 크레용 테두리 */
+canvas.doodle-dead { filter: grayscale(1) contrast(1.35) brightness(1.75) sepia(0.25); transition: filter 0.15s; }
+canvas { transition: filter 0.5s; }
+.death-doodle {
+  position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: opacity 0.1s linear;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgba(60,50,70,0.35) 85%, rgba(40,32,48,0.6) 100%),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(70,110,180,0.38) 27px 29px),
+    linear-gradient(90deg, transparent 7%, rgba(210,60,70,0.55) 7% calc(7% + 2px), transparent calc(7% + 2px)),
+    rgba(252,247,235,0.25);
+  mix-blend-mode: multiply;
+  box-shadow: inset 0 0 0 10px rgba(30,24,34,0.75), inset 0 0 0 16px rgba(30,24,34,0.25);
+  animation: doodle-wobble 0.18s steps(2) infinite;
+}
+@keyframes doodle-wobble { 50% { transform: translate(1px, -1px) rotate(0.15deg); } }
