@@ -43,6 +43,20 @@ test('구급 상자: 정해진 시각에 떨어지고, 먼저 닿은 다친 한 
   m.supply.update(m);
   assert.equal(m.crates.size, 0, '먹으면 사라짐');
   assert.equal([a.hp, b.hp].filter((h) => h === 40 + BALANCE.supply.healHp).length, 1, '한 명만 회복');
+  // HP 가 소수(근접 피해)여도 회복 알림은 정수 (2026-12-01 사용자)
+  m.time = BALANCE.supply.medkitTimes[1] ?? m.time + 1;
+  m.supply.update(m);
+  const c2 = [...m.crates.values()][0];
+  if (c2) {
+    const ev = [];
+    m.emit = (e, d) => ev.push(d);
+    Object.assign(a, { x: c2.x, z: c2.z, hp: 96.37 });
+    Object.assign(b, { x: -99, z: -99 });
+    m.supply.update(m);
+    const take = ev.find((d) => d && d.heal !== undefined);
+    assert.ok(take && Number.isInteger(take.heal), `정수 회복 ${take?.heal}`);
+    assert.ok(a.hp <= a.maxHp);
+  }
 });
 
 test('술래 카드: 정해진 시각에 술래에게만 3장', () => {

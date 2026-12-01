@@ -221,6 +221,10 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-01 · 구급 상자 회복 숫자 정수로
+- **사용자**: "구급 상자 먹으면 가끔 소수로 회복됐다고 나옴 → 정수로만". 원인: HP 가 근접 피해(초당 피해 × dt)로 소수가 되는데 회복량 = min(35, 최대 HP − HP) 라 소수.
+- `SupplySystem`: 회복량 = min(round(healHp), ceil(최대 HP − HP)), HP 는 최대를 넘지 않게. 알림 `supply.medkit` +{n} 이 정수. 시험(`tests/supply.test.mjs`)에 HP 96.37 일 때 회복 알림이 정수인지 추가. `npm test` 62/62.
+
 ### 2026-12-01 · 관리자 옵션 값을 기본값(balance.js)으로
 - **사용자**: 관리자 옵션 값이 다른 주소·브라우저에선 안 바뀜 → "값 코드에 넣기". 엣지 콘솔 `copy(localStorage.getItem('ink.rules.v1'))` 로 받은 14개를 `config/balance.js` 기본값으로:
   술래 잉크 회복 `ink.byPlayers.N.regen` 1·2·3·4인 0.5·0.8·1.1·1.4 → **1·2·4·6**, 4인 `monDmg` 1.2 → **1.5**, `monster.hpPerInk` 20 → **10**, `inkwell.baseRegen` 0.4 → **0.6**, `inkwell.cost` 15 → **5**, `growSec` 25 → **15**, `cooldownSec` 20 → **15**, `xp.perHp` 1 → **3**, 점수 `score.taggerSpawn` 20 → **300**, `taggerBoss` 100 → **1000**, `taggerDown` 40 → **2000**.

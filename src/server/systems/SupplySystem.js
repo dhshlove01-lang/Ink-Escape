@@ -32,8 +32,9 @@ export class SupplySystem {
       for (const p of m.players.values()) {
         if (p.state !== PSTATE.ALIVE || p.afk || p.hp >= p.maxHp) continue;
         if (Math.hypot(p.x - c.x, p.z - c.z) > sp.pickupRadius) continue;
-        const heal = Math.min(sp.healHp, p.maxHp - p.hp);
-        p.hp += heal;
+        // 회복량은 정수로 (2026-12-01 사용자: "+23.7 처럼 소수로 회복됐다고 나옴" — HP 는 근접 피해로 소수가 된다)
+        const heal = Math.min(Math.round(sp.healHp), Math.ceil(p.maxHp - p.hp));
+        p.hp = Math.min(p.maxHp, p.hp + heal);
         c.opened.add(p.id);
         m.emit(EV.SUPPLY_TAKE, { id: c.id, by: p.id, heal });
         m.crates.delete(c.id);
