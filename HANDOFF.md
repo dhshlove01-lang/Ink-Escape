@@ -173,7 +173,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **새 증강**(전부 바꿈) → 그 뒤 **잉크병 숫자 + 전체 밸런스를 `node tools/sim.mjs` 로 한 번에** (그 전엔 술래 승률이 낮은 채로 둠 — 사용자 결정).
 - 상태 이상 아이콘 4개(화상·느려짐·독·무적) · 증강 카드 아이콘.
 - 효과음 — 사용자가 "필요한 소리 목록" 달라고 하면 `docs/ASSET_LISTS.md` 효과음 목록을 정리해 준다.
-- 미술실 2D(벽 포스터·물감 자국 데칼·창밖 풍경 그림)와 ☆ 소품 — 목록은 `docs/ASSET_LISTS.md`.
+- 미술실 ☆ 소품 — 목록은 `docs/ASSET_LISTS.md`. (**미술실 2D — 벽 포스터·물감 자국 데칼·창밖 풍경 — 는 일단 뺌, 2026-12-01 사용자**)
+- **상태 이상 아이콘 4개** — 2026-12-01 AI 가 뽑을 프롬프트 줌(기존 속성 아이콘과 같은 크레용 손그림 + 둥근 사각 틀로 구분, 작업 기록 "상태 이상 아이콘 프롬프트"). 받으면 `assets/ui/icons/status_<burn|slow|poison|invuln>.webp` + `config/assets.js` 키 + `Hud.js status` 를 글자 대신 그림으로.
 
 **사용자가 확인할 것**
 - 방장(계산 PC) 자동 선택 — 사람 3명 이상 판에서 ("지금 진행 중").
@@ -194,7 +195,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 3. **TURN 중계 서버**: 지금 PeerJS 공용 서버 + STUN 뿐 → 회사망·일부 공유기에선 접속 실패. 사람을 모아 시험하기 전에 필요(무료 TURN 은 한도가 작음 — 사용자와 의논). Steam 판에선 SDR 이 대신.
 4. **재접속**: 판 도중 끊기면 다시 못 들어옴 / 방장이 나가면 판 끝(판 도중 방장 이전은 Steam 때).
 5. **소리**: 효과음·타이틀 곡·맵 곡 3개 넣음 (11-30). 남은 것: 사용자가 들어 보고 크기·느낌 확인, 결과 화면 곡(지금 조용함).
-6. **미술실 보완**: ☆ 소품·2D 받으면 넣기, 천장(14m)이 높아 위가 휑함(모빌·조명), 술래 미니맵 소품 모양, 성능(프레임·삼각형) 재기, 밸런스(`ink.byMap.artroom` — 증강 뒤).
+6. **미술실 보완**: ☆ 소품 받으면 넣기(2D 는 일단 뺌 — 12-01 사용자), 천장(14m)이 높아 위가 휑함(모빌·조명), 술래 미니맵 소품 모양, 성능(프레임·삼각형) 재기, 밸런스(`ink.byMap.artroom` — 증강 뒤).
 7. **신고·다른 사람 그림 숨기기·스트리머 모드** (Steam·공개 갤러리 전에 필수).
 8. 아트 방향 4단계(궁전 형태·밀도 3D 에셋) — `docs/art_direction_dark_palace.md`.
 9. 캐릭터 대기(idle)·피격·사망 클립 (보류 중) — 클립을 GLB 에 넣으면 `CharacterRig` 가 이름으로 찾는다.
@@ -211,6 +212,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-01 · 상태 이상 아이콘 프롬프트 (사용자가 뽑음) · 미술실 2D 뺌
+- 사용자: "상태이상 아이콘 뽑을 프롬프트 좀. 미술실 2D 는 일단 빼줘" → HANDOFF·`docs/ASSET_LISTS.md` 에서 미술실 2D 를 "일단 뺌"으로.
+- 기존 속성 아이콘(`assets/ui/icons/elem_*.webp`) = 검은 **둥근** 배지 + 크레용 손그림 기호(불·해골·눈꽃·번개). 상태 이상은 플레이어 몸에 걸린 효과라 **둥근 사각 배지 + 다른 기호**로 구분(속성 불꽃·해골·눈꽃과 헷갈리지 않게): 화상 = 주황 불씨·작은 불꽃 여러 개, 느려짐 = 얼음에 갇힌 발자국, 독 = 초록 독 방울·거품, 무적 = 금빛 방패.
+- 공통 프롬프트(영어): `Hand-drawn game UI status icon, thick crayon and oil-pastel strokes like a child's notebook doodle but clean and readable, a black rounded-square badge with slightly rough sketchy edges and a thin colored rim, one bold symbol centered, flat bright colors, subtle paper grain, no text, no letters, no numbers, square 1:1, centered, solid pure white background` + 기호 문장(사용자에게 준 4줄). 받을 파일: 정사각 512px 이상 → AI 가 배경 지우고 128px webp 로.
 
 ### 2026-12-01 · 새 3D 셋 넣기 (왕좌 계단 · 갑옷 · 미술실 의자)
 - **왜**: 11-30 에 구멍 난 TRELLIS 계단·갑옷과 밑이 고리 가로대인 의자를 새 Gemini 그림(`art/models/<이름>/ref_gemini_v2.webp`)으로 다시 뽑음. RTX 4060 PC 에서 변환(계단·갑옷 `FACES=12000`, 의자 6000, 빠른 설정), `glb_check` 셋 다 OK(구멍 0). 사용자가 사진 보고 "셋 다 넣어".
