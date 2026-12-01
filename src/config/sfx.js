@@ -57,7 +57,8 @@ export const SFX_DEFS = {
   draw: { gain: 0.22, loop: true },
   click: { gain: 0.35 },
   empty: { gain: 0.6 },
-  shell: { n: 3, gain: 0.8, pitch: 0.1 }, // 2026-12-01: 연사 녹음 사이사이 쇠소리 3개 (탄피가 바닥에 떨어질 때)
+  // 탄피가 바닥에 떨어질 때 (2026-12-01 사용자 파일 둘을 겹침: 반지 떨어지는 금속 "팅" + 연필 떨어지는 "타닥" 몇 번, 0.5초 3변형)
+  shell: { n: 3, gain: 0.7, pitch: 0.1 },
   tick: { gain: 0.45 },
 };
 
