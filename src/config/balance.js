@@ -74,10 +74,11 @@ export const BALANCE = {
     byPlayers: {
       // 2026-11-30 모의전(tools/sim.mjs, 술래 AI 보통 · 명중률 75% · 인원당 300판)으로 맞춤 → 술래 승률 1인 49% · 2인 49% · 3인 52% · 4인 50%.
       //  monHp 는 팀 화력에 맞춰 몬스터 잡는 시간이 비슷하게(1·1.3·1.7·2.0), monDmg 로 승률을 50% 에 맞췄다. 보스는 monHp 를 같이 받으므로 bossHp 는 1.
-      1: { max: 100, regen: 0.5, bossHp: 1.0, monHp: 1.0, monDmg: 0.75 },
-      2: { max: 200, regen: 0.8, bossHp: 1.0, monHp: 1.3, monDmg: 0.8 },
-      3: { max: 200, regen: 1.1, bossHp: 1.0, monHp: 1.7, monDmg: 1.0 },
-      4: { max: 300, regen: 1.4, bossHp: 1.0, monHp: 2.0, monDmg: 1.2 },
+      // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: regen 0.5·0.8·1.1·1.4 → 1·2·4·6, 4인 monDmg 1.2 → 1.5 (위 승률 숫자는 바꾸기 전 모의전)
+      1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 0.75 },
+      2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 0.8 },
+      3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.0 },
+      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.5 },
     },
     solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
     // 맵 보정 (인원수 보정에 곱한다, shared/inkProfile.js). 새 맵은 한 줄, 없으면 1.
@@ -103,7 +104,7 @@ export const BALANCE = {
   },
 
   monster: {
-    hpPerInk: 20,        // 2026-11-30 30→20: 잉크 20 그림 = HP 400 → 혼자(명중 75%, 초당 75) 약 5초. 인원 보정은 ink.byPlayers.monHp
+    hpPerInk: 10,        // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 20→10. (이전: 2026-11-30 30→20: 잉크 20 그림 = HP 400 → 혼자(명중 75%, 초당 75) 약 5초. 인원 보정은 ink.byPlayers.monHp
     baseHeight: 2.5,     // 도화지 꽉 찬 그림 = 2.5m
     minHeight: 0.8,
     baseSpeed: 4.5,
@@ -142,14 +143,15 @@ export const BALANCE = {
   inkwell: {
     maxByMap: { palace: 6, maze: 5, artroom: 4 }, // 맵마다 동시에 놓일 수 있는 최대 수 (없는 맵은 maxDefault)
     maxDefault: 5,
-    baseRegen: 0.4,         // 병이 0개일 때 회복 비율 (0 이면 술래가 아무것도 못 함 — 사용자: 기본 회복은 있어야)
+    baseRegen: 0.6,         // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 0.4→0.6. 병이 0개일 때 회복 비율 (0 이면 술래가 아무것도 못 함 — 사용자: 기본 회복은 있어야)
     // 다 자란 병 1개당 더해지는 회복 비율 (2026-12-01 사용자: 관리자 옵션에서 조정되게 — 예전엔 (1-baseRegen)/최대 수 로 자동 계산).
     //  지금 값은 예전 계산과 같다: 최대 수만큼 다 자라면 baseRegen + 이 값 × 최대 = 1 (원래 인원수 회복값)
-    perWellByMap: { palace: 0.1, maze: 0.12, artroom: 0.15 },
-    perWellDefault: 0.12,
-    cost: 15,               // 경기 중 병 하나 그리는 잉크 (준비 시간의 처음 병 = 최대의 절반은 공짜·바로 완성)
-    growSec: 25,            // 그린 병이 다 자랄 때까지 (사용자: 20~30초)
-    cooldownSec: 20,        // 병을 놓고 다음 병까지
+    //  baseRegen 0.6 으로 해 보던 판은 1개당 = (1-0.6)/최대 수 였다 → 그 느낌 그대로 (최대 수만큼 다 자라면 1)
+    perWellByMap: { palace: 0.067, maze: 0.08, artroom: 0.1 },
+    perWellDefault: 0.08,
+    cost: 5,                // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 15→5. 경기 중 병 하나 그리는 잉크 (준비 시간의 처음 병 = 최대의 절반은 공짜·바로 완성)
+    growSec: 15,            // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 25→15. 그린 병이 다 자랄 때까지
+    cooldownSec: 15,        // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 20→15. 병을 놓고 다음 병까지
     eraseSec: 2,            // 다 자란 병 지우기 (E 길게)
     eraseGrowingSec: 1,     // 자라는 중인 병 지우기
     eraseRange: 1.8,        // 지울 수 있는 거리 (m)
@@ -164,7 +166,7 @@ export const BALANCE = {
   // 경험치 (2026-11-30 사용자): 몬스터를 잡으면 최대 HP 에 비례한 경험치. 그 몬스터 최대 HP 의 minShare 이상 피해를 넣은 사람끼리
   // 인원수만큼 똑같이 나눈다(막타 상관없음). 레벨이 오를 때마다 증강 카드 1번 (levels 개 = 한 판 최대 레벨).
   xp: {
-    perHp: 1,               // 몬스터 최대 HP 1 당 경험치 (인원수 보정 monHp 를 뺀 기본 HP 기준 — 인원이 많다고 경험치가 부풀지 않게)
+    perHp: 3,               // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 1→3. 몬스터 최대 HP 1 당 경험치 (인원수 보정 monHp 를 뺀 기본 HP 기준 — 인원이 많다고 경험치가 부풀지 않게)
     minShare: 0.1,          // 최대 HP 의 10% 이상 피해를 넣어야 나눠 받는다
     levels: [1500, 3500, 6000], // 레벨 1·2·3 이 되는 누적 경험치
     // 인원수 보정 (key = 플레이어 수): 사람이 많으면 나눠 받아 덜 오르고, 혼자면 너무 빨리 오른다 →
@@ -263,8 +265,8 @@ export const BALANCE = {
     revive: 120,          // 팀원 1명 부활
     dmg: 0.5,             // 입힌 피해 1당
     escape: 500,          // 탈출 성공
-    taggerSpawn: 20,      // 술래: 소환 1회
-    taggerBoss: 100,      // 술래: 보스 소환 1회
-    taggerDown: 40,       // 술래: 플레이어 1명 쓰러뜨림
+    taggerSpawn: 300,     // 술래: 소환 1회 (2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: 20→300)
+    taggerBoss: 1000,     // 술래: 보스 소환 1회 (100→1000, 12-01 사용자)
+    taggerDown: 2000,     // 술래: 플레이어 1명 쓰러뜨림 (40→2000, 12-01 사용자)
   },
 };

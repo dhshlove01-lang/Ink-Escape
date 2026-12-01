@@ -62,8 +62,9 @@ test('경험치: 최대 HP 10% 이상 넣은 사람끼리 나눠 받고, 레벨�
   xp.onDamage(mon, 'p2', 350);
   xp.onDamage(mon, 'p3', 50); // 5% → 못 받음
   xp.onKill(m, mon);
-  assert.equal(a.xp, 500);
-  assert.equal(b.xp, 500);
+  const share = (1000 * BALANCE.xp.perHp) / 2; // 최대 HP × perHp 를 둘이 나눔 (perHp 는 관리자 옵션 값으로 바뀔 수 있다)
+  assert.equal(a.xp, share);
+  assert.equal(b.xp, share);
   assert.equal(c.xp, 0);
   // 레벨업: 앞 카드를 고르는 중이면 기다렸다가 차례로
   xp.give(m, a, BALANCE.xp.levels[1]);

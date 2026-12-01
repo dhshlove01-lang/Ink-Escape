@@ -221,6 +221,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-01 · 관리자 옵션 값을 기본값(balance.js)으로
+- **사용자**: 관리자 옵션 값이 다른 주소·브라우저에선 안 바뀜 → "값 코드에 넣기". 엣지 콘솔 `copy(localStorage.getItem('ink.rules.v1'))` 로 받은 14개를 `config/balance.js` 기본값으로:
+  술래 잉크 회복 `ink.byPlayers.N.regen` 1·2·3·4인 0.5·0.8·1.1·1.4 → **1·2·4·6**, 4인 `monDmg` 1.2 → **1.5**, `monster.hpPerInk` 20 → **10**, `inkwell.baseRegen` 0.4 → **0.6**, `inkwell.cost` 15 → **5**, `growSec` 25 → **15**, `cooldownSec` 20 → **15**, `xp.perHp` 1 → **3**, 점수 `score.taggerSpawn` 20 → **300**, `taggerBoss` 100 → **1000**, `taggerDown` 40 → **2000**.
+  잉크병 1개당(`perWellByMap`, 이번에 새로 생긴 칸)은 사용자가 baseRegen 0.6 으로 해 보던 판의 값 = (1−0.6)/최대 수 → 궁전 0.067·미로 0.08·미술실 0.1·그 밖 0.08.
+- 시험 2개를 숫자 대신 balance 값을 따르게 고침(경험치 나눔, 잉크병 회복). `npm test` 62/62.
+- **주의**: 위 승률 50:50 모의전 숫자는 바꾸기 전 것 — 술래가 훨씬 세졌을 수 있음(사용자 체감으로 정한 값). 필요하면 `node tools/sim.mjs` 로 다시 잼. 각 브라우저에 저장된 옛 옵션 값은 지금 기본값과 같지만, 앞으로 기본값을 바꾸면 덮어쓰므로 관리자 옵션 "기본값으로 되돌리기"로 비우는 걸 사용자에게 안내함.
+
 ### 2026-12-01 · 관리자 옵션: 잉크병 1개당 회복 비율 · 탈출문 이름 알림 뺌
 - **사용자**: "관리자 설정에서 잉크병 1개당 추가로 얻는 잉크 비율이 조정이 안 됨", "마지막에 어떤 문이 열리는지 안 알려 주고 문이 열린 것만" → 물어봄 → "글씨만 숨기기(빛기둥은 남김)". 그리고 "관리자 설정 값이 다른 html 에는 안 바뀜" → 답: 값은 그 브라우저의 localStorage(`ink.rules.v1`)에만 저장 — 주소(localhost·github.io)·브라우저·PC 마다 따로, 같이 하는 판은 방장 값. **확정 값을 balance.js 에 넣을지 / 복사·붙여넣기 버튼을 만들지 사용자 답 기다림.**
 - **잉크병 회복**: 예전엔 1개당 = (1 − baseRegen) ÷ 맵 최대 수로 자동 계산이라 옵션에 칸이 없었다 → `balance.inkwell.perWellByMap`(궁전 0.1·미로 0.12·미술실 0.15 = 예전 계산과 같은 값) + `perWellDefault` 0.12. `shared/inkwell.js regenFactor(b, grown, mapId)` = baseRegen + perWell × min(다 자란 병, 최대 수). 옵션 이름 ko·en(`opt.inkwell.perWellByMap` — {map}), `OptionsView.labelOf`·옵션 시험이 `…ByMap` 을 맵 이름으로.
