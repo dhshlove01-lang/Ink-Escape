@@ -69,3 +69,36 @@ test('보스: 앞을 통이 막아도 돌아서 플레이어에게 온다', () =
   }
   assert.ok(reached, `12초 안에 닿음 (남은 거리 ${Math.hypot(mon.x - player.x, mon.z - player.z).toFixed(2)})`);
 });
+
+// 2026-11-30 사용자: 케이크 꼭대기 같은 높은 곳 = 날개·원거리가 닿게. 걷는 몬스터는 못 올라오고, 높이 차가 크면 근접도 안 닿는다
+test('높은 곳: 날개 몬스터는 케이크 꼭대기 플레이어까지 날아올라 때리고, 걷는 몬스터는 아래에서 못 때린다', () => {
+  const map = createMap('artroom');
+  const cake = map.props.find((p) => p.kind === 'cake');
+  const top = Math.max(...map.props.filter((p) => p.kind === 'caketier' && p.h).map((p) => p.h));
+  const run = (fly) => {
+    const player = { id: 'p1', state: PSTATE.ALIVE, x: cake.x + 1.9, z: cake.z, y: top, afk: false };
+    const mon = {
+      id: 1, x: cake.x + 9, z: cake.z, y: fly ? 1 : 0,
+      stats: { radius: 0.6, speed: 4, reach: 1.2, dps: 10, height: 1.5, width: 1.5, fly, flyY: fly ? 1 : 0 },
+      target: null, retargetAt: 0, dashReadyAt: 1e9, dashUntil: 0, rangedReadyAt: 1e9,
+    };
+    const m = fakeMatch(map, player, mon);
+    let hurt = 0;
+    m.damagePlayer = (p, dmg) => (hurt += dmg);
+    const nav = new NavigationSystem(map);
+    const sys = new MonsterSystem({ nav });
+    for (let i = 0; i < 30 * 15; i++) {
+      m.time += 1 / 30;
+      nav.update(m, 1 / 30);
+      sys.update(m, 1 / 30);
+    }
+    return { hurt, y: mon.y };
+  };
+  const flyer = run(true), walker = run(false);
+  assert.ok(flyer.y > top, `날개 몬스터가 케이크 위로 올라감 (${flyer.y.toFixed(2)})`);
+  assert.ok(flyer.hurt > 0, '날개 몬스터가 때림');
+  assert.equal(walker.hurt, 0, '걷는 몬스터는 아래에서 못 때림');
+  // 시야: 바닥 몬스터 눈에서 케이크 가장자리(1층) 사람은 보이고, 꼭대기 한가운데 사람은 층에 가려 안 보인다
+  assert.ok(map.sightLine(cake.x + 12, 1.5, cake.z, cake.x + 5.5, 4.5 + 0.9, cake.z), '1층 가장자리는 보임');
+  assert.equal(map.sightLine(cake.x + 12, 1.5, cake.z, cake.x + 1.9, top + 0.9, cake.z), false, '꼭대기 가운데는 가려짐');
+});

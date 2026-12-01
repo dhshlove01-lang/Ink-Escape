@@ -196,7 +196,7 @@ export class MonsterRenderer {
 
     this.scene.add(group);
     this.items.set(e.id, {
-      id: e.id, group, plane, mat, st, baseY, planeY: plane.position.y, ph, aura, aura2, bar, fg, barW, icon,
+      id: e.id, group, plane, mat, st, baseY, planeY: plane.position.y, ph, aura, aura2, bar, fg, barW, icon, shadow,
       born: performance.now(), flashT: 0, dying: 0, phase: Math.random() * 10, lastX: e.x, lastZ: e.z,
     });
     this.removeZone(e.id);
@@ -278,9 +278,14 @@ export class MonsterRenderer {
       if (p) {
         g.position.x = p.x;
         g.position.z = p.z;
-        // 걷는 몬스터는 경사(계단) 높이만큼 올린다 — 방장 MonsterSystem 과 같은 계산 (스냅샷엔 y 가 없다)
+        // 높이: 나는 몬스터는 방장이 보낸 발 높이(높은 곳 플레이어를 따라 날아오름, 2026-11-30), 그림은 baseY 에 있으니 그 차만큼 올린다.
+        //  걷는 몬스터는 경사(계단) 높이 — 방장 MonsterSystem 과 같은 계산
         const map = this.session.map;
-        if (!it.st.fly && map.ramps?.length) g.position.y = map.rampGroundAt(p.x, p.z, g.position.y);
+        if (it.st.fly && p.y != null) {
+          g.position.y = p.y - it.baseY;
+          it.shadow.position.y = map.groundAt(p.x, p.z, 0.2, p.y) + 0.02 - g.position.y; // 그림자는 바로 밑 바닥·소품 윗면에
+        }
+        else if (!it.st.fly && map.ramps?.length) g.position.y = map.rampGroundAt(p.x, p.z, g.position.y);
         // 체력바·아이콘은 맨 위에 그리되(박혀 잘리지 않게) 벽에 가리면 숨긴다 (OnTop)
         const seen = seenFrom(this.session.map, camera, p.x, p.z);
         it.bar.visible = seen && p.hp < p.maxHp && it.st.kind === 'normal';
@@ -319,9 +324,10 @@ export class MonsterRenderer {
       it.plane.scale.set(sx * pop, sy * pop, 1);
       it.plane.rotation.z = lean;
       it.plane.position.y = it.planeY + bob;
-      // 흔들림·등장 연출로 커져도 천장 위로 못 나간다
+      // 흔들림·등장 연출로 커져도 천장 위로 못 나간다 (높은 곳으로 날아오른 몬스터는 진짜 천장까지)
+      const cap = (g.position.y > 0.01 ? WALL_H - 0.05 : CEIL) - g.position.y;
       const top = it.plane.position.y + (it.ph * sy * pop) / 2;
-      if (top > CEIL) it.plane.position.y -= top - CEIL;
+      if (top > cap) it.plane.position.y -= top - cap;
       // 맞으면 하얗게 번쩍 (바로 하얗게 → hitFlashSec 동안 빠짐)
       it.flashT = Math.max(0, it.flashT - dt / GUN_FEEL.hitFlashSec);
       it.mat.userData.flash.value = it.flashT * 0.9;

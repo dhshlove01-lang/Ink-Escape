@@ -73,10 +73,17 @@ export class Sfx {
     const pr = def.pitch || 0;
     src.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * pr);
     const g = this.ctx.createGain();
-    g.gain.value = (def.gain ?? 1) * vol;
+    const peak = (def.gain ?? 1) * vol;
+    g.gain.value = peak;
     src.connect(g);
     g.connect(this.master);
-    src.start();
+    if (def.dur) {
+      // 앞부분만 (파일 뒤에 붙은 두 번째 소리를 뺀다) — 끝 FADE 초는 줄여서 뚝 끊기지 않게
+      const t = this.ctx.currentTime, FADE = Math.min(0.02, def.dur / 3);
+      g.gain.setValueAtTime(peak, t + def.dur - FADE);
+      g.gain.linearRampToValueAtTime(0, t + def.dur);
+      src.start(t, 0, def.dur + 0.01);
+    } else src.start();
     return true;
   }
 

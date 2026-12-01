@@ -1,5 +1,6 @@
 import { MSG, EV, PSTATE } from '../shared/protocol.js';
 import { grenadeMax, grenadeRecharge } from '../shared/augmentMath.js';
+import { WALL_H } from '../shared/map/GameMap.js';
 
 // 클라이언트 명령 처리기. 메시지 종류 하나 = 함수 하나 (새 명령은 여기 한 줄 추가 — OCP).
 // 모든 처리기: (match, player | null, msg, clientId) => void
@@ -10,7 +11,7 @@ export const COMMANDS = {
   [MSG.PSTATE](m, p, msg) {
     if (!p || p.state !== PSTATE.ALIVE) return;
     p.x = Math.max(0, Math.min(m.map.worldW, num(msg.x)));
-    p.y = Math.max(0, Math.min(10, num(msg.y)));
+    p.y = Math.max(0, Math.min(WALL_H, num(msg.y))); // 케이크 꼭대기(10.35m)도 그대로 (예전 10 으로 자름)
     p.z = Math.max(0, Math.min(m.map.worldH, num(msg.z)));
     p.yaw = num(msg.yaw);
   },

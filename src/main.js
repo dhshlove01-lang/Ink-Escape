@@ -62,7 +62,11 @@ const app = new App({
   gallery: createGallery(GALLERY), // 그림 좋아요 저장소 (지금 Firebase, 나중에 Steam — config/gallery.js)
 });
 
-window.addEventListener('pointerdown', () => (app.sfx.unlock(), app.music.unlock()), { once: true });
+// 소리는 첫 클릭·키 입력 때 켤 수 있다(브라우저 규칙). 타이틀 곡은 켤 때 미리 받아 풀어 두어 그 순간 바로 나온다
+app.music.warm('menu');
+const unlockAudio = () => (app.sfx.unlock(), app.music.unlock());
+window.addEventListener('pointerdown', unlockAudio, { once: true });
+window.addEventListener('keydown', unlockAudio, { once: true });
 // 버튼 누르는 소리 (모든 화면 공통)
 document.addEventListener('click', (e) => e.target.closest?.('button') && app.sfx.play('click'));
 // 2D 이미지를 (최대 4초) 기다린 뒤 시작. 늦거나 없으면 코드 그리기로 대체된다.

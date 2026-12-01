@@ -169,8 +169,8 @@ export class GameMap {
     return { x, z };
   }
 
-  // 2D 광선이 벽에 닿는 거리 (DDA). 벽은 충분히 높다고 본다.
-  raycast(ox, oz, dx, dz, maxDist) {
+  // 2D 광선이 벽에 닿는 거리 (DDA). 벽은 충분히 높다고 본다. props = false 면 키 큰 소품은 안 본다(벽만)
+  raycast(ox, oz, dx, dz, maxDist, props = true) {
     const len = Math.hypot(dx, dz);
     if (len < 1e-9) return maxDist;
     dx /= len;
@@ -193,13 +193,25 @@ export class GameMap {
         cy += stepZ;
       }
       if (t >= maxDist) break;
-      if (this.solid(cx, cy)) return this._clipRay(ox, oz, dx, dz, t);
+      if (this.solid(cx, cy)) return this._clipRay(ox, oz, dx, dz, t, props);
     }
-    return this._clipRay(ox, oz, dx, dz, maxDist);
+    return this._clipRay(ox, oz, dx, dz, maxDist, props);
   }
 
   // 격자 결과 t 를 둥근 벽·키 큰 소품(왕좌 등)으로 더 짧게
-  _clipRay(ox, oz, dx, dz, t) {
+  _clipRay(ox, oz, dx, dz, t, props = true) {
+    t = this._clipBounds(ox, oz, dx, dz, t);
+    if (!props) return t;
+    for (const p of this.solids) {
+      if (!p.tall) continue;
+      const hit = this._propHit(p, ox, oz, dx, dz);
+      if (hit < t) t = hit;
+    }
+    return t;
+  }
+
+  // 둥근 바깥벽에 닿는 거리 (없으면 t 그대로)
+  _clipBounds(ox, oz, dx, dz, t) {
     const b = this.bounds;
     if (b) {
       const fx = ox - b.x, fz = oz - b.z;
@@ -209,22 +221,53 @@ export class GameMap {
         if (exit < t && !this.inMouth(ox + dx * exit, oz + dz * exit)) t = exit;
       }
     }
-    for (const p of this.solids) {
-      if (!p.tall) continue;
-      const rr = p.solid.r ?? Math.max(p.solid.hx, p.solid.hz);
-      const fx = ox - p.x, fz = oz - p.z;
-      const bb = fx * dx + fz * dz, c = fx * fx + fz * fz - rr * rr;
-      const disc = bb * bb - c;
-      if (disc < 0) continue;
-      const hit = -bb - Math.sqrt(disc);
-      if (hit > 0 && hit < t) t = hit;
-    }
     return t;
   }
+
+  // 키 큰 소품(원으로 봄)에 처음 닿는 거리 (안 닿으면 Infinity). (dx,dz) 는 단위 벡터
+  _propHit(p, ox, oz, dx, dz) {
+    const rr = p.solid.r ?? Math.max(p.solid.hx, p.solid.hz);
+    const fx = ox - p.x, fz = oz - p.z;
+    const bb = fx * dx + fz * dz, c = fx * fx + fz * fz - rr * rr;
+    const disc = bb * bb - c;
+    if (disc < 0) return Infinity;
+    const hit = -bb - Math.sqrt(disc);
+    return hit > 0 ? hit : Infinity;
+  }
+
+
 
   lineOfSight(ax, az, bx, bz) {
     const d = Math.hypot(bx - ax, bz - az);
     return this.raycast(ax, az, bx - ax, bz - az, d) >= d - 0.05;
+  }
+
+  // 높이까지 보는 시야 (2026-11-30 사용자: 케이크 위처럼 높은 곳도 원거리·날개 몬스터가 닿게).
+  // 벽은 천장까지라 늘 막고, 키 큰 소품(tall)은 윗면 높이(h)가 있으면 그 위로 지나가는 선은 통과시킨다 (h 가 없으면 늘 막음).
+  sightLine(ax, ay, az, bx, by, bz) {
+    const dx = bx - ax, dz = bz - az;
+    const d = Math.hypot(dx, dz);
+    if (d < 1e-6) return true;
+    if (this.raycast(ax, az, dx, dz, d, false) < d - 0.05) return false; // 벽만
+    const ux = dx / d, uz = dz / d;
+    for (const p of this.solids) {
+      if (!p.tall) continue;
+      if (p.h === undefined) {
+        if (this._propHit(p, ax, az, ux, uz) < d) return false;
+        continue;
+      }
+      // 선이 소품 원 안을 지나는 구간 [t0, t1] 에서 가장 낮은 높이가 윗면보다 낮으면 막힘 (높이는 직선이라 양 끝만 보면 된다)
+      const rr = p.solid.r ?? Math.max(p.solid.hx, p.solid.hz);
+      const fx = ax - p.x, fz = az - p.z;
+      const bb = fx * ux + fz * uz, c = fx * fx + fz * fz - rr * rr;
+      const disc = bb * bb - c;
+      if (disc < 0) continue;
+      const t0 = Math.max(0, -bb - Math.sqrt(disc)), t1 = Math.min(d, -bb + Math.sqrt(disc));
+      if (t1 <= t0) continue;
+      const yAt = (t) => ay + ((by - ay) * t) / d;
+      if (Math.min(yAt(t0), yAt(t1)) < p.h) return false;
+    }
+    return true;
   }
 
   // 몸 반지름 r 인 것이 a → b 로 곧장 걸어갈 수 있나 (2026-11-29: 큰 보스가 벽 모서리·통·상자에 막혀 제자리걸음하던 것).

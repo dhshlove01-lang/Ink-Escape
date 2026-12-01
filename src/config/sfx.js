@@ -7,12 +7,14 @@
 //   pitch 울릴 때마다 높낮이를 이 폭(±)으로 흔든다 — 같은 소리가 반복돼도 덜 기계적
 //   far   위치가 있는 소리(몬스터 공격·탄 등)가 들리는 거리(m). 가까울수록 크다
 //   loop  반복 소리 (startLoop/stopLoop)
+//   dur   파일 앞부분만 이 길이(초)로 (끝은 살짝 줄임) — 파일에 소리가 두 번 들어 있을 때 첫 번째만
 
 export const SFX_DIR = 'assets/sfx/';
 
 // 총소리: 판이 시작될 때마다 둘 중 무작위 하나 (2026-12-01 사용자 "둘 다 괜찮다 — 게임 시작할 때 랜덤"). Sfx.pickShot
 // 시험용으로 주소에 ?gun=a(연사판) / ?gun=b(단발판) 를 붙이면 그 소리로 고정
-export const SHOT_KEYS = ['shot', 'shotb'];
+// 2026-12-01 사용자: "한 발 쏘면 '터컥' 2번 → '탕' 하나로 그냥 고정" — 연사판(shot) 파일은 한 발 안에 소리가 두 번(0·0.1초) → 단발판만
+export const SHOT_KEYS = ['shotb'];
 export const SHOT_FORCE = typeof location !== 'undefined' ? { a: 'shot', b: 'shotb' }[new URLSearchParams(location.search).get('gun')] || null : null;
 
 export const SFX_DEFS = {
@@ -58,7 +60,8 @@ export const SFX_DEFS = {
   click: { gain: 0.35 },
   empty: { gain: 0.6 },
   // 탄피가 바닥에 떨어질 때 (2026-12-01 사용자 파일 둘을 겹침: 반지 떨어지는 금속 "팅" + 연필 떨어지는 "타닥" 몇 번, 0.5초 3변형)
-  shell: { n: 3, gain: 0.7, pitch: 0.1 },
+  //  12-01 사용자 "탄피 소리가 한 발에 2번·너무 늦게" → 파일 앞 '팅'만(dur, 0.24초쯤 두 번째 소리 앞에서 끊음) + 튀어나온 뒤 바로(gunfeel shells.clinkSec)
+  shell: { n: 3, gain: 0.7, pitch: 0.1, dur: 0.18 },
   tick: { gain: 0.45 },
 };
 

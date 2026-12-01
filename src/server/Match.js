@@ -277,7 +277,7 @@ export class Match {
     }
     const monsters = [];
     for (const m of this.monsters.values()) {
-      monsters.push([m.id, r2(m.x), r2(m.z), Math.ceil(m.hp), m.maxHp, (m.dashUntil > this.time ? 1 : 0) | (m.attacking ? 2 : 0)]);
+      monsters.push([m.id, r2(m.x), r2(m.z), Math.ceil(m.hp), m.maxHp, (m.dashUntil > this.time ? 1 : 0) | (m.attacking ? 2 : 0), r2(m.y || 0)]); // 6 = 발 높이 (나는 몬스터가 높은 곳으로 오름)
     }
     return {
       t: 'snap',

@@ -29,7 +29,7 @@ export class Shells {
     m.rotation.set(Math.random() * 3, Math.random() * 3, Math.PI / 2);
     const spin = new THREE.Vector3(rand([-1, 1]), rand([-1, 1]), rand([-1, 1])).normalize().multiplyScalar(c.spin);
     this.scene.add(m);
-    this.items.push({ m, vel, spin, life: c.life, clinked: false });
+    this.items.push({ m, vel, spin, life: c.life, age: 0, clinked: false });
   }
 
   update(dt) {
@@ -43,6 +43,12 @@ export class Shells {
         this.items.splice(i, 1);
         continue;
       }
+      // 탄피 소리: 튀어나온 뒤 clinkSec 에 한 번 (바닥에 닿을 때는 화면 밖이라 소리가 늦게 들렸다)
+      it.age += dt;
+      if (!it.clinked && it.age >= c.clinkSec) {
+        it.clinked = true;
+        this.sfx?.play?.('shell');
+      }
       it.vel.y -= 9.8 * h;
       it.m.position.addScaledVector(it.vel, h);
       it.m.rotation.x += it.spin.x * h;
@@ -52,10 +58,6 @@ export class Shells {
       if (it.m.position.y < floor) {
         it.m.position.y = floor;
         if (it.vel.y < 0) {
-          if (!it.clinked && it.vel.y < -1.2) {
-            it.clinked = true;
-            this.sfx?.play?.('shell');
-          }
           it.vel.y = -it.vel.y * c.bounce; // 통통
           it.vel.x *= 0.6;
           it.vel.z *= 0.6;

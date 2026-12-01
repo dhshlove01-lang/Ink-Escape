@@ -1,5 +1,5 @@
 import { EV, PSTATE } from '../../shared/protocol.js';
-import { CELL } from '../../shared/map/GameMap.js';
+import { CELL, WALL_H } from '../../shared/map/GameMap.js';
 import { FlowField } from '../nav/FlowField.js';
 import { monsterTop } from '../entities.js';
 import { monsterSpeedMult, monsterDmgMult, grenadeMax, grenadeRecharge, reviveHoldSec, reviveHpRatio } from '../../shared/augmentMath.js';
@@ -74,7 +74,8 @@ export class MonsterSystem {
       } else if (tgt) {
         const dx = tgt.x - mon.x, dz = tgt.z - mon.z;
         const dist = Math.hypot(dx, dz);
-        const los = m.map.lineOfSight(mon.x, mon.z, tgt.x, tgt.z);
+        // 시야는 높이까지 본다: 몬스터 눈(탄이 나가는 높이) → 플레이어 가슴. 케이크 위 사람도 가장자리면 보인다 (2026-11-30)
+        const los = m.map.sightLine(mon.x, (mon.y || 0) + s.height * 0.6, mon.z, tgt.x, (tgt.y || 0) + 0.9, tgt.z);
 
         // 돌진 시작
         if (s.dash && m.time >= mon.dashReadyAt && dist < mb.dashTrigger && dist > s.reach && los) {
@@ -122,8 +123,15 @@ export class MonsterSystem {
         }
       }
 
-      // 걷는 몬스터는 경사(계단)를 오르내린다 (2026-11-30) — 발 높이 = mon.y (나는 몬스터는 그대로)
-      const footY = s.fly ? 0 : mon.y || 0;
+      // 나는 몬스터는 쫓는 플레이어의 높이만큼 날아오른다 (2026-11-30 사용자: 케이크 위도 날개 몬스터가 닿게).
+      //  평소 높이(flyY)를 플레이어 발 높이 위에 그대로 얹고, 천장 아래에서 멈춘다. 오르내리는 속도 = monster.flyClimb
+      if (s.fly) {
+        const want = Math.min((tgt ? tgt.y || 0 : 0) + (s.flyY || 0), WALL_H - mb.ceilGap - s.height);
+        const step = mb.flyClimb * dt;
+        mon.y = (mon.y || 0) + Math.max(-step, Math.min(step, want - (mon.y || 0)));
+      }
+      // 발 높이 = mon.y: 걷는 몬스터는 경사(계단)를 오르내리고, 나는 몬스터는 그 높이보다 낮은 소품 위로 지나간다
+      const footY = mon.y || 0;
       const pos = m.map.collideCircle(mon.x + vx * dt, mon.z + vz * dt, s.radius, footY, top);
       // 막힘 감지: 가려는 거리의 STUCK.ratio 도 못 갔으면 쌓고, STUCK.sec 넘게 쌓이면 잠깐 길 따라가기
       const want = Math.hypot(vx, vz) * dt;
@@ -139,10 +147,13 @@ export class MonsterSystem {
       mon.z = pos.z;
       if (!s.fly && m.map.ramps.length) mon.y = m.map.rampGroundAt(mon.x, mon.z, footY);
 
-      // 근접 공격: 닿아 있는 모든 플레이어
+      // 근접 공격: 닿아 있는 모든 플레이어 (높이도 닿아야 — 예전엔 케이크 1층 위 사람을 4m 아래에서 때렸다)
+      const monTop = (mon.y || 0) + s.height;
       for (const p of targets) {
         const d = Math.hypot(p.x - mon.x, p.z - mon.z);
         if (d > s.reach + m.b.player.radius) continue;
+        const py = p.y || 0;
+        if (Math.max(py - monTop, (mon.y || 0) - (py + m.b.player.height)) > mb.meleeReachY) continue;
         mon.attacking = true;
         m.damagePlayer(p, s.dps * dmgK * dt, { onHit: s.onHit, silent: true });
         if (mon.dashUntil > m.time && !mon.dashHit) {

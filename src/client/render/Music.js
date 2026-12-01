@@ -5,6 +5,7 @@ import { audioSettings } from './AudioSettings.js';
 // <audio loop> 는 돌아갈 때 틈이 생겨서 WebAudio 로 통째로 풀어 반복한다. mp3 앞뒤에 붙는 빈 구간은 자르고,
 // 곡 끝이 잦아드는 곡은 끝 xfade 초를 다음 바퀴 처음과 겹쳐(끝은 줄이고 처음은 키우며) 이음새가 안 들리게 한다.
 // 브라우저 규칙상 첫 클릭(unlock) 전에는 소리를 못 낸다 → 그 전에 고른 곡은 기억했다가 클릭 때 튼다.
+// 2026-11-30 사용자: 켜고 클릭하면 2초쯤 조용했다(그때서야 4MB 곡을 받고 풀었다) → 켤 때 warm() 으로 미리 받아 풀어 둔다.
 
 const SILENT_DB = -60; // 이보다 작으면 앞뒤 빈 구간으로 본다
 
@@ -16,19 +17,33 @@ export class Music {
     this.bufs = new Map(); // 이름 → Promise<{ buf, start, end }>
   }
 
+  // 소리 장치를 만들고(클릭 전이라 멈춘 상태) 곡을 미리 받아 풀어 둔다 — 클릭하는 순간 바로 나오게
+  warm(...names) {
+    if (!this._ensureCtx()) return;
+    for (const n of names) if (MUSIC_DEFS[n]) this._load(n).catch(() => {});
+    if (this.ctx.state === 'running') this.unlock(); // 브라우저가 클릭 전 재생을 허락하면(자주 온 사이트 등) 클릭 없이 바로
+  }
+
   unlock() {
-    if (this.ctx) return;
+    if (this.unlocked || !this._ensureCtx()) return;
+    this.unlocked = true;
+    this.ctx.resume?.();
+    this._apply();
+  }
+
+  _ensureCtx() {
+    if (this.ctx) return true;
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     } catch {
-      return;
+      return false;
     }
     // 설정 창의 배경음악 크기 — 모든 곡이 이 노드를 지난다
     this.out = this.ctx.createGain();
     this.out.gain.value = audioSettings.music;
     this.out.connect(this.ctx.destination);
     audioSettings.onChange(() => this.out.gain.setTargetAtTime(audioSettings.music, this.ctx.currentTime, 0.03));
-    this._apply();
+    return true;
   }
 
   // 화면이 바뀔 때 부른다. null = 조용히
@@ -50,7 +65,7 @@ export class Music {
   }
 
   async _apply() {
-    if (!this.ctx || this.cur?.name === this.want) return;
+    if (!this.unlocked || this.cur?.name === this.want) return;
     this._fadeOut();
     const name = this.want;
     if (!name) return;

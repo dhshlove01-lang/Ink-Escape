@@ -208,7 +208,8 @@ export class GameSession extends Emitter {
     const b = pr.b._m.get(id) || this.latest._m.get(id);
     if (!b) return null;
     const a = pr.a._m.get(id) || b;
-    return { x: a[1] + (b[1] - a[1]) * pr.k, z: a[2] + (b[2] - a[2]) * pr.k, hp: b[3], maxHp: b[4], flags: b[5] };
+    const y = b[6] === undefined ? null : (a[6] ?? b[6]) + (b[6] - (a[6] ?? b[6])) * pr.k; // 발 높이 (예전 방장은 안 보냄)
+    return { x: a[1] + (b[1] - a[1]) * pr.k, z: a[2] + (b[2] - a[2]) * pr.k, y, hp: b[3], maxHp: b[4], flags: b[5] };
   }
 
   playerPos(id) {
