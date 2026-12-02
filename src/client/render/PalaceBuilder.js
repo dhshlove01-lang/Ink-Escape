@@ -249,7 +249,15 @@ function stack(p, { model, unit }) {
   const step = (p.h - y0) / n;
   const d = p.solid.r * 2;
   const color = MACARON_COLORS[(p.tint || 0) % MACARON_COLORS.length];
-  const tint = (m) => m.traverse((o) => o.isMesh && o.material.userData.shell && o.material.color.setHex(color));
+  // 코드 모델은 껍질 재질(userData.shell)만 칠한다. GLB(ComfyUI 로 뽑은 흰 마카롱, 2026-12-02)는 표시가 없으니
+  // 재질을 복사해 통째로 곱해 칠한다 (흰 그림이라 그 색이 되고, 크림은 살짝 덜 먹게 흰색 쪽으로 섞은 색)
+  const tint = (m) => {
+    let shell = false;
+    m.traverse((o) => { if (o.isMesh && o.material.userData.shell) (shell = true), o.material.color.setHex(color); });
+    if (shell) return;
+    const c = new THREE.Color(0xffffff).lerp(new THREE.Color(color), 0.85);
+    m.traverse((o) => { if (o.isMesh) (o.material = o.material.clone()), o.material.color.copy(c); });
+  };
   for (let i = 0; i < n; i++) {
     const one = placeModel(model, { fit: { x: d, z: d, y: step }, decorate: tint });
     one.position.set(p.x, y0 + i * step, p.z);
