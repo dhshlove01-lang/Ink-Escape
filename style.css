@@ -1010,3 +1010,13 @@ body.art-btn-spawn .tg-spawnrow .spawn-btn.placing { font-size: 16px; }
 .room-name-input { width: 170px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--ink-3); color: var(--paper); font-family: var(--font-display); font-size: 14px; }
 .room-name-input:focus { border-color: var(--pencil); outline: none; }
 .room-priv { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 14px; color: var(--paper-2); cursor: pointer; white-space: nowrap; }
+
+/* E 길게 진행 링 그림 (2026-12-02 사용자, assets/ui/erase_ring): 빈 링을 깔고, 채움 링을 진행(--p)만큼 시계 방향으로 드러낸다 (초록 링 대신) */
+body.art-ring-empty.art-ring-fill .revive-ring {
+  width: 92px; height: 92px; border-radius: 0; mask: none; -webkit-mask: none;
+  background: var(--img-ring-empty) center / 100% 100% no-repeat;
+}
+body.art-ring-empty.art-ring-fill .revive-ring::after {
+  content: ''; position: absolute; inset: 0; background: var(--img-ring-fill) center / 100% 100% no-repeat;
+  -webkit-mask: conic-gradient(#000 var(--p, 0%), transparent 0); mask: conic-gradient(#000 var(--p, 0%), transparent 0);
+}

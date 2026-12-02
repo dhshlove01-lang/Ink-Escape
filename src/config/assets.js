@@ -47,6 +47,8 @@ export const IMAGE_DEFS = {
   'ui.timer_frame': A + 'ui/timer/frame.webp', // 시간 옆 타이머 바 틀 (2026-12-02 사용자, tools/process_timer_art.py)
   'ui.timer_fill': A + 'ui/timer/fill.webp', // 그 채움 막대
   'ui.eraser': A + 'ui/icons/eraser.webp',
+  'ui.ring_empty': A + 'ui/erase_ring/empty.webp', // E 길게(잉크병 지우기·부활) 진행 링 — 빈 링 (2026-12-02 사용자, tools/process_ring_art.py)
+  'ui.ring_fill': A + 'ui/erase_ring/fill.webp', // 그 채움 (진행만큼 시계 방향으로 드러남)
   // 술래 화면 버튼 판 (2026-12-02 사용자 Gemini, tools/process_button_art.py): 판(늘려 깖) + 왼쪽 문양 칸(원래 비율로 얹음)
   'ui.btn_spawn': A + 'ui/buttons/spawn.webp',
   'ui.btn_spawn_emblem': A + 'ui/buttons/spawn_emblem.webp',
