@@ -915,3 +915,9 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 /* 설정 창 언어 줄: 국기 + 이름 (2026-12-02 — 시작 화면·로비 구석 국기에서 옮김) */
 .set-lang { display: inline-flex; align-items: center; gap: 6px; }
 .set-lang .flag, .set-lang svg, .set-lang img { width: 18px; height: 18px; border-radius: 50%; }
+/* 설정 창: 노란 구역 제목 옆에 바로 버튼 (언어·화면) */
+.set-sec-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+.set-sec-row .set-sec { margin: 0; min-width: 64px; }
+/* 언어·화면 버튼 묶음 크기를 같게 (2026-12-02 사용자: 언어 기준) — 폭 고정, 버튼은 나눠 채움 */
+.set-sec-row .set-choice { display: flex; width: 236px; }
+.set-sec-row .set-choice .lang-btn { flex: 1 1 0; padding: 7px 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }

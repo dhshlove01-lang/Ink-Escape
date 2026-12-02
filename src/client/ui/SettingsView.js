@@ -15,11 +15,11 @@ export function settingsModal() {
   const back = el('div', { class: 'modal-back', hidden: true, onclick: (e) => e.target === back && close() }, card);
   back.addEventListener('keydown', (e) => e.key === 'Escape' && close());
 
-  // 버튼 묶음 한 줄 (지금 값이 켜진 버튼)
-  const choice = (label, items, now, pick) =>
-    el('div', { class: 'set-row' },
-      el('span', { class: 'set-label' }, label),
-      el('div', { class: 'lang-picker set-choice', role: 'group', 'aria-label': label },
+  // 노란 구역 제목 옆에 버튼 묶음 (2026-12-02 사용자: '언어/언어'처럼 제목이 두 번 나오지 않게 흰 이름은 빼고 제목 옆으로)
+  const secChoice = (title, items, now, pick) =>
+    el('div', { class: 'set-sec-row' },
+      el('h3', { class: 'set-sec' }, title),
+      el('div', { class: 'lang-picker set-choice', role: 'group', 'aria-label': title },
         ...items.map(([key, text]) => el('button', { class: 'lang-btn' + (key === now ? ' on' : ''), 'aria-pressed': key === now ? 'true' : 'false', onclick: () => pick(key) }, text)),
       ),
     );
@@ -39,10 +39,8 @@ export function settingsModal() {
     card.setAttribute('aria-label', t('settings.title'));
     card.replaceChildren(
       el('h2', { class: 'modal-title' }, t('settings.title')),
-      el('h3', { class: 'set-sec' }, t('common.language')),
-      choice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code)),
-      el('h3', { class: 'set-sec' }, t('settings.secGraphics')),
-      choice(t('gfx.label'), gfx.levels.map((lv) => [lv, t('gfx.' + lv)]), gfx.level, (lv) => gfx.set(lv)),
+      secChoice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code)),
+      secChoice(t('settings.secGraphics'), gfx.levels.map((lv) => [lv, t('gfx.' + lv)]), gfx.level, (lv) => gfx.set(lv)),
       el('p', { class: 'set-hint' }, t('gfx.hint')),
       el('h3', { class: 'set-sec' }, t('settings.secSound')),
       slider(t('settings.sfx'), 'sfx'),
