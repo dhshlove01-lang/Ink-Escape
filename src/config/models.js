@@ -18,7 +18,8 @@ export const PAW_SIZE = 0.38; // 1인칭 앞발(주먹+팔뚝) 긴 변(m) — An
 const TRELLIS = { material: { metalness: 0, roughness: 0.85 } };
 
 // maxLight: 조명 받은 색의 상한(선형) — 흰 털이 블룸(0.85)으로 번쩍이지 않게, 반사 하이라이트도 없앰 (2026-12-02 사용자)
-const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88, maxLight: 0.78 } };
+// mapBias: 텍스처 밉맵 단계를 덜 내림(음수) — 멀리서 모자·목도리에 옆 조각 흰 털이 섞여 깨져 보이던 것 (2026-12-02 사용자, ModelLibrary capLight)
+const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88, maxLight: 0.78, mapBias: -2 } };
 
 export const MODEL_DEFS = {
   gun: {

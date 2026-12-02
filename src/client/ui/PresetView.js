@@ -1,4 +1,4 @@
-import { el, toast } from './dom.js';
+import { el, toast, icon } from './dom.js';
 import { t } from '../i18n.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { PresetStore, PRESET_MAX, PICK_MAX } from '../state/PresetStore.js';
@@ -40,6 +40,7 @@ export function presetModal({ palette, onChange } = {}) {
               onChange?.();
             },
           }),
+          e.pick ? icon('ui.preset_pin', '📌') : null,
           t('preset.pick')),
         el('div', { class: 'preset-tools' },
           el('button', { class: 'preset-tool', title: t('preset.left'), disabled: i === 0, onclick: act(() => PresetStore.move(i, i - 1)) }, '◀'),
@@ -76,10 +77,10 @@ export function presetModal({ palette, onChange } = {}) {
 
 // 결과 화면 그림 카드에 다는 작은 "+ 프리셋" 버튼 (술래 본인 그림)
 export function presetSaveButton(strokes) {
-  const b = el('button', { class: 'preset-save', title: t('preset.saveTitle') }, t('preset.save'));
+  const b = el('button', { class: 'preset-save', title: t('preset.saveTitle') }, icon('ui.preset_ribbon', '+'), t('preset.save'));
   const done = () => {
     b.disabled = true;
-    b.textContent = '✓ ' + t('preset.saved');
+    b.replaceChildren('✓ ' + t('preset.saved'));
   };
   if (PresetStore.has(strokes)) done();
   b.onclick = () => {

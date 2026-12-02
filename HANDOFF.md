@@ -159,7 +159,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 ## 지금 진행 중
 
 - **12-02 사용자 10개 요청 묶음 — 코드로 할 수 있는 건 끝 (작업 기록 2026-12-02). 남은 3개는 사용자 답·기기를 기다림:**
-  - [x] **12-02 술래 화면·프리셋 묶음 — 코드 끝** (작업 기록 2026-12-02 "프리셋·술래 화면"). 남은 것: 사용자가 뽑은 그림 3장(프리셋 창 틀·칸 카드·아이콘 4개 — 앨범·별 압정·+리본·지우개)을 넣기. 그림 파일이 이 세션에 안 들어와 다시 받기로.
+  - [x] **12-02 술래 화면·프리셋 묶음 — 코드 끝** (작업 기록 2026-12-02 "프리셋·술래 화면"). 그림 3장도 넣음(12-02).
   - [ ] (12-02 사용자: **마카롱 3D 는 이 PC 에서 안 하기로** — 다시 하자고 할 때까지 보류, 코드는 GLB 오면 바로 칠하게 준비됨) 3 마카롱 3D: 사용자 2D 그림 `art/models/art_macaron/ref.webp`(흰 껍질 — 코드가 기둥마다 색을 칠하므로). **TRELLIS 는 ComfyUI 켜진 사용자 PC 에서** — 12-02 클라우드 세션은 그 PC 에 못 붙음(Remote Control 폴더 없음). 넣을 때: `assets/models/art_macaron.glb` + `models.js` 의 `art_macaron` 을 `prop('art_macaron', 1)`(+ lazy) 로, 기둥마다 색은 `PalaceBuilder` `stack()` 의 tint 가 `userData.shell` 재질만 칠한다 → GLB 는 재질 표시가 없으니 **흰 껍질 재질을 통째로 곱해 칠하게** tint 를 바꿔야 함(크림 부분은 색이 덜 먹게 — 밝기로 나누든가).
     - 12-02 c6f50ab: 입력 PNG `art/models/art_macaron/art_macaron.png`(RGB, 배경 있음) + `stack()` tint 가 GLB 도 칠하게(흰색 쪽 0.85 섞음) — 준비 끝.
     - **12-02 집 PC(AMD RX 9070 XT, ComfyUI 0.46.3 · torch 2.12 ROCm 7.14)에서 실행 → ComfyUI 서버가 죽음**: 첫 GPU 계산인 배경 지우기(BiRefNet) 합성곱에서 `Windows fatal exception: access violation (0xC0000005)` (로그 `%LOCALAPPDATA%/Comfy-Desktop/ComfyUI-Installs/ComfyUI/logs/comfyui.log`). 11-30 과 같은 증상 — 드라이버 재설치 뒤에도 9070 XT 에서 GPU 계산이 안 됨. GLB 못 만듦, `models.js` 는 아직 procedural 그대로. **NVIDIA PC(사무실 RTX 4060)에서 같은 명령으로 돌리면 됨**.
@@ -235,6 +235,11 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 · 프리셋 그림 넣기 · 멀리서 모자 깨짐
+- **프리셋 그림** (사용자 Gemini 3장, 원본 `art/ui/presets/ref_panel|card|icons.webp`) → 새 `tools/process_preset_art.py`(증강 도구 함수 재사용: 흰 배경·✦ 워터마크) → `assets/ui/presets/panel|card|album|pin|ribbon.webp` + `assets/ui/icons/eraser.webp`(코드 SVG 대신). 카드는 왼쪽 스프링 틈으로 배경 지우기가 종이 안으로 새서 몸통은 불투명으로 메움. CSS: `art-preset-panel`(창 9-slice, 820px) · `art-preset-card`(칸 = 공책 종이, 고른 칸은 노란 빛) · 대기방 버튼 앨범 아이콘·고른 수 압정 · "시작할 때" 압정 · 결과 화면 리본. 캡처 `art/reference/preset_modal.jpg`.
+- **멀리서 모자·목도리 깨짐** (사용자 캡처): Tripo 텍스처는 조각(UV 섬)이 빽빽해 멀리서 쓰는 작은 밉맵에서 옆 조각 흰 털이 섞여 흰 줄·점 → 캐릭터 재질만 밉맵 단계를 2 덜 내림(`CHARACTER.material.mapBias -2`, `ModelLibrary capLight` 가 map_fragment 의 texture2D 에 bias). 비교 `art/reference/character_far_hat_before_after.jpg`. 아주 멀면 살짝 반짝일 수 있음 — 그러면 -1.5 로.
+- **검증**: `npm test` 67/67, smoke 통과.
 
 ### 2026-12-02 · 술래 화면 정리 2 · 캐릭터 번쩍임 없앰
 - **술래 화면** (사용자 캡처): 맨 위 DIRECTOR 띠 뺌(잉크 게이지가 맨 위) · 색 칸을 오른쪽 줄 폭(`--palw` = 책상 폭의 24%, 120~170px)·세로 꽉(최대 420px)으로 키움 — `ColorPicker({ fit: true })` 가 화면 크기대로 캔버스를 다시 만들어 흐리거나 동그라미가 찌그러지지 않음(캔버스 자체 크기가 칸을 밀어 넓히지 않게 `min-width:0`·`width:0; flex:1 1 0`) · 지우개·휴지통 버튼 = 색 칸과 같은 폭, 높이 44px.

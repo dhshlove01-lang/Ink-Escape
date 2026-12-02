@@ -867,14 +867,14 @@ canvas { transition: filter 0.5s; }
 
 /* 내 프리셋 (2026-12-02 사용자): 로비 버튼 · 8칸 창 · 결과 화면 "+ 프리셋" */
 .preset-open { width: 100%; margin-top: 6px; }
-.preset-card { max-width: 760px; }
-.preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 4px; }
+.modal-card.preset-card { width: min(820px, 94vw); max-width: none; }
+.preset-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 4px; }
 .preset-cell { position: relative; display: grid; justify-items: center; gap: 6px; padding: 10px 8px 8px; background: var(--ink-3); border: 2px solid var(--line); border-radius: 12px; min-height: 168px; }
 .preset-cell.empty { place-content: center; color: var(--muted); border-style: dashed; font-size: 13px; }
 .preset-cell.picked { border-color: var(--pencil); box-shadow: 0 0 0 2px rgba(240,189,30,0.25); }
 .preset-no { position: absolute; left: 8px; top: 5px; font-family: var(--font-num); font-size: 14px; color: var(--muted); }
 .preset-thumb { width: 88px; height: 88px; object-fit: contain; }
-.preset-pick { display: flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: 14px; color: var(--paper-2); cursor: pointer; }
+.preset-pick { white-space: nowrap; display: flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: 14px; color: var(--paper-2); cursor: pointer; }
 .preset-tools { display: flex; gap: 4px; }
 .preset-tool { width: 30px; height: 26px; border-radius: 7px; background: var(--ink-2); border: 1.5px solid var(--line); color: var(--paper); font-size: 12px; }
 .preset-tool:hover:not(:disabled) { border-color: var(--chalk); }
@@ -886,3 +886,28 @@ canvas { transition: filter 0.5s; }
 .preset-save:hover:not(:disabled) { background: rgba(240,189,30,0.15); }
 .preset-save:disabled { border-style: solid; opacity: 0.75; cursor: default; }
 .tg-palette .pal-sep { justify-self: center; }
+
+/* 내 프리셋 그림 (2026-12-02 사용자 Gemini, assets/ui/presets) — 그림을 받았을 때만 (main.js art-preset-*).
+   창: 9-slice (뿔·테이프·연필 모서리는 그대로, 가운데 칠판만 늘림). 칸: 테이프 붙은 공책 종이 한 장 */
+body.art-preset-panel .preset-card {
+  background: none; border-color: transparent; box-shadow: none; padding: 40px 64px 34px;
+  border-image: var(--img-preset-panel) 120 130 110 130 fill / 80px 86px 72px 86px / 18px 22px 14px 22px stretch;
+  filter: drop-shadow(0 18px 36px rgba(0,0,0,0.55));
+}
+body.art-preset-panel .preset-card .modal-title { color: var(--paper); }
+body.art-preset-card .preset-cell {
+  background: var(--img-preset-card) center / 100% 100% no-repeat; border: 0; border-radius: 0;
+  padding: 22px 10px 12px 16px; color: #2a2430; box-shadow: none;
+}
+body.art-preset-card .preset-cell.empty { opacity: 0.4; color: #5a5262; }
+body.art-preset-card .preset-cell.picked { box-shadow: none; filter: drop-shadow(0 0 6px rgba(240,189,30,0.85)); }
+body.art-preset-card .preset-no { color: #8a7f92; left: 16px; top: 16px; }
+body.art-preset-card .preset-pick { color: #2a2430; }
+body.art-preset-card .preset-tool { background: rgba(255,255,255,0.6); border-color: #6b6170; color: #2a2430; }
+.preset-pick .ico { width: 18px; height: 18px; }
+.preset-open { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.preset-open .ico { width: 24px; height: 24px; }
+.preset-picks { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
+.preset-picks .ico { width: 18px; height: 18px; }
+.preset-save { display: inline-flex; align-items: center; gap: 3px; }
+.preset-save .ico { width: 14px; height: 14px; }

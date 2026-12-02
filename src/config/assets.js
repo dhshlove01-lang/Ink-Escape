@@ -35,7 +35,13 @@ export const IMAGE_DEFS = {
   'ui.title_bg': A + 'ui/title_bg.webp',
   'ui.paper': A + 'ui/paper.webp',
   'ui.spawn_btn': A + 'ui/spawn_btn.webp',
-  'ui.eraser': A + 'ui/icons/eraser.svg', // 술래 도화지 지우개 버튼 (2026-12-02, 코드로 그린 SVG)
+  'ui.eraser': A + 'ui/icons/eraser.webp', // 술래 도화지 지우개 버튼 (2026-12-02 사용자 Gemini, tools/process_preset_art.py)
+  // 내 프리셋 (2026-12-02 사용자 Gemini, 원본 art/ui/presets/ref_*.webp → tools/process_preset_art.py)
+  'ui.preset_panel': A + 'ui/presets/panel.webp', // 창 틀 (9-slice)
+  'ui.preset_card': A + 'ui/presets/card.webp', // 8칸 하나 (테이프 붙은 공책 종이)
+  'ui.preset_album': A + 'ui/presets/album.webp', // 대기방 "내 프리셋" 버튼
+  'ui.preset_pin': A + 'ui/presets/pin.webp', // "시작할 때" 표시
+  'ui.preset_ribbon': A + 'ui/presets/ribbon.webp', // 결과 화면 "+ 프리셋"
   'ui.bar_hp': A + 'ui/bar_hp.webp',
   'ui.bar_boss': A + 'ui/bar_boss.webp',
   'ui.pencil': A + 'ui/pencil_full.webp',

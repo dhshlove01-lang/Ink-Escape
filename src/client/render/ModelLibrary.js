@@ -44,8 +44,8 @@ export class ModelLibrary {
         const m = this.get(def.base);
         if (!m) throw new Error('base model missing: ' + def.base);
         if (def.tint != null) tintModel(m, def.tint);
-        const cap = this.defs[def.base].material?.maxLight;
-        if (cap) capLight(m, cap); // 색 바꾸며 복사한 재질에도 다시 (onBeforeCompile 은 복사되지 않는다)
+        const bm = this.defs[def.base].material;
+        if (bm?.maxLight || bm?.mapBias) capLight(m, bm); // 색 바꾸며 복사한 재질에도 다시 (onBeforeCompile 은 복사되지 않는다)
         this.models.set(name, m);
       } else if (def.procedural) {
         const make = await PROCEDURAL_MODELS[def.procedural]();
@@ -96,7 +96,7 @@ export class ModelLibrary {
       if (m.roughness !== undefined) o.material.roughness = m.roughness;
       if (m.darkenNeutral && o.material.map) o.material.map = darkenNeutral(o.material.map, m.darkenNeutral);
     });
-    if (def.material?.maxLight) capLight(scene, def.material.maxLight);
+    if (def.material?.maxLight || def.material?.mapBias) capLight(scene, def.material);
     // 텍스처 선명도: 비등방성 필터(비스듬한 면·원거리) + 삼선형 밉맵
     scene.traverse((o) => {
       if (!o.isMesh || !o.material) return;
@@ -152,24 +152,36 @@ export class ModelLibrary {
 }
 
 // 모델 텍스처의 모자·목도리 색만 hex 로 (재질·텍스처는 복제 — 원본 모델은 그대로)
-// 밝기 상한 (2026-12-02 사용자: 술래 화면에서 흰 토끼가 빛을 받아 하얗게 번쩍이며 빛남).
-// 조명을 받은 결과 색(선형)을 채널마다 cap 이하로 눌러, 블룸(PostRenderer threshold 0.85)이 번지지 않고 반짝이는 하이라이트도 없앤다.
-// 셰이더 끝에 한 줄 — 같은 cap 끼리는 프로그램을 같이 쓴다.
-function capLight(root, cap) {
+// 캐릭터 재질 셰이더 손보기 (models.js CHARACTER.material)
+//  maxLight (2026-12-02 사용자: 흰 토끼가 빛을 받아 하얗게 번쩍임): 조명 받은 색(선형)을 채널마다 이 값 이하로 →
+//    블룸(PostRenderer threshold 0.85)이 번지지 않고 반짝이는 하이라이트도 없다.
+//  mapBias (2026-12-02 사용자: 멀리서 모자·목도리가 깨져 보임): Tripo 텍스처는 조각(UV 섬)이 빽빽이 붙어 있어
+//    멀리서 쓰는 작은 밉맵 단계에서 옆 조각의 흰 털이 모자에 섞여 흰 줄·점이 된다 → 밉맵을 이만큼(음수) 덜 내려가게.
+// 같은 값끼리는 셰이더 프로그램을 같이 쓴다.
+function capLight(root, { maxLight = 0, mapBias = 0 }) {
+  const key = `char${maxLight}|${mapBias}`;
   root.traverse((o) => {
     if (!o.isMesh || !o.material) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (m._maxLight === cap) continue; // (userData 는 재질 복사 때 따라가지만 onBeforeCompile 은 안 따라가서 따로 표시)
-      m._maxLight = cap;
+      if (m._charKey === key) continue; // (userData 는 재질 복사 때 따라가지만 onBeforeCompile 은 안 따라가서 따로 표시)
+      m._charKey = key;
       const prev = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => {
         prev?.call(m, sh, r);
-        sh.fragmentShader = sh.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `#include <opaque_fragment>\n  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(${cap.toFixed(3)}));`,
-        );
+        if (mapBias) {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            '#include <map_fragment>',
+            THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', `texture2D( map, vMapUv, ${mapBias.toFixed(2)} )`),
+          );
+        }
+        if (maxLight) {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `#include <opaque_fragment>\n  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(${maxLight.toFixed(3)}));`,
+          );
+        }
       };
-      m.customProgramCacheKey = () => 'maxLight' + cap;
+      m.customProgramCacheKey = () => key;
       m.needsUpdate = true;
     }
   });

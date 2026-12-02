@@ -297,7 +297,7 @@ export class LobbyView {
   refreshPresetBtn() {
     const list = PresetStore.list();
     const picks = list.filter((e) => e.pick).length;
-    this.presetBtn.textContent = t('preset.open', { n: list.length, max: PRESET_MAX }) + (picks ? ` · ★${picks}` : '');
+    this.presetBtn.replaceChildren(icon('ui.preset_album', '🖼'), t('preset.open', { n: list.length, max: PRESET_MAX }), picks ? el('span', { class: 'preset-picks' }, icon('ui.preset_pin', '📌'), String(picks)) : null);
   }
 
   render(state) {
