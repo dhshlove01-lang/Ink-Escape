@@ -80,3 +80,22 @@ test('미술실: 키 작은 몸은 탁자·책상 밑으로, 큰 몸은 막힘 �
   }
   for (let i = 1; i < heights.length; i++) assert.ok(heights[i] - heights[i - 1] <= 1.0 + 1e-9, `계단 ${heights[i - 1]} → ${heights[i]}`);
 });
+
+// 2026-12-02 사용자: 케이크 꼭대기에서 쏘면 몬스터가 잘 안 맞음 → 총알은 높이까지 보고 키 큰 소품 위로 지나간다
+test('총알 거리: 케이크 위에서 아래로 쏘면 밖으로 나가고, 발밑으로 쏘면 윗면에서 멈추고, 바닥에서는 케이크가 막는다', () => {
+  const m = createMap('artroom');
+  const cake = m.props.find((p) => p.kind === 'caketier' && p.h === 10.35);
+  const eye = cake.h + 1.5;
+  const ox = cake.x + 2.0, oz = cake.z; // 3층 가장자리 (체리 밖)
+  // 바깥쪽 아래로 45° → 케이크 층들 위를 지나 바닥까지 (벽이 먼저면 그 거리)
+  const d = { x: Math.SQRT1_2, y: -Math.SQRT1_2, z: 0 };
+  const far = m.shotDistance(ox, eye, oz, d.x, d.y, d.z, 40);
+  assert.ok(far > 8, `케이크 윗면에 막힘 ${far}`);
+  // 거의 수직으로 발밑 → 3층 윗면(1.5m 아래)에서 멈춤
+  const down = { x: 0.1, y: -0.995, z: 0 };
+  const t = m.shotDistance(ox, eye, oz, down.x, down.y, down.z, 40);
+  assert.ok(Math.abs(eye + down.y * t - cake.h) < 1e-6, `발밑 윗면 ${t}`);
+  // 바닥 높이에서 케이크를 향해 수평으로 → 1층 옆면에 막힘
+  const side = m.shotDistance(cake.x + 12, 1.5, cake.z, -1, 0, 0, 40);
+  assert.ok(Math.abs(side - 6) < 0.01, `1층 옆면 ${side}`);
+});

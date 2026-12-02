@@ -251,7 +251,9 @@ export class MonsterRenderer {
     const out = [];
     for (const it of this.items.values()) {
       if (it.dying) continue;
-      out.push({ id: it.id, x: it.group.position.x, z: it.group.position.z, r: Math.max(0.35, it.st.width * 0.42), y0: it.baseY, y1: it.baseY + it.st.height });
+      // 높이: 그림은 baseY 에 있고 몸(group)이 날아오르거나 경사를 따라 올라간 만큼 더한다 (2026-12-02: 떠 오른 몬스터의 맞는 범위가 땅에 남아 있었음)
+      const y0 = it.baseY + it.group.position.y;
+      out.push({ id: it.id, x: it.group.position.x, z: it.group.position.z, r: Math.max(0.35, it.st.width * 0.42), y0, y1: y0 + it.st.height });
     }
     return out;
   }

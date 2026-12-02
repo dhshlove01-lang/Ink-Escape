@@ -40,12 +40,13 @@ export class WorldRenderer {
         if (e.from === skipPlayerId) return; // 내 총알은 1인칭 쪽에서 바로 그린다
         const a = new THREE.Vector3(...e.a), b = new THREE.Vector3(...e.b);
         this.effects.muzzle(this.remotes.muzzleOf(e.from) || a, 0.25); // 궤적 선 없음. 내 화면의 그 캐릭터가 든 총구에서
+        this.sfx.play('shot', { x: a.x, y: a.y, z: a.z }); // 다른 플레이어 총소리 — 거리·방향 (2026-12-02 사용자)
         const s = surfaceAt(session.map, b, new THREE.Vector3().subVectors(b, a));
         if (s) this.effects.bulletHole(b, s.normal, s.kind);
       }),
       session.on(EV.GREN_THROW, (e) => {
         this.effects.grenade(e.sx, e.sz, e.x, e.z, e.fuse);
-        this.sfx.play('grenade_throw', e.sx != null ? { x: e.sx, z: e.sz } : e);
+        this.sfx.play('grenade_throw', e.sx != null ? { x: e.sx, y: 1.3, z: e.sz } : e);
       }),
       session.on(EV.GREN_BOOM, (e) => {
         this.effects.boom(e.x, e.z, e.r);

@@ -279,8 +279,8 @@ export class CharacterStage {
     const plate = makePlateTexture({ name: c.name, badge, role: c.role, mine, owner, solo });
     f.plateTex = plate.tex;
     // 높이는 고정, 폭은 내용 길이대로. 5인 로비에서 이웃과 겹치지 않게 최대 폭만 자른다 (비율 유지).
-    let pw = PLATE_H_W * (plate.w / plate.h);
-    let ph = PLATE_H_W;
+    let ph = PLATE_H_W * (plate.h / plate.h1); // 한 줄 높이 = PLATE_H_W (두 줄이면 그만큼 높게 — 글자 크기는 같게)
+    let pw = ph * (plate.w / plate.h);
     if (pw > PLATE_MAX_W) {
       ph *= PLATE_MAX_W / pw;
       pw = PLATE_MAX_W;
@@ -528,9 +528,17 @@ function makePlateTexture({ name, badge, role, mine, owner, solo }) {
     badgeW = Math.ceil(m.measureText(badgeText).width) + PLATE_BADGE_PX;
   }
 
-  const textW = (owner ? nameIconW : 0) + nameW + PLATE_GAP + dotW + PLATE_GAP + roleIconW + roleW;
-  const W = Math.ceil(PLATE_PAD_X + textW + (badgeText ? PLATE_BADGE_GAP + badgeW : 0) + PLATE_PAD_X + 4); // 오른쪽은 글자 여백이 좁아 살짝 더
-  const H = Math.ceil(PLATE_PAD_Y * 2 + Math.max(PLATE_NAME_PX * 1.16, badgeH));
+  // 한 줄: [👑 이름 · 🎲 역할 배지]. 너무 길면(친구 이름 + 배지) 두 줄로 — 예전엔 판째 줄여서 친구 이름이 아주 작아졌다 (2026-12-02 사용자)
+  const nameRowW = (owner ? nameIconW : 0) + nameW;
+  const roleRowW = roleIconW + roleW + (badgeText ? PLATE_BADGE_GAP + badgeW : 0);
+  const rowH = Math.max(PLATE_NAME_PX * 1.16, badgeH);
+  const H1 = Math.ceil(PLATE_PAD_Y * 2 + rowH);
+  const oneW = Math.ceil(PLATE_PAD_X + nameRowW + PLATE_GAP + dotW + PLATE_GAP + roleRowW + PLATE_PAD_X + 4); // 오른쪽은 글자 여백이 좁아 살짝 더
+  const maxW = (PLATE_MAX_W / PLATE_H_W) * H1; // 최대 폭(m)을 캔버스 픽셀로
+  const twoLines = oneW > maxW;
+  const role2H = Math.max(PLATE_ROLE_PX * 1.3, badgeH);
+  const W = twoLines ? Math.ceil(PLATE_PAD_X * 2 + Math.max(nameRowW, roleRowW) + 4) : oneW;
+  const H = twoLines ? Math.ceil(PLATE_PAD_Y * 2 + PLATE_NAME_PX * 1.16 + 4 + role2H) : H1;
 
   const c = document.createElement('canvas');
   c.width = W * PLATE_DS;
@@ -539,7 +547,7 @@ function makePlateTexture({ name, badge, role, mine, owner, solo }) {
   g.scale(PLATE_DS, PLATE_DS);
 
   const accent = mine ? '#f0bd1e' : badge ? badge.color : '#3a3443';
-  const r = Math.min(24, H / 2 - 4);
+  const r = Math.min(24, H1 / 2 - 4);
   g.fillStyle = 'rgba(13,11,16,0.82)';
   roundRect(g, 3, 3, W - 6, H - 6, r);
   g.fill();
@@ -548,54 +556,61 @@ function makePlateTexture({ name, badge, role, mine, owner, solo }) {
   roundRect(g, 3, 3, W - 6, H - 6, r);
   g.stroke();
 
-  const cy = H / 2 + 1; // 글자 시각 중심을 살짝 아래로 (Jua 는 위쪽이 비어 보인다)
   g.textBaseline = 'middle';
-  g.textAlign = 'center';
-  let x = PLATE_PAD_X;
+  // 줄 위치: 한 줄이면 둘 다 가운데, 두 줄이면 이름 줄 · 역할 줄 (글자 시각 중심을 살짝 아래로 — Jua 는 위쪽이 비어 보인다)
+  const cy1 = twoLines ? PLATE_PAD_Y + (PLATE_NAME_PX * 1.16) / 2 + 1 : H / 2 + 1;
+  const cy2 = twoLines ? H - PLATE_PAD_Y - role2H / 2 + 1 : cy1;
+  let x = twoLines ? (W - nameRowW) / 2 : PLATE_PAD_X;
 
   // 👑 (자리 가운데) → 이름 (크림색)
   if (owner) {
     g.font = plateFont(PLATE_NAME_PX);
     g.fillStyle = '#f3ecdd';
-    g.fillText('👑', x + nameIconW / 2, cy);
+    g.textAlign = 'center';
+    g.fillText('👑', x + nameIconW / 2, cy1);
     x += nameIconW;
   }
+  g.font = plateFont(PLATE_NAME_PX);
   g.textAlign = 'left';
   g.fillStyle = '#f3ecdd';
-  g.fillText(clippedName, x, cy);
+  g.fillText(clippedName, x, cy1);
   x += nameW + PLATE_GAP;
 
-  // · 구분점
-  g.font = plateFont(PLATE_DOT_PX);
-  g.fillStyle = '#9a92a6';
-  g.fillText('·', x, cy);
-  x += dotW + PLATE_GAP;
+  if (twoLines) x = (W - roleRowW) / 2;
+  else {
+    // · 구분점
+    g.font = plateFont(PLATE_DOT_PX);
+    g.fillStyle = '#9a92a6';
+    g.fillText('·', x, cy1);
+    x += dotW + PLATE_GAP;
+  }
 
   // 🎲 (자리 가운데) → 역할 (회색)
   g.textAlign = 'center';
   g.font = plateFont(PLATE_ROLE_PX);
   g.fillStyle = '#a49cb0';
-  g.fillText(roleIcon, x + roleIconW / 2, cy);
+  g.fillText(roleIcon, x + roleIconW / 2, cy2);
   x += roleIconW;
   g.textAlign = 'left';
-  g.fillText(roleText, x, cy);
+  g.fillText(roleText, x, cy2);
+  x += roleW;
 
-  // READY / WIN 배지 (오른쪽 끝, 세로 가운데)
+  // READY / WIN 배지 (한 줄이면 오른쪽 끝, 두 줄이면 역할 뒤)
   if (badgeText) {
-    const bx = W - PLATE_PAD_X - badgeW;
+    const bx = twoLines ? x + PLATE_BADGE_GAP : W - PLATE_PAD_X - badgeW;
     g.fillStyle = badge.color;
-    roundRect(g, bx, (H - badgeH) / 2, badgeW, badgeH, badgeH / 2);
+    roundRect(g, bx, cy2 - 1 - badgeH / 2, badgeW, badgeH, badgeH / 2);
     g.fill();
     g.fillStyle = '#0d0b10';
     g.font = `700 ${PLATE_BADGE_PX}px "Jua", system-ui, sans-serif`;
     g.textAlign = 'center';
-    g.fillText(badgeText, bx + badgeW / 2, cy);
+    g.fillText(badgeText, bx + badgeW / 2, cy2);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  return { tex, w: W, h: H };
+  return { tex, w: W, h: H, h1: H1 };
 }
 
 function roundRect(g, x, y, w, h, r) {

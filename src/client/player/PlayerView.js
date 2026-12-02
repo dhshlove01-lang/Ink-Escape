@@ -22,6 +22,8 @@ import { STEP_STRIDE } from '../../config/sfx.js';
 
 // 플레이어 1인칭 화면. 하위 부품을 조립하고 입력·네트워크를 잇는다.
 
+const _look = new THREE.Vector3();
+
 export class PlayerView {
   constructor({ parent, session, balance, palette, attributes, sfx }) {
     this.session = session;
@@ -48,6 +50,7 @@ export class PlayerView {
 
     const animal = session.animalOf(session.me);
     this.ctrl = new FpsController({ camera: this.camera, dom: this.renderer.domElement, map: session.map, balance });
+    this.ctrl.onAirJump = () => this.sfx.play('boing'); // 2단 점프 '뽀잉~' (2026-12-02 사용자)
     const me0 = session.roster.players.findIndex((p) => p.id === session.me);
     const ang = (Math.max(0, me0) / Math.max(1, session.playerCount)) * Math.PI * 2;
     this.ctrl.setPosition(session.map.spawn.x + Math.cos(ang) * 2, session.map.spawn.z + Math.sin(ang) * 2);
@@ -196,7 +199,10 @@ export class PlayerView {
   // 내 소리: 듣는 위치, 발소리(걸은 거리마다), 상태 이상이 걸리는 순간
   updateSounds(me, alive) {
     const c = this.ctrl;
-    this.sfx.setListener(c.x, c.z);
+    // 듣는 자리·방향 = 지금 화면 카메라 (관전 중이면 보고 있는 사람 쪽) — 방향 소리 (2026-12-02)
+    const cam = this.camera;
+    cam.getWorldDirection(_look);
+    this.sfx.setListener(cam.position.x, cam.position.z, Math.atan2(-_look.x, -_look.z), cam.position.y);
     const moved = this._stepPos ? Math.hypot(c.x - this._stepPos.x, c.z - this._stepPos.z) : 0;
     this._stepPos = { x: c.x, z: c.z };
     if (alive && this.active && c.onGround && moved < 2) {
@@ -244,8 +250,7 @@ export class PlayerView {
     let best = range;
     let monsterId = null;
     const hits = []; // 벽 앞의 몬스터들 [{ id, tt }] (관통 탄)
-    const h = Math.hypot(dir.x, dir.z);
-    if (h > 1e-6) best = Math.min(best, this.session.map.raycast(origin.x, origin.z, dir.x, dir.z, range * h) / h);
+    best = this.session.map.shotDistance(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, best); // 벽·키 큰 소품 (높이까지 봄)
     if (dir.y < -1e-6) best = Math.min(best, -origin.y / dir.y);
     if (dir.y > 1e-6) best = Math.min(best, (WALL_H - origin.y) / dir.y); // 천장
     const a = dir.x * dir.x + dir.z * dir.z;
@@ -257,12 +262,15 @@ export class PlayerView {
         const disc = b * b - 4 * a * c;
         if (disc < 0) continue;
         const sq = Math.sqrt(disc);
-        let tt = (-b - sq) / (2 * a);
-        if (tt < 0) tt = (-b + sq) / (2 * a);
-        if (tt < 0 || tt >= best) continue;
-        const y = origin.y + dir.y * tt;
-        if (y < tg.y0 || y > tg.y1) continue;
-        hits.push({ id: tg.id, tt });
+        // 원기둥(옆면) 안 구간 [t0, t1] ∩ 높이 구간 [y0, y1] — 위에서 비스듬히 쏘면 머리 위로 들어가 몸통에서 만난다 (2026-12-02)
+        let t0 = Math.max(0, (-b - sq) / (2 * a)), t1 = (-b + sq) / (2 * a);
+        if (Math.abs(dir.y) > 1e-6) {
+          const ya = (tg.y0 - origin.y) / dir.y, yb = (tg.y1 - origin.y) / dir.y;
+          t0 = Math.max(t0, Math.min(ya, yb));
+          t1 = Math.min(t1, Math.max(ya, yb));
+        } else if (origin.y < tg.y0 || origin.y > tg.y1) continue;
+        if (t1 < t0 || t0 >= best) continue;
+        hits.push({ id: tg.id, tt: t0 });
       }
     }
     hits.sort((a, b) => a.tt - b.tt);

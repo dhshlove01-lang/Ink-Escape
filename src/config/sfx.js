@@ -22,8 +22,9 @@ export const SFX_DEFS = {
   //  shot  = 연사 녹음(gun-fire, 초당 10발 — 게임과 같은 박자)에서 한 발씩 5개. 묵직하고 둔탁
   //  shotb = 단발 녹음(gun-shot)의 "탕"만 0.2초 (긴 울림·메아리는 잘라 냄). 날카롭고 또렷
   //  판마다 둘 중 무작위 (SHOT_KEYS · Sfx.pickShot)
-  shot: { n: 5, gain: 0.9 },
-  shotb: { n: 5, gain: 0.85 },
+  //  far: 다른 플레이어 총소리가 들리는 거리 (2026-12-02 사용자 — 내 총은 위치 없이 늘 그대로)
+  shot: { n: 5, gain: 0.9, far: 45 },
+  shotb: { n: 5, gain: 0.85, far: 45 },
   hit: { n: 3, gain: 0.45, pitch: 0.06 },
   hitKill: { gain: 0.6 },
   kill: { gain: 0.55, far: 35 },
@@ -70,3 +71,9 @@ export const STEP_STRIDE = { walk: 1.7, run: 2.3 };
 
 // 몬스터 근접 공격은 닿아 있는 동안 계속 들어온다 → 휘두르는 소리를 이 간격(초)마다
 export const MELEE_SWING_SEC = 0.7;
+
+// 방향 소리 (2026-12-02): 듣는 사람과 이만큼(m) 안이면 방향 없이 가운데로 (머리 바로 옆에서 좌우가 튀지 않게)
+export const SPATIAL = { center: 0.6 };
+
+// 2단 점프 '뽀잉~' 합성음 (2026-12-02 사용자: 만화 소리 금지의 예외, AI 가 합성). Hz·초
+export const SPRING = { f0: 170, f1: 520, f2: 360, rise: 0.12, dur: 0.42, wobble: 16, depth: 70, gain: 0.32 };

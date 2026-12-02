@@ -42,6 +42,8 @@ function koTexture(kind) {
   return t;
 }
 
+const _mid = new THREE.Vector3();
+
 export class RemotePlayers {
   // skipId: 그리지 않을 플레이어 (1인칭의 내 몸). 술래 카메라는 null → 모두 그림
   // markers: 술래 화면 — 플레이어 발밑에 그 색(1P 빨강…) 동그라미, 몸과 같은 좌표로 매 프레임 옮겨 늘 가운데 (2026-12-01 사용자)
@@ -107,7 +109,7 @@ export class RemotePlayers {
           m.rotation.set(0, p.yaw, Math.PI / 2);
           m.position.y = 0.55;
         }
-        it.ring.position.set(p.x, 0.05, p.z);
+        it.ring.position.set(p.x, (p.y || 0) + 0.05, p.z);
         const ready = p.revIn === 0;
         it.ring.material.color.set(ready ? 0x5dff9a : 0xff4050);
         it.ring.material.opacity = ready ? 0.6 + Math.sin(time * 6) * 0.3 : 0.5;
@@ -169,10 +171,12 @@ export class RemotePlayers {
       ang = Math.PI / 2 - Math.abs(Math.sin(b * 14)) * 0.18 * Math.max(0, 1 - b * 3);
     }
     const c = it.card;
-    c.position.set(p.x, 0.03, p.z);
     c.rotation.set(0, 0, 0);
     c.rotateY(p.yaw + Math.PI); // 앞면이 바라보던 쪽 (모델 앞 = -Z)
     c.rotateX(-ang); // 뒤로 넘어감 → 앞면(그림)이 하늘을 본다
+    // 발 축을 넘어가는 만큼 뒤로 당겨, 누운 카드의 가운데가 쓰러진 자리(부활 고리 중심)에 오게 (2026-12-02 사용자: 고리 밖으로 쓰러짐)
+    const mid = _mid.set(0, it.height / 2, 0).applyQuaternion(c.quaternion);
+    c.position.set(p.x - mid.x, (p.y || 0) + 0.03, p.z - mid.z);
   }
 
   standUp(it) {

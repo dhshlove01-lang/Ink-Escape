@@ -267,6 +267,49 @@ export class GameMap {
 
 
 
+  // 총알 (3D 직선, dir 단위 벡터)이 벽·키 큰 소품에 닿는 거리 (2026-12-02 사용자: 케이크 꼭대기에서 쏘면 잘 안 맞음).
+  // 벽·둥근 벽은 늘 막는다. 키 큰 소품은 윗면(h)이 있으면 그 위로 지나가는 총알은 통과하고, 위에서 내려오면 윗면에서 멈춘다.
+  // 윗면이 없는 키 큰 소품(찬장·석상 등)은 예전처럼 늘 막는다. 내가 그 안에 있으면(올라서 있으면) 들어가는 쪽은 안 본다.
+  shotDistance(ox, oy, oz, dx, dy, dz, maxDist) {
+    const a = dx * dx + dz * dz;
+    let best = maxDist;
+    if (a > 1e-12) {
+      const h = Math.sqrt(a);
+      best = Math.min(best, this.raycast(ox, oz, dx, dz, maxDist * h, false) / h);
+    }
+    for (const p of this.solids) {
+      if (!p.tall) continue;
+      const rr = p.solid.r ?? Math.max(p.solid.hx, p.solid.hz);
+      const fx = ox - p.x, fz = oz - p.z;
+      const c = fx * fx + fz * fz - rr * rr;
+      let tIn, tOut;
+      if (a <= 1e-12) {
+        if (c > 0) continue;
+        tIn = -Infinity; tOut = Infinity;
+      } else {
+        const b = fx * dx + fz * dz, disc = b * b - a * c;
+        if (disc < 0) continue;
+        const sq = Math.sqrt(disc);
+        tIn = (-b - sq) / a; tOut = (-b + sq) / a;
+      }
+      if (tOut <= 0) continue;
+      const t0 = Math.max(0, tIn);
+      if (p.h === undefined) {
+        if (tIn > 0) best = Math.min(best, tIn);
+        continue;
+      }
+      if (oy + dy * t0 < p.h) {
+        if (tIn > 0) best = Math.min(best, t0); // 옆면에 맞음
+        continue;
+      }
+      if (dy < 0) {
+        const tc = (p.h - oy) / dy; // 윗면 높이까지 내려오는 거리
+        if (tc < tOut) best = Math.min(best, Math.max(t0, tc));
+      }
+    }
+    return best;
+  }
+
   lineOfSight(ax, az, bx, bz) {
     const d = Math.hypot(bx - ax, bz - az);
     return this.raycast(ax, az, bx - ax, bz - az, d) >= d - 0.05;

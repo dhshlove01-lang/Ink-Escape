@@ -101,8 +101,10 @@ export class FpsController {
     // 점프: 누른 순간에만. 땅에서 한 번 + (2단 점프면) 공중에서 한 번 더
     const space = this.enabled && k.has('Space');
     if (space && !this._space && (this.onGround || this.jumpsLeft > 0)) {
-      if (!this.onGround) this.jumpsLeft--;
-      else this.jumpsLeft = this.maxJumps - 1;
+      if (!this.onGround) {
+        this.jumpsLeft--;
+        this.onAirJump?.(); // 공중 점프 (소리는 화면 쪽이)
+      } else this.jumpsLeft = this.maxJumps - 1;
       this.vy = this.b.jumpV;
       this.onGround = false;
     }
