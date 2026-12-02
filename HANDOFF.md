@@ -240,6 +240,10 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 잉크병 아이콘 · 구급상자 화살표 없앰
+- 잉크병 표시(HUD "잉크병 n/max"·술래 잉크병 버튼)의 🧪 → 게임 속 잉크병 모델(`prop_inkbottle.glb`)을 헤드리스로 찍은 아이콘 `assets/ui/icons/inkwell.webp`(`ui.inkwell`, 128px). 알림 문구(놓았어요·지웠어요)의 🧪 는 그대로.
+- 구급상자 위치 화살표(위쪽 가운데 고정 화살표)는 사용자 요청으로 **없앰**(`Hud` crate·`PlayerView.crateGuide`·CSS 삭제). 상자는 빛기둥으로 보인다.
+
 ### 2026-12-02 · 미로 탈출문 앞 통로 넓힘
 - 사용자: 벽 중간만 깎으면 이상 → "복도를 실제로 넓힘" 선택. `maps.js widenApproach(cells, W, H, door, 1)`: 문 앞에서 안쪽으로 한 줄씩 통로 양옆 벽 칸을 바닥으로(방에 닿으면 멈춤, 넓힌 칸 바깥 벽 한 칸은 남김), 문 바로 앞 실제 빈 폭을 `door.approach`(m)에. 미로 세 문 모두 10m(서·동 넓힘, 북은 원래 5칸). 문틀은 `EscapeGate.frameHeight(hw, approach)` 로 통로보다 넓으면 통로 폭에 맞춰 줄임(문 구멍이 문 칸보다 약간 좁아짐 — 가장자리 0.5m). `gateFootprint` 도 같은 높이. 보이는 것 = 부딪힘. 전·후 `art/reference/maze_door_widened.jpg`.
 - 맵 모양이 바뀜(서·동 문 앞 통로 2칸씩) → 밸런스 모의전은 안 돌림(영향 작다고 봄 — 필요하면 `node tools/sim.mjs --maps maze`).

@@ -795,16 +795,6 @@ body[class*='art-aug-card'] .aug-card.chosen { box-shadow: none; filter: drop-sh
 .aug-chip.small .aug-ico { width: 22px; height: 22px; font-size: 16px; }
 .aug-n { position: absolute; right: -6px; bottom: -6px; font-family: var(--font-num); font-weight: 400; font-size: 11px; color: var(--pencil); text-shadow: 0 1px 0 #000; }
 .hud-augs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
-/* 구급 상자 방향 화살표 (2026-12-02 사용자: 한 자리에 고정, 화살표가 상자 쪽으로 돈다 — 예전엔 가장자리 8곳을 옮겨 다니는 세모) */
-.hud-medkit {
-  --mk: #6dff9e;
-  position: absolute; left: 50%; top: 118px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px;
-  color: var(--mk); font-family: var(--font-display); font-size: 15px; pointer-events: none; text-shadow: 0 2px 0 #000;
-}
-.medkit-arrow { display: block; width: 40px; height: 40px; transition: transform 0.12s linear; filter: drop-shadow(0 0 6px rgba(109,255,158,0.7)); }
-.medkit-arrow svg { display: block; animation: medkit-pulse 1s ease-in-out infinite; }
-@keyframes medkit-pulse { 50% { opacity: 0.6; } }
-.medkit-label { padding: 2px 9px; border-radius: 999px; background: rgba(13,11,16,0.72); border: 1.5px solid var(--mk); }
 /* 경험치 칸 (HP 바 아래, 파란색) */
 .xp-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .xp-lv { font-family: var(--font-num); font-size: 13px; color: #7fc4ff; text-shadow: 0 1px 0 #000; min-width: 34px; }
@@ -972,3 +962,8 @@ body.art-timer-frame .time-track { inset: 21% 5.5% 19% 9.5%; border-radius: 2px;
 body.art-timer-fill .time-fill { background: var(--img-timer-fill) left center / 100% 100% no-repeat; }
 .tg-head .time-bar { width: 200px; height: 25px; }
 @media (prefers-reduced-motion: reduce) { .time-bar.warn .time-fill { animation: none; } }
+
+/* 잉크병 아이콘 (HUD·술래 버튼 — 게임 속 잉크병 모델을 찍은 그림, 2026-12-02) */
+.hud-wells { display: inline-flex; align-items: center; gap: 4px; }
+.hud-wells .ico { width: 22px; height: 22px; }
+.well-btn .ico { width: 22px; height: 22px; vertical-align: -5px; margin-right: 4px; }

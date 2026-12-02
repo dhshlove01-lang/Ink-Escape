@@ -194,7 +194,7 @@ export class TaggerView {
     this.spawnBtn = el('button', { class: 'spawn-btn', onclick: () => (this.placing ? this.cancelPlace() : this.beginPlace(this.pad.getStrokes(), true)) }, 'SPAWN');
     // 잉크병 놓기 (2026-11-30): 개수 · 비용 · 버튼 → 무대 클릭
     this.wellCount = el('span', { class: 'well-count' });
-    this.wellBtn = el('button', { class: 'well-btn', onclick: () => (this.placing?.well ? this.cancelPlace() : this.beginWell()) }, '🧪 ', (this.wellLabel = el('span', {}, t('tagger.wellBtn'))));
+    this.wellBtn = el('button', { class: 'well-btn', onclick: () => (this.placing?.well ? this.cancelPlace() : this.beginWell()) }, icon('ui.inkwell', '🧪'), (this.wellLabel = el('span', {}, t('tagger.wellBtn'))));
     this.wellRow = el('div', { class: 'tg-wellrow' }, this.wellCount, this.wellBtn);
 
     // 2026-12-02 사용자: 맨 위 DIRECTOR 띠는 빼고 잉크 게이지부터 (도화지·색 칸이 그만큼 커진다)

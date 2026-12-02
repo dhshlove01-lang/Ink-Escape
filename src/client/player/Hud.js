@@ -58,7 +58,9 @@ export class Hud {
     this.bossName = el('div', { class: 'hud-boss-label' });
     this.bossFill = el('div', { class: 'hud-boss-fill' });
     this.boss = el('div', { class: 'hud-boss', hidden: true }, this.bossName, el('div', { class: 'hud-boss-bar' }, this.bossFill));
-    this.wells = el('div', { class: 'hud-wells', hidden: true }); // 남은 잉크병 개수만 (위치는 안 알려 줌, 2026-11-30)
+    // 남은 잉크병 개수만 (위치는 안 알려 줌, 2026-11-30). 아이콘 = 게임 속 잉크병 모델을 찍은 그림 (2026-12-02 사용자: 🧪 대신)
+    this.wellsText = el('span');
+    this.wells = el('div', { class: 'hud-wells', hidden: true }, icon('ui.inkwell', '🧪'), this.wellsText);
     this.timeBar = timeBar(); // 시간 옆 줄어드는 막대 (2026-12-02)
     this.root.append(el('div', { class: 'hud-top' }, el('div', { class: 'hud-timerow' }, this.timer, this.timeBar.root), this.timerSub, this.wells, this.boss));
 
@@ -89,11 +91,7 @@ export class Hud {
     });
     // 가진 증강 (HP 위 아이콘 줄) + 구급 상자 방향 화살표 (화면 가장자리, 8방향 — 2026-11-30 사용자)
     this.augs = el('div', { class: 'hud-augs' });
-    // 구급 상자 위치 (2026-12-02 사용자: 화면 가장자리를 옮겨 다니는 세모 대신 한 자리에 고정된 화살표가 그 방향으로 돈다)
-    this.crate = el('div', { class: 'hud-medkit', hidden: true },
-      (this.crateArrow = el('span', { class: 'medkit-arrow', html: '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L35 21 L25 21 L25 37 L15 37 L15 21 L5 21 Z" fill="currentColor" stroke="#0d0b10" stroke-width="2.5" stroke-linejoin="round"/></svg>' })),
-      el('span', { class: 'medkit-label' }, '➕ ', (this.crateDist = el('b', {}))));
-    this.root.append(this.crate);
+    // (구급 상자 위치 화살표는 없앰 — 2026-12-02 사용자. 상자는 빛기둥으로 보인다)
     this.stamFill = el('div', { class: 'stam-fill' });
     this.stam = el('div', { class: 'stam-bar' }, this.stamFill);
     // 경험치 칸 (HP 바 아래 파란 칸 + 레벨 — 2026-11-30 사용자)
@@ -124,17 +122,7 @@ export class Hud {
     this.augs.replaceChildren(...augChips(aug, this.b, { small: true }));
   }
 
-  update({ weapon, me, prompt, center, revive, boss, stamina, crate }) {
-    // 구급 상자 화살표: 화면 위쪽 가운데 한 자리에서 상자 쪽으로 돈다 (angle 0 = 앞, 시계 방향). 상자가 있는 동안 늘 보임
-    setHidden(this.crate, !crate);
-    if (crate) {
-      const deg = Math.round((crate.angle * 180) / Math.PI);
-      if (this.crate._deg !== deg) {
-        this.crate._deg = deg;
-        this.crateArrow.style.transform = `rotate(${deg}deg)`;
-      }
-      setText(this.crateDist, `${Math.round(crate.dist)}m`);
-    }
+  update({ weapon, me, prompt, center, revive, boss, stamina }) {
     // 달리기 기력 (가득이면 흐리게, 바닥나 쉬는 중이면 빨갛게)
     if (stamina) {
       setWidth(this.stamFill, stamina.value);
@@ -144,7 +132,7 @@ export class Hud {
     const s = this.session.latest;
     if (s) {
       setHidden(this.wells, !(s.wn >= 0));
-      if (s.wn >= 0) setText(this.wells, t('hud.wells', { n: s.wn, max: maxWells(this.b, this.session.map.id) }));
+      if (s.wn >= 0) setText(this.wellsText, t('hud.wells', { n: s.wn, max: maxWells(this.b, this.session.map.id) }));
       if (s.prep > 0) {
         // 준비 시간: 술래가 준비하는 동안 둘러보기 (처음 한 번 안내)
         setText(this.timer, t('hud.prep', { t: fmtTime(s.prep) }));

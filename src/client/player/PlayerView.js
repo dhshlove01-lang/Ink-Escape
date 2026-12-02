@@ -402,7 +402,7 @@ export class PlayerView {
     }
 
     this.view3d.update(dt, this.time, this.camera);
-    this.hud.update({ weapon: this.weapon, me, prompt: rev.prompt, center, revive: rev.ring, boss: this.monsters.bossInfo(), stamina: { value: this.ctrl.stamina, exhausted: this.ctrl.exhausted }, crate: this.crateGuide() });
+    this.hud.update({ weapon: this.weapon, me, prompt: rev.prompt, center, revive: rev.ring, boss: this.monsters.bossInfo(), stamina: { value: this.ctrl.stamina, exhausted: this.ctrl.exhausted } });
     if (this.active) {
       // 전장 → 깊이 지우고 → 손·총 (낙서·이펙트가 손 위에 덮이지 않게)
       const r = this.renderer;
@@ -415,23 +415,6 @@ export class PlayerView {
         this.fx.overlay(this.weapon.vmScene, this.weapon.vmCam); // 손·총은 후처리 밖에서 얹는다
       }
     }
-  }
-
-  // 가장 가까운 구급 상자: 거리, 화면 기준 방향(0 = 정면, 라디안), 화면 안에 보이는지
-  crateGuide() {
-    let best = null;
-    for (const c of this.session.crates.values()) {
-      const d = Math.hypot(c.x - this.ctrl.x, c.z - this.ctrl.z);
-      if (!best || d < best.d) best = { d, x: c.x, z: c.z };
-    }
-    if (!best) return null;
-    const world = Math.atan2(-(best.x - this.ctrl.x), -(best.z - this.ctrl.z)); // 앞(-z) 기준 yaw
-    let rel = this.ctrl.yaw - world;
-    rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    // 화면 안에 보이면 화살표 대신 상자 빛기둥이 안내 (카메라 시야 안 + 벽에 안 가림)
-    const v = new THREE.Vector3(best.x, 0.6, best.z).project(this.camera);
-    const onScreen = v.z < 1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.9 && this.session.map.lineOfSight(this.ctrl.x, this.ctrl.z, best.x, best.z);
-    return { dist: best.d, angle: rel, onScreen };
   }
 
   // 죽었을 때: 살아 있는 팀원 시점으로 관전
