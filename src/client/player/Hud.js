@@ -87,7 +87,10 @@ export class Hud {
     });
     // 가진 증강 (HP 위 아이콘 줄) + 구급 상자 방향 화살표 (화면 가장자리, 8방향 — 2026-11-30 사용자)
     this.augs = el('div', { class: 'hud-augs' });
-    this.crate = el('div', { class: 'hud-medkit', hidden: true }, (this.crateArrow = el('span', { class: 'medkit-arrow' }, '▲')), el('span', { class: 'medkit-label' }, '➕ ', (this.crateDist = el('b', {}))));
+    // 구급 상자 위치 (2026-12-02 사용자: 화면 가장자리를 옮겨 다니는 세모 대신 한 자리에 고정된 화살표가 그 방향으로 돈다)
+    this.crate = el('div', { class: 'hud-medkit', hidden: true },
+      (this.crateArrow = el('span', { class: 'medkit-arrow', html: '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 L35 21 L25 21 L25 37 L15 37 L15 21 L5 21 Z" fill="currentColor" stroke="#0d0b10" stroke-width="2.5" stroke-linejoin="round"/></svg>' })),
+      el('span', { class: 'medkit-label' }, '➕ ', (this.crateDist = el('b', {}))));
     this.root.append(this.crate);
     this.stamFill = el('div', { class: 'stam-fill' });
     this.stam = el('div', { class: 'stam-bar' }, this.stamFill);
@@ -120,14 +123,13 @@ export class Hud {
   }
 
   update({ weapon, me, prompt, center, revive, boss, stamina, crate }) {
-    // 구급 상자 화살표: 화면에 보이면 숨기고(빛기둥이 안내), 아니면 8방향 중 가까운 쪽 화면 가장자리에
-    setHidden(this.crate, !crate || crate.onScreen);
-    if (crate && !crate.onScreen) {
-      const dir = ((Math.round(crate.angle / (Math.PI / 4)) % 8) + 8) % 8; // 0 = 위(앞), 2 = 오른쪽, 4 = 아래(뒤), 6 = 왼쪽
-      if (this.crate._dir !== dir) {
-        this.crate._dir = dir;
-        this.crate.dataset.dir = String(dir); // 자리는 style.css .hud-medkit[data-dir]
-        this.crateArrow.style.transform = `rotate(${dir * 45}deg)`;
+    // 구급 상자 화살표: 화면 위쪽 가운데 한 자리에서 상자 쪽으로 돈다 (angle 0 = 앞, 시계 방향). 상자가 있는 동안 늘 보임
+    setHidden(this.crate, !crate);
+    if (crate) {
+      const deg = Math.round((crate.angle * 180) / Math.PI);
+      if (this.crate._deg !== deg) {
+        this.crate._deg = deg;
+        this.crateArrow.style.transform = `rotate(${deg}deg)`;
       }
       setText(this.crateDist, `${Math.round(crate.dist)}m`);
     }

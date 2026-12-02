@@ -786,28 +786,24 @@ body.art-aug-card-tagger .aug-pick.tagger .aug-card {
   border-image: var(--img-aug-card-tagger) 45 40 45 45 fill / 25px 22px 25px 25px stretch;
   filter: drop-shadow(0 5px 0 rgba(10,8,13,0.9));
 }
-body[class*='art-aug-card'] .aug-card:hover { box-shadow: none; filter: drop-shadow(0 9px 0 rgba(10,8,13,0.9)); }
+/* 2026-12-02 사용자: 그림 카드에 마우스를 올리면 글씨가 사라짐 — 그림자 필터(drop-shadow)가 바뀌면서 기울기(rotate)와 같이 다시 그려질 때 글씨가 빠졌다.
+   → 그림 카드는 필터를 바꾸지 않고, 기울이지 않고 위로만 (자기 층으로 미리 올려 둠) */
+body[class*='art-aug-card'] .aug-card { will-change: transform; }
+body[class*='art-aug-card'] .aug-card:hover { box-shadow: none; transform: translateY(-5px); }
 body[class*='art-aug-card'] .aug-card.chosen { box-shadow: none; filter: drop-shadow(0 0 3px var(--pencil)) drop-shadow(0 0 3px var(--pencil)) drop-shadow(0 10px 0 rgba(10,8,13,0.9)); }
 .aug-chip { position: relative; display: inline-flex; align-items: center; padding: 2px; border-radius: 8px; background: rgba(13,11,16,0.7); border: 1.5px solid rgba(240,189,30,0.55); }
 .aug-chip.small .aug-ico { width: 22px; height: 22px; font-size: 16px; }
 .aug-n { position: absolute; right: -6px; bottom: -6px; font-family: var(--font-num); font-weight: 400; font-size: 11px; color: var(--pencil); text-shadow: 0 1px 0 #000; }
 .hud-augs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
-/* 구급 상자 방향 화살표 (2026-11-30): 화면 가장자리 8곳 중 하나. data-dir 0 = 위(앞) … 시계 방향 45°씩 */
+/* 구급 상자 방향 화살표 (2026-12-02 사용자: 한 자리에 고정, 화살표가 상자 쪽으로 돈다 — 예전엔 가장자리 8곳을 옮겨 다니는 세모) */
 .hud-medkit {
-  --edge: 90px; --mk: #6dff9e;
-  position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transform: translate(-50%, -50%);
+  --mk: #6dff9e;
+  position: absolute; left: 50%; top: 118px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px;
   color: var(--mk); font-family: var(--font-display); font-size: 15px; pointer-events: none; text-shadow: 0 2px 0 #000;
-  left: 50%; top: var(--edge);
 }
-.hud-medkit[data-dir="1"] { left: calc(100% - var(--edge)); top: var(--edge); }
-.hud-medkit[data-dir="2"] { left: calc(100% - var(--edge)); top: 50%; }
-.hud-medkit[data-dir="3"] { left: calc(100% - var(--edge)); top: calc(100% - var(--edge) - 60px); }
-.hud-medkit[data-dir="4"] { left: 50%; top: calc(100% - var(--edge) - 60px); }
-.hud-medkit[data-dir="5"] { left: var(--edge); top: calc(100% - var(--edge) - 60px); }
-.hud-medkit[data-dir="6"] { left: var(--edge); top: 50%; }
-.hud-medkit[data-dir="7"] { left: var(--edge); top: var(--edge); }
-.medkit-arrow { display: block; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 6px rgba(109,255,158,0.7)); animation: medkit-pulse 1s ease-in-out infinite; }
-@keyframes medkit-pulse { 50% { opacity: 0.55; } }
+.medkit-arrow { display: block; width: 40px; height: 40px; transition: transform 0.12s linear; filter: drop-shadow(0 0 6px rgba(109,255,158,0.7)); }
+.medkit-arrow svg { display: block; animation: medkit-pulse 1s ease-in-out infinite; }
+@keyframes medkit-pulse { 50% { opacity: 0.6; } }
 .medkit-label { padding: 2px 9px; border-radius: 999px; background: rgba(13,11,16,0.72); border: 1.5px solid var(--mk); }
 /* 경험치 칸 (HP 바 아래, 파란색) */
 .xp-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
