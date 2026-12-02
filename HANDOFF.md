@@ -101,6 +101,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 **3D 에셋 만들기**
 - Tripo 토큰 소진 → 11-30 부터 **Gemini 로 2D → ComfyUI TRELLIS.2 로 3D** (`tools/comfy_trellis.mjs`).
 - **ComfyUI 결과는 깨지면 안 된다, 일부러 부서진 모양만 예외** (11-30): ① 그림 프롬프트에 "두툼하고 이어진 통짜" 끝말(`docs/ASSET_LISTS.md`) ② 뽑을 때마다 `tools/glb_check.mjs` 로 재고, 깨지면 면을 늘려 자동 재시도, 그래도 깨지면 설치 안 함 ③ 통과해도 `tools/glb_view.html` 로 여러 각도·가까이 눈으로 확인. 부서진 소품은 `--broken-ok`. 한 덩어리 모델의 일부만 깎거나 줄이는 것도 이음새가 찢어져 하지 않는다 (케이크 딸기 사례).
+- **ComfyUI 는 절대 내장 그래픽으로 돌리지 않는다** (12-02 사용자): 집 PC 는 9070 XT 만. 시험 스크립트도 `HIP_VISIBLE_DEVICES=1` 로 내장 그래픽(gfx1036)을 숨기고 돌린다.
 - **3D 변환은 빠른 설정이 기본** (11-30, 모든 기기): 면 6000·텍스처 1024 등 `tools/comfy_trellis.mjs` 기본값. 크게 보이는 랜드마크만 `FACES=10000~15000`, 꼭 필요할 때만 `QUALITY=high`.
 
 **1인칭 화면**
@@ -162,6 +163,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - [ ] 3 마카롱 3D: 사용자 2D 그림 `art/models/art_macaron/ref.webp`(흰 껍질 — 코드가 기둥마다 색을 칠하므로). **TRELLIS 는 ComfyUI 켜진 사용자 PC 에서** — 12-02 클라우드 세션은 그 PC 에 못 붙음(Remote Control 폴더 없음). 넣을 때: `assets/models/art_macaron.glb` + `models.js` 의 `art_macaron` 을 `prop('art_macaron', 1)`(+ lazy) 로, 기둥마다 색은 `PalaceBuilder` `stack()` 의 tint 가 `userData.shell` 재질만 칠한다 → GLB 는 재질 표시가 없으니 **흰 껍질 재질을 통째로 곱해 칠하게** tint 를 바꿔야 함(크림 부분은 색이 덜 먹게 — 밝기로 나누든가).
     - 12-02 c6f50ab: 입력 PNG `art/models/art_macaron/art_macaron.png`(RGB, 배경 있음) + `stack()` tint 가 GLB 도 칠하게(흰색 쪽 0.85 섞음) — 준비 끝.
     - **12-02 집 PC(AMD RX 9070 XT, ComfyUI 0.46.3 · torch 2.12 ROCm 7.14)에서 실행 → ComfyUI 서버가 죽음**: 첫 GPU 계산인 배경 지우기(BiRefNet) 합성곱에서 `Windows fatal exception: access violation (0xC0000005)` (로그 `%LOCALAPPDATA%/Comfy-Desktop/ComfyUI-Installs/ComfyUI/logs/comfyui.log`). 11-30 과 같은 증상 — 드라이버 재설치 뒤에도 9070 XT 에서 GPU 계산이 안 됨. GLB 못 만듦, `models.js` 는 아직 procedural 그대로. **NVIDIA PC(사무실 RTX 4060)에서 같은 명령으로 돌리면 됨**.
+    - **원인 좁힘 (12-02, ComfyUI 의 파이썬으로 연산 하나씩, 9070 XT 만 보이게 `HIP_VISIBLE_DEVICES=1`)**: 메모리·덧셈·exp·softmax·풀링·unfold·정사각 fp32 64×64 행렬곱·**fp16 행렬곱·fp16 합성곱·bf16 linear 는 됨**. **fp32 GEMM(addmm·bmm·linear·직접 만든 합성곱)과 fp32 합성곱은 전부 access violation** — MIOpen 끄기(`cudnn.enabled=False`), `TORCH_BLAS_PREFER_HIPBLASLT=0/1`, `ROCBLAS_USE_HIPBLASLT=0` 모두 같음. 즉 ComfyUI·TRELLIS 문제가 아니라 **이 torch 2.12+ROCm 7.14 의 gfx1201(9070 XT) fp32 행렬곱 커널 + 드라이버 32.0.32029.2010 조합**이 죽는 것. 내장 그래픽(gfx1036)에선 fp32 도 됨(사용자 지시로 ComfyUI 엔 안 씀). 고칠 길: ComfyUI Desktop/ROCm 업데이트 또는 AMD 드라이버 교체 뒤 위 시험 다시, 아니면 NVIDIA PC.
   - [ ] 6 궁전 잉크병 숨기기: 사용자가 ②(높은 곳)·③(작게) 거절 → 새 안 제시함(아래 "의논 중"), 답 대기.
 
 
