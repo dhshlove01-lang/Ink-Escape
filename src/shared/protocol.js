@@ -9,6 +9,7 @@ export const MSG = {
   READY: 'ready',          // { ready: bool }
   SETTINGS: 'settings',    // { matchSeconds }   (방 만든 사람만)
   START: 'start',          // {}                 (방 만든 사람만)
+  KICK: 'kick',            // { id }             (방 만든 사람만, 로비에서 — 2026-12-02)
   PSTATE: 'ps',            // { x, y, z, yaw, moving }
   HIT: 'hit',              // { id, d }
   SHOT: 'shot',            // { a:[x,y,z], b:[x,y,z] }  연출용

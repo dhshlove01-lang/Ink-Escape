@@ -205,12 +205,15 @@ export class LobbyView {
         this.head,
         el('div', { class: 'lobby-main' },
           el('div', { class: 'lobby-stage-wrap' }, this.stageMount, this.stageHint),
+          // 구역마다 판으로 나눔 (2026-12-02 사용자: 카테고리 구분이 잘 안 됨) — 방장만 바꾸는 구역은 👑 표시, 손님에겐 흐리게
           el('aside', { class: 'lobby-side' },
-            (this.h3Members = el('h3', {}, t('lobby.members'))), this.memberList,
-            (this.h3Role = el('h3', {}, t('lobby.role'))), this.roleRow, this.aiBox,
-            (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
-            (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow,
-            (this.h3Prep = el('h3', {}, t('lobby.prep'))), this.prepRow, this.rulesLine,
+            this.secMembers = this.section(this.h3Members = el('h3', {}, t('lobby.members')), false, this.memberList),
+            this.secRole = this.section(this.h3Role = el('h3', {}, t('lobby.role')), false, this.roleRow),
+            this.secBots = this.section(this.h3Bots = el('h3', {}, t('lobby.secBots')), true, this.aiBox),
+            this.secMap = this.section(this.h3Map = el('h3', {}, t('lobby.map')), true, this.mapRow),
+            this.secRules = this.section(this.h3Rules = el('h3', {}, t('lobby.secRules')), true,
+              (this.h3Time = el('h4', {}, t('lobby.time'))), this.timeRow,
+              (this.h3Prep = el('h4', {}, t('lobby.prep'))), this.prepRow, this.rulesLine),
             this.presetBtn,
             this.actionRow,
             this.note,
@@ -236,9 +239,18 @@ export class LobbyView {
       this.h3Map.textContent = t('lobby.map');
       this.h3Time.textContent = t('lobby.time');
       this.h3Prep.textContent = t('lobby.prep');
+      this.h3Bots.textContent = t('lobby.secBots');
+      this.h3Rules.textContent = t('lobby.secRules');
       this.refreshPresetBtn();
       if (this.state) this.render(this.state);
     });
+  }
+
+  // 설정 구역 판 하나: 제목(+ 방장만이면 👑 표시) + 내용
+  section(h3, ownerOnly, ...kids) {
+    return el('section', { class: 'lobby-sec' + (ownerOnly ? ' host-only' : '') },
+      el('div', { class: 'lobby-sec-head' }, h3, ownerOnly ? el('span', { class: 'sec-host', title: t('lobby.hostOnly') }, icon('kit.badge_crown', '👑'), el('small', {}, t('lobby.hostOnly'))) : null),
+      ...kids);
   }
 
   refreshPresetBtn() {
@@ -264,8 +276,15 @@ export class LobbyView {
           el('span', { class: 'm-role' }, this.solo ? t('role.both') : roleLabel(m.role))),
         m.ready ? el('span', { class: 'm-ready' }, icon('kit.badge_check', ''), 'READY') : null,
         el('span', { class: 'm-ping' }, m.id === state.ownerId ? t('lobby.host') : `${m.ping || 0}ms`),
+        // 강퇴 (2026-12-02 사용자): 방장만, 나 말고
+        owner && !this.solo && m.id !== this.me
+          ? el('button', { class: 'm-kick', title: t('lobby.kick'), 'aria-label': t('lobby.kick'), onclick: () => confirm(t('lobby.kickConfirm', { name: m.name })) && send({ t: MSG.KICK, id: m.id }) }, '✕')
+          : null,
       ),
     ));
+    // 방장만 바꾸는 구역: 손님에겐 흐리게
+    for (const sec of [this.secBots, this.secMap, this.secRules]) sec.classList.toggle('locked', !owner);
+    this.secBots.hidden = this.solo;
 
     // 캐릭터는 고르지 않는다 (2026-12-01 사용자): 플레이어는 들어올 때 무작위 토끼 색(1P 빨강·2P 노랑·3P 초록·4P 파랑), 술래는 악마.
     //  그래서 캐릭터 고르는 칸·참가자 얼굴을 뺐다 — 내 캐릭터는 왼쪽 단상에 보인다

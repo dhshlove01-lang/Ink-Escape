@@ -164,3 +164,19 @@ test('증강 효과: 두 번째 심장·간식 탄·그림자 소환', async () 
   assert.deepEqual(cs[0].log.filter((x) => x.t === 'spres').map((x) => x.ok), [false, true]);
   srv.close();
 });
+
+// 2026-12-02 사용자: 방장이 참가자를 내보내기
+test('강퇴: 방장만 · 내보낸 사람은 알림을 받고 로비에서 빠진다', async () => {
+  const { srv, cs } = await setup(3);
+  const ids = [...srv.lobby.members.keys()];
+  cs[1].link.send({ t: 'kick', id: ids[2] }); // 방장 아님 → 거절
+  await sleep(10);
+  assert.ok(cs[1].log.some((m) => m.t === 'err'));
+  assert.equal(srv.lobby.members.size, 3);
+  cs[0].link.send({ t: 'kick', id: ids[2] });
+  await sleep(300);
+  assert.ok(cs[2].log.some((m) => m.t === 'err' && /kicked/.test(JSON.stringify(m.message))));
+  assert.equal(srv.lobby.members.has(ids[2]), false);
+  assert.equal(srv.lobby.members.size, 2);
+  srv.close();
+});

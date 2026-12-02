@@ -948,3 +948,16 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 .room-empty { color: var(--muted); text-align: center; margin: 14px 0; }
 .room-code-row { display: flex; gap: 8px; }
 .room-code-row .title-input { flex: 1; }
+
+/* 대기방 설정 구역 판 (2026-12-02 사용자: 카테고리별로 나눠 가시성) */
+.lobby-sec { background: rgba(255,255,255,0.035); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px 10px; margin-bottom: 8px; }
+.lobby-sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lobby-side .lobby-sec-head h3 { margin: 0; color: var(--pencil); font-family: var(--font-display); font-size: 16px; }
+.lobby-side .lobby-sec h4 { margin: 8px 0 4px; font-family: var(--font-hand); font-weight: 400; font-size: 15px; color: var(--paper-2); }
+.lobby-side .lobby-sec h4:first-of-type { margin-top: 0; }
+.sec-host { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; }
+.sec-host .ico { width: 16px; height: 16px; }
+.lobby-sec.locked { opacity: 0.62; }
+.lobby-sec.locked .sec-host { color: var(--pencil); opacity: 1; }
+.m-kick { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
+.m-kick:hover { border-color: var(--red-2); color: #fff; background: var(--red); }

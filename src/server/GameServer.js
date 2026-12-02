@@ -95,6 +95,16 @@ export class GameServer {
         return lobbyOnly(() => this.lobby.setReady(id, msg.ready));
       case MSG.SETTINGS:
         return lobbyOnly(() => this.lobby.setSettings(id, msg));
+      case MSG.KICK: {
+        // 강퇴 (2026-12-02 사용자): 방장만, 로비에서만. 알린 뒤 잠깐 있다 연결을 끊는다 (끊기면 onLeave 가 로비에서 뺀다)
+        if (this.match) return;
+        if (id !== this.lobby.ownerId) return this.error(id, say('err.hostOnlyKick'));
+        const target = String(msg.id || '');
+        if (target === id || !this.lobby.members.has(target) || target === this.localId) return;
+        this.error(target, say('err.kicked'));
+        setTimeout(() => this.links.get(target)?.close(), 200);
+        return;
+      }
       case MSG.START:
         if (this.match || this.migration.busy || this.movedTo) return;
         if (id !== this.lobby.ownerId) return this.error(id, say('err.hostOnlyStart'));
