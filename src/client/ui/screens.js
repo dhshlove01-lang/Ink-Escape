@@ -297,7 +297,8 @@ export class LobbyView {
   refreshPresetBtn() {
     const list = PresetStore.list();
     const picks = list.filter((e) => e.pick).length;
-    this.presetBtn.replaceChildren(icon('ui.preset_album', '🖼'), t('preset.open', { n: list.length, max: PRESET_MAX }), picks ? el('span', { class: 'preset-picks' }, icon('ui.preset_pin', '📌'), String(picks)) : null);
+    // (replaceChildren 은 null 을 "null" 글자로 넣는다 — 고른 그림이 없으면 아예 빼기, 2026-12-02 사용자)
+    this.presetBtn.replaceChildren(icon('ui.preset_album', '🖼'), t('preset.open', { n: list.length, max: PRESET_MAX }), ...(picks ? [el('span', { class: 'preset-picks' }, icon('ui.preset_pin', '📌'), String(picks))] : []));
   }
 
   render(state) {
