@@ -186,15 +186,9 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
     - 플레이어(음수일수록 셈): snack −0.46 · eraserShot −0.42 · tummy −0.23 · paws −0.23 | rescue −0.11 · cheer −0.09 · heart −0.07 · eraserPro −0.06 | pierce −0.02 · swift 0.00
     - 술래(양수일수록 셈): twin +0.23 · thick +0.20 | sharp +0.13 · sharpener +0.13 · recycle +0.12 · wind +0.07 | pencil −0.01 · bigBrush −0.02 · sticky −0.01 · shadow −0.01
     - **사용자 답(12-02): "센 것·약한 것 다 바꿈" → 넣음** (`balance.js aug` 맨 위 주석). 관통은 숫자가 없어 `pierce.targets`(맞히는 몬스터 수, 2→3) 새로 — `augmentMath.pierceTargets`, PlayerView·BotPlayers·hitsPerSec, 설명·옵션 글씨 ko/en. 제안 내용: 목표 한 개 ±0.10 쯤. 내리기 snack healOnKill 8→3 · eraserShot dmg 30→12 · tummy maxHp 40→20 · paws fireRate 0.25→0.12 · twin chance 0.25→0.12 · thick hp 0.2→0.1 / 올리기 pierce·swift(0.12→0.25)·pencil(100→200)·sticky(slow 0.4→0.6, sec 4→6)·shadow(minPlayerDist 5→3)·bigBrush(쿨 40→25). 모의 봇이 못 쓰는 것(swift 도망, shadow 기습)은 사람 판에서 더 셀 수 있음.
-  - [ ] 확인: 인원별 승률(`--runs 30`) + 증강 20개 다시 (`art/balance/aug2_1202.json`) — 돌리는 중.
+  - [x] 확인: 증강을 바꾸니(플레이어 증강을 많이 내림) 술래 승률이 2·3·4·5인 0.70·0.77·0.90·0.88 로 올라감 → 증강 다시 재기는 멈추고 monDmg 다시 맞춤.
+  - [ ] (돌리는 중) monDmg ×0.85·×0.7·×0.55 (`scratchpad/recal.sh` 와 같은 명령) → 0.6 사이값 넣기 → 증강 20개 다시(`--n 2,4 --runs 25`, 기준과 같은 씨앗).
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
-- [ ] **(진행 중) 궁전 넓히기 (사용자 12-02)**: "원형 양쪽에 작은 네모 방 하나씩 + 중앙(북) 탈출문 그대로 + 서·동 탈출문은 양쪽 네모 방 안에, 오브젝트·벽지·천장·바닥 써서". 계획: `maps.js buildPalace` 격자를 가로로 넓혀 서·동 네모 방(벽 직선) + 원형 홀과 잇는 통로, 문은 네모 방 바깥벽. 충돌: `GameMap` bounds 원 밖이라도 네모 방 상자(`extraRooms`) 안이면 걸을 수 있게. 그림: SceneBuilder 의 둥근 벽 + 네모 방 칸 벽·바닥·천장. 끝나면 밸런스 다시 돌림(맵이 바뀜).
-  - [x] 맵 데이터(`buildPalace`: 격자 가로 55칸 = 양옆 8칸, 서쪽 방 칸 x 2~8 · 동쪽 거울, 7×7칸 14m, 통로 3칸 6m, `annexes`) · 충돌(`GameMap` annexes → `_mouths`, `isFloor` 는 `inBounds`) · 소품(서 = 무기고: 갑옷 3·상자·통 / 동 = 보물 창고: 보물 2·석상·촛대 / 둘 다 샹들리에·창 2·문 옆 깃발·카펫·가운데 엄폐물) · 시험(`tests/map.test.mjs` 걷기·문·벽·몬스터 길).
-  - [x] 그림(`PalaceBuilder.buildRoundHall`: 방·통로 바닥·천장, 둥근 벽 틈 = 통로 폭, 방 둘레 벽 상자 / `ArchKit`: 방 벽 몰딩 패널, 통로 위 리브·패널 비움). 첫 스크린샷 OK.
-  - [x] 문 앞 "검은 상자" = 상자(prop_crate) 모델 — 텍스처 자체가 아주 어두워 홀 안 상자도 똑같이 검게 보임(전부터, 이번 변경과 무관).
-  - [x] 술래 탑뷰: 격자가 가로로 길어져 기본 확대(0.82)에서 양옆 방이 잘림 → `TaggerCam._fitTop` 이 둥근 맵은 `roundFitPoints`(둥근 벽 테두리 + 네모 방, 벽 위끝까지)로 맞추고 처음 확대 1. 화면 `art/reference/palace_annex_top.jpg`, 1인칭 `palace_annex_rooms.jpg`. npm test 74/74 · smoke OK.
-  - [x] 네모 방이 술래 탑뷰에서 안 보임 → **사용자 답(12-02): "술래 화면만 벽 낮게"** → `PalaceBuilder.buildCutWalls`: 방 벽을 아래(0~3.5m, 모두) + 위(3.5~14m, 1인칭 레이어만) 두 토막, 텍스처 이어 붙임 · 방 창은 `upper`(1인칭에만, 빛줄기 없음) · `TaggerCam.pickFloor` 는 방 안이면 3.5m 높이로 벽 가림을 잼 · 높이는 `themes.palace.annexCut`. 탑뷰에서 방 안(카펫·소품) 보임 확인.
-  - [ ] 밸런스 다시(바뀐 궁전으로).
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
@@ -247,6 +241,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 궁전 양옆 네모 방 (사용자 요청)
+- 무엇을: 둥근 홀 서·동에 14×14m 네모 방(서 = 무기고, 동 = 보물 창고) + 6m 통로, 서·동 탈출문을 방 바깥벽으로(북문 그대로). 벽지·바닥·천장은 궁전 텍스처, 몰딩 패널·샹들리에·창·깃발·카펫·소품.
+- 어디: `maps.js buildPalace`(격자 55×39, `annexes`) · `GameMap`(annexes → 둥근 벽 예외, `isFloor`→`inBounds`) · `PalaceBuilder.buildRoundHall`(방 바닥·천장, 둥근 벽 틈 = 통로 폭) · `buildCutWalls`(술래 화면에선 방 벽 3.5m — 사용자 답 "술래 화면만 벽 낮게", `themes.palace.annexCut`) · `ArchKit`(방 벽 패널, 통로 위 비움) · `TaggerCam`(`roundFitPoints` 로 탑뷰 전체 맞춤, 방 안 고르기는 3.5m 기준) · `buildMapProps upper`(방 창은 1인칭에만).
+- 검증: `tests/map.test.mjs` 걷기·문·벽·몬스터 길(보스 반지름 1.6 방까지, 문은 1.4 — 1.6 은 넓히기 전에도 문 칸 앞에서 막힘) · npm test 74/74 · smoke OK · 화면 `art/reference/palace_annex_rooms.jpg`·`palace_annex_top.jpg`·`palace_annex_cutwall_fp.jpg`.
+- 참고: 상자(prop_crate) 모델은 텍스처가 아주 어두워 홀·방 모두 검은 상자처럼 보임(전부터).
 
 ### 2026-12-02 · 궁전 왕좌 계단 손잡이·왕좌 올라가기
 - 사용자: 계단 양옆 손잡이에 안 걸림 · 왕좌에 점프로 못 올라감. 모델을 헤드리스로 재서(`palace_throne` 3.13×3.4×2.2: 등받이 3.4 · 앉는 자리 1.12 · 발받침 0.53 / `palace_throne_stairs` 2.92×2.08×4.2: 손잡이 폭 0.37, 높이 0.85→2.1) `maps.js` 궁전: 왕좌 = 그림만 + 그림 없는 `thronepart` 셋(발받침 h 0.53 · 앉는 자리 h 1.12 tall · 등받이 h 3.4 tall), 계단 걷는 폭 ±1.08 로 줄이고 양옆 `stairrail`(h 없음 = 늘 막는 벽, 몬스터도). 시험 `tests/map.test.mjs`(발받침→자리 점프 가능·등받이 불가·자리 위에 섬·손잡이 통과 못 함).
