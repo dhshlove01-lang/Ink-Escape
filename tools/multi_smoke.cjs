@@ -114,6 +114,8 @@ const ok = (name, pass, detail = '') => results.push({ name, pass: !!pass, detai
   await A.screenshot({ path: OUT + '/ms_5_spawn.png' });
 
   // ⑥ A 나가면 목록에서 사라짐
+  await A.evaluate(() => window.__app.showTitle()); // 방 나가기 → 목록에서 지움 (창을 그냥 닫으면 헤드리스에선 pagehide 가 안 와서 방이 남는다)
+  await A.waitForTimeout(1500);
   await A.close();
   await C.waitForTimeout(3000);
   await C.evaluate(() => [...document.querySelectorAll('.room-tools .btn')].find((b) => b.textContent.includes('⟳'))?.click());

@@ -41,7 +41,6 @@ export function settingsModal() {
       el('h2', { class: 'modal-title' }, t('settings.title')),
       secChoice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code)),
       secChoice(t('settings.secGraphics'), gfx.levels.map((lv) => [lv, t('gfx.' + lv)]), gfx.level, (lv) => gfx.set(lv)),
-      el('p', { class: 'set-hint' }, t('gfx.hint')),
       el('h3', { class: 'set-sec' }, t('settings.secSound')),
       slider(t('settings.sfx'), 'sfx'),
       slider(t('settings.music'), 'music'),

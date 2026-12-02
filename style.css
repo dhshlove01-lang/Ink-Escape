@@ -268,7 +268,6 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .game { position: absolute; inset: 0; }
 .view { position: absolute; inset: 0; }
 .player-view canvas { display: block; width: 100%; height: 100%; }
-.solo-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 44px; z-index: 30; background: rgba(0,0,0,0.55); padding: 6px 12px; border-radius: 10px; font-family: var(--font-hand); font-size: 18px; pointer-events: none; }
 
 
 /* HUD */
@@ -376,8 +375,6 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .tg-badge { background: var(--red); color: #fff; font-family: var(--font-display); padding: 4px 12px; border-radius: 8px 4px 8px 4px; font-size: 18px; flex: none; }
 .tg-timer { font-family: var(--font-num); font-size: 30px; color: var(--paper); font-variant-numeric: tabular-nums; }
 .tg-timer.warn { color: var(--red-2); }
-.tg-hint { color: var(--muted); font-family: var(--font-hand); font-size: 15px; margin-left: auto; max-width: 46%; text-align: right; line-height: 1.2; }
-.tg-tab { font-family: var(--font-hand); font-size: 14px; color: var(--muted); padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
 
 /* 3D 무대 */
 .tg-stage { position: relative; min-height: 0; overflow: hidden; }
@@ -570,7 +567,6 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .spawn-btn.placing { animation: none; } }
 
 @media (max-width: 1100px) {
-  .tg-hint { display: none; }
   .tg-cards { width: 170px; }
   .tg-mini { width: 170px; height: 132px; }
 }
@@ -637,7 +633,6 @@ h1.logo img { display: block; width: min(340px, 78%); height: auto; margin: 0 au
 .set-row { display: flex; align-items: center; gap: 12px; }
 .set-label { width: 92px; flex: none; font-family: var(--font-display); font-size: 16px; color: var(--paper-2); }
 .set-choice .lang-btn { padding: 6px 16px; font-size: 14px; }
-.set-hint { margin: 0; color: var(--muted); font-family: var(--font-body); font-size: 12px; line-height: 1.5; }
 .set-range { flex: 1; accent-color: var(--pencil); }
 .set-num { width: 34px; text-align: right; font-family: var(--font-num); font-size: 15px; color: var(--paper); }
 /* 로비 ⚙ 설정: 국기 버튼과 같은 동그란 아이콘 (키트의 X 달린 버튼 그림을 쓰지 않게 .btn 이 아님) */
@@ -1020,3 +1015,39 @@ body.art-ring-empty.art-ring-fill .revive-ring::after {
   content: ''; position: absolute; inset: 0; background: var(--img-ring-fill) center / 100% 100% no-repeat;
   -webkit-mask: conic-gradient(#000 var(--p, 0%), transparent 0); mask: conic-gradient(#000 var(--p, 0%), transparent 0);
 }
+/* 판정 칸: 아직 안 그렸으면 "그림을 그려 주세요" 한 줄만 가운데 (2026-12-02 사용자) */
+.tg-preview.empty { place-content: center; text-align: center; }
+/* 로비 위 줄 (2026-12-02 사용자): 방 이름 칸이 복사 버튼부터 비공개 칸 앞까지 가로로 꽉, 높이 = 복사 버튼. 비공개는 네모 칸으로 구분 */
+.lobby-head { flex-wrap: nowrap; }
+.lobby-head .room-code { flex: none; flex-wrap: nowrap; }
+.lobby-head-right { flex: 1; min-width: 0; justify-content: flex-end; }
+.room-controls { flex: 1; min-width: 0; align-items: stretch; height: 36px; } /* = 복사 버튼 높이 */
+.room-name-input { flex: 1; min-width: 80px; width: auto; height: 100%; }
+.room-priv { height: 100%; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--ink-3); }
+.room-priv:hover { border-color: var(--chalk); }
+.room-priv:has(input:checked) { border-color: var(--pencil); color: var(--pencil); }
+/* 방 목록 창 맨 위 (2026-12-02 사용자): 방 코드 칸을 늘려 참가 버튼이 새로고침 바로 옆에 */
+.room-tools .code-input { flex: 1; width: auto; min-width: 0; }
+.room-tools .grow { display: none; }
+/* 버튼 판 높이 맞춤 (2026-12-02 사용자: SPAWN 판이 보스·올인보다 위로 솟아 보임 — 그림마다 장식(뿔·불꽃) 높이가 달라 판 자리가 달랐다).
+   세 판 모두 버튼(62px) 안 같은 자리(위 16px ~ 아래 59px)에 오게, 그림에서 잰 판 위·아래 줄(tools/process_button_art.py 출력)로 크기·위치를 맞춘다.
+   글씨도 판 가운데(위 여백 13px), 문양 칸 폭 61px 로 같게 */
+body.art-btn-spawn .tg-spawnrow .spawn-btn,
+body.art-btn-spawn .tg-spawnrow .spawn-btn:hover:not(:disabled) {
+  background: var(--img-btn-spawn-emblem) left 0 top 14.7px / auto 47px no-repeat, var(--img-btn-spawn) left 0 top 14.7px / 100% 47px no-repeat;
+  padding: 13px 6px 0 61px;
+}
+body.art-btn-boss .spawn-toggle.boss {
+  background: var(--img-btn-boss-emblem) left 0 top 3.5px / auto 58.2px no-repeat, var(--img-btn-boss) left 0 top 3.5px / 100% 58.2px no-repeat;
+  padding: 13px 6px 0 61px;
+}
+body.art-btn-allin .spawn-toggle.allin {
+  background: var(--img-btn-allin-emblem) left 0 top -2.3px / auto 64px no-repeat, var(--img-btn-allin) left 0 top -2.3px / 100% 64px no-repeat;
+  padding: 13px 6px 0 61px;
+}
+/* 재소환 줄 = 잉크병 줄과 같은 틀 (2026-12-02 사용자): 왼쪽 이름 칸 폭·글씨체 같게, 칸 높이 = 잉크병 버튼(46px), 칸 시작 = 잉크병 막대 시작 */
+.tg-slots-wrap, .tg-wellrow { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: center; }
+.slots-label, .well-count { font-family: var(--font-display); font-size: 15px; white-space: nowrap; text-align: left; }
+.slots-label { color: var(--paper-2); }
+.tg-slots .slot, .tg-slots .slot-wrap { height: 46px; }
+.tg-slots .slot-wrap .slot { height: 100%; }

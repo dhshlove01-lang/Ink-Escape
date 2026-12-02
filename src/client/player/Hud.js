@@ -150,7 +150,7 @@ export class Hud {
         setText(this.timer, fmtTime(s.left));
         setClass(this.timer, 'warn', s.left <= 60);
         this.timeBar.set(s.left / (this.session.duration || 1), s.left <= 60);
-        setText(this.timerSub, this.session.doorRevealed >= 0 ? t('hud.doorHint') : '');
+        setText(this.timerSub, '');
       }
       for (const [id, r] of this.teamRows) {
         const p = s._p.get(id);

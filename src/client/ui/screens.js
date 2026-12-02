@@ -226,7 +226,7 @@ export class LobbyView {
     document.body.append(this.settings, this.presets);
     parent.append(this.root);
     this.ensureStage();
-    this.stageHint.textContent = this.solo ? t('lobby.stageSolo') : t('lobby.stageHint');
+    this.stageHint.textContent = '';
     // 언어가 바뀌면 고정 글씨 + 상태 다시 그리기
     this._off = onLangChange(() => {
       this.titleEl && (this.titleEl.textContent = t('lobby.solo'));
@@ -308,7 +308,7 @@ export class LobbyView {
     // 역할
     this.roleRow.replaceChildren(
       ...(this.solo
-        ? [el('p', { class: 'muted' }, t('lobby.soloRole'))]
+        ? []
         : [
             el('button', { class: 'btn' + (me?.role === ROLE.TAGGER ? ' on' : ''), disabled: taggerTaken, onclick: () => send({ t: MSG.PICK_ROLE, role: ROLE.TAGGER }) }, t('role.tagger')),
             el('button', { class: 'btn' + (me?.role === ROLE.PLAYER ? ' on' : ''), onclick: () => send({ t: MSG.PICK_ROLE, role: ROLE.PLAYER }) }, t('role.player')),
@@ -325,9 +325,7 @@ export class LobbyView {
     this.aiBox.replaceChildren(...(this.solo
       ? []
       : [
-          el('p', { class: 'muted' }, t('lobby.bots')),
           el('div', { class: 'role-btns time-btns bot-btns' }, ...[0, 1, 2, 3].map(botBtn)),
-          ai ? el('p', { class: 'muted' }, t('lobby.aiTagger')) : null,
           ai || bots ? el('p', { class: 'muted' }, t('lobby.aiLevel')) : null,
           ai || bots ? el('div', { class: 'role-btns time-btns' }, ...AI_LEVELS.map(lvBtn)) : null,
         ].filter(Boolean)));
@@ -351,7 +349,7 @@ export class LobbyView {
 
     // 이 방 규칙 (방장 옵션)
     const rl = describeRules(state.rules);
-    this.rulesLine.textContent = rl.length ? t('lobby.rules', { n: rl.length }) : t('lobby.rulesNone');
+    this.rulesLine.textContent = rl.length ? t('lobby.rules', { n: rl.length }) : ''; // 기본 규칙이면 아무것도 (2026-12-02)
     this.rulesLine.title = rl.join('\n');
     this.rulesLine.classList.toggle('custom', rl.length > 0);
 
@@ -363,18 +361,18 @@ export class LobbyView {
 
     if (this.solo) {
       this.actionRow.replaceChildren(el('button', { class: 'btn primary big', onclick: () => send({ t: MSG.START }) }, t('lobby.start')));
-      this.note.textContent = t('lobby.soloNote');
+      this.note.textContent = '';
     } else if (owner) {
       const allReady = readyN === others.length && (others.length > 0 || !!state.aiTagger || bots > 0); // 혼자 + AI 술래·봇이면 바로 시작
       this.actionRow.replaceChildren(
         el('button', { class: 'btn primary big' + (allReady ? ' glow' : ''), onclick: () => send({ t: MSG.START }) }, allReady ? t('lobby.start') : t('lobby.startWaiting')),
       );
-      this.note.textContent = allReady ? t('lobby.allReady') : t('lobby.waitReady');
+      this.note.textContent = allReady ? '' : t('lobby.waitReady');
     } else {
       this.actionRow.replaceChildren(
         el('button', { class: 'btn big ready-btn' + (me?.ready ? ' on' : ''), onclick: () => send({ t: MSG.READY, ready: !me?.ready }) }, me?.ready ? 'READY ✓' : 'READY'),
       );
-      this.note.textContent = me?.ready ? t('lobby.waitHost') : t('lobby.readyHint');
+      this.note.textContent = '';
     }
 
     // 3D 대기실: 배경은 이번 판 맵의 테마, 로비에 있는 사람들이 각자 단상 위에 선다
@@ -385,9 +383,7 @@ export class LobbyView {
       state.members.map((m) => ({ id: m.id, kind: m.animal, name: m.name, ready: m.ready, role: m.role })),
       { me: this.me, ownerId: state.ownerId, solo: this.solo },
     );
-    this.stageHint.textContent = this.solo
-      ? t('lobby.stageSolo')
-      : t('lobby.stageWaiting', { n: state.members.length });
+    this.stageHint.textContent = this.solo ? '' : t('lobby.stageWaiting', { n: state.members.length });
   }
 
   // 3D 대기실 무대. 경기 중에는 없애 두고(WebGL 컨텍스트·텍스처·그림자 지도를 비움) 로비로 돌아오면 다시 만든다

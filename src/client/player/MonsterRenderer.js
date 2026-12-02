@@ -451,7 +451,8 @@ function whiteFlash(mat) {
 function mainInk(strokes, palette) {
   const sum = new Map();
   for (const s of strokes || []) {
-    const hex = s.rgb != null && s.rgb >= 0 ? s.rgb : parseInt((palette[s.c]?.hex || '#1d1b22').slice(1), 16);
+    // 그림 색과 같은 규칙 (PaperCutout): c 0 = 검정, rgb 가 있으면 그 색 (2026-12-02: 검은 그림인데 흰 잉크가 튀던 것)
+    const hex = s.c === 0 ? 0x1d1b22 : s.rgb != null && s.rgb >= 0 ? s.rgb : parseInt((palette[s.c]?.hex || '#1d1b22').slice(1), 16);
     sum.set(hex, (sum.get(hex) || 0) + (s.p?.length || 0) * (s.w || 1));
   }
   let best = 0x1d1b22, n = -1;

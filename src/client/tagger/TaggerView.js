@@ -142,8 +142,7 @@ export class TaggerView {
         el('span', { class: 'tg-badge' }, t('tagger.badge')),
         this.timer,
         this.timeBar.root,
-        this.session.solo ? el('span', { class: 'tg-tab' }, t('game.soloHint')) : null,
-        el('span', { class: 'tg-hint' }, t('tagger.hint'))),
+        ),
       this.stage);
 
     // ── 오른쪽: DIRECTOR ─────────────────────────────────────
@@ -313,9 +312,12 @@ export class TaggerView {
     if (r.stats) info.push(t('tagger.stats', { hp: r.stats.hp, h: r.stats.height, s: r.stats.speed }));
     if (strokes.length) info.push(t('tagger.inkCost', { n: r.cost }));
     let reason = r.ok ? null : tr(r.reason);
+    // 아직 안 그렸으면 "그림을 그려 주세요" 한 줄만 칸 가운데에 (2026-12-02 사용자)
+    this.previewEl.classList.toggle('empty', !strokes.length);
     this.previewEl.replaceChildren(
-      el('div', { class: 'chips' }, parts.length ? parts : el('span', { class: 'muted' }, t('tagger.previewEmpty'))),
-      el('div', { class: 'pv-info' }, info.join(' · ')),
+      // (replaceChildren 은 null 을 "null" 글자로 넣으므로 빈 것은 배열 펼치기로 뺀다)
+      ...(parts.length ? [el('div', { class: 'chips' }, parts)] : []),
+      ...(info.length ? [el('div', { class: 'pv-info' }, info.join(' · '))] : []),
       reason ? el('div', { class: 'pv-reason' }, reason) : el('div', { class: 'pv-ok' }, t('tagger.ready', { kind: t('kind.' + (r.kind || 'normal')) })),
     );
     this.spawnBtn.disabled = !this.placing && (!r.ok || this.waiting);

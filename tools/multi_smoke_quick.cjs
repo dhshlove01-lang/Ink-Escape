@@ -34,5 +34,7 @@ const BASE = 'http://localhost:8765/index.html?peerHost=127.0.0.1&peerPort=9000&
   await B.evaluate(() => [...document.querySelectorAll('.room-tools .btn')].find((b) => b.textContent.trim() === '참가').click());
   const ok3 = await B.waitForSelector('.lobby-screen', { timeout: 90000 }).then(() => true).catch(() => false);
   console.log(ts(), 'B rejoined after kick:', ok3, await B.evaluate(() => [...document.querySelectorAll('.title-status')].map((e) => e.textContent).join('|')));
+  await A.evaluate(() => window.__app.showTitle()); // 방 나가기 → 목록에서 지움
+  await A.waitForTimeout(1500);
   await browser.close();
 })();
