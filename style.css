@@ -955,7 +955,7 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 /* 프리셋 칸: 칸 자체를 눌러 "시작할 때" 고르기, 오른쪽 위 ✕ 삭제 (2026-12-02 사용자) */
 .preset-cell.pickable { cursor: pointer; }
 .preset-cell.pickable:hover { filter: brightness(1.06); }
-.preset-x { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #6b6170; background: rgba(255,255,255,0.75); color: #3a3240; font-size: 12px; line-height: 1; cursor: pointer; z-index: 1; }
-.preset-x:hover { background: var(--red); border-color: var(--red-2); color: #fff; }
+.preset-x { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border: 0; background: none; color: #4a4250; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; z-index: 1; } /* 동그라미 없이 ✕ 만 (2026-12-02 사용자) */
+.preset-x:hover { color: var(--red-2); transform: scale(1.15); }
 .preset-picked { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 14px; color: #b07a00; }
 .preset-picked .ico { width: 18px; height: 18px; }
