@@ -23,29 +23,24 @@ export function presetModal({ palette, onChange } = {}) {
       }
       const thumb = buildCutout(e.strokes, palette, { outline: 8 }).canvas;
       thumb.classList.add('preset-thumb');
-      const act = (fn) => () => (fn(), render(), onChange?.());
-      cells.push(el('div', { class: 'preset-cell' + (e.pick ? ' picked' : '') },
+      // 칸을 누르면 "시작할 때" 고르기·풀기 (최대 PICK_MAX), 오른쪽 위 ✕ 로 삭제 (2026-12-02 사용자: 체크박스·◀▶🗑 줄 없앰)
+      const toggle = () => {
+        if (!PresetStore.togglePick(i)) toast(t('preset.pickMax', { n: PICK_MAX }), 'warn');
+        render();
+        onChange?.();
+      };
+      const del = (ev) => {
+        ev.stopPropagation();
+        if (!confirm(t('preset.confirmDelete'))) return;
+        PresetStore.remove(i);
+        render();
+        onChange?.();
+      };
+      cells.push(el('div', { class: 'preset-cell pickable' + (e.pick ? ' picked' : ''), role: 'button', tabindex: 0, 'aria-pressed': e.pick ? 'true' : 'false', title: t('preset.pickTitle'), onclick: toggle, onkeydown: (ev) => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), toggle()) },
         el('span', { class: 'preset-no' }, String(i + 1)),
+        el('button', { class: 'preset-x', title: t('preset.delete'), 'aria-label': t('preset.delete'), onclick: del }, '✕'),
         thumb,
-        el('label', { class: 'preset-pick', title: t('preset.pickTitle') },
-          el('input', {
-            type: 'checkbox',
-            checked: !!e.pick,
-            onchange: (ev) => {
-              if (!PresetStore.togglePick(i)) {
-                ev.target.checked = false;
-                toast(t('preset.pickMax', { n: PICK_MAX }), 'warn');
-              }
-              render();
-              onChange?.();
-            },
-          }),
-          e.pick ? icon('ui.preset_pin', '📌') : null,
-          t('preset.pick')),
-        el('div', { class: 'preset-tools' },
-          el('button', { class: 'preset-tool', title: t('preset.left'), disabled: i === 0, onclick: act(() => PresetStore.move(i, i - 1)) }, '◀'),
-          el('button', { class: 'preset-tool', title: t('preset.right'), disabled: i === list.length - 1, onclick: act(() => PresetStore.move(i, i + 1)) }, '▶'),
-          el('button', { class: 'preset-tool del', title: t('preset.delete'), onclick: () => confirm(t('preset.confirmDelete')) && act(() => PresetStore.remove(i))() }, '🗑')),
+        e.pick ? el('span', { class: 'preset-picked' }, icon('ui.preset_pin', '📌'), t('preset.pick')) : null,
       ));
     }
     grid.replaceChildren(...cells);

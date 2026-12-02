@@ -864,12 +864,6 @@ canvas { transition: filter 0.5s; }
 .preset-cell.picked { border-color: var(--pencil); box-shadow: 0 0 0 2px rgba(240,189,30,0.25); }
 .preset-no { position: absolute; left: 8px; top: 5px; font-family: var(--font-num); font-size: 14px; color: var(--muted); }
 .preset-thumb { width: 88px; height: 88px; object-fit: contain; }
-.preset-pick { white-space: nowrap; display: flex; align-items: center; gap: 5px; font-family: var(--font-display); font-size: 14px; color: var(--paper-2); cursor: pointer; }
-.preset-tools { display: flex; gap: 4px; }
-.preset-tool { width: 30px; height: 26px; border-radius: 7px; background: var(--ink-2); border: 1.5px solid var(--line); color: var(--paper); font-size: 12px; }
-.preset-tool:hover:not(:disabled) { border-color: var(--chalk); }
-.preset-tool:disabled { opacity: 0.3; }
-.preset-tool.del:hover { border-color: var(--red-2); }
 .preset-count { margin-right: auto; color: var(--muted); font-size: 13px; align-self: center; }
 .preset-emptyall { text-align: center; }
 .preset-save { font-family: var(--font-display); font-size: 12px; color: var(--pencil); background: transparent; border: 1.5px dashed var(--pencil); border-radius: 999px; padding: 1px 8px; cursor: pointer; }
@@ -892,9 +886,6 @@ body.art-preset-card .preset-cell {
 body.art-preset-card .preset-cell.empty { opacity: 0.4; color: #5a5262; }
 body.art-preset-card .preset-cell.picked { box-shadow: none; filter: drop-shadow(0 0 6px rgba(240,189,30,0.85)); }
 body.art-preset-card .preset-no { color: #8a7f92; left: 16px; top: 16px; }
-body.art-preset-card .preset-pick { color: #2a2430; }
-body.art-preset-card .preset-tool { background: rgba(255,255,255,0.6); border-color: #6b6170; color: #2a2430; }
-.preset-pick .ico { width: 18px; height: 18px; }
 .preset-open { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .preset-open .ico { width: 24px; height: 24px; }
 .preset-picks { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
@@ -961,3 +952,10 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 .lobby-sec.locked .sec-host { color: var(--pencil); opacity: 1; }
 .m-kick { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
 .m-kick:hover { border-color: var(--red-2); color: #fff; background: var(--red); }
+/* 프리셋 칸: 칸 자체를 눌러 "시작할 때" 고르기, 오른쪽 위 ✕ 삭제 (2026-12-02 사용자) */
+.preset-cell.pickable { cursor: pointer; }
+.preset-cell.pickable:hover { filter: brightness(1.06); }
+.preset-x { position: absolute; right: 10px; top: 10px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #6b6170; background: rgba(255,255,255,0.75); color: #3a3240; font-size: 12px; line-height: 1; cursor: pointer; z-index: 1; }
+.preset-x:hover { background: var(--red); border-color: var(--red-2); color: #fff; }
+.preset-picked { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 14px; color: #b07a00; }
+.preset-picked .ico { width: 18px; height: 18px; }
