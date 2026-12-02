@@ -39,7 +39,7 @@ export class TaggerView {
     this.waiting = false;
 
     this.pad = new DrawingPad({ palette, classify: nearestPaletteIndex });
-    this.picker = new ColorPicker(this.pad.rgb, { w: 74, h: 250 }); // 오른쪽 줄에 늘 보이는 색 칸 (2026-12-02 사용자: 5색 버튼 대신)
+    this.picker = new ColorPicker(this.pad.rgb, { fit: true }); // 오른쪽 줄에 늘 보이는 색 칸 (2026-12-02 사용자: 5색 버튼 대신) — 크기는 CSS 가 정하고 그 크기로 다시 그린다
     this.placing = null; // SPAWN 을 누른 뒤 화면 클릭을 기다리는 그림
     this.attr = null; // 고른 속성 (null = 기본). 색과 무관 — 사용자 C안
     this.topdown = new TopDownMap({ session, palette, balance, mini: true }); // 미니맵
@@ -147,8 +147,6 @@ export class TaggerView {
     // 보스·올인: SPAWN 옆에 3분의 1씩 (2026-12-02 사용자 — 예전엔 오른쪽 위 작은 버튼)
     this.bossBtn = el('button', { class: 'toggle spawn-toggle boss', onclick: () => this.toggle('boss') }, t('tagger.boss'));
     this.allInBtn = el('button', { class: 'toggle spawn-toggle allin', onclick: () => this.toggle('allIn') }, t('tagger.allIn'));
-    const dirHead = el('header', { class: 'tg-dir' },
-      el('span', { class: 'tg-dir-badge' }, t('tagger.director')));
 
     // PENCIL INK 게이지 + %
     this.inkFill = el('i');
@@ -196,8 +194,8 @@ export class TaggerView {
     this.wellBtn = el('button', { class: 'well-btn', onclick: () => (this.placing?.well ? this.cancelPlace() : this.beginWell()) }, '🧪 ', (this.wellLabel = el('span', {}, t('tagger.wellBtn'))));
     this.wellRow = el('div', { class: 'tg-wellrow' }, this.wellCount, this.wellBtn);
 
+    // 2026-12-02 사용자: 맨 위 DIRECTOR 띠는 빼고 잉크 게이지부터 (도화지·색 칸이 그만큼 커진다)
     const right = el('section', { class: 'tg-right' },
-      dirHead,
       this.inkCard,
       this.desk,
       this.attrRow,

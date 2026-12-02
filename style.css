@@ -445,7 +445,7 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 }
 
 /* ── 오른쪽: DIRECTOR ── */
-.tg-right { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto auto; gap: 7px; padding: 8px 12px 10px; min-height: 0; overflow: hidden; }
+.tg-right { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto auto; gap: 7px; padding: 8px 12px 10px; min-height: 0; overflow: hidden; }
 .tg-dir { display: flex; align-items: center; gap: 10px; }
 .tg-dir-badge {
   font-family: var(--font-num); letter-spacing: 2px; font-size: 17px; color: #fff; padding: 5px 15px;
@@ -473,23 +473,26 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .ink-card.frenzy .ink-pct { color: #d8283f; }
 
 /* 공책 도화지 + 세로 색 팔레트 */
-.tg-desk { position: relative; min-height: 0; container-type: size; overflow: visible; }
+.tg-desk { position: relative; min-height: 0; container-type: size; overflow: visible; --palw: clamp(120px, 24cqw, 170px); } /* --palw: 오른쪽 색 칸 줄 폭 (2026-12-02 사용자: 더 크게) */
 .tg-padwrap {
-  position: absolute; top: 50%; left: calc(50% - 56px); transform: translate(-50%, -50%);
-  width: min(100cqh, 100cqw - 114px); height: min(100cqh, 100cqw - 114px); /* 오른쪽 색 칸 줄(104px) 자리 */
+  position: absolute; top: 50%; left: calc(50% - var(--palw) / 2 - 6px); transform: translate(-50%, -50%);
+  width: min(100cqh, 100cqw - var(--palw) - 14px); height: min(100cqh, 100cqw - var(--palw) - 14px); /* 오른쪽 색 칸 줄 자리 */
   background: var(--paper); border-radius: 3px 10px 10px 3px;
   box-shadow: 0 0 0 3px #f0e8d6, 0 12px 30px rgba(0,0,0,0.55);
 }
 .pad { width: 100%; height: 100%; display: block; border-radius: 3px 10px 10px 3px; cursor: crosshair; touch-action: none; }
 .pad-spiral { position: absolute; left: -14px; top: 0; bottom: 0; width: 22px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; z-index: 2; }
 .pad-spiral i { width: 17px; height: 8px; border-radius: 50%; border: 2.5px solid #1b1720; border-right-width: 1px; background: transparent; box-shadow: inset 1px 0 0 rgba(255,255,255,0.35); }
-.tg-palette { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 104px; display: grid; gap: 8px; justify-items: center; }
+.tg-palette { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: var(--palw); display: grid; gap: 8px; justify-items: stretch; }
 /* 늘 보이는 색 칸 (2026-12-02 사용자: 5색 버튼·🎨 팝업 대신) — 크기는 ColorPicker({ w, h }) 와 같게 */
-.tg-palette .color-picker { gap: 6px; transition: opacity 0.15s; }
+.tg-palette .color-picker { gap: 8px; transition: opacity 0.15s; }
 .tg-palette .color-picker.dim { opacity: 0.45; } /* 지우개를 든 동안 */
-.tg-palette .cp-square { width: 74px; height: 250px; }
-.tg-palette .cp-hue { width: 18px; height: 250px; }
-.pal-tool.eraser .ico { width: 26px; height: 26px; }
+.tg-palette > * { min-width: 0; } /* 캔버스 자체 크기가 칸을 밀어 넓히지 않게 (fit 과 맞물려 계속 커지던 것) */
+.tg-palette .color-picker { width: 100%; }
+.tg-palette .cp-square { flex: 1 1 0; min-width: 0; width: 0; height: min(420px, calc(100cqh - 112px)); } /* 아래 지우개·휴지통(2줄) 자리만 남기고 세로를 꽉 */
+.tg-palette .cp-hue { width: 24px; height: min(420px, calc(100cqh - 112px)); }
+.tg-palette .pal-tool { width: 100%; height: 44px; font-size: 22px; } /* 색 칸과 같은 폭 (2026-12-02 사용자) */
+.pal-tool.eraser .ico { width: 34px; height: 34px; }
 .pal {
   width: 46px; height: 44px; border-radius: 7px; border: 2.5px solid rgba(255,255,255,0.28);
   background: var(--c); box-shadow: 0 3px 8px rgba(0,0,0,0.5), inset -3px -3px 0 rgba(0,0,0,0.22);
@@ -882,3 +885,4 @@ canvas { transition: filter 0.5s; }
 .preset-save { font-family: var(--font-display); font-size: 12px; color: var(--pencil); background: transparent; border: 1.5px dashed var(--pencil); border-radius: 999px; padding: 1px 8px; cursor: pointer; }
 .preset-save:hover:not(:disabled) { background: rgba(240,189,30,0.15); }
 .preset-save:disabled { border-style: solid; opacity: 0.75; cursor: default; }
+.tg-palette .pal-sep { justify-self: center; }

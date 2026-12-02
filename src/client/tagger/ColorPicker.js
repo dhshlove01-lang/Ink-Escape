@@ -16,8 +16,9 @@ function hsvToRgb(h, s, v) {
 }
 
 export class ColorPicker extends Emitter {
-  // size: { w, h } 네모 크기(px) — 술래 화면 오른쪽 줄에 늘 보이는 세로로 긴 칸 (2026-12-02)
-  constructor(initial = 0x1d1b22, { w = SQ, h = SQ } = {}) {
+  // size: { w, h } 네모 크기(px). fit: true 면 CSS 로 정해진 화면 크기를 따라 캔버스를 다시 만든다
+  // (술래 화면 오른쪽 줄에 늘 보이는 세로로 긴 칸 — 창 크기에 맞춰 커지고 작아진다, 2026-12-02)
+  constructor(initial = 0x1d1b22, { w = SQ, h = SQ, fit = false } = {}) {
     super();
     const hsv = rgbToHsv(initial);
     this.h = hsv.h;
@@ -38,6 +39,10 @@ export class ColorPicker extends Emitter {
     this.dpr = dpr;
     this.drawBar();
     this.draw();
+    if (fit && typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => this.fit());
+      this._ro.observe(this.sq);
+    }
 
     const drag = (canvas, fn) => {
       const move = (e) => {
@@ -64,6 +69,18 @@ export class ColorPicker extends Emitter {
       this.h = Math.min(359.9, y * 360);
       this.changed();
     });
+  }
+
+  // 화면에 보이는 크기로 캔버스 픽셀 크기를 맞추고 다시 그린다 (늘어나서 흐리거나 동그라미가 찌그러지지 않게)
+  fit() {
+    const w = Math.round(this.sq.clientWidth * this.dpr), h = Math.round(this.sq.clientHeight * this.dpr);
+    if (!w || !h || (w === this.sq.width && h === this.sq.height)) return;
+    this.sq.width = w;
+    this.sq.height = h;
+    this.bar.width = Math.round((this.bar.clientWidth || BAR_W) * this.dpr);
+    this.bar.height = h;
+    this.drawBar();
+    this.draw();
   }
 
   get rgb() {
