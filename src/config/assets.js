@@ -37,6 +37,8 @@ export const IMAGE_DEFS = {
   'ui.title_bg': A + 'ui/title_bg.webp',
   'ui.paper': A + 'ui/paper.webp',
   'ui.spawn_btn': A + 'ui/spawn_btn.webp',
+  'ui.timer_frame': A + 'ui/timer/frame.webp', // 시간 옆 타이머 바 틀 (2026-12-02 사용자, tools/process_timer_art.py)
+  'ui.timer_fill': A + 'ui/timer/fill.webp', // 그 채움 막대
   'ui.eraser': A + 'ui/icons/eraser.webp', // 술래 도화지 지우개 버튼 (2026-12-02 사용자 Gemini, tools/process_preset_art.py)
   // 내 프리셋 (2026-12-02 사용자 Gemini, 원본 art/ui/presets/ref_*.webp → tools/process_preset_art.py)
   'ui.preset_panel': A + 'ui/presets/panel.webp', // 창 틀 (9-slice)

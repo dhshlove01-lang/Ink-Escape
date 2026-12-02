@@ -1,5 +1,6 @@
 import { DrawingStore } from '../state/DrawingStore.js';
 import { PresetStore } from '../state/PresetStore.js';
+import { timeBar } from '../ui/TimeBar.js';
 import { el, fmtTime, Banner, toast, icon } from '../ui/dom.js';
 import { MSG, EV, PSTATE, playerColor } from '../../shared/protocol.js';
 import { DrawingPad, BRUSHES } from './DrawingPad.js';
@@ -98,6 +99,7 @@ export class TaggerView {
     const S = this.session;
     // ── 왼쪽: 3D 무대 ─────────────────────────────────────────
     this.timer = el('div', { class: 'tg-timer' }, '10:00');
+    this.timeBar = timeBar(); // 시간 옆 줄어드는 막대 (2026-12-02)
     this.viewLabel = el('span', { class: 'view-name' });
     const arrow = (dir) => el('button', { class: `view-arrow ${dir < 0 ? 'left' : 'right'}`, title: dir < 0 ? t('tagger.prevView') : t('tagger.nextView'), onclick: () => this.setView(this.viewIdx + dir) }, dir < 0 ? '◀' : '▶');
 
@@ -139,6 +141,7 @@ export class TaggerView {
       el('header', { class: 'tg-head' },
         el('span', { class: 'tg-badge' }, t('tagger.badge')),
         this.timer,
+        this.timeBar.root,
         this.session.solo ? el('span', { class: 'tg-tab' }, t('game.soloHint')) : null,
         el('span', { class: 'tg-hint' }, t('tagger.hint'))),
       this.stage);
@@ -324,6 +327,7 @@ export class TaggerView {
     if (s.prep > 0) {
       this.timer.textContent = t('tagger.prep', { t: fmtTime(s.prep) });
       this.timer.classList.add('prep');
+      this.timeBar.set(1);
       if (!this._prepShown) {
         this._prepShown = true;
         this.banner.show(t('tagger.prepBanner', { n: startWells(this.b, this.session.map.id) }), { kind: 'info', ms: 5000 });
@@ -332,6 +336,7 @@ export class TaggerView {
     }
     this.timer.classList.remove('prep');
     this.timer.textContent = s.open ? t('tagger.doorOpen') : fmtTime(s.left);
+    this.timeBar.set(s.left / (this.session.duration || 1), s.left <= 60 || !!s.open);
     this.snapRest(s);
   }
 
