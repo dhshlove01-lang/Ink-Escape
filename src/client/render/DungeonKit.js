@@ -532,6 +532,12 @@ export function buildRuneCircle(scene, x, z, radius = 6.2) {
 
 // 횃불 한 자리: 벽 받침 + 비스듬한 손잡이 + 잔 + 불꽃 + 빛무리 (실제 빛은 SceneBuilder 가 가까운 것에만)
 // modelName 을 주면 받침·손잡이·잔 대신 그 GLB 횃불 (불꽃·빛무리는 그대로)
+// 화면에 그릴 벽 횃불: 테마 torches 가 false 면 없음, 'lit' 이면 맵 데이터의 불 켜진 자리(t.lit)만, 그 밖엔 전부
+export function litTorches(map, theme) {
+  if (theme.torches === false) return [];
+  return theme.torches === 'lit' ? map.torches.filter((t) => t.lit) : map.torches;
+}
+
 export function buildTorch(kit, tex, t, i, modelName = null) {
   const { mats } = kit;
   const g = new THREE.Group();

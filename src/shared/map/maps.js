@@ -356,6 +356,15 @@ function buildMaze() {
     if (torches.some((t) => Math.hypot(t.x - c.x, t.z - c.z) < 9)) continue;
     torches.push({ x: c.x, z: c.z, nx: c.nx, nz: c.nz });
   }
+  // 불 켜진 횃불 (2026-12-02 사용자 "미로에 벽 횃불, 무작위로 띄엄띄엄"): 섞인 순서대로 서로 LIT_GAP m 이상 떨어진 것만, 최대 LIT_MAX 개.
+  // 나머지 자리는 그대로 두어(불 꺼진 자리) 다른 벽 장식 배치가 바뀌지 않게 한다. 그리는 쪽은 테마 torches: 'lit'
+  const LIT_GAP = 17, LIT_MAX = 20;
+  const lit = [];
+  for (const t of torches) {
+    if (lit.length >= LIT_MAX || lit.some((o) => Math.hypot(o.x - t.x, o.z - t.z) < LIT_GAP)) continue;
+    t.lit = true;
+    lit.push(t);
+  }
 
   // 소품 (충돌 있음): 방 벽 쪽 통·상자. 작은 막다른 방(E·G)에는 두지 않는다 (보스가 못 지나감)
   // (장식 잉크병 5개는 2026-11-30 사용자 지시로 뺌 — 잉크병은 새 "잉크병" 놀이 요소로만 쓴다)

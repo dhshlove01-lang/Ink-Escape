@@ -53,7 +53,11 @@ export const THEMES = {
     key: { color: 0xd8e4ff, intensity: 2.2 },
     torch: 0xffc27a,
     torchGlow: { scale: 0.6, opacity: 0.8 },
-    torches: false, // 벽 횃불 없음 (2026-11-29 사용자 결정) — 미로는 반구광·키 빛만
+    // 벽 횃불 (2026-12-02 사용자: 11-29 '없음'을 미로만 되돌림 — 무작위로 띄엄띄엄, 불꽃·빛은 샹들리에 방식).
+    //  'lit' = 맵 데이터에서 불 켜진 자리(t.lit, maps.js)만. 진짜 조명 없음: 작은 불꽃 + 빛무리(config/flames.js 모양) + 벽·바닥 빛 번짐
+    torches: 'lit',
+    torchFlame: { flame: [0.2, 0.36], halo: 0.9, haloOpacity: 0.24 },
+    torchPool: { color: 0xffb060, floor: [2.6, 0.22], wall: [1.3, 1.6, 0.18] }, // floor: [반지름, 진하기], wall: [폭, 높이, 진하기] (m)
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0] },
     rune: false,
     banner: true,

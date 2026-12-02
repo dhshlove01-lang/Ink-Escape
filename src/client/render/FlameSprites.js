@@ -39,7 +39,6 @@ export function addFlames(scene, holder, modelName) {
   const size = MODEL_DEFS[modelName]?.size ?? 1;
   const ry = holder.rotation.y || 0;
   const c = Math.cos(ry), s = Math.sin(ry);
-  const [fw, fh] = def.flame;
   def.tips.forEach(([x, y, z], i) => {
     // 모델 좌표 → 월드 (y 축 회전만)
     const lx = x * size, lz = z * size;
@@ -48,21 +47,27 @@ export function addFlames(scene, holder, modelName) {
       holder.position.y + y * size + def.lift,
       holder.position.z - lx * s + lz * c,
     );
-    const flame = new THREE.Sprite(materials().flame);
-    flame.scale.set(fw, fh, 1);
-    flame.position.copy(at);
-    const halo = new THREE.Sprite(haloMat(def.haloOpacity));
-    halo.scale.setScalar(def.halo);
-    halo.position.copy(at).add(new THREE.Vector3(0, fh * 0.1, 0));
-    const seed = i * 1.7 + holder.position.x * 0.31 + holder.position.z * 0.17;
-    flame.onBeforeRender = () => {
-      const t = performance.now() / 1000;
-      const k = 1 + Math.sin(t * 9 + seed) * 0.08 + Math.sin(t * 23 + seed * 2) * 0.05;
-      flame.scale.set(fw * (2 - k), fh * k, 1);
-    };
-    for (const o of [flame, halo]) {
-      o.userData.noInk = true;
-      scene.add(o);
-    }
+    addFlameAt(scene, at, def, i * 1.7 + holder.position.x * 0.31 + holder.position.z * 0.17);
   });
+}
+
+// 불꽃 하나 (+ 빛무리) 를 월드 자리 at 에. def: { flame: [폭, 높이], halo, haloOpacity } — 벽 횃불도 같은 모양으로 (2026-12-02)
+export function addFlameAt(scene, at, def, seed = 0) {
+  const [fw, fh] = def.flame;
+  const flame = new THREE.Sprite(materials().flame);
+  flame.scale.set(fw, fh, 1);
+  flame.position.copy(at);
+  const halo = new THREE.Sprite(haloMat(def.haloOpacity));
+  halo.scale.setScalar(def.halo);
+  halo.position.copy(at).add(new THREE.Vector3(0, fh * 0.1, 0));
+  flame.onBeforeRender = () => {
+    const t = performance.now() / 1000;
+    const k = 1 + Math.sin(t * 9 + seed) * 0.08 + Math.sin(t * 23 + seed * 2) * 0.05;
+    flame.scale.set(fw * (2 - k), fh * k, 1);
+  };
+  for (const o of [flame, halo]) {
+    o.userData.noInk = true;
+    scene.add(o);
+  }
+  return { flame, halo };
 }

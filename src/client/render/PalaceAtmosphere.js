@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { VIEW_H } from '../../shared/map/GameMap.js';
-import { glowTexture } from './DungeonKit.js';
+import { glowTexture, litTorches } from './DungeonKit.js';
 import { quad, geometry, rgbOf, buildWindowLight } from './WindowLight.js';
 
 // 마왕 궁전의 공기·빛 (2026-11-28, docs/art_direction_dark_palace.md 1단계)
@@ -33,8 +33,8 @@ export function buildPalaceAtmosphere(scene, map, theme) {
   };
 
   // 벽 횃불이 없으면(torches:false) 그 빛 웅덩이도 없다 — 있으면 광원 없는 빛이 바닥에 뜬다
-  if (theme.torches !== false) {
-    for (const t of map.torches) {
+  {
+    for (const t of litTorches(map, theme)) {
       const nx = t.nx || 0, nz = t.nz || 1;
       floorPool(t.x + nx * 1.7, t.z + nz * 1.7, 3.6, warm, 0.42);
       wallPool(t.x, 2.9, t.z, nx, nz, 1.7, 1.9, warm, 0.3);

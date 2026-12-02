@@ -4,7 +4,7 @@ import { CELL, WALL_H, TILE } from '../../shared/map/GameMap.js';
 import { texture, textureFromUrl } from '../render/Images.js';
 import { DECALS } from '../../config/assets.js';
 import {
-  canvasTex, rand, createDungeonKit, buildProps, buildTorch, buildRuneCircle, glowTexture, ceilingMaterial,
+  canvasTex, rand, createDungeonKit, buildProps, buildTorch, litTorches, buildRuneCircle, glowTexture, ceilingMaterial,
 } from '../render/DungeonKit.js';
 import { EscapeGate } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
@@ -15,6 +15,8 @@ import { buildWindowViews } from '../render/WindowView.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
 import { getModelLibrary } from '../render/AnimalModels.js';
 import { buildHeightHaze } from '../render/HeightHaze.js';
+import { addFlameAt } from '../render/FlameSprites.js';
+import { buildTorchPools } from '../render/TorchPools.js';
 import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
 
 // 맵 → 3D 장면. 어두운 낙서 던전 (돌벽 + 분필 낙서 + 횃불 + 소품 + 탈출문).
@@ -294,11 +296,19 @@ export function buildScene(map) {
   const flameTex = flameTexture();
   const glowTex = glowTexture();
   // 테마가 torches:false 면 벽 횃불을 그리지 않는다 (맵 데이터 map.torches 는 그대로 — 소품 배치·미니맵이 쓴다)
-  const torches = theme.torches === false ? [] : map.torches.map((t, i) => {
+  // 'lit' (미로, 2026-12-02) = 불 켜진 자리만 + 샹들리에 방식 작은 불꽃(addFlameAt) + 벽·바닥 빛 번짐(TorchPools)
+  const shown = litTorches(map, theme);
+  const torches = [];
+  shown.forEach((t, i) => {
     const tor = buildTorch(kit, { flame: flameTex, glow: glowTex }, t, i, theme.models?.torch);
     scene.add(tor.group);
-    return tor;
+    if (!theme.torchFlame) return void torches.push(tor);
+    tor.group.updateMatrixWorld(true);
+    const at = tor.flame.getWorldPosition(new THREE.Vector3());
+    tor.group.remove(tor.flame, tor.glow);
+    addFlameAt(scene, at, theme.torchFlame, i * 1.7);
   });
+  if (theme.torchPool) buildTorchPools(scene, shown, theme.torchPool);
 
   if (theme.decals) addDecals(scene, map);
 

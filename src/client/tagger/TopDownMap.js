@@ -4,7 +4,8 @@ import { CELL, TILE } from '../../shared/map/GameMap.js';
 import { PSTATE, EV } from '../../shared/protocol.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { drawAnimalFace, ANIMAL_LOOK } from '../render/AnimalModels.js';
-import { planProps, hash2, rand } from '../render/DungeonKit.js';
+import { planProps, hash2, rand, litTorches } from '../render/DungeonKit.js';
+import { themeFor } from '../../config/themes.js';
 import { validSpawnSpot } from './spawnSpot.js';
 import { crateIcon } from '../render/SupplyCrates.js';
 
@@ -270,8 +271,10 @@ export class TopDownMap extends Emitter {
 
   // 횃불 빛무리 (따뜻한 주황) — 깜빡임
   drawTorchGlow(g, time, phase) {
-    for (let i = 0; i < this.map.torches.length; i++) {
-      const t = this.map.torches[i];
+    // 3D 화면에 불 켜진 횃불만 (테마 torches — 2026-12-02: 예전엔 횃불이 없는 맵에도 빛을 그렸다)
+    const list = (this._torches ??= litTorches(this.map, themeFor(this.map.id)));
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
       const f = 0.82 + Math.sin(time * 8 + i * 1.7) * 0.12 + Math.sin(time * 19 + i) * 0.06;
       const R = 6.4 * f;
       const grd = g.createRadialGradient(t.x, t.z, 0.2, t.x, t.z, R);
