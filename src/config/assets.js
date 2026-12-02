@@ -28,6 +28,10 @@ export const IMAGE_DEFS = {
   // 이펙트 (vfx.* 중 검은 배경은 가산 합성으로 그린다)
   'vfx.muzzle': A + 'vfx/muzzle.webp',
   'vfx.spark': A + 'vfx/spark.webp',
+  // 보스·초대형 맞을 때 펑 (2026-12-02 사용자 그림, tools/process_vfx_art.py): 잉크 폭발 · 찢어진 종이 별 · 크레용 충격 별
+  'vfx.boss_hit_1': A + 'vfx/boss_hit_1.webp',
+  'vfx.boss_hit_2': A + 'vfx/boss_hit_2.webp',
+  'vfx.boss_hit_3': A + 'vfx/boss_hit_3.webp',
   'vfx.grenade': A + 'vfx/grenade.webp',
   'vfx.eraser_boom': A + 'vfx/eraser_boom.webp',
   'vfx.summon': A + 'vfx/summon.webp',

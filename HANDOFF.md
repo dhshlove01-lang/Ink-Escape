@@ -169,7 +169,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [x] 1인칭 시간 숫자를 다시 가운데, 그 아래에 타이머 바(`.hud-timerow` 세로). 술래 화면 머리줄은 옆에 그대로.
 - [x] 술래 SPAWN 누르면 화면 움찔 → 원인: 버튼 글씨가 '지도 클릭!'으로 바뀌며 3분의 1 폭에서 두 줄이 되어 줄 높이가 바뀜 → `.tg-spawnrow` 높이 62px 고정·한 줄·placing 글씨 20px. **사람 확인 필요**.
 - [x] 프리셋 칸 그림 가운데 정렬 · 닫기 버튼 4분의 1 폭(`.preset-card .modal-actions` 1fr 25%).
-- [ ] **(진행 중) 보스 맞을 때 효과 그림 — 받음 `art/ui/vfx/ref_boss_hit.webp`**: 보스 맞을 때 효과 그림(가로로 3개 — 잉크 폭발·찢어진 종이 별·금 간 크레용 충격선). 받으면 흰 배경 지우고 잘라 `Effects.hitBurst` 에서 보스·초대형일 때 맞은 자리에 스프라이트로 펑(크게 → 사라짐).
 - [ ] **게임 중 공지 목록 사용자에게 줌(12-02)** — 사용자가 고칠 것 고르면 진행 (공지 = `banner.show`·`toast`, PlayerView·TaggerView·App).
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
@@ -222,6 +221,9 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 · 보스 맞을 때 그림 스티커 펑
+- 사용자 그림 `art/ui/vfx/ref_boss_hit.webp`(잉크 폭발·찢어진 종이 별·크레용 충격 별) → 새 `tools/process_vfx_art.py` → `assets/vfx/boss_hit_1~3.webp`(`vfx.boss_hit_*`). `Effects.bossHit(p, width)`: 보스·초대형(`st.kind !== 'normal'`)을 맞히면 맞은 자리(카드 0.3m 앞)에 셋 중 무작위 하나가 0.26초 동안 0.6→1.25배로 커지며 사라짐, 살짝 기울게. 크기 = 몬스터 폭×0.4 (1.4~3.2m). 값 `config/gunfeel.js monsterHit.boss*`. 일반 몬스터는 예전대로 종이·잉크 튐만. 캡처 `art/reference/boss_hit_sticker.png`.
 
 ### 2026-12-02 · 문구 정리 · 로비 위 줄 · 방 목록 줄 · 버튼 판 높이 · 재소환 줄 · 시험 방 지움
 - **문구 정리(사용자 번호별 답)**: 삭제 — 봇 플레이어 안내·AI 술래 안내·READY 안내(readyHint·allReady·waitHost)·기본 규칙·혼자 테스트 안내 3개(soloRole·soloNote·stageSolo)·술래 화면 위 사용법(tagger.hint)·"Tab: 술래 ↔ 플레이어"(위·아래 둘 다, 1인칭 solo-hint 도)·빈 판정 칸 문구·"빛기둥이 탈출 문"·설정 그래픽 안내 · 줄임 — AI 난이도·역할·"READY 기다리는 중…"·"{n}명 대기 중"·"열린 문으로 탈출!"·프리셋 안내 · 유지 — PENCIL INK·"술래가 준비하는 중". 판정 칸은 안 그렸으면 "그림을 그려 주세요" 한 줄만 가운데(`.tg-preview.empty`). 문구 키·CSS 모두 삭제. **주의**: `replaceChildren(…, null)` 은 "null" 글자를 넣는다 — 빈 것은 `...(조건 ? [el] : [])` 로(이번에 두 번 나옴).

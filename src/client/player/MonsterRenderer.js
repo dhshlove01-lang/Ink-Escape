@@ -223,6 +223,7 @@ export class MonsterRenderer {
     const g = it.group.position;
     it.hitSide = (hit.point.x - g.x) * hit.dir.z - (hit.point.z - g.z) * hit.dir.x >= 0 ? 1 : -1;
     this.effects?.hitBurst(hit.point, hit.dir, it.inkHex);
+    if (it.st.kind !== 'normal') this.effects?.bossHit(hit.point.clone().addScaledVector(hit.dir, -0.3), it.st.width); // 보스·초대형: 그림 스티커 펑 (카드 조금 앞에)
   }
 
   addZone(e) {

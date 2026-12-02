@@ -43,6 +43,8 @@ export const GUN_FEEL = {
     wobbleSec: 0.24,
     squash: 0.16, // 납작해지는 비율 (가로로 늘고 세로로 줄어듦)
     tilt: 0.14, // 휘청 기울기 (rad)
+    // 보스·초대형은 맞은 자리에서 그림 스티커가 펑 (사용자 그림 3장 중 무작위): 크기 = 몬스터 폭 × bossSize (min~max m), bossSec 동안 커지며 사라짐
+    bossSize: 0.4, bossMin: 1.4, bossMax: 3.2, bossSec: 0.26, bossGrow: [0.6, 1.25],
   },
   // 3. 총소리 3겹(저음 펀치 + 날카로운 총성 + 노리쇠 기계음), 매 발 피치·볼륨 무작위
   sound: { pitch: [0.95, 1.05], volume: [0.9, 1.0] },

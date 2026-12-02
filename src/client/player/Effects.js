@@ -377,6 +377,19 @@ export class Effects {
     }
   }
 
+  // 보스·초대형 맞을 때 그림 스티커 펑 (2026-12-02 사용자 그림 vfx.boss_hit_1~3) — 그림을 못 받았으면 아무것도 안 함
+  bossHit(p, width) {
+    const H = GUN_FEEL.monsterHit;
+    const size = Math.max(H.bossMin, Math.min(H.bossMax, width * H.bossSize));
+    const sp = vfxSprite('vfx.boss_hit_' + (1 + Math.floor(Math.random() * 3)), size, { additive: false });
+    if (!sp) return;
+    sp.position.copy(p);
+    sp.material.rotation = (Math.random() - 0.5) * 0.8;
+    sp.renderOrder = 6;
+    this.scene.add(sp);
+    this.items.push({ obj: sp, life: H.bossSec, max: H.bossSec, kind: 'burst', from: H.bossGrow[0], to: H.bossGrow[1] });
+  }
+
   // 몬스터 피격 튐 (2026-12-02 사용자): 맞은 자리 p 에서 총알 방향 dir 쪽으로 종이 조각 + 그 몬스터 그림 색 잉크 방울
   hitBurst(p, dir, inkHex) {
     const H = GUN_FEEL.monsterHit;
