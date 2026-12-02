@@ -16,7 +16,7 @@ import { Hud } from './Hud.js';
 import { surfaceAt } from './surface.js';
 import { t } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
-import { moveMult, jumps, pierces } from '../../shared/augmentMath.js';
+import { moveMult, jumps, pierceTargets } from '../../shared/augmentMath.js';
 import { augName } from '../ui/AugmentPicker.js';
 import { STEP_STRIDE } from '../../config/sfx.js';
 
@@ -275,7 +275,7 @@ export class PlayerView {
     }
     hits.sort((a, b) => a.tt - b.tt);
     // 관통 탄이면 두 마리까지, 아니면 맨 앞 한 마리
-    const taken = hits.slice(0, pierces(this.session.augOf(this.session.me)) ? 2 : 1);
+    const taken = hits.slice(0, pierceTargets(this.b, this.session.augOf(this.session.me)));
     if (taken.length) {
       best = taken[taken.length - 1].tt;
       monsterId = taken[0].id;

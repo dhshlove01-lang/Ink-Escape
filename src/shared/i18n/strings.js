@@ -103,7 +103,7 @@ export const STRINGS = {
     'aug.paws.name': '빠른 앞발',
     'aug.paws.desc': '연사 속도 +{p}%, 재장전 {s}초',
     'aug.pierce.name': '관통 탄',
-    'aug.pierce.desc': '총알이 몬스터 1마리를 뚫고 뒤 몬스터까지 맞힘',
+    'aug.pierce.desc': '총알이 몬스터를 뚫고 뒤 몬스터 {n}마리까지 맞힘',
     'aug.eraserShot.name': '지우개 탄',
     'aug.eraserShot.desc': '{n}발째마다 작은 지우개 폭발 (반경 {r}m, 피해 {d})',
     'aug.heart.name': '두 번째 심장',
@@ -619,6 +619,7 @@ export const STRINGS = {
     'opt.augp.slow': '느려짐 (비율)',
     'opt.augp.minPlayerDist': '플레이어와 최소 거리 (m)',
     'opt.augp.delaySec': '소환 대기 (초)',
+    'opt.augp.targets': '맞히는 몬스터 수',
   },
 
   en: {
@@ -713,7 +714,7 @@ export const STRINGS = {
     'aug.paws.name': 'Quick Paws',
     'aug.paws.desc': 'Fire rate +{p}%, reload {s}s',
     'aug.pierce.name': 'Piercing Rounds',
-    'aug.pierce.desc': 'Bullets pass through one monster and hit the one behind',
+    'aug.pierce.desc': 'Bullets pass through monsters and hit up to {n} behind',
     'aug.eraserShot.name': 'Eraser Rounds',
     'aug.eraserShot.desc': 'Every {n}th shot makes a small eraser blast ({r}m, {d} dmg)',
     'aug.heart.name': 'Second Heart',
@@ -1222,6 +1223,7 @@ export const STRINGS = {
     'opt.augp.slow': 'Slow (ratio)',
     'opt.augp.minPlayerDist': 'Min player distance (m)',
     'opt.augp.delaySec': 'Summon delay (sec)',
+    'opt.augp.targets': 'Monsters hit',
   },
 };
 

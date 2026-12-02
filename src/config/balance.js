@@ -181,28 +181,31 @@ export const BALANCE = {
   // 증강 수치. max = 같은 증강을 몇 번까지 가질 수 있나 — 2026-12-01 사용자 "증강 중첩 안 되게" → 모두 1 (예전: 수치형 2, 효과형 1).
   //  한 번 고른 증강은 다음 카드에 다시 안 나온다 (SupplySystem.offer). 아이콘·순서는 config/augments.js
   aug: {
+    // 2026-12-02 모의전 측정(art/balance/aug_1202.json, 사용자 "센 것·약한 것 다 바꿈"): 한 개가 술래 승률을 ±0.1 쯤 움직이게.
+    //  내림: snack 8→3 · eraserShot dmg 30→12 · tummy 40→20 · paws 연사 0.25→0.12 · twin 0.25→0.12 · thick 0.2→0.1
+    //  올림: pierce 맞히는 수 2→3 · swift 0.12→0.25 · pencil 100→200 · sticky 4초·0.4→6초·0.6 · shadow 거리 5→3·대기 1.5→1 · bigBrush 쿨 40→25
     // 플레이어
-    tummy: { max: 1, maxHp: 40 },
-    snack: { max: 1, healOnKill: 8 },
-    paws: { max: 1, fireRate: 0.25, reloadSec: 0.7 },
-    pierce: { max: 1 },
-    eraserShot: { max: 1, every: 5, radius: 1.5, dmg: 30 },
+    tummy: { max: 1, maxHp: 20 },
+    snack: { max: 1, healOnKill: 3 },
+    paws: { max: 1, fireRate: 0.12, reloadSec: 0.7 },
+    pierce: { max: 1, targets: 3 }, // 총알 하나가 맞히는 몬스터 수 (줄 선 순서대로)
+    eraserShot: { max: 1, every: 5, radius: 1.5, dmg: 12 },
     heart: { max: 1, invulnSec: 2 },
     cheer: { max: 1, radius: 6, dmgBonus: 0.12 },
     eraserPro: { max: 1, grenadeMax: 1, recharge: 0.65 },
-    swift: { max: 1, speed: 0.12 },
+    swift: { max: 1, speed: 0.25 },
     rescue: { max: 1, holdSec: 0.8, reviveHp: 1, revives: 1 },
     // 술래
-    pencil: { max: 1, ink: 100 },
+    pencil: { max: 1, ink: 200 },
     sharpener: { max: 1, regen: 0.35 },
-    twin: { max: 1, chance: 0.25 },
-    thick: { max: 1, hp: 0.2 },
+    twin: { max: 1, chance: 0.12 },
+    thick: { max: 1, hp: 0.1 },
     sharp: { max: 1, dmg: 0.2 },
     wind: { max: 1, speed: 0.15 },
     recycle: { max: 1, refund: 0.3 },
-    bigBrush: { max: 1, bossCooldownSec: 40, bossSize: 0.15 },
-    sticky: { max: 1, sec: 4, radius: 1.6, slow: 0.4 },
-    shadow: { max: 1, minPlayerDist: 5, delaySec: 1.5 },
+    bigBrush: { max: 1, bossCooldownSec: 25, bossSize: 0.15 },
+    sticky: { max: 1, sec: 6, radius: 1.6, slow: 0.6 },
+    shadow: { max: 1, minPlayerDist: 3, delaySec: 1 },
   },
 
   boss: { size: 2.5, hp: 3, dmg: 2, speed: 0.9 },

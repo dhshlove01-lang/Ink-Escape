@@ -10,12 +10,13 @@ export const reloadSec = (b, aug) => (n(aug, 'paws') ? b.aug.paws.reloadSec : b.
 export const moveMult = (b, aug) => 1 + n(aug, 'swift') * b.aug.swift.speed;
 export const jumps = (aug) => (n(aug, 'swift') ? 2 : 1);
 export const pierces = (aug) => n(aug, 'pierce') > 0;
+export const pierceTargets = (b, aug) => (pierces(aug) ? Math.max(1, b.aug.pierce.targets) : 1); // 총알 하나가 맞히는 몬스터 수
 export const grenadeMax = (b, aug) => b.grenade.max + n(aug, 'eraserPro') * b.aug.eraserPro.grenadeMax;
 export const grenadeRecharge = (b, aug) => b.grenade.rechargeSec * Math.pow(b.aug.eraserPro.recharge, n(aug, 'eraserPro'));
 export const reviveHoldSec = (b, aug) => (n(aug, 'rescue') ? b.aug.rescue.holdSec : b.match.reviveHoldSec);
 export const reviveHpRatio = (b, aug) => (n(aug, 'rescue') ? b.aug.rescue.reviveHp : b.match.reviveHpRatio);
 // 명중 신고 허용량 (연사·관통이 늘면 같이)
-export const hitsPerSec = (b, aug) => b.net.hitsPerSecMax * (1 + n(aug, 'paws') * b.aug.paws.fireRate) * (pierces(aug) ? 2 : 1);
+export const hitsPerSec = (b, aug) => b.net.hitsPerSecMax * (1 + n(aug, 'paws') * b.aug.paws.fireRate) * pierceTargets(b, aug);
 
 // ── 술래 ──
 export const monsterHpMult = (b, aug) => 1 + n(aug, 'thick') * b.aug.thick.hp;

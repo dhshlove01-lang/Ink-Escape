@@ -2,7 +2,7 @@ import { MSG, PSTATE } from '../../shared/protocol.js';
 import { CELL } from '../../shared/map/GameMap.js';
 import { FlowField } from '../nav/FlowField.js';
 import { COMMANDS } from '../commands.js';
-import { fireRate, reloadSec, pierces } from '../../shared/augmentMath.js';
+import { fireRate, reloadSec, pierceTargets } from '../../shared/augmentMath.js';
 
 // 봇 플레이어 (2026-11-29 사용자: 방장이 0~3명, 사람처럼 다, 실력은 AI 난이도 하나로).
 // 경기 시스템 하나가 모든 봇을 움직인다. 움직임은 여기서 계산하고(사람은 클라이언트가 계산),
@@ -151,18 +151,19 @@ export class BotPlayers {
       COMMANDS[MSG.SHOT](m, p, { a: [p.x, 1.25, p.z], b: [mon.x + Math.cos(ang) * miss, h + Math.sin(ang) * miss * 0.5, mon.z] });
       if (hit) {
         COMMANDS[MSG.HIT](m, p, { id: mon.id });
-        // 관통 탄(pierce): 같은 줄 뒤(옆으로 1m 안, 사거리 안)의 몬스터 하나도 맞힌다
-        if (pierces(p.aug)) {
+        // 관통 탄(pierce): 같은 줄 뒤(옆으로 1m+몸 반지름 안, 사거리 안) 몬스터를 가까운 순서로 (맞히는 수 - 1)마리 더
+        const extra = pierceTargets(this.b, p.aug) - 1;
+        if (extra > 0) {
           const ux = (mon.x - p.x) / foe.d, uz = (mon.z - p.z) / foe.d;
-          let back = null, bt = Infinity;
+          const behind = [];
           for (const o of m.monsters.values()) {
             if (o === mon) continue;
             const t = (o.x - p.x) * ux + (o.z - p.z) * uz;
-            if (t <= foe.d || t > g.range || t >= bt) continue;
+            if (t <= foe.d || t > g.range) continue;
             if (Math.abs((o.x - p.x) * uz - (o.z - p.z) * ux) > 1 + (o.stats.radius || 0)) continue;
-            back = o; bt = t;
+            behind.push({ o, t });
           }
-          if (back) COMMANDS[MSG.HIT](m, p, { id: back.id });
+          behind.sort((x, y) => x.t - y.t).slice(0, extra).forEach(({ o }) => m.monsters.has(o.id) && COMMANDS[MSG.HIT](m, p, { id: o.id }));
         }
       }
       if (!m.monsters.has(mon.id)) return;
