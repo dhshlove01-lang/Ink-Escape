@@ -9,7 +9,14 @@ export const IMAGE_DEFS = {
   'tex.floor': A + 'tex/floor.webp',
   'tex.pillar': A + 'tex/pillar.webp',
   'tex.palace_wall': A + 'tex/palace_wall.webp', // 대마왕 궁전 (심리스 1024)
-  'tex.maze_wall': A + 'tex/maze_wall.jpg', // 2026-11-30 Gemini 이끼 돌 (원본 art/textures/maze_*_ref_gemini.webp)
+  'tex.maze_wall': A + 'tex/maze_wall.jpg',
+  // 미술실 벽 그림 6장 (2026-12-02 사용자, 마스킹 테이프 붙은 아이들 낙서 — render/WallArt.js, 테마 wallArt)
+  'art.wall1': A + 'tex/artroom/wall_1.webp',
+  'art.wall2': A + 'tex/artroom/wall_2.webp',
+  'art.wall3': A + 'tex/artroom/wall_3.webp',
+  'art.wall4': A + 'tex/artroom/wall_4.webp',
+  'art.wall5': A + 'tex/artroom/wall_5.webp',
+  'art.wall6': A + 'tex/artroom/wall_6.webp', // 2026-11-30 Gemini 이끼 돌 (원본 art/textures/maze_*_ref_gemini.webp)
   'tex.maze_floor': A + 'tex/maze_floor.jpg', // 18% 어둡게
   'tex.maze_ceiling': A + 'tex/maze_ceiling.jpg',
   'tex.palace_floor': A + 'tex/palace_floor.jpg', // 2026-11-30 Gemini 손그림 금테 흑요석 (원본 art/textures/palace_floor2_ref_gemini.webp)

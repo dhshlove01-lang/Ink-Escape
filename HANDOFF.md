@@ -240,6 +240,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 미술실 벽 그림 (아이들 낙서 6장)
+- 사용자 압축 `artroom_taped_drawings.zip`(마스킹 테이프로 붙인 낙서 6장, 투명 PNG) → 물어봄: **방마다 나눠서 · 한 변 5m**. `assets/tex/artroom/wall_1~6.webp`(1024px), 비교 시트 `art/textures/artroom_wall/artroom_tape_sheet.png`.
+- 새 `render/WallArt.js` `buildWallArt(scene, map, theme.wallArt)`: `ArchKit.roomWallPlaces` 후보 중 그림 폭만큼 뒤가 벽인 곳, 창(artwindow)·문·키 큰 소품을 피하고 서로 8m 이상 떨어진 최대 16자리에 6장을 번갈아, ±4° 삐뚤게, 가운데 높이 5.4m. 충돌 없음. 값은 `themes.js artroom.wallArt`. 지금 16장.
+- 이미지 6장(약 1.3MB)이 시작할 때 다른 이미지와 같이 받아짐(맵과 상관없이) — 무거우면 나중에 미술실만 받게.
+- 캡처 `art/reference/artroom_wall_drawings.jpg`.
+
 ### 2026-12-02 · 몬스터 맞는 효과 (추천 1+2)
 - 사용자: 깜빡임 말고 맞는 이펙트 → 제안 5개 중 **1 종이·잉크 튐 + 2 흔들림**. 값은 `config/gunfeel.js monsterHit`(조각 수·크기·속도·퍼짐·수명·흔들림 시간·납작함·기울기).
 - 튐: `Effects.hitBurst(point, dir, inkHex)` — 맞은 자리에서 총알 방향으로 잉크 방울(스프라이트, 그 몬스터 그림에서 가장 많이 쓴 색 = `MonsterRenderer mainInk`) + 종이 조각(쓰러짐 연출의 paperScrap 재사용).

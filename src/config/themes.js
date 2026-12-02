@@ -90,6 +90,9 @@ export const THEMES = {
     windowView: { kind: 'artwindow', w: 4.5, y0: 0.5, y1: 4.7, back: 0.1 },
     // 창 햇살 (render/WindowLight.js, 궁전 스테인드글라스 빛과 같은 방법) — 따뜻한 오후 햇빛 색
     windowLight: { kinds: ['artwindow'], win: { yB: 2.2, yT: 6.1, hw: 2.0 }, color: 0xffdc96, shaftAlpha: [0.12, 0.09], patchAlpha: 0.2, poolAlpha: 0.05 }, // 밝은 방이라 궁전(0.04·0.26)보다 훨씬 세게
+    // 벽에 붙인 아이들 낙서 6장 (2026-12-02 사용자, 원본 art/textures/artroom_wall — render/WallArt.js): 방마다 나눠서, 한 변 size m,
+    //  가운데 높이 y, 벽을 따라 spacing 간격 후보 중 서로 size×1.6 이상 떨어진 max 장, 창·문·키 큰 소품(avoid·tall)은 피함, ±tilt° 삐뚤게
+    wallArt: { keys: ['art.wall1', 'art.wall2', 'art.wall3', 'art.wall4', 'art.wall5', 'art.wall6'], size: 5, y: 5.4, spacing: 7, max: 16, tilt: 4, avoid: ['artwindow'] },
   },
 };
 

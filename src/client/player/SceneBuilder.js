@@ -17,6 +17,7 @@ import { getModelLibrary } from '../render/AnimalModels.js';
 import { buildHeightHaze } from '../render/HeightHaze.js';
 import { addFlameAt } from '../render/FlameSprites.js';
 import { buildTorchPools } from '../render/TorchPools.js';
+import { buildWallArt } from '../render/WallArt.js';
 import { SHADOW_MIN_SIZE } from '../../config/graphics.js';
 
 // 맵 → 3D 장면. 어두운 낙서 던전 (돌벽 + 분필 낙서 + 횃불 + 소품 + 탈출문).
@@ -339,6 +340,7 @@ export function buildScene(map) {
   if (theme.torchPool) buildTorchPools(scene, shown, theme.torchPool);
 
   if (theme.decals) addDecals(scene, map);
+  if (theme.wallArt) buildWallArt(scene, map, theme.wallArt); // 미술실 벽 그림 (2026-12-02)
 
   // 건축 모듈: 벽 몰딩 패널·벽-천장 아치 리브·천장 서까래 (전부 InstancedMesh, 천장 것은 레이어 1)
   if (map.bounds) buildRoundArch(scene, map, theme, CEILING_LAYER);
