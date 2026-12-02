@@ -299,7 +299,7 @@ export function buildScene(map) {
   }
 
   // 소품: 맵 데이터에 있으면 그것(궁전 — 충돌도 같은 데이터), 없으면 던전 소품 (통·상자·잔돌·배너·벽사슬)
-  if (map.props.length) buildMapProps(scene, map, theme);
+  if (map.props.length) buildMapProps(scene, map, theme, { upperLayer: CEILING_LAYER });
   else buildProps(scene, kit, map);
   // 창밖 풍경·창 햇살 (테마가 주면 — 미술실). 궁전 창 빛은 PalaceAtmosphere 가 같은 WindowLight 로 그린다
   if (theme.windowView) buildWindowViews(scene, map, theme.windowView);

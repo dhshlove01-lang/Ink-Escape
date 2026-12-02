@@ -132,13 +132,44 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
     return false;
   };
   const nearAnnex = (x, y) => annexRects.some((r) => (x + 1) * CELL > r.x0 - CELL && x * CELL < r.x1 + CELL && (y + 1) * CELL > r.z0 - CELL && y * CELL < r.z1 + CELL);
-  const cells = [];
+  const cells = [], annexCells = [];
   for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
     if (map.tile(x, y) !== TILE.WALL) continue;
     const inside = Math.hypot((x + 0.5) * CELL - b.x, (y + 0.5) * CELL - b.z) < b.r;
-    if (inside || nearDoor(x, y) || nearAnnex(x, y)) cells.push([x, y]);
+    if (nearAnnex(x, y) && !inside) annexCells.push([x, y]);
+    else if (inside || nearDoor(x, y)) cells.push([x, y]);
   }
+  if (annexCells.length) buildCutWalls(scene, annexCells, theme, kit, ceilingLayer);
   return { cells, wallMat: wallTex ? new THREE.MeshStandardMaterial({ map: tiled(theme.tex.wall, CELL / tile.wall[0], WALL_H / tile.wall[1]), roughness: 0.8 }) : null };
+}
+
+// 네모 방 벽 (2026-12-02 사용자: 술래 탑뷰에서 방 안이 보이게): 아래(0~annexCut)는 모두에게, 위(annexCut~천장)는 1인칭 화면(ceilingLayer)에만.
+//  텍스처는 두 토막이 이어지게 위 토막을 아래 높이만큼 밀어 붙인다. 술래 화면에선 아래 토막 윗면에 돌 캡.
+function buildCutWalls(scene, cells, theme, kit, ceilingLayer) {
+  const tile = theme.tile || { wall: [4.5, 7] };
+  const cut = theme.annexCut ?? WALL_H;
+  const mat = (h, y0) => {
+    const t = tiled(theme.tex.wall, CELL / tile.wall[0], h / tile.wall[1]);
+    if (!t) return kit.mats.stone;
+    t.offset.y = y0 / tile.wall[1];
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+  };
+  const m4 = new THREE.Matrix4();
+  const inst = (geo, material, y, layer, scale = 1) => {
+    const mesh = new THREE.InstancedMesh(geo, material, cells.length);
+    cells.forEach(([x, z], i) => mesh.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, y, (z + 0.5) * CELL).scale(new THREE.Vector3(scale, 1.002, scale))));
+    if (layer != null) mesh.layers.set(layer);
+    scene.add(mesh);
+    return mesh;
+  };
+  const lowGeo = new THREE.BoxGeometry(CELL, cut, CELL), upGeo = new THREE.BoxGeometry(CELL, WALL_H - cut, CELL);
+  inst(lowGeo, mat(cut, 0), cut / 2, null);
+  inst(upGeo, mat(WALL_H - cut, cut), cut + (WALL_H - cut) / 2, ceilingLayer);
+  inst(lowGeo, kit.mats.outline, cut / 2, null, 1.035);
+  inst(upGeo, kit.mats.outline, cut + (WALL_H - cut) / 2, ceilingLayer, 1.035);
+  inst(new THREE.BoxGeometry(CELL - 0.02, 0.2, CELL - 0.02), kit.mats.stoneTop, cut - 0.09, null); // 윗면 캡 (1인칭에선 위 토막 안에 묻힘)
+  inst(new THREE.BoxGeometry(CELL + 0.04, 0.85, CELL + 0.04), kit.mats.stoneDark, 0.42, null); // 걸레받이
+  inst(new THREE.BoxGeometry(CELL + 0.12, 0.34, CELL + 0.12), kit.mats.stoneTop, WALL_H, ceilingLayer); // 천장 높이 캡 (다른 벽과 같게)
 }
 
 // ── 맵 데이터 소품 ──────────────────────────────────────────────
@@ -215,7 +246,8 @@ function glowGlass(m) {
   });
 }
 
-export function buildMapProps(scene, map, theme) {
+// opts.upperLayer: p.upper 인 소품(1인칭에만 보일 것)을 둘 레이어 (SceneBuilder 의 CEILING_LAYER)
+export function buildMapProps(scene, map, theme, { upperLayer = null } = {}) {
   const chandeliers = [];
   const hangChains = [];
   for (const p of map.props) {
@@ -231,7 +263,10 @@ export function buildMapProps(scene, map, theme) {
     if (!name) continue;
     const fb = FALLBACK[p.kind]?.();
     if (fb && FALLBACK_SCALE[p.kind]) fb.scale.setScalar(FALLBACK_SCALE[p.kind]);
-    const holder = placeModel(name, { fallback: fb, decorate: GLOWING.has(p.kind) ? glowGlass : null });
+    const upper = p.upper && upperLayer != null ? (m) => m.traverse((o) => o.layers.set(upperLayer)) : null;
+    if (upper && fb) upper(fb);
+    const glow = GLOWING.has(p.kind) ? glowGlass : null;
+    const holder = placeModel(name, { fallback: fb, decorate: glow || upper ? (m) => (glow?.(m), upper?.(m)) : null });
     let y = p.y ?? 0;
     if (p.kind === 'window') y = Math.max(0.8, VIEW_H - 5.2); // 창 위끝이 VIEW_H
     if (p.kind === 'chandelier') {

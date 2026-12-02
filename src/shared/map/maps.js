@@ -265,8 +265,9 @@ function buildPalace() {
     const put = (kind, u, v, ry = 0, extra = {}) => add({ kind, x: ox + sx * u, z: cz + v, ry: west ? ry : -ry, ...extra });
     put('carpet', 7.5, 0, Math.PI / 2, { len: 15, w: 2.4 });
     put('chandelier', 7, 0);
-    put('window', 7, -7 + 0.12, 0);
-    put('window', 7, 7 - 0.12, Math.PI);
+    // upper: 술래 탑뷰에선 방 벽을 낮게 잘라 보여 주므로(사용자 12-02) 벽 위쪽에 걸린 창은 1인칭 화면에만 (PalaceBuilder)
+    put('window', 7, -7 + 0.12, 0, { upper: true });
+    put('window', 7, 7 - 0.12, Math.PI, { upper: true });
     for (const v of [-4.3, 4.3]) put('standard', 0.6, v, Math.PI / 2, { solid: { r: 0.2 } });
     for (const v of [-6, 6]) put('candelabra', 1.1, v, 0, { solid: { r: 0.3 } });
     if (west) {

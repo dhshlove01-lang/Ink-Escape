@@ -145,7 +145,7 @@ export function buildWindowLight(group, map, opts) {
     S.n += 4;
   };
   for (const p of map.props) {
-    if (!kinds.includes(p.kind)) continue;
+    if (!kinds.includes(p.kind) || p.upper) continue; // upper: 1인칭에만 보이는 창(궁전 네모 방) — 술래 화면에 빛줄기만 떠 있지 않게
     const a = -(p.ry || 0);
     const nx = -Math.sin(a), nz = Math.cos(a); // 방 안쪽
     const across = new THREE.Vector3(nz, 0, -nx); // 벽을 따라 (창 너비)

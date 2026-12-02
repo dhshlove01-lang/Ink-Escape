@@ -207,6 +207,9 @@ export class TaggerCam extends Emitter {
     this.ray = new THREE.Raycaster();
     this.floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     this.wallTop = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WALL_H); // 벽 윗면 높이
+    // 궁전 양옆 네모 방: 술래 화면에선 벽이 annexCut 높이로 잘려 보인다 (PalaceBuilder.buildCutWalls) → 그 안을 고를 땐 그 높이로 잰다
+    const cut = themeFor(this.session.map?.id).annexCut;
+    this.annexTop = cut ? new THREE.Plane(new THREE.Vector3(0, 1, 0), -cut) : null;
     this.buildContactShadows();
     this.applyMode();
     this.resize();
@@ -364,7 +367,9 @@ export class TaggerCam extends Emitter {
     if (hit.x < 0 || hit.z < 0 || hit.x > m.worldW || hit.z > m.worldH) return null;
     // 벽 윗면·옆면에 먼저 닿으면 그 너머 바닥은 고르지 않는다 (2026-12-02 사용자: 벽 안·벽 뒤에 배치 X).
     // 시선이 벽 높이로 내려오는 자리(카메라가 벽보다 낮으면 카메라)부터 바닥까지 벽에 막히는지 2D 로 본다
-    const from = this.camera.position.y > WALL_H && this.ray.ray.intersectPlane(this.wallTop, _top) ? _top : this.camera.position;
+    const inAnnex = this.annexTop && (m.annexes || []).some(({ room: r, passage: q }) => [r, q].some((b) => hit.x >= b.x0 && hit.x <= b.x1 && hit.z >= b.z0 && hit.z <= b.z1));
+    const top = inAnnex ? this.annexTop : this.wallTop;
+    const from = this.camera.position.y > -top.constant && this.ray.ray.intersectPlane(top, _top) ? _top : this.camera.position;
     const dx = hit.x - from.x, dz = hit.z - from.z, d = Math.hypot(dx, dz);
     if (d > 1e-3 && m.raycast(from.x, from.z, dx, dz, d, false) < d - 0.05) return null;
     return { x: hit.x, z: hit.z };
