@@ -173,7 +173,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [ ] **(진행 중) 밸런스 시뮬레이션 (사용자 12-02)**: 2·3·4·5인 각각 술래 6 : 플레이어 4 승률이 되게 맞추기(`tools/sim.mjs`) + 증강마다 너무 셈/약함 재서 고칠 수치 제안.
   - 기준값(12-02, `node tools/sim.mjs --runs 40`, 술래 AI 보통·명중 75%): 술래 승률 1인 0.12 · 2인 0.23 · 3인 0.33 · 4인 0.50 (맵별 1인 궁전 0·미로 0.08·미술실 0.28 / 4인 0.28·0.53·0.70) → 모두 목표 0.6 보다 낮음, 궁전이 가장 플레이어 쪽.
   - 손잡이: `ink.byPlayers.{1..4}.monDmg·monHp·regen·max` (인원별) + `ink.byMap.{palace,maze,artroom}.monDmg·monHp` (맵별). sim 에 `--grant '{"player":["키"]}'`(증강 시작부터 주기) 추가 — 증강 세기 = 기준 대비 술래 승률 차이로 잴 계획.
-  - 다음: ① 맵별 보정으로 세 맵을 비슷하게 ② 인원별 monDmg 로 0.6 ③ 증강 20개 각각 --grant 로 재기 → 수치 제안.
+  - 다음: ① monDmg 배율 k(1·1.4·1.8·2.4)를 모든 칸(인원×맵)에 걸어 돌림(결과 `art/balance/sweep_k*.json`) → 칸마다 0.6 되는 k 를 보간 → 인원 값 × 맵 값으로 나눠 balance.js ② 확인 돌리기 ③ 증강 20개 --grant → 수치 제안.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
