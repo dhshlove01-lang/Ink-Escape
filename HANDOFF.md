@@ -236,6 +236,10 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 미로 탈출문 파묻힘 · "클릭해서 시작" 없앰
+- **탈출문**: 문틀 GLB 는 문 구멍(6m)보다 양옆 3m·방 쪽 1.7m 더 커서 문 앞 복도 옆벽·벽 윗면 캡에 파묻혔음 → `EscapeGate.gateFootprint(door)`(문틀이 차지하는 바닥 사각형, 문틀 높이 비율로 — 잰 값 상수 FRAME_HALF_W·BACK·FRONT) 와 겹치는 벽 칸을 깎아 남는 가장 큰 조각만 그림(`SceneBuilder rectOf` — 벽·캡·걸레받이·외곽선 같이, 안쪽 캡도). 충돌은 칸 그대로(깎인 자리는 문틀이 채움). 둥근 궁전은 제외, 미로·미술실에 적용. 전·후 `art/reference/maze_door_unburied.jpg`. 남은 것: 탑뷰에서 아치 위 모서리에 작은 빈 틈.
+- **"Click to play" 안내 화면 없앰**(사용자): `PlayerView` lockHint·문구 3개·CSS 삭제. 화면 첫 클릭은 여전히 마우스 잠금만(브라우저 규칙). 1인칭으로 돌아올 때(Tab) 바로 잠금 시도.
+
 ### 2026-12-02 · 술래 3D 뷰 블룸 끔
 - 사용자 캡처(미술실 탑뷰 흰 벽·바닥이 하얗게 번짐) "탑뷰도 모든 맵 빛 반사 없게, 선명하게만" → `TaggerCam` 의 후처리 `bloom: 0`(탑뷰·따라가기 모두, 모든 맵). `PostRenderer.present` 는 bloom 0 이면 밝은 곳 뽑기·흐림 4번을 건너뜀(빠름, rtA 만 비움). 1인칭 화면 블룸은 그대로. 전(위)·후(아래) `art/reference/topview_nobloom_before_after.jpg`.
 

@@ -270,12 +270,6 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .player-view canvas { display: block; width: 100%; height: 100%; }
 .solo-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 44px; z-index: 30; background: rgba(0,0,0,0.55); padding: 6px 12px; border-radius: 10px; font-family: var(--font-hand); font-size: 18px; pointer-events: none; }
 
-.lock-hint {
-  position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center;
-  background: rgba(10,8,14,0.55); pointer-events: none; z-index: 20;
-}
-.lock-hint b { font-family: var(--font-display); font-weight: 400; font-size: 40px; color: var(--paper); }
-.lock-hint span { color: var(--chalk); font-size: 15px; max-width: 640px; line-height: 1.6; }
 
 /* HUD */
 .hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; font-variant-numeric: tabular-nums; }

@@ -81,8 +81,7 @@ export class PlayerView {
     applyViewmodelLook(this.weapon, this.renderer, themeFor(session.map.id)); // 1인칭 총 조명·반사를 맵 테마에 맞춤
     this.hud = new Hud(this.root, session, attributes, balance);
     this.banner = new Banner(this.root);
-    this.lockHint = el('div', { class: 'lock-hint' }, el('b', {}, t('player.clickToStart')), el('span', {}, t('player.controls'), session.solo ? t('player.controlsSolo') : ''));
-    this.root.append(this.lockHint);
+    // (2026-12-02 사용자: "클릭하면 게임 시작" 안내 화면은 없앰 — 화면을 누르면 바로 마우스가 잡힌다. 조작법은 시작 화면 · ? 가이드)
 
     this.spectateIdx = 0;
     this.revTarget = null;
@@ -225,6 +224,7 @@ export class PlayerView {
     this.active = on;
     this.root.hidden = !on;
     this.ctrl.enabled = on;
+    if (on) this.ctrl.lock(); // 키(Tab)를 누른 직후라 브라우저가 허락하면 바로 마우스 잠금 — 안 되면 화면 한 번 누르기
     if (!on) {
       this.weapon.trigger = false;
       if (this.ctrl.locked) document.exitPointerLock?.();
@@ -371,7 +371,6 @@ export class PlayerView {
     this.time += dt;
     const me = this.session.myPlayer();
     const alive = !me || me.st === PSTATE.ALIVE;
-    this.lockHint.hidden = !this.active || this.ctrl.locked;
 
     let center = null;
     if (alive) {

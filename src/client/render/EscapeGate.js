@@ -19,6 +19,9 @@ const TOTAL = SWING_START + SWING_TIME + 0.1;
 // door_leaf.glb 는 경첩이 왼쪽(-X)인 왼짝, door_lock.glb 는 아래 70% 가 몸통·위가 걸쇠 (tools 로 잰 값 — 모델이 바뀌면 다시 잰다)
 const FRAME_INNER = 0.235;
 const FRAME_OPEN_TOP = 0.749;
+// 문틀 GLB 가 바닥에서 차지하는 범위 (문틀 높이 H 에 대한 비율, 2026-12-02 미로 문 hw 3 → H 13.2 에서 잰 값:
+//  폭 = 문 가운데 ±6.0m, 깊이 = 문 면에서 벽 쪽 1.0m ~ 방 쪽 1.73m). 옆 벽이 문틀을 파묻지 않게 벽을 깎는 데 쓴다 (gateFootprint)
+const FRAME_HALF_W = 0.455, FRAME_BACK = 0.076, FRAME_FRONT = 0.131;
 const LOCK_SPLIT = 0.7;
 const LOCK_Y = 3.2;
 
@@ -588,4 +591,21 @@ export class EscapeGate {
       this.applyOpenEnd();
     }
   }
+}
+
+/** 문틀(GLB)이 차지하는 바닥 사각형 { x0, x1, z0, z1 } — 2026-12-02 사용자: 미로 탈출문 3개가 옆 벽에 파묻힘 → SceneBuilder 가 겹치는 벽을 얇게 깎는다 */
+export function gateFootprint(door) {
+  const xs = door.cells.map((c) => c[0]), ys = door.cells.map((c) => c[1]);
+  const minX = Math.min(...xs) * CELL, maxX = (Math.max(...xs) + 1) * CELL;
+  const minZ = Math.min(...ys) * CELL, maxZ = (Math.max(...ys) + 1) * CELL;
+  const horizontal = door.dir.z !== 0;
+  const hw = (horizontal ? maxX - minX : maxZ - minZ) / 2;
+  const H = (hw + 0.1) / FRAME_INNER;
+  const half = H * FRAME_HALF_W, back = H * FRAME_BACK, front = H * FRAME_FRONT;
+  if (horizontal) {
+    const cx = (minX + maxX) / 2, face = door.dir.z < 0 ? maxZ : minZ, f = -door.dir.z; // f: 방 쪽
+    return { x0: cx - half, x1: cx + half, z0: Math.min(face - f * back, face + f * front), z1: Math.max(face - f * back, face + f * front) };
+  }
+  const cz = (minZ + maxZ) / 2, face = door.dir.x < 0 ? maxX : minX, f = -door.dir.x;
+  return { x0: Math.min(face - f * back, face + f * front), x1: Math.max(face - f * back, face + f * front), z0: cz - half, z1: cz + half };
 }

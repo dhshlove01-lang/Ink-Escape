@@ -6,7 +6,7 @@ import { DECALS } from '../../config/assets.js';
 import {
   canvasTex, rand, createDungeonKit, buildProps, buildTorch, litTorches, buildRuneCircle, glowTexture, ceilingMaterial,
 } from '../render/DungeonKit.js';
-import { EscapeGate } from '../render/EscapeGate.js';
+import { EscapeGate, gateFootprint } from '../render/EscapeGate.js';
 import { buildRoundHall, buildMapProps } from '../render/PalaceBuilder.js';
 import { applyWorldUv } from '../render/worldUv.js';
 import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
@@ -213,28 +213,53 @@ export function buildScene(map) {
   if (round) wallCells.push(...round.cells);
   const wallMat = round?.wallMat || kit.mats.stone;
   if (!round && theme.wallWorldTile) applyWorldUv(wallMat, theme.wallWorldTile); // 벽돌 크기 = 테마 값(m), 칸 경계에서도 이어짐
+  // 벽 칸 → 그릴 사각형. 탈출문 문틀(GLB)이 차지하는 자리와 겹치는 벽은 그만큼 깎아 얇게 (2026-12-02 사용자: 미로 탈출문이 옆 벽에 파묻힘).
+  // 충돌은 그대로 칸 단위 — 깎인 자리는 문틀이 채운다.
+  const frames = !round && theme.models?.door?.frame ? map.doors.map(gateFootprint) : [];
+  const rectOf = ([x, y]) => {
+    let r = { x0: x * CELL, x1: (x + 1) * CELL, z0: y * CELL, z1: (y + 1) * CELL };
+    for (const f of frames) {
+      if (f.x0 >= r.x1 - 0.01 || f.x1 <= r.x0 + 0.01 || f.z0 >= r.z1 - 0.01 || f.z1 <= r.z0 + 0.01) continue;
+      // 문틀 밖으로 남는 네 조각 중 가장 큰 것만 남긴다 (없으면 칸을 통째로 뺀다)
+      const parts = [
+        { ...r, x1: Math.min(r.x1, f.x0) }, { ...r, x0: Math.max(r.x0, f.x1) },
+        { ...r, z1: Math.min(r.z1, f.z0) }, { ...r, z0: Math.max(r.z0, f.z1) },
+      ].filter((p) => p.x1 - p.x0 > 0.05 && p.z1 - p.z0 > 0.05);
+      if (!parts.length) return null;
+      r = parts.reduce((a, b) => ((b.x1 - b.x0) * (b.z1 - b.z0) > (a.x1 - a.x0) * (a.z1 - a.z0) ? b : a));
+    }
+    return r;
+  };
+  const wallRects = wallCells.map(rectOf).filter(Boolean);
+  const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+  const place = (mesh, rects, y, grow = 1) => rects.forEach((r, i) => {
+    _p.set((r.x0 + r.x1) / 2, y, (r.z0 + r.z1) / 2);
+    _s.set(((r.x1 - r.x0) / CELL) * grow, 1, ((r.z1 - r.z0) / CELL) * grow);
+    mesh.setMatrixAt(i, new THREE.Matrix4().compose(_p, _q, _s));
+  });
   const box = new THREE.BoxGeometry(CELL, WALL_H, CELL);
-  const walls = new THREE.InstancedMesh(box, wallMat, wallCells.length);
+  const walls = new THREE.InstancedMesh(box, wallMat, wallRects.length);
   const m4 = new THREE.Matrix4();
-  wallCells.forEach(([x, y], i) => walls.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, WALL_H / 2, (y + 0.5) * CELL)));
+  place(walls, wallRects, WALL_H / 2);
   scene.add(walls);
 
   // 벽 윗면 캡 (탑뷰·구석 카메라에서 두께가 읽히게) + 걸레받이 + 굵은 검은 외곽선
-  const capCells = [...wallCells, ...innerCells];
-  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.12, 0.34, CELL + 0.12), kit.mats.stoneTop, capCells.length);
-  capCells.forEach(([x, y], i) => cap.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, WALL_H, (y + 0.5) * CELL)));
+  const capRects = [...wallRects, ...innerCells.map(rectOf).filter(Boolean)];
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.12, 0.34, CELL + 0.12), kit.mats.stoneTop, capRects.length);
+  place(cap, capRects, WALL_H);
   scene.add(cap);
-  const skirt = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.04, 0.85, CELL + 0.04), kit.mats.stoneDark, wallCells.length);
-  wallCells.forEach(([x, y], i) => skirt.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, 0.42, (y + 0.5) * CELL)));
+  const skirt = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.04, 0.85, CELL + 0.04), kit.mats.stoneDark, wallRects.length);
+  place(skirt, wallRects, 0.42);
   scene.add(skirt);
-  const sc = new THREE.Vector3(1.035, 1.005, 1.035);
-  const om = new THREE.Matrix4();
-  const outline = new THREE.InstancedMesh(box, kit.mats.outline, wallCells.length);
-  wallCells.forEach(([x, y], i) => {
-    om.makeTranslation((x + 0.5) * CELL, WALL_H / 2, (y + 0.5) * CELL).scale(sc);
-    outline.setMatrixAt(i, om);
+  const outline = new THREE.InstancedMesh(box, kit.mats.outline, wallRects.length);
+  wallRects.forEach((r, i) => {
+    _p.set((r.x0 + r.x1) / 2, WALL_H / 2, (r.z0 + r.z1) / 2);
+    _s.set(((r.x1 - r.x0) / CELL) * 1.035 + (0.035 * CELL - 0.035 * (r.x1 - r.x0)) / CELL, 1.005, ((r.z1 - r.z0) / CELL) * 1.035 + (0.035 * CELL - 0.035 * (r.z1 - r.z0)) / CELL);
+    outline.setMatrixAt(i, new THREE.Matrix4().compose(_p, _q, _s));
   });
   scene.add(outline);
+  const sc = new THREE.Vector3(1.035, 1.005, 1.035);
+  const om = new THREE.Matrix4();
 
   // 기둥: 테마가 GLB 기둥을 주면 그것(천장까지, InstancedMesh 1회), 아니면 돌 상자 기둥
   const pillarGeo = new THREE.BoxGeometry(CELL * 0.84, WALL_H, CELL * 0.84);

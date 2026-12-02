@@ -369,9 +369,6 @@ export const STRINGS = {
     'game.soloHint': 'Tab: 술래 ↔ 플레이어',
 
     // 플레이어 화면
-    'player.clickToStart': '클릭해서 조작 시작',
-    'player.controls': 'WASD 이동 · Shift 달리기 · Space 점프 · 클릭 사격 · R 재장전 · G 지우개 수류탄 · E 길게: 부활',
-    'player.controlsSolo': ' · Tab 술래 화면',
     'player.bossAppear': '⚠ 보스 등장! {icons}',
     'player.giantAppear': '⚠ 초대형 괴물 등장! {icons}',
     'player.oneMin': '1분 남음!',
@@ -972,9 +969,6 @@ export const STRINGS = {
     'game.oneMin': '1 minute left',
     'game.soloHint': 'Tab: Tagger ↔ Player',
 
-    'player.clickToStart': 'Click to play',
-    'player.controls': 'WASD move · Shift run · Space jump · Click shoot · R reload · G eraser grenade · Hold E: revive',
-    'player.controlsSolo': ' · Tab Tagger view',
     'player.bossAppear': '⚠ Boss incoming! {icons}',
     'player.giantAppear': '⚠ Giant monster incoming! {icons}',
     'player.oneMin': '1 minute left!',
