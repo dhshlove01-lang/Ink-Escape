@@ -293,7 +293,7 @@ export class PlayerView {
     if (monsterId) {
       for (const id of monsterIds) {
         this.session.send({ t: MSG.HIT, id });
-        this.monsters.flash(id); // 서버 응답을 기다리지 않고 바로 하얗게 번쩍
+        this.monsters.flash(id, { point, dir: new THREE.Vector3().subVectors(point, origin).normalize() }); // 서버 응답을 기다리지 않고 바로 번쩍 + 종이·잉크 튐·흔들림
       }
       this.hud.hit(false);
       this.sfx.play('hit');

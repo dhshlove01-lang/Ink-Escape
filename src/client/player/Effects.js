@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { placeModel } from '../render/MapModels.js';
 import { getModelLibrary } from '../render/AnimalModels.js';
+import { GUN_FEEL } from '../../config/gunfeel.js';
 import { texture } from '../render/Images.js';
 
 // 일회성 연출: 총알 궤적, 지우개 수류탄, 폭발, 소환 연기.
@@ -66,6 +67,26 @@ function puffTex() {
   return puffTexture;
 }
 const scrapTex = [];
+// 잉크 방울: 가운데가 진하고 가장자리가 살짝 번진 동그라미 (색은 재질 color 로)
+let _inkDot = null;
+function inkDot() {
+  if (_inkDot) return _inkDot;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(16, 16, 2, 16, 16, 15);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.7, 'rgba(255,255,255,0.95)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd;
+  g.beginPath();
+  g.arc(16, 16, 15, 0, Math.PI * 2);
+  g.fill();
+  _inkDot = new THREE.CanvasTexture(c);
+  _inkDot.colorSpace = THREE.SRGBColorSpace;
+  return _inkDot;
+}
+
 function paperScrap(kind) {
   if (scrapTex[kind]) return scrapTex[kind];
   const c = document.createElement('canvas');
@@ -353,6 +374,33 @@ export class Effects {
       const a = (i / 5) * Math.PI * 2 + Math.random() * 0.5;
       this.scene.add(sp);
       this.items.push({ obj: sp, life: 0.85, max: 0.85, kind: 'debris', vx: Math.cos(a) * 1.8, vz: Math.sin(a) * 1.8, vy: 2.5 + Math.random(), g: 4 });
+    }
+  }
+
+  // 몬스터 피격 튐 (2026-12-02 사용자): 맞은 자리 p 에서 총알 방향 dir 쪽으로 종이 조각 + 그 몬스터 그림 색 잉크 방울
+  hitBurst(p, dir, inkHex) {
+    const H = GUN_FEEL.monsterHit;
+    const rnd = ([a, b]) => a + Math.random() * (b - a);
+    const d = dir.clone().setY(0).normalize();
+    const fling = () => {
+      const a = Math.atan2(d.z, d.x) + (Math.random() - 0.5) * Math.PI * H.spread;
+      const s = rnd(H.speed);
+      return { vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: 1 + Math.random() * 2.2 };
+    };
+    for (let i = 0; i < H.ink; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: inkDot(), color: inkHex, transparent: true, depthWrite: false }));
+      sp.scale.setScalar(rnd(H.inkSize));
+      sp.position.copy(p);
+      this.scene.add(sp);
+      this.items.push({ obj: sp, life: H.life * (0.7 + Math.random() * 0.4), max: H.life, kind: 'debris', g: 9, ...fling() });
+    }
+    for (let i = 0; i < H.paper; i++) {
+      const w = rnd(H.paperSize);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * (0.7 + Math.random() * 0.6)), new THREE.MeshBasicMaterial({ map: paperScrap(i % 3), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      m.position.copy(p);
+      this.scene.add(m);
+      const f = fling();
+      this.items.push({ obj: m, life: H.life * 1.6, max: H.life * 1.6, kind: 'paper', vx: f.vx * 0.6, vz: f.vz * 0.6, vy: f.vy, spin: new THREE.Vector3(Math.random() * 10, Math.random() * 10, Math.random() * 10), seed: Math.random() * 6 });
     }
   }
 

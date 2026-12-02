@@ -240,6 +240,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 몬스터 맞는 효과 (추천 1+2)
+- 사용자: 깜빡임 말고 맞는 이펙트 → 제안 5개 중 **1 종이·잉크 튐 + 2 흔들림**. 값은 `config/gunfeel.js monsterHit`(조각 수·크기·속도·퍼짐·수명·흔들림 시간·납작함·기울기).
+- 튐: `Effects.hitBurst(point, dir, inkHex)` — 맞은 자리에서 총알 방향으로 잉크 방울(스프라이트, 그 몬스터 그림에서 가장 많이 쓴 색 = `MonsterRenderer mainInk`) + 종이 조각(쓰러짐 연출의 paperScrap 재사용).
+- 흔들림: `MonsterRenderer.flash(id, { point, dir })` → hitT, 맞은 쪽 반대로 휘청 + 납작했다 펴짐(스프링 2번). 내 총알만(남의 총알은 몬스터 id 를 몰라 번쩍도 없음 — 예전과 같음).
+- 방향 소리 `_panner` 가 깨진 값(NaN)이면 가운데로(시험 중 발견).
+- 검증: 헤드리스에서 flash 직접 불러 잉크 7·종이 4·hitT 1 확인, `npm test` 73/73. 실제 손맛은 사람 판에서.
+
 ### 2026-12-02 · 잉크병 아이콘 · 구급상자 화살표 없앰
 - 잉크병 표시(HUD "잉크병 n/max"·술래 잉크병 버튼)의 🧪 → 게임 속 잉크병 모델(`prop_inkbottle.glb`)을 헤드리스로 찍은 아이콘 `assets/ui/icons/inkwell.webp`(`ui.inkwell`, 128px). 알림 문구(놓았어요·지웠어요)의 🧪 는 그대로.
 - 구급상자 위치 화살표(위쪽 가운데 고정 화살표)는 사용자 요청으로 **없앰**(`Hud` crate·`PlayerView.crateGuide`·CSS 삭제). 상자는 빛기둥으로 보인다.

@@ -64,7 +64,7 @@ export class Sfx {
     const c = Math.cos(L.yaw), s = Math.sin(L.yaw);
     const x = dx * c - dz * s, z = dx * s + dz * c;
     const d = Math.hypot(x, dy, z);
-    if (d < SPATIAL.center) return null;
+    if (!(d >= SPATIAL.center)) return null; // 아주 가깝거나 값이 깨졌으면(NaN) 가운데로
     const p = this.ctx.createPanner();
     p.panningModel = 'HRTF';
     p.distanceModel = 'inverse';

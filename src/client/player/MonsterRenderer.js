@@ -197,7 +197,8 @@ export class MonsterRenderer {
     this.scene.add(group);
     this.items.set(e.id, {
       id: e.id, group, plane, mat, st, baseY, planeY: plane.position.y, ph, aura, aura2, bar, fg, barW, icon, shadow,
-      born: performance.now(), flashT: 0, dying: 0, phase: Math.random() * 10, lastX: e.x, lastZ: e.z,
+      born: performance.now(), flashT: 0, hitT: 0, hitSide: 1, dying: 0, phase: Math.random() * 10, lastX: e.x, lastZ: e.z,
+      inkHex: mainInk(e.strokes, this.palette), // 맞을 때 튀는 잉크 색 = 그림에서 가장 많이 쓴 색
     });
     this.removeZone(e.id);
     this.effects?.puff(e.x, e.z, st.kind !== 'normal');
@@ -211,9 +212,17 @@ export class MonsterRenderer {
     this.sfx.play('kill', it.group.position);
   }
 
-  flash(id) {
+  // 맞음: 하얗게 번쩍 + (hit 이 있으면) 그 자리에서 종이·잉크 튐, 카드 흔들림 (2026-12-02 사용자)
+  flash(id, hit = null) {
     const it = this.items.get(id);
-    if (it) it.flashT = 1;
+    if (!it) return;
+    it.flashT = 1;
+    if (!hit) return;
+    it.hitT = 1;
+    // 화면에서 총알이 몬스터 가운데 왼쪽·오른쪽 어디를 맞혔나 → 그 반대로 휘청
+    const g = it.group.position;
+    it.hitSide = (hit.point.x - g.x) * hit.dir.z - (hit.point.z - g.z) * hit.dir.x >= 0 ? 1 : -1;
+    this.effects?.hitBurst(hit.point, hit.dir, it.inkHex);
   }
 
   addZone(e) {
@@ -323,6 +332,15 @@ export class MonsterRenderer {
         sy = 0.8;
       }
       if (it.st.fly) bob += Math.sin(t * 5) * 0.25;
+      // 맞은 흔들림: 납작해졌다 펴지며 휘청 — 스프링처럼 두 번 출렁 (GUN_FEEL.monsterHit)
+      if (it.hitT > 0) {
+        const H = GUN_FEEL.monsterHit;
+        it.hitT = Math.max(0, it.hitT - dt / H.wobbleSec);
+        const w = Math.sin((1 - it.hitT) * Math.PI * 2) * it.hitT;
+        sx *= 1 + H.squash * w;
+        sy *= 1 - H.squash * 0.8 * w;
+        lean += H.tilt * w * it.hitSide;
+      }
       it.plane.scale.set(sx * pop, sy * pop, 1);
       it.plane.rotation.z = lean;
       it.plane.position.y = it.planeY + bob;
@@ -427,4 +445,16 @@ function whiteFlash(mat) {
     sh.fragmentShader = 'uniform float uFlash;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), uFlash);');
   };
   mat.customProgramCacheKey = () => 'whiteFlash';
+}
+
+// 그림에서 가장 많이 쓴 색 (획 길이 기준) — 맞을 때 튀는 잉크 색 (2026-12-02)
+function mainInk(strokes, palette) {
+  const sum = new Map();
+  for (const s of strokes || []) {
+    const hex = s.rgb != null && s.rgb >= 0 ? s.rgb : parseInt((palette[s.c]?.hex || '#1d1b22').slice(1), 16);
+    sum.set(hex, (sum.get(hex) || 0) + (s.p?.length || 0) * (s.w || 1));
+  }
+  let best = 0x1d1b22, n = -1;
+  for (const [hex, v] of sum) if (v > n) (best = hex), (n = v);
+  return best;
 }
