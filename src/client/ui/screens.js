@@ -6,14 +6,13 @@ import { TitleFlyover } from './TitleFlyover.js';
 import { ROLE, MSG, AI_LEVELS } from '../../shared/protocol.js';
 import { BALANCE } from '../../config/balance.js';
 import { PLAYABLE_MAP_IDS } from '../../shared/map/maps.js';
-import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
+import { t, tr, getLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { optionsModal, describeRules } from './OptionsView.js';
 import { settingsModal } from './SettingsView.js';
 import { preloadMap } from '../player/MapPreload.js';
 import { presetModal } from './PresetView.js';
 import { PresetStore, PRESET_MAX } from '../state/PresetStore.js';
-import { flagIcon } from './flags.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
 
@@ -36,27 +35,7 @@ const roleLabel = (r) => ({ [ROLE.TAGGER]: t('role.tagger'), [ROLE.PLAYER]: t('r
 const fmtDur = (sec) => t('common.duration', { m: Math.floor(sec / 60), s: String(Math.floor(sec % 60)).padStart(2, '0') });
 const fmtNum = (n) => Math.round(n).toLocaleString(getLang() === 'ko' ? 'ko-KR' : 'en-US');
 
-// 언어 고르기 (한국어 | English)
-// 언어 고르기: 지금 언어의 동그란 국기 하나 → 누르면 다른 언어 국기가 펼쳐진다 (2026-11-30 사용자: 글자 대신 국기)
-export function langPicker() {
-  const box = el('div', { class: 'lang-flags' });
-  let open = false;
-  const draw = () => {
-    const cur = getLang();
-    const name = (code) => LANGS.find((l) => l.code === code)?.label || code;
-    const curBtn = el('button', { class: 'flag-btn', title: name(cur), 'aria-label': t('common.language') + ': ' + name(cur), 'aria-expanded': String(open), onclick: () => ((open = !open), draw()) }, flagIcon(cur));
-    const others = LANGS.filter((l) => l.code !== cur).map((l) =>
-      el('button', { class: 'flag-btn', role: 'menuitem', title: l.label, 'aria-label': l.label, onclick: () => ((open = false), setLang(l.code)) }, flagIcon(l.code)),
-    );
-    box.replaceChildren(curBtn, ...(open ? [el('div', { class: 'flag-menu', role: 'menu' }, ...others)] : []));
-  };
-  const outside = (e) => open && !box.contains(e.target) && ((open = false), draw());
-  document.addEventListener('pointerdown', outside);
-  draw();
-  const off = onLangChange(draw);
-  box._off = () => (off(), document.removeEventListener('pointerdown', outside));
-  return box;
-}
+// 언어 고르기는 설정 창(SettingsView) 안으로 옮김 (2026-12-02 사용자 — 예전엔 시작 화면·로비 구석의 국기)
 
 const SUB_COUNT = 5; // strings.js 의 title.sub1 ~ title.sub5
 
@@ -164,16 +143,15 @@ export class TitleView {
       actions: el('button', { class: 'btn primary', onclick: closeHelp }, t('common.ok')),
     });
     const options = optionsModal({});
-    this.picker?._off?.();
-    this.picker = langPicker();
+    const settingsOpen = this.settings && !this.settings.hidden; // 설정 창에서 언어를 바꾸면 화면을 다시 그린다 → 창은 열린 채로
     this.settings?._off?.();
-    const settings = (this.settings = settingsModal()); // 그래픽·잉크 선·음향 (내 PC)
+    const settings = (this.settings = settingsModal()); // 언어·그래픽·음향 (내 PC)
+    if (settingsOpen) queueMicrotask(() => settings.open());
     this.root.replaceChildren(
       this.fly.root,
       el(
         'div',
         { class: 'title-card' },
-        el('div', { class: 'title-top' }, this.picker),
         url('ui.logo') ? el('h1', { class: 'logo' }, el('img', { src: url('ui.logo'), alt: 'INK ESCAPE' })) : el('h1', {}, 'INK ESCAPE'),
         el('p', { class: 'title-sub' }, t('title.sub' + this.subNo)),
         el('div', { class: 'title-actions' },
@@ -202,7 +180,6 @@ export class TitleView {
 
   dispose() {
     this._off?.();
-    this.picker?._off?.();
     this.settings?._off?.();
     this.fly.dispose();
     this.root.remove();
@@ -234,7 +211,7 @@ export class LobbyView {
     this.readyCount = el('span', { class: 'lobby-ready-count' }, '');
     this.head = el('header', { class: 'lobby-head' },
       this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), el('b', {}, this.code), copy),
-      el('div', { class: 'lobby-head-right' }, this.readyCount, (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.picker = langPicker()), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
+      el('div', { class: 'lobby-head-right' }, this.readyCount, (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
     );
 
     this.stageMount = el('div', { class: 'lobby-stage' });
@@ -426,7 +403,6 @@ export class LobbyView {
   // 로비 화면을 완전히 버릴 때 언어 구독도 끊는다
   _unsub() {
     this._off?.();
-    this.picker?._off?.();
     this.settings?._off?.();
     this.settings?.remove();
     this.presets?.remove();

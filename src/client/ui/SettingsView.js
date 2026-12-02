@@ -1,9 +1,11 @@
 import { el } from './dom.js';
-import { t, onLangChange } from '../i18n.js';
+import { t, onLangChange, getLang, setLang, LANGS } from '../i18n.js';
+import { flagIcon } from './flags.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { audioSettings } from '../render/AudioSettings.js';
 
 // 설정 창 (2026-11-30 사용자: 그래픽·잉크 선·음향을 한 곳에 모아 옵션 버튼 옆 설정 창으로).
+// 2026-12-02 사용자: 잉크 선 줄은 뺌(늘 꺼짐) · 언어 고르기(예전엔 화면 구석 국기)를 이 창 맨 위로.
 // 내 PC 에만 적용되는 것들 — 방 전체 규칙(밸런스)은 관리자 옵션(OptionsView). 바꾸는 즉시 적용·저장된다.
 // 돌려주는 요소의 open() 으로 연다. 화면을 닫을 때 _off() 를 부른다.
 
@@ -37,9 +39,10 @@ export function settingsModal() {
     card.setAttribute('aria-label', t('settings.title'));
     card.replaceChildren(
       el('h2', { class: 'modal-title' }, t('settings.title')),
+      el('h3', { class: 'set-sec' }, t('common.language')),
+      choice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code)),
       el('h3', { class: 'set-sec' }, t('settings.secGraphics')),
       choice(t('gfx.label'), gfx.levels.map((lv) => [lv, t('gfx.' + lv)]), gfx.level, (lv) => gfx.set(lv)),
-      choice(t('settings.ink'), [[false, t('gfx.ink_off')], [true, t('gfx.ink_on')]], gfx.ink, (v) => gfx.setInk(v)),
       el('p', { class: 'set-hint' }, t('gfx.hint')),
       el('h3', { class: 'set-sec' }, t('settings.secSound')),
       slider(t('settings.sfx'), 'sfx'),

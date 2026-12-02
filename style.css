@@ -912,3 +912,6 @@ body.art-title-card .title-card {
 }
 body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국기를 틀 윗부분(찢긴 가장자리)에서 살짝 아래로 (2026-12-02 사용자) */
 @media (max-width: 560px) { body.art-title-card .title-card { padding: 10.4% 8.9%; } }
+/* 설정 창 언어 줄: 국기 + 이름 (2026-12-02 — 시작 화면·로비 구석 국기에서 옮김) */
+.set-lang { display: inline-flex; align-items: center; gap: 6px; }
+.set-lang .flag, .set-lang svg, .set-lang img { width: 18px; height: 18px; border-radius: 50%; }
