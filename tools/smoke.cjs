@@ -33,7 +33,7 @@ const URL = process.env.URL || 'http://localhost:8765/index.html';
     tv.onPick({ x: sp.x + 12, z: sp.z }); // 지도 클릭
   });
   // 소환 3초 뒤 등장 — 느린 헤드리스를 위해 최대 15초까지 기다림
-  await page.waitForFunction(() => window.__app.session.latest?.m?.length >= 1, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => window.__app.session.latest?.m?.length >= 1, null, { timeout: 30000 }).catch(() => {}); // 2026-12-02: 15초면 가끔 모자람 (소환은 받아들여져 대기 중인데 소프트웨어 렌더링이 느려 경기 시간이 늦게 흐름)
   const n = await page.evaluate(() => window.__app.session.latest.m.length);
   await page.keyboard.press('Tab');
   for (let i = 0; i < 5; i++) await page.evaluate(() => window.__app.views.player.weapon.fire());
