@@ -2,6 +2,7 @@ import { MSG, PSTATE } from '../../shared/protocol.js';
 import { CELL } from '../../shared/map/GameMap.js';
 import { FlowField } from '../nav/FlowField.js';
 import { COMMANDS } from '../commands.js';
+import { fireRate, reloadSec, pierces } from '../../shared/augmentMath.js';
 
 // 봇 플레이어 (2026-11-29 사용자: 방장이 0~3명, 사람처럼 다, 실력은 AI 난이도 하나로).
 // 경기 시스템 하나가 모든 봇을 움직인다. 움직임은 여기서 계산하고(사람은 클라이언트가 계산),
@@ -132,12 +133,12 @@ export class BotPlayers {
       if (around >= S.grenadeMin || (mon.stats.kind !== 'normal' && foe.d < 12)) COMMANDS[MSG.GRENADE](m, p, { x: mon.x, z: mon.z });
     }
     if (m.time < br.reloadUntil) return;
-    br.shotAcc += dt * g.rps;
+    br.shotAcc += dt * fireRate(this.b, p.aug); // 연사 증강(paws)도 받는다 (2026-12-02: 전엔 총 기본값만 써서 증강 모의전에서 효과 0)
     while (br.shotAcc >= 1) {
       br.shotAcc -= 1;
       if (br.ammo <= 0) {
         br.ammo = g.mag;
-        br.reloadUntil = m.time + g.reloadSec;
+        br.reloadUntil = m.time + reloadSec(this.b, p.aug);
         br.shotAcc = 0;
         return;
       }
@@ -148,7 +149,22 @@ export class BotPlayers {
       const miss = hit ? 0 : 0.6 + this.rng() * 0.8;
       const ang = this.rng() * Math.PI * 2;
       COMMANDS[MSG.SHOT](m, p, { a: [p.x, 1.25, p.z], b: [mon.x + Math.cos(ang) * miss, h + Math.sin(ang) * miss * 0.5, mon.z] });
-      if (hit) COMMANDS[MSG.HIT](m, p, { id: mon.id });
+      if (hit) {
+        COMMANDS[MSG.HIT](m, p, { id: mon.id });
+        // 관통 탄(pierce): 같은 줄 뒤(옆으로 1m 안, 사거리 안)의 몬스터 하나도 맞힌다
+        if (pierces(p.aug)) {
+          const ux = (mon.x - p.x) / foe.d, uz = (mon.z - p.z) / foe.d;
+          let back = null, bt = Infinity;
+          for (const o of m.monsters.values()) {
+            if (o === mon) continue;
+            const t = (o.x - p.x) * ux + (o.z - p.z) * uz;
+            if (t <= foe.d || t > g.range || t >= bt) continue;
+            if (Math.abs((o.x - p.x) * uz - (o.z - p.z) * ux) > 1 + (o.stats.radius || 0)) continue;
+            back = o; bt = t;
+          }
+          if (back) COMMANDS[MSG.HIT](m, p, { id: back.id });
+        }
+      }
       if (!m.monsters.has(mon.id)) return;
     }
   }
