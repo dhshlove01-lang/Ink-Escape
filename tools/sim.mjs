@@ -7,6 +7,7 @@
 //   node tools/sim.mjs --set '{"gun":{"dmg":12},"monster":{"hpPerInk":24}}'   balance.js 값을 잠시 바꿔서
 //   node tools/sim.mjs --json                           결과를 JSON 한 줄로 (다른 스크립트가 읽게)
 //   node tools/sim.mjs --level hard                     술래 AI 난이도 (봇 움직임은 --bot, 기본 normal 로 고정)
+//   node tools/sim.mjs --grant '{"player":["tummy"]}'   증강을 시작부터 준다 (모든 플레이어 / "tagger":[...] 는 술래) — 증강 세기 재기 (2026-12-02)
 // 판마다 다른 씨앗(seed)을 써서 같은 명령은 같은 결과가 나온다.
 
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -24,7 +25,7 @@ async function main() {
   const runs = Number(args.runs || 24);
   const jobs = [];
   for (const n of ns) for (const mapId of maps) for (let r = 0; r < runs; r++) jobs.push({ n, mapId, seed: 1000 + r * 7919 + n * 131 });
-  const opts = { acc: Number(args.acc || 0.75), level: args.level || 'normal', bot: args.bot || 'normal', set: args.set ? JSON.parse(args.set) : null, attr: args.attr ? JSON.parse(args.attr) : null };
+  const opts = { acc: Number(args.acc || 0.75), level: args.level || 'normal', bot: args.bot || 'normal', set: args.set ? JSON.parse(args.set) : null, attr: args.attr ? JSON.parse(args.attr) : null, grant: args.grant ? JSON.parse(args.grant) : null };
 
   const results = await pool(jobs, opts, Math.max(1, Math.min(Number(args.threads || availableParallelism() - 1), jobs.length)));
   const out = {};
@@ -132,6 +133,9 @@ async function worker() {
     },
   });
   const born = new Map();
+  // 시작부터 증강 주기 (--grant)
+  for (const k of opts.grant?.player || []) for (const p of m.players.values()) m.supply.choose(m, 'player', p.id, k, 'grant');
+  for (const k of opts.grant?.tagger || []) m.supply.choose(m, 'tagger', m.tagger.id, k, 'grant');
   // 플레이어가 받은 피해를 어디서 왔는지(근접·돌진 = MonsterSystem, 탄 = ProjectileSystem, 화상·독 = StatusSystem)
   let cur = '';
   const src = {};
