@@ -184,13 +184,14 @@ export const BALANCE = {
     // 2026-12-02 모의전 측정(art/balance/aug_1202.json, 사용자 "센 것·약한 것 다 바꿈"): 한 개가 술래 승률을 ±0.1 쯤 움직이게.
     //  내림: snack 8→3 · eraserShot dmg 30→12 · tummy 40→20 · paws 연사 0.25→0.12 · twin 0.25→0.12 · thick 0.2→0.1
     //  2차(다시 재기 aug2_1202.json, 사용자 "센 것만 내림"): snack 3→1.5 · eraserShot 5발→10발마다 · paws 재장전 0.7→0.85 · sharpener 0.35→0.2 · twin 0.12→0.07 · thick 0.1→0.06 · sharp 0.2→0.12 · wind 0.15→0.08 · recycle 0.3→0.2 · sticky 느려짐 0.6→0.45
+    //  3차(aug3_1202.json): 아직 셈 → snack 1.5→1 · eraserShot dmg 12→8 · paws 재장전 0.85→1(재장전 보너스 없음) · twin 0.07→0.04 · wind 0.08→0.05 / 2차에서 너무 내려 0 이 된 것 중간값 → sharpener 0.2→0.28 · sticky 0.45→0.52
     //  올림: pierce 맞히는 수 2→3 · swift 0.12→0.25 · pencil 100→200 · sticky 4초·0.4→6초·0.6 · shadow 거리 5→3·대기 1.5→1 · bigBrush 쿨 40→25
     // 플레이어
     tummy: { max: 1, maxHp: 20 },
-    snack: { max: 1, healOnKill: 1.5 },
-    paws: { max: 1, fireRate: 0.12, reloadSec: 0.85 },
+    snack: { max: 1, healOnKill: 1 },
+    paws: { max: 1, fireRate: 0.12, reloadSec: 1 },
     pierce: { max: 1, targets: 3 }, // 총알 하나가 맞히는 몬스터 수 (줄 선 순서대로)
-    eraserShot: { max: 1, every: 10, radius: 1.5, dmg: 12 },
+    eraserShot: { max: 1, every: 10, radius: 1.5, dmg: 8 },
     heart: { max: 1, invulnSec: 2 },
     cheer: { max: 1, radius: 6, dmgBonus: 0.12 },
     eraserPro: { max: 1, grenadeMax: 1, recharge: 0.65 },
@@ -198,14 +199,14 @@ export const BALANCE = {
     rescue: { max: 1, holdSec: 0.8, reviveHp: 1, revives: 1 },
     // 술래
     pencil: { max: 1, ink: 200 },
-    sharpener: { max: 1, regen: 0.2 },
-    twin: { max: 1, chance: 0.07 },
+    sharpener: { max: 1, regen: 0.28 },
+    twin: { max: 1, chance: 0.04 }, // 확률 0 이면 효과 0, 3% 만으로 +0.09 — 공짜 몬스터라 아주 셈 (aug3_1202)
     thick: { max: 1, hp: 0.06 },
     sharp: { max: 1, dmg: 0.12 },
-    wind: { max: 1, speed: 0.08 },
+    wind: { max: 1, speed: 0.05 },
     recycle: { max: 1, refund: 0.2 },
     bigBrush: { max: 1, bossCooldownSec: 25, bossSize: 0.15 },
-    sticky: { max: 1, sec: 6, radius: 1.6, slow: 0.45 },
+    sticky: { max: 1, sec: 6, radius: 1.6, slow: 0.52 },
     shadow: { max: 1, minPlayerDist: 3, delaySec: 1 },
   },
 
