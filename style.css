@@ -920,5 +920,5 @@ body.art-title-card .title-card {
   filter: drop-shadow(0 26px 40px rgba(0,0,0,0.55));
   padding: 44px 50px 88px; /* 아래 띠(빨간 낙서·찢긴 가장자리)에 조작법·설정 버튼이 겹치지 않게 위로 (2026-12-02 사용자) */
 }
-body.art-title-card .title-card .title-top { margin: -10px 0 10px; }
+body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국기를 틀 윗부분(찢긴 가장자리)에서 살짝 아래로 (2026-12-02 사용자) */
 @media (max-width: 560px) { body.art-title-card .title-card { padding: 10.4% 8.9%; } }
