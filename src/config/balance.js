@@ -77,10 +77,10 @@ export const BALANCE = {
       // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: regen 0.5·0.8·1.1·1.4 → 1·2·4·6, 4인 monDmg 1.2 → 1.5 (위 승률 숫자는 바꾸기 전 모의전)
       // 2026-12-02 사용자 "술래 6 : 플레이어 4" → 모의전 monDmg 훑기(art/balance/sweep_k*.json · sweep2_palace_k*.json, 판마다 40판)로 칸(인원×맵)마다 0.6 이 되는 값을 찾아
       //  인원 값 = 세 맵의 기하평균, 맵 값(byMap)은 ±20% 안만 (사용자 결정). 예전 monDmg 0.75·0.8·1.0·1.5
-      1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 1.55 },
-      2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 1.25 },
-      3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.32 },
-      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.68 }, // 확인: 3인 1.3→0.57 · 1.35→0.63 / 4인 1.6→0.49 · 1.75→0.69 (confirm*_1202.json) → 0.6 사이값
+      1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 1.63 },
+      2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 1.42 },
+      3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.49 },
+      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.95 }, // 봇 증강 버그 고친 뒤 다시: 지금 값·×1.15·×1.3 돌려 0.6 사이값 (art/balance/botfix_re_k*.json)
     },
     solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
     // 맵 보정 (인원수 보정에 곱한다, shared/inkProfile.js). 새 맵은 한 줄, 없으면 1.
