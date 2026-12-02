@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Ink Escape 그림 좋아요 보안 규칙 (2026-11-30). 코드: src/net/gallery/FirestoreGallery.js
+// Ink Escape 보안 규칙 — 그림 좋아요 (2026-11-30, src/net/gallery/FirestoreGallery.js) · 방 목록 (2026-12-02, src/net/rooms/FirestoreRooms.js)
 // 바꾸면 Firebase 콘솔 → Firestore Database → 규칙 탭에 통째로 붙여 넣고 "게시" (이 파일이 원본).
 //
 // drawings/{id}             { s: 획 JSON 문자열, v: 1, likes: 정수, at: 처음 저장 시각 }  — 누구나 읽기
@@ -14,6 +14,34 @@ service cloud.firestore {
     function myLikePath(d) { return /databases/$(database)/documents/drawings/$(d)/likes/$(request.auth.uid); }
     // 이번 묶음에서 내 좋아요 표시가 처음 생긴다 (이미 눌렀으면 거부)
     function likingNow(d) { return existsAfter(myLikePath(d)) && !exists(myLikePath(d)); }
+
+    // 방 목록 (2026-12-02, 코드: src/net/rooms/FirestoreRooms.js) — 방장이 바뀔 때만 쓰고 나가면 지운다.
+    // rooms/{id} { o 방장 uid, n 이름, c 코드(비공개면 ''), p 비공개, h 방장 이름, m 맵, k 인원, x 최대, s 'lobby'|'playing', at, u }
+    function validRoom(d) {
+      return d.keys().hasOnly(['o', 'n', 'c', 'p', 'h', 'm', 'k', 'x', 's', 'at', 'u'])
+        && d.n is string && d.n.size() <= 40
+        && d.c is string && d.c.size() <= 8
+        && d.p is bool && (d.p == false || d.c == '')
+        && d.h is string && d.h.size() <= 24
+        && d.m is string && d.m.size() <= 20
+        && d.k is int && d.k >= 0 && d.k <= 8
+        && d.x is int && d.x >= 0 && d.x <= 8
+        && d.s in ['lobby', 'playing']
+        && d.u == request.time;
+    }
+    match /rooms/{r} {
+      allow read: if true;
+      allow create: if request.auth != null && r.size() <= 20
+        && validRoom(request.resource.data)
+        && request.resource.data.o == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update: if request.auth != null && resource.data.o == request.auth.uid
+        && validRoom(request.resource.data)
+        && request.resource.data.o == resource.data.o
+        && request.resource.data.at == resource.data.at;
+      // 방장이 나가면 지운다 + 안 열리는 방(방장 PC 가 꺼짐)은 목록에서 누른 사람이 지운다
+      allow delete: if request.auth != null;
+    }
 
     match /drawings/{d} {
       allow read: if true;
