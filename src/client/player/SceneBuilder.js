@@ -194,6 +194,7 @@ export function buildScene(map) {
 
   // 벽 (바닥과 닿은 벽만)
   const wallCells = [];
+  const innerCells = []; // 바닥과 안 닿는 벽 칸 — 옆면은 안 보이니 윗면만 (2026-12-02 사용자: 탑뷰에서 벽 덩어리 안이 바닥처럼 비어 보임)
   const pillarCells = [];
   for (let y = 0; y < map.h; y++) {
     for (let x = 0; x < map.w; x++) {
@@ -206,6 +207,7 @@ export function buildScene(map) {
         if (n === TILE.FLOOR || n === TILE.PILLAR) near = true;
       }
       if (near && !round) wallCells.push([x, y]);
+      else if (!round) innerCells.push([x, y]);
     }
   }
   if (round) wallCells.push(...round.cells);
@@ -218,8 +220,9 @@ export function buildScene(map) {
   scene.add(walls);
 
   // 벽 윗면 캡 (탑뷰·구석 카메라에서 두께가 읽히게) + 걸레받이 + 굵은 검은 외곽선
-  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.12, 0.34, CELL + 0.12), kit.mats.stoneTop, wallCells.length);
-  wallCells.forEach(([x, y], i) => cap.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, WALL_H, (y + 0.5) * CELL)));
+  const capCells = [...wallCells, ...innerCells];
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.12, 0.34, CELL + 0.12), kit.mats.stoneTop, capCells.length);
+  capCells.forEach(([x, y], i) => cap.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, WALL_H, (y + 0.5) * CELL)));
   scene.add(cap);
   const skirt = new THREE.InstancedMesh(new THREE.BoxGeometry(CELL + 0.04, 0.85, CELL + 0.04), kit.mats.stoneDark, wallCells.length);
   wallCells.forEach(([x, y], i) => skirt.setMatrixAt(i, m4.makeTranslation((x + 0.5) * CELL, 0.42, (y + 0.5) * CELL)));
