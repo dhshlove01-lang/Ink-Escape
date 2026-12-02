@@ -6,7 +6,7 @@ import { PSTATE, STATUS_BIT } from '../../shared/protocol.js';
 import { WorldRenderer, SILENT } from '../render/WorldRenderer.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { themeFor } from '../../config/themes.js';
-import { WALL_H } from '../../shared/map/GameMap.js';
+import { WALL_H, CELL } from '../../shared/map/GameMap.js';
 
 const _top = new THREE.Vector3();
 
@@ -20,6 +20,22 @@ const TOP_PITCH = 0.76; // 지평선 기준 약 43° — 벽 옆면이 크게 �
 // 격자 미로 맵(궁전 같은 둥근 홀이 아닌 맵)은 벽이 빽빽해 43°로는 뒤쪽 복도가 벽에 가린다 → 더 위에서 내려다본다
 const GRID_TOP_PITCH = 0.95; // 약 54°
 const TOP_DIST = 60;
+
+// 둥근 맵(궁전) 탑뷰 맞춤 점: 네모 격자 귀퉁이(빈 곳) 대신 실제로 보이는 것 — 둥근 벽 테두리 + 양옆 네모 방(벽 한 칸 포함), 벽 위끝까지.
+//  2026-12-02 궁전 양옆 네모 방이 생겨 격자가 가로로 길어지자 기본 확대(0.82)에서 방이 화면 밖으로 잘렸다
+function roundFitPoints(m) {
+  const b = m.bounds, pts = [];
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    for (const y of [0, WALL_H]) pts.push(new THREE.Vector3(b.x + Math.sin(a) * (b.r + 2.2), y, b.z + Math.cos(a) * (b.r + 2.2)));
+  }
+  for (const { room: r } of m.annexes || []) {
+    for (const [x, z] of [[r.x0 - CELL, r.z0 - CELL], [r.x1 + CELL, r.z0 - CELL], [r.x0 - CELL, r.z1 + CELL], [r.x1 + CELL, r.z1 + CELL]]) {
+      for (const y of [0, WALL_H]) pts.push(new THREE.Vector3(x, y, z));
+    }
+  }
+  return pts;
+}
 // 플레이어 관전 카메라 (2026-11-29 사용자: 배틀그라운드 관전처럼) — 캐릭터 뒤 어깨 너머에서 보고,
 // 오른쪽 버튼을 누른 채 끌면 돌리고(돌린 방향 유지), 휠로 거리. 벽에 막히면 카메라가 앞으로 당겨진다.
 const FOLLOW = {
@@ -157,6 +173,7 @@ export class TaggerCam extends Emitter {
     this.center = new THREE.Vector3(m.worldW / 2, 0, m.worldH / 2);
     this.topCam = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
     this.topPitch = m.bounds ? TOP_PITCH : GRID_TOP_PITCH;
+    if (m.bounds) this.zoom = 1; // 둥근 맵은 맞춤 점이 이미 보이는 것만이라 처음엔 전체 (roundFitPoints)
     this.topDir = new THREE.Vector3();
     this._setTopDir();
     this.topCam.position.copy(this.center).addScaledVector(this.topDir, TOP_DIST);
@@ -308,7 +325,7 @@ export class TaggerCam extends Emitter {
   // 탑뷰: 원근 카메라를 비스듬히 두고, 맵 네 귀가 화면에 다 들어오는 거리를 찾는다
   _fitTop() {
     const m = this.session.map;
-    const corners = [[0, 0], [m.worldW, 0], [0, m.worldH], [m.worldW, m.worldH]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+    const corners = m.bounds ? roundFitPoints(m) : [[0, 0], [m.worldW, 0], [0, m.worldH], [m.worldW, m.worldH]].map(([x, z]) => new THREE.Vector3(x, 0, z));
     let lo = 8, hi = 420;
     for (let i = 0; i < 22; i++) {
       const d = (lo + hi) / 2;
