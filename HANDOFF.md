@@ -170,6 +170,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [x] 술래 SPAWN 누르면 화면 움찔 → 원인: 버튼 글씨가 '지도 클릭!'으로 바뀌며 3분의 1 폭에서 두 줄이 되어 줄 높이가 바뀜 → `.tg-spawnrow` 높이 62px 고정·한 줄·placing 글씨 20px. **사람 확인 필요**.
 - [x] 프리셋 칸 그림 가운데 정렬 · 닫기 버튼 4분의 1 폭(`.preset-card .modal-actions` 1fr 25%).
 - [ ] **게임 중 공지 목록 사용자에게 줌(12-02)** — 사용자가 고칠 것 고르면 진행 (공지 = `banner.show`·`toast`, PlayerView·TaggerView·App).
+- [ ] **(진행 중 12-02) 궁전 왕좌 계단**: 양옆 손잡이에 몬스터·플레이어가 안 걸림 → 걸리게 · 그 뒤 의자(왕좌)에 점프로 올라가게.
+- [ ] **(다음) 밸런스 시뮬레이션 (사용자 12-02)**: 2·3·4·5인 각각 술래 6 : 플레이어 4 승률이 되게 맞추기(`tools/sim.mjs`) + 증강마다 너무 셈/약함 재서 고칠 수치 제안.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
@@ -221,6 +223,9 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 · 좌상단 동료 목록에 레벨·점수·증강
+- 사용자: 같이 하는 플레이어 닉네임·체력·레벨·점수·증강 → 물어봄: **다른 플레이어만**(나는 왼쪽 아래 그대로) · **점수 = 결과 화면 점수를 실시간**. 서버 스냅샷 플레이어에 `sc`(새 `results.playerScore` — 결과 정산과 같은 계산, 생존 초·처치·보스·부활·피해·탈출). `Hud` 동료 줄: 이름 · Lv · n점 / 체력 / 상태 · 증강 아이콘(바뀔 때만 다시 그림). 목록은 위에서 70px 아래로. 캡처 `art/reference/hud_team.png`(봇 3명 방).
 
 ### 2026-12-02 · 보스 맞을 때 그림 스티커 펑
 - 사용자 그림 `art/ui/vfx/ref_boss_hit.webp`(잉크 폭발·찢어진 종이 별·크레용 충격 별) → 새 `tools/process_vfx_art.py` → `assets/vfx/boss_hit_1~3.webp`(`vfx.boss_hit_*`). `Effects.bossHit(p, width)`: 보스·초대형(`st.kind !== 'normal'`)을 맞히면 맞은 자리(카드 0.3m 앞)에 셋 중 무작위 하나가 0.26초 동안 0.6→1.25배로 커지며 사라짐, 살짝 기울게. 크기 = 몬스터 폭×0.4 (1.4~3.2m). 값 `config/gunfeel.js monsterHit.boss*`. 일반 몬스터는 예전대로 종이·잉크 튐만. 캡처 `art/reference/boss_hit_sticker.png`.

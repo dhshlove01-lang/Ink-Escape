@@ -1051,3 +1051,14 @@ body.art-btn-allin .spawn-toggle.allin {
 .slots-label { color: var(--paper-2); }
 .tg-slots .slot, .tg-slots .slot-wrap { height: 46px; }
 .tg-slots .slot-wrap .slot { height: 100%; }
+/* 좌상단 동료 목록: 이름 · Lv · 점수 / 체력 / 상태 · 증강 아이콘 (2026-12-02 사용자) */
+.hud-team { width: 250px; top: 70px; }
+.team-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.team-head .team-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-lv { font-family: var(--font-num); font-size: 12px; color: #8fc7ff; }
+.team-score { font-family: var(--font-num); font-size: 12px; color: var(--pencil); }
+.team-foot { display: flex; align-items: center; gap: 6px; min-height: 18px; }
+.team-foot .team-info { flex: none; min-height: 0; }
+.team-augs { display: flex; flex-wrap: wrap; gap: 2px; }
+.team-augs .aug-chip.small .aug-ico { width: 16px; height: 16px; font-size: 12px; }
+.team-augs .aug-chip { padding: 0; background: none; border: 0; }

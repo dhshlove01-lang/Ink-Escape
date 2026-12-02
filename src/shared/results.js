@@ -11,16 +11,23 @@ const num = (v) => (Number.isFinite(v) ? v : 0);
  * @param tagger  { id, name, spawned, bosses }
  * @param sc      BALANCE.score
  */
-export function buildResultStats(players, tagger, sc) {
-  const downs = players.reduce((a, p) => a + num(p.deaths), 0);
+/** 플레이어 점수 합계 — 경기 중 실시간 표시(스냅샷 sc)와 결과 화면이 같은 계산 (2026-12-02) */
+export function playerScore(p, sc) {
+  return playerItems(p, sc).reduce((a, i) => a + i.points, 0);
+}
 
-  const playerItems = (p) => [
+function playerItems(p, sc) {
+  return [
     { key: 'survive', label: msg('score.survive'), detail: msg('detail.sec', { n: Math.round(num(p.survivedSec)) }), points: Math.floor(num(p.survivedSec)) * sc.survivalPerSec },
     { key: 'kill', label: msg('score.kill'), detail: msg('detail.count', { n: num(p.kills) }), points: num(p.kills) * sc.kill },
     { key: 'boss', label: msg('score.boss'), detail: msg('detail.count', { n: num(p.bossKills) }), points: num(p.bossKills) * sc.boss },
     { key: 'revive', label: msg('score.revive'), detail: msg('detail.reviveDmg', { r: num(p.revives), d: Math.round(num(p.dmg)) }), points: num(p.revives) * sc.revive + Math.round(num(p.dmg) * sc.dmg) },
     { key: 'escape', label: msg('score.escape'), detail: p.escaped ? msg('detail.escaped') : '—', points: p.escaped ? sc.escape : 0 },
   ];
+}
+
+export function buildResultStats(players, tagger, sc) {
+  const downs = players.reduce((a, p) => a + num(p.deaths), 0);
 
   const taggerItems = [
     { key: 'spawn', label: msg('score.spawn'), detail: msg('detail.times', { n: num(tagger.spawned) }), points: num(tagger.spawned) * sc.taggerSpawn },
@@ -30,7 +37,7 @@ export function buildResultStats(players, tagger, sc) {
 
   const withScore = (items) => ({ items, total: items.reduce((a, i) => a + i.points, 0) });
 
-  const scored = players.map((p) => ({ ...p, score: withScore(playerItems(p)) }));
+  const scored = players.map((p) => ({ ...p, score: withScore(playerItems(p, sc)) }));
   const taggerScore = withScore(taggerItems);
 
   return {

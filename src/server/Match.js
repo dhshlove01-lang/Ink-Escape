@@ -1,6 +1,6 @@
 import { EV, PSTATE, STATUS_BIT } from '../shared/protocol.js';
 import { createPlayer, createTagger } from './entities.js';
-import { buildResultStats } from '../shared/results.js';
+import { buildResultStats, playerScore } from '../shared/results.js';
 import { COMMANDS } from './commands.js';
 import { SpawnSystem } from './systems/SpawnSystem.js';
 import { NavigationSystem, MonsterSystem, ProjectileSystem, GrenadeSystem, PlayerLifeSystem } from './systems/MonsterSystem.js';
@@ -272,6 +272,8 @@ export class Match {
         revLeft: p.revivesLeft, lives: p.lives, prog: r2(p.reviveProg), bits, gren: p.grenades,
         lv: p.level, xp: r2(XpSystem.progress(this.b, p)), // 경험치 칸 (지금 레벨 안 진행도 0~1)
         er: r2(p.eraseProg || 0), // 잉크병 지우기 진행도
+        // 지금까지 점수 (결과 화면과 같은 계산 — 좌상단 동료 목록, 2026-12-02)
+        sc: playerScore({ survivedSec: p.survivedSec, kills: p.kills, bossKills: p.bossKills, revives: p.revives, dmg: p.dmg, escaped: p.state === PSTATE.ESCAPED }, this.b.score),
         slow: p.slow ? r2(p.slow.amount) : 0,
       });
     }

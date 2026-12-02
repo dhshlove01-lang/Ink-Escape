@@ -72,10 +72,18 @@ export class Hud {
       const faceDead = faceCanvas(p.animal, 44, { dead: true });
       const hp = el('div', { class: 'mini-fill' });
       const info = el('div', { class: 'team-info' });
-      const row = el('div', { class: 'team-row' }, el('div', { class: 'team-face' }, face, faceDead), el('div', { class: 'team-body' }, el('div', { class: 'team-name' }, p.name), el('div', { class: 'mini-bar' }, hp), info));
+      // 이름 · Lv · 점수 / 체력 / 상태 · 증강 (2026-12-02 사용자: 같이 하는 플레이어 레벨·점수·증강도)
+      const lv = el('span', { class: 'team-lv' });
+      const score = el('span', { class: 'team-score' });
+      const augs = el('div', { class: 'team-augs' });
+      const row = el('div', { class: 'team-row' }, el('div', { class: 'team-face' }, face, faceDead),
+        el('div', { class: 'team-body' },
+          el('div', { class: 'team-head' }, el('span', { class: 'team-name' }, p.name), lv, score),
+          el('div', { class: 'mini-bar' }, hp),
+          el('div', { class: 'team-foot' }, info, augs)));
       faceDead.hidden = true;
       this.team.append(row);
-      this.teamRows.set(p.id, { row, hp, info, face, faceDead });
+      this.teamRows.set(p.id, { row, hp, info, face, faceDead, lv, score, augs, augKey: '' });
     }
     this.root.append(this.team);
 
@@ -166,6 +174,14 @@ export class Hud {
         else if (p.st === PSTATE.OUT) info = t('hud.out');
         else if (p.bits & STATUS_BIT.AFK) info = t('hud.afk');
         setText(r.info, info);
+        setText(r.lv, t('hud.level', { n: p.lv ?? 0 }));
+        setText(r.score, t('hud.score', { n: p.sc ?? 0 }));
+        const aug = this.session.augOf(id) || {};
+        const key = JSON.stringify(aug);
+        if (key !== r.augKey) {
+          r.augKey = key;
+          r.augs.replaceChildren(...augChips(aug, this.b, { small: true }));
+        }
       }
     }
     if (me) {
