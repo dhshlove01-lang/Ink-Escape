@@ -18,9 +18,13 @@ import { gfx } from './render/GraphicsSettings.js';
 // 필요한 것은 모두 생성자로 주입받는다 (main.js 가 조립).
 
 export class App {
-  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, music = null, updates = null, gallery = null }) {
+  constructor({ root, balance, palette, attributes, judge, createMap, createServer, network, sfx, music = null, updates = null, gallery = null, rooms = null }) {
     Object.assign(this, { root, balance, palette, attributes, judge, createMap, createServer, network, sfx, music });
     this.gallery = gallery; // 그림 좋아요 저장소 (src/net/gallery — DrawingGallery 인터페이스)
+    this.rooms = rooms; // 방 목록 저장소 (src/net/rooms — RoomDirectory 인터페이스, 2026-12-02)
+    this.roomInfo = null; // 내가 연 방의 목록 정보 { code, name, priv } (방장일 때만)
+    // 창을 닫으면 내 방을 목록에서 뺀다 (방장이 나가면 방이 없어지므로)
+    window.addEventListener('pagehide', () => this.rooms?.remove({ keepalive: true }));
     // 새 배포가 나오면: 시작 화면이면 바로 새로고침, 방·경기 중이면 알리고 시작 화면으로 돌아갈 때 새로고침
     this.updatePending = false;
     this.updates = updates;
@@ -101,15 +105,17 @@ export class App {
     applyRules(loadLocalRules()); // 방을 나오면 다시 내 규칙 (남의 방 규칙을 지움)
     this.setScreen(
       new TitleView(this.root, {
-        onCreate: (name) => this.createRoom(name),
+        onCreate: (name, opts) => this.createRoom(name, opts),
         onJoin: (code, name) => this.joinRoom(code, name),
         onSolo: (name) => this.startSolo(name),
+        rooms: this.rooms,
       }),
     );
   }
 
   // 방장: 서버를 내 PC 에 만들고, 내 클라이언트는 메모리 연결로 붙인다.
-  async createRoom(name) {
+  // opts: { roomName, priv } — 방 목록에 보일 이름(비우면 '○○의 방'), 비공개방 (2026-12-02)
+  async createRoom(name, { roomName = '', priv = false } = {}) {
     await this.ensureLatest();
     const server = this.createServer({ solo: false });
     let code, hosting;
@@ -126,9 +132,34 @@ export class App {
     }
     this.server = server;
     this.hosting = hosting;
+    this.roomInfo = { code, name: roomName.trim() || t('room.defaultName', { name }), priv };
+    this._roomKey = '';
     const [a, b] = MemoryLink.pair();
     this.localId = server.attach(a, { local: true });
     this.connect(b, name, code, false);
+  }
+
+  // 내 방을 방 목록에 올리거나 고친다 — 바뀐 게 있을 때만 (사용자 12-02: 주기적 갱신 없이). 한 번에 하나씩 보낸다
+  syncRoom(patch) {
+    if (!this.roomInfo || !this.rooms?.available) return;
+    Object.assign(this.roomInfo, patch);
+    const r = this.roomInfo;
+    const key = JSON.stringify([r.name, r.priv, r.map, r.count, r.playing]);
+    if (key === this._roomKey) return;
+    this._roomKey = key;
+    if (this._roomBusy) return void (this._roomAgain = true);
+    this._roomBusy = true;
+    this.rooms
+      .publish({ code: r.code, name: r.name, priv: r.priv, host: this.myName, map: r.map, count: r.count, max: 5, playing: !!r.playing })
+      .catch((e) => console.warn('[rooms] 방 목록에 못 올림', e))
+      .finally(() => {
+        this._roomBusy = false;
+        if (this._roomAgain) {
+          this._roomAgain = false;
+          this._roomKey = '';
+          this.syncRoom({});
+        }
+      });
   }
 
   async joinRoom(code, name) {
@@ -181,6 +212,7 @@ export class App {
     conn.on(MSG.LOBBY, (st) => {
       applyRules(st.rules); // 이 방의 밸런스 = 방장 규칙 (내가 방장이면 내 규칙 그대로)
       this.lastLobby = st;
+      if (st.ownerId === this.me) this.syncRoom({ map: st.settings?.mapId || 'palace', count: st.members.length, playing: false });
       if (this.screen === this.lobby) this.lobby.render(st);
     });
     conn.on(MSG.MATCH_START, (m) => this.startMatch(m));
@@ -243,6 +275,7 @@ export class App {
   }
 
   startMatch(m) {
+    this.syncRoom({ playing: true }); // 방 목록: 게임 중(회색·맨 아래)
     applyRules(m.rules);
     this.setScreen(null);
     this.music?.setTrack(MAP_MUSIC[m.mapId]);
@@ -333,6 +366,8 @@ export class App {
 
   teardownNet() {
     this.quitting = true;
+    if (this.roomInfo) this.rooms?.remove().catch(() => {}); // 방장이 나가면 방이 없어진다 → 목록에서도
+    this.roomInfo = null;
     this.disposeMatch();
     const conn = this.conn;
     const server = this.server;

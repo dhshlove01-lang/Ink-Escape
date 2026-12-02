@@ -21,6 +21,7 @@ import { mountPerfOverlay } from './client/ui/PerfOverlay.js';
 import { gfx } from './client/render/GraphicsSettings.js';
 import { DrawingStore } from './client/state/DrawingStore.js';
 import { createGallery } from './net/gallery/index.js';
+import { createRooms } from './net/rooms/index.js';
 import { GALLERY } from './config/gallery.js';
 
 // 새 배포 감지 (서비스 워커 등록·배포 전용 주소는 index.html 이 한다)
@@ -60,6 +61,7 @@ const app = new App({
   music: new Music(),
   updates,
   gallery: createGallery(GALLERY), // 그림 좋아요 저장소 (지금 Firebase, 나중에 Steam — config/gallery.js)
+  rooms: createRooms(GALLERY), // 방 목록 (같은 Firebase 프로젝트, 나중에 Steam 로비 목록 — src/net/rooms)
 });
 
 // 소리는 첫 클릭·키 입력 때 켤 수 있다(브라우저 규칙). 타이틀 곡은 켤 때 미리 받아 풀어 두어 그 순간 바로 나온다

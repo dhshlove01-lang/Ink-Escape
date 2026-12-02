@@ -12,6 +12,7 @@ import { optionsModal, describeRules } from './OptionsView.js';
 import { settingsModal } from './SettingsView.js';
 import { preloadMap } from '../player/MapPreload.js';
 import { presetModal } from './PresetView.js';
+import { createRoomModal, roomListModal } from './RoomViews.js';
 import { PresetStore, PRESET_MAX } from '../state/PresetStore.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
@@ -53,11 +54,11 @@ function modalBox({ title, body, actions, onClose, wide = false }) {
 }
 
 export class TitleView {
-  constructor(parent, { onCreate, onJoin, onSolo }) {
+  constructor(parent, { onCreate, onJoin, onSolo, rooms = null }) {
     this.cb = { onCreate, onJoin, onSolo };
+    this.rooms = rooms; // 방 목록 (src/net/rooms)
     this.root = el('div', { class: 'screen title-screen' });
     this.nameVal = loadName();
-    this.codeVal = '';
     this.statusText = '';
     this.subNo = 1 + Math.floor(Math.random() * SUB_COUNT); // 소개 문구: 들어올 때마다 5개 중 하나 (언어를 바꿔도 같은 번호)
     parent.append(this.root);
@@ -69,9 +70,7 @@ export class TitleView {
   build() {
     const { onCreate, onJoin, onSolo } = this.cb;
     const name = el('input', { id: 'name', class: 'title-input', maxlength: 12, placeholder: t('title.nickname'), 'aria-label': t('title.nickname'), value: this.nameVal });
-    const code = el('input', { id: 'code', class: 'title-input code-input', maxlength: 5, placeholder: t('title.roomCode'), 'aria-label': t('title.roomCode'), value: this.codeVal, autocomplete: 'off', spellcheck: 'false' });
     name.addEventListener('input', () => (this.nameVal = name.value));
-    code.addEventListener('input', () => (this.codeVal = code.value));
     this.status = el('div', { class: 'title-status' }, this.statusText);
     const getName = () => {
       const n = name.value.trim() || t('common.noName');
@@ -89,40 +88,10 @@ export class TitleView {
         busy(false);
       }
     };
-    // 참가하기 → 가운데 팝업에서 방 코드 입력
-    this.joinStatus = el('div', { class: 'title-status' });
-    const closeJoin = () => {
-      modal.hidden = true;
-      this.joinStatus.textContent = '';
-    };
-    const join = async () => {
-      const btns = modal.querySelectorAll('button');
-      btns.forEach((b) => (b.disabled = true));
-      this.joinStatus.textContent = t('common.connecting');
-      try {
-        await onJoin(code.value.trim().toUpperCase(), getName());
-      } catch (e) {
-        this.joinStatus.textContent = tr(e.message || String(e));
-        btns.forEach((b) => (b.disabled = false));
-      }
-    };
-    code.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') join();
-    });
-    const modal = modalBox({
-      title: t('title.joinTitle'),
-      onClose: closeJoin,
-      body: [code, this.joinStatus],
-      actions: el('div', { class: 'modal-actions' },
-        el('button', { class: 'btn ghost', onclick: closeJoin }, t('common.cancel')),
-        el('button', { class: 'btn primary', onclick: join }, t('title.join')),
-      ),
-    });
-    const openJoin = () => {
-      modal.hidden = false;
-      code.focus();
-      code.select();
-    };
+    // 방 만들기 → 방 이름·공개/비공개 창, 참가하기 → 방 목록 창 (2026-12-02 사용자, ui/RoomViews.js)
+    const create = createRoomModal({ nick: () => name.value.trim() || t('common.noName'), onCreate: (opts) => onCreate(getName(), opts) });
+    const modal = roomListModal({ rooms: this.rooms, onJoin: (c) => onJoin(c, getName()) });
+    const openJoin = () => modal.open();
     // 조작법 → 가운데 팝업 (역할별 칸, ' · ' 로 나눈 줄)
     const closeHelp = () => (help.hidden = true);
     const howtoBlock = (key) => {
@@ -156,7 +125,7 @@ export class TitleView {
         el('p', { class: 'title-sub' }, t('title.sub' + this.subNo)),
         el('div', { class: 'title-actions' },
           name,
-          el('button', { class: 'btn primary', onclick: () => run(() => onCreate(getName())) }, t('title.create')),
+          el('button', { class: 'btn primary', onclick: () => create.open() }, t('title.create')),
           el('button', { class: 'btn primary', onclick: openJoin }, t('title.joinRoom')),
           el('button', { class: 'btn ghost', onclick: () => run(() => onSolo(getName())) }, t('title.solo')),
         ),
@@ -172,6 +141,7 @@ export class TitleView {
         ),
       ),
       modal,
+      create,
       help,
       settings,
       options,
