@@ -538,6 +538,10 @@ export function litTorches(map, theme) {
   return theme.torches === 'lit' ? map.torches.filter((t) => t.lit) : map.torches;
 }
 
+// prop_torch.glb (models.js 1.3m, 'center') 에서 잰 자리 (2026-12-02): 뒤판이 모델 -z 끝(0.152 × 1.3 = 0.2m), 불 붙는 끝 = 가운데에서
+//  위 0.62m·앞 0.07m. 불꽃 스프라이트 가운데는 끝보다 조금 위(+0.12). y0 = 받침 높이(그룹 y 3.0 기준)
+const TORCH_TIP = { y0: 0.12, back: 0.2, x: 0.03, y: 0.62 + 0.12, z: 0.07 };
+
 export function buildTorch(kit, tex, t, i, modelName = null) {
   const { mats } = kit;
   const g = new THREE.Group();
@@ -562,9 +566,12 @@ export function buildTorch(kit, tex, t, i, modelName = null) {
     const parts = new THREE.Group();
     parts.add(plate, arm, cup);
     const m = placeModel(modelName, { fallback: parts });
-    m.position.set(0, 0.12, 0.2);
-    m.rotation.x = -0.35; // 불 붙은 끝이 방 쪽으로 기울게
+    // 2026-12-02 사용자: 횃불이 사선으로 붙고 불이 끝에 안 붙음 → 기울이지 않고 뒤판(모델 -z 끝)을 벽에 딱 붙이고,
+    // 불꽃·빛무리는 모델에서 잰 불 붙는 끝(TORCH_TIP)에
+    m.position.set(0, TORCH_TIP.y0, TORCH_TIP.back);
     g.add(m, flame, glow);
+    flame.position.set(TORCH_TIP.x, TORCH_TIP.y0 + TORCH_TIP.y, TORCH_TIP.back + TORCH_TIP.z);
+    glow.position.copy(flame.position).add(new THREE.Vector3(0, 0, 0.05));
   } else g.add(plate, arm, cup, flame, glow);
   const tip = new THREE.Vector3(t.x + (t.nx || 0) * 0.9, 3.8, t.z + (t.nz || 1) * 0.9);
   return { group: g, flame, glow, tip, size, phase: i * 1.7 };

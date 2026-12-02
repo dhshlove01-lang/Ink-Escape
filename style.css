@@ -951,7 +951,7 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 .preset-picked .ico { width: 18px; height: 18px; }
 
 /* 시간 옆 타이머 바 (2026-12-02 사용자 그림 assets/ui/timer — 없으면 아래 기본 막대). 채움은 clip-path 로 오른쪽부터 깎인다 (ui/TimeBar.js) */
-.hud-timerow { display: flex; align-items: center; gap: 12px; }
+.hud-timerow { display: grid; justify-items: center; gap: 2px; } /* 숫자 시간은 가운데, 그 아래 타이머 바 (2026-12-02 사용자) */
 .time-bar { position: relative; flex: none; width: 230px; height: 29px; border-radius: 8px; background: rgba(13,11,16,0.75); border: 2px solid #1b1720; }
 .time-track { position: absolute; inset: 4px 6px; overflow: hidden; border-radius: 5px; }
 .time-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #e6332a, #f2802a); transition: clip-path 0.25s linear; }
@@ -967,3 +967,13 @@ body.art-timer-fill .time-fill { background: var(--img-timer-fill) left center /
 .hud-wells { display: inline-flex; align-items: center; gap: 4px; }
 .hud-wells .ico { width: 22px; height: 22px; }
 .well-btn .ico { width: 22px; height: 22px; vertical-align: -5px; margin-right: 4px; }
+
+/* 프리셋 칸: 그림을 칸 가운데에 (2026-12-02 사용자) */
+.preset-cell.pickable { align-content: center; }
+/* SPAWN 줄 높이 고정 (2026-12-02 사용자: 스폰 누르면 화면이 움찔 — '지도 클릭!' 으로 바뀌며 두 줄이 되어 줄 높이가 바뀌고 도화지가 다시 그려졌다) */
+.tg-spawnrow { height: 62px; }
+.tg-spawnrow > * { min-width: 0; height: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tg-spawnrow .spawn-btn.placing { font-size: 20px; letter-spacing: 1px; }
+.spawn-toggle { white-space: normal; }
+/* 프리셋 창 닫기 버튼은 4분의 1 폭 (2026-12-02 사용자) */
+.preset-card .modal-actions { grid-template-columns: 1fr 25%; align-items: center; }
