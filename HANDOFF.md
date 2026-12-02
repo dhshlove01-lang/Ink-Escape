@@ -189,7 +189,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - [x] 확인: 증강을 바꾸니(플레이어 증강을 많이 내림) 술래 승률이 2·3·4·5인 0.70·0.77·0.90·0.88 로 올라감 → 증강 다시 재기는 멈추고 monDmg 다시 맞춤.
   - [x] monDmg ×0.85·×0.7·×0.55 (`art/balance/augfix_re_k*.json`) → 사이값 **1.48 · 1.19 · 1.09 · 1.35** (2·3·4·5인).
   - [x] 증강 20개 다시 (`art/balance/aug2_1202.json`, 기준 0.57): 플레이어 eraserShot −0.29 · snack −0.27 · paws −0.16 · rescue −0.11 · tummy −0.10 · pierce −0.10 | cheer −0.05 · heart −0.03 · swift −0.02 · eraserPro +0.01 / 술래 wind +0.23 · twin +0.20 · thick +0.18 · sharp +0.16 · sticky +0.16 · sharpener +0.15 · recycle +0.13 | shadow +0.03 · pencil +0.03 · bigBrush +0.01.
-  - [ ] **2차 조정 사용자 답 대기**: 아직 셈 → eraserShot every 5→10 · snack 3→1.5 · paws reloadSec 0.7→0.85 · wind 0.15→0.08 · twin 0.12→0.07 · thick 0.1→0.06 · sharp 0.2→0.12 · sharpener 0.35→0.2 · recycle 0.3→0.2 · sticky slow 0.6→0.45 / 아직 약함(봇이 못 쓰는 것이 많음) → heart 2→3초 · eraserPro recharge 0.65→0.5 · pencil 200→300 · bigBrush bossSize 0.15→0.3 · shadow·swift 는 사람 판에서 보고.
+  - [x] **2차 조정 사용자 답(12-02): "센 것만 내림" → 넣음** (약한 것 올리기는 사람 판 뒤). 아직 셈 → eraserShot every 5→10 · snack 3→1.5 · paws reloadSec 0.7→0.85 · wind 0.15→0.08 · twin 0.12→0.07 · thick 0.1→0.06 · sharp 0.2→0.12 · sharpener 0.35→0.2 · recycle 0.3→0.2 · sticky slow 0.6→0.45 / 아직 약함(봇이 못 쓰는 것이 많음) → heart 2→3초 · eraserPro recharge 0.65→0.5 · pencil 200→300 · bigBrush bossSize 0.15→0.3 · shadow·swift 는 사람 판에서 보고.
+  - [ ] (돌리는 중) 인원별 monDmg 다시 (×1·×0.85·×0.7 → 0.6 사이값) → 내린 10개 + 기준 다시 재기.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
