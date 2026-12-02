@@ -10,13 +10,14 @@ test('궁전 맵: 둥근 벽 밖으로 못 나가고, 소품에 부딪히고, �
   assert.ok(Math.hypot(out.x - b.x, out.z - b.z) <= b.r - 0.4 + 1e-6);
   // 왕좌(상자)·통(원) 안으로 들어가면 밖으로 밀린다
   for (const p of m.solids) {
+    if (p.kind === 'thronepart') continue; // 서로 붙은 세 덩어리라 가운데에서 밀면 옆 덩어리로 — 아래 시험에서 따로 본다
     const q = m.collideCircle(p.x + 0.05, p.z + 0.05, 0.4);
     assert.ok(Math.hypot(q.x - p.x, q.z - p.z) > 0.3, `${p.kind} 통과`);
     assert.equal(m.isFloor(p.x, p.z), false, `${p.kind} 위가 바닥으로 잡힘`);
   }
   // 키 큰 소품(왕좌)은 총알·시야를 막는다
   const th = m.props.find((p) => p.kind === 'throne');
-  assert.ok(m.raycast(th.x, th.z - 8, 0, 1, 20) < 8);
+  assert.ok(m.raycast(th.x, th.z - 8, 0, 1, 20) < 8.5); // 앉는 자리(키 큰 소품)에서 막힘
   // 북쪽 문 입구: 둥근 벽이 막지 않는다 (문 칸까지 걸어갈 수 있음)
   const n = m.doors.find((d) => d.name === 'door.north');
   const front = m.collideCircle(n.center.x, n.center.z + 2.5, 0.4);
@@ -40,9 +41,16 @@ test('소품 위에 올라서기: 점프로 닿는 높이(윗면 근처 이상)�
   const over = m.collideCircle(crate.x + 0.05, crate.z, 0.45, crate.h + 0.1);
   assert.ok(Math.abs(over.x - (crate.x + 0.05)) < 1e-6);
   assert.equal(m.groundAt(crate.x, crate.z, 0.2, crate.h + 0.05), crate.h);
-  // 점프 최고 높이(jumpV²/2g)보다 높은 왕좌는 못 올라감 (데이터 확인)
-  const th = m.solids.find((p) => p.kind === 'throne');
-  assert.ok(th.h > 7 * 7 / (2 * 20));
+  // 왕좌 (2026-12-02): 앉는 자리는 계단 위 단·발받침에서 점프로 닿고, 등받이는 점프 최고 높이(jumpV²/2g)보다 높아 못 올라감
+  const parts = m.solids.filter((p) => p.kind === 'thronepart').sort((a, b) => a.h - b.h);
+  const jump = 7 * 7 / (2 * 20);
+  assert.ok(parts[0].h <= jump && parts[1].h - parts[0].h <= jump, '발받침 → 앉는 자리 점프');
+  assert.ok(parts[2].h > parts[1].h + jump, '등받이는 못 오름');
+  assert.equal(m.groundAt(parts[1].x, parts[1].z, 0.2, parts[1].h + 0.05), parts[1].h);
+  // 계단 손잡이: 계단 위(경사 높이)에서도 손잡이 쪽으로 못 지나감
+  const rail = m.solids.find((p) => p.kind === 'stairrail');
+  const qr = m.collideCircle(rail.x, rail.z, 0.45, 1.0);
+  assert.ok(Math.abs(qr.x - rail.x) > 0.3, '손잡이 통과');
 });
 
 // 2026-11-30 사용자 "거대 나라" 미술실: 소품 3배 · 탁자·책상 밑으로 지나가기 · 케이크를 빙 도는 마카롱 계단

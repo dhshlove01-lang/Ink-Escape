@@ -154,14 +154,21 @@ function buildPalace() {
   // 왕좌의 방: 왕좌(북쪽을 봄) + 앞 계단 + 붉은 카펫 + 잉크병
   // 2026-11-30: 발판(pad) → 왕좌 계단(stairs, 장식 — 한 층 맵이라 오르지 못함), 카펫은 가운데 마법진(sigil) 앞뒤로 나눔
   const throneZ = cz + 10;
-  add({ kind: 'throne', x: cx, z: throneZ, ry: Math.PI, solid: { hx: 1.35, hz: 1.0 }, h: 3.4, tall: true });
+  add({ kind: 'throne', x: cx, z: throneZ, ry: Math.PI }); // 그림만 — 부딪힘은 아래 thronepart 셋
+  // 2026-12-02 사용자: 의자에 점프해서 올라가게 — 통짜 3.4m 상자 → 모델을 잰 세 덩어리 (왕좌는 북쪽을 봄 = 앞이 z 작은 쪽)
+  //  발받침(앞, 높이 0.53) · 앉는 자리(높이 1.12 — 계단 위 단 1.43 에서 내려앉거나 바닥에서 발받침 거쳐 점프) · 등받이(뒤, 3.4, 못 오름)
+  add({ kind: 'thronepart', x: cx, z: throneZ - 0.75, ry: Math.PI, solid: { hx: 1.1, hz: 0.35 }, h: 0.53 });
+  add({ kind: 'thronepart', x: cx, z: throneZ - 0.05, ry: Math.PI, solid: { hx: 1.35, hz: 0.35 }, h: 1.12, tall: true });
+  add({ kind: 'thronepart', x: cx, z: throneZ + 0.7, ry: Math.PI, solid: { hx: 1.35, hz: 0.4 }, h: 3.4, tall: true });
   // 2026-11-30 사용자: 계단은 실제로 밟고 올라갈 수 있어야 → 경사(ramp): 앞(북쪽) 0 → 왕좌 쪽 h. 옆·뒤는 막힘
   // 2026-12-01 TRELLIS 계단(2.9 × 4.2): 앞 2.7m 가 계단(0.28 → 1.43m), 왕좌 쪽 1.5m 는 높이 1.43 평평한 단 (모델을 잘라 잰 값).
   //  그림(stairs)은 부딪힘 없이, 판정은 그림 없는 'stairpart' 둘 — 경사 + 위에서 걸어 들어가는 단
   add({ kind: 'stairs', x: cx, z: throneZ - 3.1, ry: Math.PI });
-  add({ kind: 'stairpart', x: cx, z: throneZ - 3.85, ry: Math.PI, solid: { hx: 1.46, hz: 1.35 }, h: 1.43, ramp: true });
+  // 2026-12-02 사용자: 양옆 손잡이에 안 걸림 → 걷는 폭은 손잡이 안쪽(±1.09)만, 손잡이(폭 0.37, 높이 0.85→2.1)는 못 넘는 벽으로 (모델을 잰 값)
+  add({ kind: 'stairpart', x: cx, z: throneZ - 3.85, ry: Math.PI, solid: { hx: 1.08, hz: 1.35 }, h: 1.43, ramp: true });
+  for (const sx of [-1, 1]) add({ kind: 'stairrail', x: cx + sx * 1.275, z: throneZ - 3.1, ry: Math.PI, solid: { hx: 0.19, hz: 2.1 } });
   //  단은 경사 끝보다 0.3m 뒤에서 시작 — 몸(반지름 0.45)이 단에 닿을 때 발이 이미 윗면 근처라 막히지 않게 (사이 0.3m 는 경사 끝 높이로 선다)
-  add({ kind: 'stairpart', x: cx, z: throneZ - 1.6, ry: Math.PI, solid: { hx: 1.46, hz: 0.6 }, h: 1.43 });
+  add({ kind: 'stairpart', x: cx, z: throneZ - 1.6, ry: Math.PI, solid: { hx: 1.08, hz: 0.6 }, h: 1.43 });
   const sigilZ = cz - 3; // 시작 지점 바로 북쪽, 가운데 샹들리에 아래
   add({ kind: 'sigil', x: cx, z: sigilZ, ry: 0, y: -0.42 }); // 바닥 판(두께 0.58)을 묻어 테두리만 살짝 — 밟고 지나감
   add({ kind: 'carpet', x: cx, z: (cz - 14 + sigilZ - 3.1) / 2, ry: 0, len: sigilZ - 3.1 - (cz - 14), w: 2.4 });
