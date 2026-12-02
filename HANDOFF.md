@@ -169,6 +169,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [x] 1인칭 시간 숫자를 다시 가운데, 그 아래에 타이머 바(`.hud-timerow` 세로). 술래 화면 머리줄은 옆에 그대로.
 - [x] 술래 SPAWN 누르면 화면 움찔 → 원인: 버튼 글씨가 '지도 클릭!'으로 바뀌며 3분의 1 폭에서 두 줄이 되어 줄 높이가 바뀜 → `.tg-spawnrow` 높이 62px 고정·한 줄·placing 글씨 20px. **사람 확인 필요**.
 - [x] 프리셋 칸 그림 가운데 정렬 · 닫기 버튼 4분의 1 폭(`.preset-card .modal-actions` 1fr 25%).
+- [ ] **그림 기다림 (12-02 프롬프트 줌)**: 보스 맞을 때 효과 그림(가로로 3개 — 잉크 폭발·찢어진 종이 별·금 간 크레용 충격선). 받으면 흰 배경 지우고 잘라 `Effects.hitBurst` 에서 보스·초대형일 때 맞은 자리에 스프라이트로 펑(크게 → 사라짐).
+- [ ] **게임 중 공지 목록 사용자에게 줌(12-02)** — 사용자가 고칠 것 고르면 진행 (공지 = `banner.show`·`toast`, PlayerView·TaggerView·App).
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
