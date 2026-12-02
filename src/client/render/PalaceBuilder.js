@@ -72,6 +72,23 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
     f.position.set((Math.min(...xs) * CELL + Math.max(...xs) * CELL + CELL) / 2, -0.005, (Math.min(...ys) * CELL + Math.max(...ys) * CELL + CELL) / 2);
     scene.add(f);
   }
+  // 붙은 네모 방(궁전 양옆, 2026-12-02): 방·통로 바닥 + 천장 (같은 대리석·볼트 텍스처, 방 크기에 맞춰 반복)
+  const annexRects = (map.annexes || []).flatMap((a) => [a.room, a.passage]);
+  for (const r of annexRects) {
+    const w = r.x1 - r.x0, h = r.z1 - r.z0;
+    const ft = tiled(theme.tex.floor, w / tile.floor, h / tile.floor);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ft ? new THREE.MeshStandardMaterial({ map: ft, roughness: 0.7, metalness: 0.02 }) : floorMat);
+    f.userData.noCast = true;
+    f.rotation.x = -Math.PI / 2;
+    f.position.set((r.x0 + r.x1) / 2, -0.004, (r.z0 + r.z1) / 2);
+    scene.add(f);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ceilingMaterial(theme, kit, w, h, 9));
+    c.userData.noCast = true;
+    c.rotation.x = Math.PI / 2;
+    c.position.set((r.x0 + r.x1) / 2, WALL_H - 0.01, (r.z0 + r.z1) / 2);
+    c.layers.set(ceilingLayer);
+    scene.add(c);
+  }
 
   // 천장 (플레이어 화면에만) — 테마의 고딕 볼트 텍스처를 덮는다
   const ceiling = new THREE.Mesh(new THREE.CircleGeometry(R, 64), ceilingMaterial(theme, kit, R * 2, R * 2, 9));
@@ -81,12 +98,16 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
   ceiling.layers.set(ceilingLayer);
   scene.add(ceiling);
 
-  // 둥근 벽: 문 자리만 비우고 이어 붙인다
-  const gaps = map.doors.map((d) => {
-    const th = Math.atan2(d.center.x - b.x, d.center.z - b.z);
-    const half = Math.asin(Math.min(1, DOOR_GAP / b.r));
+  // 둥근 벽: 문 자리(둥근 벽 위의 문)와 네모 방 통로만 비우고 이어 붙인다
+  const gap = (x, z, halfW) => {
+    const th = Math.atan2(x - b.x, z - b.z);
+    const half = Math.asin(Math.min(1, halfW / b.r));
     return [th - half, th + half];
-  }).sort((p, q) => p[0] - q[0]);
+  };
+  const gaps = [
+    ...map.doors.filter((d) => Math.hypot(d.center.x - b.x, d.center.z - b.z) < b.r + 6).map((d) => gap(d.center.x, d.center.z, DOOR_GAP)),
+    ...(map.annexes || []).map(({ passage: p }) => gap((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2, Math.min(p.x1 - p.x0, p.z1 - p.z0) / 2)),
+  ].sort((p, q) => p[0] - q[0]);
   const wallTex = tiled(theme.tex.wall, 1, 1);
   const wallMat = wallTex ? new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.8, metalness: 0.05 }) : kit.mats.stone;
   const arcs = [];
@@ -105,16 +126,17 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
   rim.position.set(b.x, WALL_H, b.z);
   scene.add(rim);
 
-  // 상자로 그릴 벽 칸: 원 안쪽 벽(왕좌의 방 ㄱ자) + 문 통로 옆벽
+  // 상자로 그릴 벽 칸: 원 안쪽 벽(왕좌의 방 ㄱ자) + 문 통로 옆벽 + 네모 방 둘레 벽
   const nearDoor = (x, y) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (map.tile(x + dx, y + dy) === TILE.DOOR) return true;
     return false;
   };
+  const nearAnnex = (x, y) => annexRects.some((r) => (x + 1) * CELL > r.x0 - CELL && x * CELL < r.x1 + CELL && (y + 1) * CELL > r.z0 - CELL && y * CELL < r.z1 + CELL);
   const cells = [];
   for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) {
     if (map.tile(x, y) !== TILE.WALL) continue;
     const inside = Math.hypot((x + 0.5) * CELL - b.x, (y + 0.5) * CELL - b.z) < b.r;
-    if (inside || nearDoor(x, y)) cells.push([x, y]);
+    if (inside || nearDoor(x, y) || nearAnnex(x, y)) cells.push([x, y]);
   }
   return { cells, wallMat: wallTex ? new THREE.MeshStandardMaterial({ map: tiled(theme.tex.wall, CELL / tile.wall[0], WALL_H / tile.wall[1]), roughness: 0.8 }) : null };
 }

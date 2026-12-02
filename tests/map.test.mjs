@@ -107,3 +107,37 @@ test('총알 거리: 케이크 위에서 아래로 쏘면 밖으로 나가고, �
   const side = m.shotDistance(cake.x + 12, 1.5, cake.z, -1, 0, 0, 40);
   assert.ok(Math.abs(side - 6) < 0.01, `1층 옆면 ${side}`);
 });
+
+test('궁전 양옆 네모 방: 홀에서 통로로 걸어 들어가 바깥벽 탈출문까지 가고, 방 벽은 막는다 · 몬스터도 간다', async () => {
+  const { FlowField } = await import('../src/server/nav/FlowField.js');
+  const { CELL } = await import('../src/shared/map/GameMap.js');
+  const m = createMap('palace');
+  const b = m.bounds;
+  assert.equal(m.annexes.length, 2);
+  for (const a of m.annexes) {
+    const west = a.side === 'west';
+    const sx = west ? -1 : 1;
+    const d = m.doors.find((x) => x.name === (west ? 'door.west' : 'door.east'));
+    // 둥근 벽 안(석상 바깥쪽)에서 문 쪽으로 곧장 걷기 — 0.2m 씩, 벽·소품에 밀려도 계속 나아가야 함
+    let x = b.x + sx * 23, z = b.z;
+    for (let i = 0; i < 300; i++) ({ x, z } = m.collideCircle(x + sx * 0.2, z, 0.45));
+    assert.ok(Math.abs(x - d.center.x) < 2.5, `${a.side} 문까지 못 감: x=${x.toFixed(2)} 문=${d.center.x}`);
+    assert.ok(Math.abs(z - b.z) < 0.5);
+    m.setOpenDoor(m.doors.indexOf(d));
+    assert.ok(m.inOpenDoor(d.center.x, d.center.z));
+    // 방 가운데는 바닥(소환 가능), 남북 벽 밖으로는 못 나감
+    const rx = (a.room.x0 + a.room.x1) / 2;
+    assert.ok(m.isFloor(rx + 0.0, b.z - 3.5));
+    const n = m.collideCircle(rx, a.room.z0 - 0.5, 0.45);
+    assert.ok(n.z >= a.room.z0 + 0.45 - 1e-6, `${a.side} 북쪽 벽 통과`);
+    // 통로 옆(둥근 벽 뒤 틈)으로는 못 감: 통로 바로 옆 칸에서 홀 바깥쪽으로 밀면 돌아온다
+    const s = m.collideCircle(b.x + sx * (b.r + 0.5), b.z + 4.6, 0.45);
+    assert.ok(Math.hypot(s.x - b.x, s.z - b.z) <= b.r + 0.01 || Math.abs(s.z - b.z) <= 3 - 0.45 + 1e-6, `${a.side} 통로 옆 틈`);
+  }
+  // 몬스터 길찾기: 스폰에서 양옆 방 가운데(보스 반지름 1.6 까지)·모든 문 앞(1.4 까지 — 1.6 은 넓히기 전에도 문 칸 앞에서 막힘)까지 길이 있다
+  for (const r of [0, 1.4, 1.6]) {
+    const f = new FlowField(m, Infinity, r).build(Math.floor(m.spawn.x / CELL), Math.floor(m.spawn.z / CELL));
+    for (const c of m.roomCenters) assert.ok(f.at(Math.floor(c.x / CELL), Math.floor(c.z / CELL)) >= 0, `r${r} 방 (${c.x},${c.z}) 길 있음`);
+    if (r <= 1.4) for (const d of m.doors) assert.ok(f.at(d.cells[0][0] - d.dir.x * 2, d.cells[0][1] - d.dir.z * 2) >= 0, `r${r} ${d.name} 길 있음`);
+  }
+});

@@ -101,31 +101,46 @@ function buildDungeon() {
 // 맵 2 "대마왕의 궁전" (2026-11-27): 큰 원통 홀. 가운데 왕좌의 방(ㄱ자 벽 4개로 둘러쌈) + 바깥 둘레 + 기둥 고리.
 // 바깥벽은 둥글다(bounds). 소품(왕좌·발판·통·상자·잉크병)은 맵 데이터라 방장·클라이언트가 같이 부딪힌다.
 function buildPalace() {
-  const N = 39, C = 19; // 격자 39×39, 가운데 칸 19
+  // 2026-12-02 사용자: 둥근 홀 양옆(서·동)에 작은 네모 방 + 서·동 탈출문은 그 방 바깥벽으로 (북문은 그대로).
+  //  격자를 가로로 E 칸씩 넓힌다: 세로 39 × 가로 55, 둥근 홀 가운데 칸 = (CX, C)
+  const N = 39, C = 19; // 세로 39칸, 가운데 칸 19
+  const E = 8; // 양옆 네모 방 자리 (칸)
+  const W = N + E * 2, CX = C + E;
   const R = 34; // 바깥벽 반지름 (m)
-  const cx = (C + 0.5) * CELL, cz = (C + 0.5) * CELL; // 월드 중심 (39, 39)
-  const cells = new Uint8Array(N * N).fill(TILE.WALL);
-  const set = (x, y, t) => (cells[y * N + x] = t);
+  const cx = (CX + 0.5) * CELL, cz = (C + 0.5) * CELL; // 월드 중심 (55, 39)
+  const cells = new Uint8Array(W * N).fill(TILE.WALL);
+  const set = (x, y, t) => (cells[y * W + x] = t);
   // 원 안 (칸이 조금이라도 원 안에 걸치면 바닥 — 실제 경계는 bounds 원이 막는다)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  for (let y = 0; y < N; y++) for (let x = 0; x < W; x++) {
     if (Math.hypot((x + 0.5) * CELL - cx, (y + 0.5) * CELL - cz) < R + 1.41) set(x, y, TILE.FLOOR);
+  }
+  // 양옆 네모 방 (안쪽 7×7칸 = 14m): 서쪽 방 칸 x 2~8, 동쪽 방은 거울. 둥근 벽과는 3칸(6m) 통로로 잇는다.
+  //  annexes: 이 상자 안은 둥근 벽(bounds) 대신 격자 벽이 막는다 (GameMap), 그림은 PalaceBuilder 가 네모 벽·바닥·천장으로.
+  const annexes = [];
+  for (const side of [-1, 1]) {
+    const gx = (x) => (side < 0 ? x : W - 1 - x); // 서쪽 기준 칸 → 이쪽 칸
+    for (let y = C - 3; y <= C + 3; y++) for (let x = 2; x <= 8; x++) set(gx(x), y, TILE.FLOOR);
+    for (let y = C - 1; y <= C + 1; y++) set(gx(9), y, TILE.FLOOR); // 통로 (방 벽 뚫기)
+    for (const y of [C - 2, C + 2]) set(gx(10), y, TILE.WALL); // 통로 옆벽 (둥근 벽 틈 가장자리)
+    const box = (x0, x1, y0, y1) => ({ x0: Math.min(gx(x0), gx(x1)) * CELL, x1: (Math.max(gx(x0), gx(x1)) + 1) * CELL, z0: y0 * CELL, z1: (y1 + 1) * CELL });
+    annexes.push({ side: side < 0 ? 'west' : 'east', room: box(2, 8, C - 3, C + 3), passage: box(9, 12, C - 1, C + 1) });
   }
   // 왕좌의 방: 네 모서리 ㄱ자 벽 (가운데에서 7칸, 팔 길이 5칸) → 동서남북에 10m 입구
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     for (let k = 3; k <= 7; k++) {
-      set(C + sx * k, C + sy * 7, TILE.WALL);
-      set(C + sx * 7, C + sy * k, TILE.WALL);
+      set(CX + sx * k, C + sy * 7, TILE.WALL);
+      set(CX + sx * 7, C + sy * k, TILE.WALL);
     }
   }
   // 기둥: 바깥 둘레 고리 8개 + 왕좌의 방 안 4개
   const pillar = (x, y) => set(x, y, TILE.PILLAR);
   for (let i = 0; i < 8; i++) {
     const a = ((22.5 + i * 45) * Math.PI) / 180;
-    pillar(Math.round(C + Math.sin(a) * 11.5), Math.round(C - Math.cos(a) * 11.5));
+    pillar(Math.round(CX + Math.sin(a) * 11.5), Math.round(C - Math.cos(a) * 11.5));
   }
-  [[-4, -2], [4, -2], [-4, 3], [4, 3]].forEach(([dx, dy]) => pillar(C + dx, C + dy));
+  [[-4, -2], [4, -2], [-4, 3], [4, 3]].forEach(([dx, dy]) => pillar(CX + dx, C + dy));
 
-  // 탈출 문 후보 3곳 (북·서·동, 둥근 벽 바깥 2칸)
+  // 탈출 문 후보 3곳: 북(둥근 벽 바깥 2칸) · 서·동(네모 방 바깥벽)
   const doors = [];
   const door = (name, list, dir) => {
     list.forEach(([x, y]) => set(x, y, TILE.DOOR));
@@ -134,9 +149,9 @@ function buildPalace() {
     doors.push({ name, cells: list, center: { x: (mx + 0.5) * CELL, z: (my + 0.5) * CELL }, dir });
   };
   const span = (a, b, fn) => { const out = []; for (let i = a; i <= b; i++) out.push(...fn(i)); return out; };
-  door('door.north', span(C - 1, C + 1, (x) => [[x, 0], [x, 1]]), { x: 0, z: -1 });
+  door('door.north', span(CX - 1, CX + 1, (x) => [[x, 0], [x, 1]]), { x: 0, z: -1 });
   door('door.west', span(C - 1, C + 1, (y) => [[0, y], [1, y]]), { x: -1, z: 0 });
-  door('door.east', span(C - 1, C + 1, (y) => [[N - 1, y], [N - 2, y]]), { x: 1, z: 0 });
+  door('door.east', span(C - 1, C + 1, (y) => [[W - 1, y], [W - 2, y]]), { x: 1, z: 0 });
 
   // 바깥벽 위의 자리: 북쪽에서 시계방향 각도(도) → 벽 위 점 + 안쪽 방향
   const onWall = (deg, inset = 0) => {
@@ -241,16 +256,52 @@ function buildPalace() {
   scatter('treasure', 1, { inset: [1.4, 2.0], gap: 8, solid: { r: 0.75 }, extra: { h: 0.78 } });
   scatter('tiles', 4, { inset: [6, 18], gap: 4, extra: { y: -0.03 }, face: false });
 
+  // 양옆 네모 방 소품 (2026-12-02 사용자: 오브젝트로 채우기). u = 바깥벽(탈출문)에서 안쪽으로 m (0~14), v = 가운데에서 남북 m (±7 이 벽).
+  //  서쪽 = 무기고(갑옷·상자), 동쪽 = 보물 창고(보물·석상·촛대). 둘 다 샹들리에·창·문 옆 깃발·카펫(문 → 통로), 가운데 낮은 엄폐물.
+  const BAR = { solid: { r: 0.5 }, h: 1.1 }, CRATE = { solid: { hx: 0.55, hz: 0.55 }, h: 1.05 };
+  for (const a of annexes) {
+    const west = a.side === 'west';
+    const ox = west ? a.room.x0 : a.room.x1, sx = west ? 1 : -1;
+    const put = (kind, u, v, ry = 0, extra = {}) => add({ kind, x: ox + sx * u, z: cz + v, ry: west ? ry : -ry, ...extra });
+    put('carpet', 7.5, 0, Math.PI / 2, { len: 15, w: 2.4 });
+    put('chandelier', 7, 0);
+    put('window', 7, -7 + 0.12, 0);
+    put('window', 7, 7 - 0.12, Math.PI);
+    for (const v of [-4.3, 4.3]) put('standard', 0.6, v, Math.PI / 2, { solid: { r: 0.2 } });
+    for (const v of [-6, 6]) put('candelabra', 1.1, v, 0, { solid: { r: 0.3 } });
+    if (west) {
+      put('armor', 4, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
+      put('armor', 10, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
+      put('armor', 7, 6.3, Math.PI, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
+      put('crate', 12.8, 5.8, 0.2, CRATE);
+      put('crate', 11.6, 6.0, -0.1, CRATE);
+      put('barrel', 12.9, 4.6, 0, BAR);
+      put('crate', 12.8, -5.8, 0.3, CRATE);
+      put('crate', 5, 3, 0.4, CRATE); // 엄폐물
+      put('barrel', 9.5, -3, 0, BAR);
+    } else {
+      put('treasure', 3, -5.4, 0.4, { solid: { r: 0.75 }, h: 0.78 });
+      put('treasure', 11.5, 5.4, -0.6, { solid: { r: 0.75 }, h: 0.78 });
+      put('statue', 12.6, -5.6, Math.PI / 2 + 0.6, { solid: { hx: 0.55, hz: 0.55 }, tall: true });
+      put('candelabra', 6.5, -6.2, 0, { solid: { r: 0.3 } });
+      put('candelabra', 8.5, 6.2, 0, { solid: { r: 0.3 } });
+      put('crate', 2.6, 5.6, 0.3, CRATE);
+      put('barrel', 3.8, 6.0, 0, BAR);
+      put('crate', 9, -3, -0.3, CRATE); // 엄폐물
+      put('barrel', 5, 3, 0, BAR);
+    }
+  }
+
   // 방(사각형): 왕좌의 방 먼저 (roomAt 은 처음 맞는 방), 그다음 네 사분면 (원 밖 점은 isFloor 가 걸러냄)
-  const hall = { x0: (C - 6) * CELL, z0: (C - 6) * CELL, x1: (C + 7) * CELL, z1: (C + 7) * CELL };
+  const hall = { x0: (CX - 6) * CELL, z0: (C - 6) * CELL, x1: (CX + 7) * CELL, z1: (C + 7) * CELL };
   const quad = (sx, sz) => ({ x0: sx < 0 ? cx - R : cx, x1: sx < 0 ? cx : cx + R, z0: sz < 0 ? cz - R : cz, z1: sz < 0 ? cz : cz + R });
-  const rooms = [hall, quad(-1, -1), quad(1, -1), quad(-1, 1), quad(1, 1)];
-  const roomCenters = [{ x: cx, z: cz }, ...[315, 45, 225, 135].map((d) => onWall(d, 8))].map(({ x, z }) => ({ x, z }));
+  const rooms = [hall, quad(-1, -1), quad(1, -1), quad(-1, 1), quad(1, 1), ...annexes.map((a) => a.room)];
+  const roomCenters = [{ x: cx, z: cz }, ...[315, 45, 225, 135].map((d) => onWall(d, 8)), ...annexes.map((a) => ({ x: (a.room.x0 + a.room.x1) / 2, z: cz }))].map(({ x, z }) => ({ x, z }));
 
   return new GameMap({
     id: 'palace',
     name: 'map.palace',
-    w: N,
+    w: W,
     h: N,
     cells,
     spawn: { x: cx, z: cz },
@@ -259,6 +310,7 @@ function buildPalace() {
     roomCenters,
     rooms,
     bounds: { x: cx, z: cz, r: R },
+    annexes,
     props,
   });
 }

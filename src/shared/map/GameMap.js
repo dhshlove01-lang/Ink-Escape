@@ -1,6 +1,6 @@
 // 격자 맵. 충돌·시야·탈출 판정을 담당한다 (그리기는 클라이언트가 따로).
 // 좌표: x = 가로(열), z = 세로(행). 칸 하나 = CELL m.
-// 둥근 맵: bounds(원) 밖은 벽 (문 입구만 예외). 소품: props 중 solid 가 있는 것은 부딪힌다 (방장·클라이언트 같은 데이터).
+// 둥근 맵: bounds(원) 밖은 벽 (문 입구·붙은 네모 방(annexes)만 예외). 소품: props 중 solid 가 있는 것은 부딪힌다 (방장·클라이언트 같은 데이터).
 
 export const CELL = 2;
 export const WALL_H = 14; // 천장 높이 (2026-11-27 사용자 지시: 7 → 2배)
@@ -11,7 +11,7 @@ const ON_TOP = 0.08; // 발이 소품 윗면보다 이만큼 아래까지는 '�
 export const STEP = 0.45;
 
 export class GameMap {
-  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, props = [] }) {
+  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, annexes = [], props = [] }) {
     this.id = id;
     this.name = name;
     this.w = w;
@@ -39,6 +39,9 @@ export class GameMap {
       if (d.dir.x < 0) m.x1 += k; else if (d.dir.x > 0) m.x0 -= k;
       return m;
     });
+    // 둥근 맵에 붙은 네모 방·통로 (궁전 양옆, 2026-12-02): 이 상자 안은 둥근 벽 대신 격자 벽이 막는다
+    this.annexes = annexes;
+    for (const a of annexes) this._mouths.push(a.room, a.passage);
     // 몬스터 길찾기용: 소품이 차지한 칸 (칸 가운데가 소품 안). 경사(계단)는 걸어 오를 수 있으니 길로 둔다
     // _lowCells: 밑으로 지나갈 수 있는 소품(under)을 뺀 것 — 키 작은 몸(underMin 이하)의 길찾기용
     this.underMin = Math.min(...this.solids.filter((p) => p.under !== undefined).map((p) => p.under));
@@ -390,7 +393,7 @@ export class GameMap {
   isFloor(x, z) {
     const cx = Math.floor(x / CELL), cy = Math.floor(z / CELL);
     if (this.tile(cx, cy) !== TILE.FLOOR) return false;
-    if (this.bounds && Math.hypot(x - this.bounds.x, z - this.bounds.z) > this.bounds.r - 0.3) return false;
+    if (!this.inBounds(x, z, 0.3)) return false;
     return !this.solids.some((p) => insideProp(p, x, z, 0.3));
   }
 

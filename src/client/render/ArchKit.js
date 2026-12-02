@@ -176,7 +176,10 @@ export function buildRoundArch(scene, map, theme, ceilingLayer) {
   const b = map.bounds;
   if (arch.panel) {
     // 탈출문 자리는 비운다 (2026-11-29: 문틀과 몰딩 패널이 겹쳐 있었다)
-    const panels = ringPlaces(map, 24, 0.16).filter((p) => !map.doors.some((d) => Math.hypot(p.x - d.center.x, p.z - d.center.z) < DOOR_CLEAR));
+    // 네모 방 통로 자리도 비우고(2026-12-02), 네모 방 벽에도 같은 몰딩 패널 (방 벽면을 따라 — roomWallPlaces 를 방 상자만으로)
+    const passOpen = (p) => (map.annexes || []).some(({ passage: q }) => Math.hypot(p.x - (q.x0 + q.x1) / 2, p.z - (q.z0 + q.z1) / 2) < DOOR_CLEAR + 1.5);
+    const panels = ringPlaces(map, 24, 0.16).filter((p) => !passOpen(p) && !map.doors.some((d) => Math.hypot(p.x - d.center.x, p.z - d.center.z) < DOOR_CLEAR));
+    if (map.annexes?.length) panels.push(...roomWallPlaces(Object.assign(Object.create(map), { rooms: map.annexes.map((a) => a.room) }), { spacing: 4.6, skipDoor: 4.2 }));
     scene.add(instancedModel(arch.panel, panels, { fit: { x: 2.5, y: 2.3 } }));
   }
   if (arch.rib) {
@@ -185,6 +188,8 @@ export function buildRoundArch(scene, map, theme, ceilingLayer) {
     const n = 12;
     for (let i = 0; i < n; i++) {
       const th = (i / n) * Math.PI * 2;
+      const at = { x: b.x + Math.sin(th) * b.r, z: b.z - Math.cos(th) * b.r };
+      if ((map.annexes || []).some(({ passage: q }) => Math.hypot(at.x - (q.x0 + q.x1) / 2, at.z - (q.z0 + q.z1) / 2) < 6)) continue; // 통로 위는 비움
       ribs.push({
         x: b.x + Math.sin(th) * (b.r - 0.4),
         z: b.z - Math.cos(th) * (b.r - 0.4),
