@@ -187,7 +187,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
     - 술래(양수일수록 셈): twin +0.23 · thick +0.20 | sharp +0.13 · sharpener +0.13 · recycle +0.12 · wind +0.07 | pencil −0.01 · bigBrush −0.02 · sticky −0.01 · shadow −0.01
     - **사용자 답(12-02): "센 것·약한 것 다 바꿈" → 넣음** (`balance.js aug` 맨 위 주석). 관통은 숫자가 없어 `pierce.targets`(맞히는 몬스터 수, 2→3) 새로 — `augmentMath.pierceTargets`, PlayerView·BotPlayers·hitsPerSec, 설명·옵션 글씨 ko/en. 제안 내용: 목표 한 개 ±0.10 쯤. 내리기 snack healOnKill 8→3 · eraserShot dmg 30→12 · tummy maxHp 40→20 · paws fireRate 0.25→0.12 · twin chance 0.25→0.12 · thick hp 0.2→0.1 / 올리기 pierce·swift(0.12→0.25)·pencil(100→200)·sticky(slow 0.4→0.6, sec 4→6)·shadow(minPlayerDist 5→3)·bigBrush(쿨 40→25). 모의 봇이 못 쓰는 것(swift 도망, shadow 기습)은 사람 판에서 더 셀 수 있음.
   - [x] 확인: 증강을 바꾸니(플레이어 증강을 많이 내림) 술래 승률이 2·3·4·5인 0.70·0.77·0.90·0.88 로 올라감 → 증강 다시 재기는 멈추고 monDmg 다시 맞춤.
-  - [ ] (돌리는 중) monDmg ×0.85·×0.7·×0.55 (`scratchpad/recal.sh` 와 같은 명령) → 0.6 사이값 넣기 → 증강 20개 다시(`--n 2,4 --runs 25`, 기준과 같은 씨앗).
+  - [x] monDmg ×0.85·×0.7·×0.55 (`art/balance/augfix_re_k*.json`) → 사이값 **1.48 · 1.19 · 1.09 · 1.35** (2·3·4·5인).
+  - [ ] (돌리는 중) 증강 20개 다시 (`--n 2,4 --runs 25`, 기준과 같은 씨앗) → `art/balance/aug2_1202.json`.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
