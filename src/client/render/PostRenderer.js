@@ -132,12 +132,9 @@ export class PostRenderer {
     gfx.count(r.info);
   }
 
-  // 블룸 + 톤매핑 + 색 보정 → 화면
-  present() {
+  // 1) 밝은 곳 뽑기 (절반 해상도) 2) 가로 → 세로 흐림 두 번 → rtA
+  _bloomPass() {
     const r = this.r;
-    const autoClear = r.autoClear;
-    r.autoClear = true;
-    // 1) 밝은 곳 뽑기 (절반 해상도)
     this.quad.material = this.matBright;
     this.matBright.uniforms.tSrc.value = this.rtScene.texture;
     r.setRenderTarget(this.rtA);
@@ -155,6 +152,18 @@ export class PostRenderer {
       r.setRenderTarget(this.rtA);
       r.render(this.postScene, this.postCam);
     }
+  }
+
+  // 블룸 + 톤매핑 + 색 보정 → 화면
+  present() {
+    const r = this.r;
+    const autoClear = r.autoClear;
+    r.autoClear = true;
+    // 블룸을 끈 화면(술래 3D 뷰, 2026-12-02)은 뽑기·흐림을 건너뛴다 — 합칠 때 쓰는 rtA 만 비워 둔다 (빈 반정밀 값이 NaN 이면 곱해도 NaN)
+    if (!(this.o.bloom > 0)) {
+      r.setRenderTarget(this.rtA);
+      r.clear();
+    } else this._bloomPass();
     // 3) 합치기 → 화면
     this.quad.material = this.matComposite;
     this.matComposite.uniforms.tSrc.value = this.rtScene.texture;

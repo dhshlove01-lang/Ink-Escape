@@ -236,6 +236,9 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 술래 3D 뷰 블룸 끔
+- 사용자 캡처(미술실 탑뷰 흰 벽·바닥이 하얗게 번짐) "탑뷰도 모든 맵 빛 반사 없게, 선명하게만" → `TaggerCam` 의 후처리 `bloom: 0`(탑뷰·따라가기 모두, 모든 맵). `PostRenderer.present` 는 bloom 0 이면 밝은 곳 뽑기·흐림 4번을 건너뜀(빠름, rtA 만 비움). 1인칭 화면 블룸은 그대로. 전(위)·후(아래) `art/reference/topview_nobloom_before_after.jpg`.
+
 ### 2026-12-02 · 로고 교체 (종이 찢어진 로고 2번 + 팝업 틀 B)
 - **사용자**: 압축 묶음 `ink_escape_torn_logos.zip`(로고 5종 + 시작 화면 팝업 틀 3종 + 적용 설명) 중 "2번" → 물어봄 → **2번 랜섬노트 콜라주 로고 + 틀 B(크라프트 스케치북)**, **바로 교체·옛 로고 백업**.
 - `assets/ui/logo.webp` = 2번 로고(옛 것 `assets/ui/logo_v1.webp` — 되돌리려면 이름만 바꾸면 됨) · `assets/ui/title_card_frame_b.webp`(`ui.title_card` → main.js `art-title-card` → `style.css` 맨 끝: 한 장을 100% 100% 로, 9-slice 아님 — 테이프가 모서리 칸을 넘어감). 묶음의 설명서·5종 비교는 `art/ui/title/`(다른 로고·틀 A·C 로 바꾸고 싶으면 거기 CSS 그대로).

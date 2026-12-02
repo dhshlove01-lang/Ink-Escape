@@ -134,7 +134,8 @@ export class TaggerCam extends Emitter {
     this.renderer = new THREE.WebGLRenderer({ antialias: gfx.preset.antialias });
     // 위에서 멀리 보므로 잉크 선은 늦게 흐려짐. 탑뷰는 맵 전체를 읽어야 하므로 비네팅을 줄이고 조금 더 밝게
     // 밝은 맵(미술실)은 테마 topPost 로 노출을 낮춘다 (config/themes.js)
-    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 70, fadeFar: 150 }, post: { exposure: 1.62, vignette: 0.1, ...themeFor(this.session.map?.id).topPost } });
+    // 술래 3D 뷰는 블룸 끔 (2026-12-02 사용자: 탑뷰는 모든 맵 빛 번짐 없이 선명하게만 — 흰 벽·바닥이 하얗게 번졌다)
+    this.fx = new FrameRenderer(this.renderer, { ink: { fadeNear: 70, fadeFar: 150 }, post: { exposure: 1.62, vignette: 0.1, ...themeFor(this.session.map?.id).topPost, bloom: 0 } });
     this._offGfx = gfx.onChange(() => this.resize()); // 그래픽 설정·자동 해상도가 바뀌면
     this.renderer.setPixelRatio(gfx.pixelRatio(this.root.clientWidth || 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
