@@ -67,11 +67,11 @@ export class InkWells {
       const w = S.wells.get(id);
       const g = S.wellGrowth(w, ib.growSec);
       it.model.scale.setScalar(SIZE * (0.3 + 0.7 * g)); // 자라는 중엔 작게
-      // 오로라: 술래는 늘, 플레이어는 가까이 + 벽에 안 가릴 때만. 멀수록 흐리게
+      // 오로라: 술래는 늘, 플레이어는 가까이 + 벽·소품(낮은 것도, 12-02 B안)에 안 가릴 때만. 멀수록 흐리게
       let k = 1;
       if (!this.seeAll && cam) {
         const d = Math.hypot(cam.x - w.x, cam.z - w.z);
-        k = d > ib.auraDist || !S.map.lineOfSight(cam.x, cam.z, w.x, w.z) ? 0 : 1 - (d / ib.auraDist) ** 2;
+        k = d > ib.auraDist || !S.map.sightLine(cam.x, cam.y, cam.z, w.x, ib.wellH, w.z, ib.lowPropH) ? 0 : 1 - (d / ib.auraDist) ** 2;
       }
       const pulse = 0.75 + Math.sin(time * 2.2 + it.seed) * 0.25;
       it.aura.visible = it.ring.visible = k > 0.01;

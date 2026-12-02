@@ -95,6 +95,7 @@ export class ModelLibrary {
       if (m.metalness !== undefined) o.material.metalness = m.metalness;
       if (m.roughness !== undefined) o.material.roughness = m.roughness;
       if (m.darkenNeutral && o.material.map) o.material.map = darkenNeutral(o.material.map, m.darkenNeutral);
+      if (m.brighten) o.material.color.multiplyScalar(m.brighten); // 텍스처가 원래 어두운 모델 (models.js material.brighten)
     });
     if (def.material?.maxLight || def.material?.mapBias) capLight(scene, def.material);
     // 텍스처 선명도: 비등방성 필터(비스듬한 면·원거리) + 삼선형 밉맵

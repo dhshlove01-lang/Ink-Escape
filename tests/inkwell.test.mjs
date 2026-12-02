@@ -6,7 +6,7 @@ import { createJudge } from '../src/shared/judge/Judge.js';
 import { BALANCE } from '../src/config/balance.js';
 import { PALETTE, ATTRIBUTES } from '../src/shared/attributes.js';
 import { PSTATE } from '../src/shared/protocol.js';
-import { maxWells, startWells, regenFactor } from '../src/shared/inkwell.js';
+import { maxWells, startWells, regenFactor, wellInSight } from '../src/shared/inkwell.js';
 
 // 잉크병 + 술래 준비 시간 (2026-11-30 사용자 기획)
 
@@ -121,4 +121,24 @@ test('회복 배율: 0개여도 기본, 최대면 1', () => {
   const b2 = structuredClone(BALANCE);
   b2.inkwell.perWellByMap.palace = 0.3;
   assert.ok(Math.abs(regenFactor(b2, 2, 'palace') - (IB.baseRegen + 0.6)) < 1e-9);
+});
+
+// 2026-12-02 사용자 B안: 낮은 소품(상자) 바로 뒤에 놓은 병은 멀리 있는 플레이어 눈에 안 보인다 (벽만 보던 예전 검사로는 보였음)
+test('잉크병: 상자 바로 뒤는 가려진 자리 (B안)', () => {
+  const map = createMap('palace');
+  let found = 0;
+  for (const c of map.solids.filter((p) => p.kind === 'crate')) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+      const ux = Math.cos(a), uz = Math.sin(a);
+      const p = { x: c.x + ux * 8, z: c.z + uz * 8 };
+      const w = { x: c.x - ux * 1.1, z: c.z - uz * 1.1 };
+      if (!map.isFloor(p.x, p.z) || !map.isFloor(w.x, w.z) || !map.lineOfSight(p.x, p.z, w.x, w.z)) continue;
+      assert.equal(wellInSight(BALANCE, map, p, w.x, w.z), false, '상자 뒤인데 보임');
+      found++;
+    }
+  }
+  assert.ok(found > 0, '시험할 상자 자리가 없음');
+  // 트인 곳(가운데 근처에서 2m 떨어진 곳)은 여전히 보인다
+  const { x, z } = map.spawn;
+  assert.equal(wellInSight(BALANCE, map, { x, z }, x + 2, z), map.lineOfSight(x, z, x + 2, z));
 });

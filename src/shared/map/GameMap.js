@@ -320,14 +320,17 @@ export class GameMap {
 
   // 높이까지 보는 시야 (2026-11-30 사용자: 케이크 위처럼 높은 곳도 원거리·날개 몬스터가 닿게).
   // 벽은 천장까지라 늘 막고, 키 큰 소품(tall)은 윗면 높이(h)가 있으면 그 위로 지나가는 선은 통과시킨다 (h 가 없으면 늘 막음).
-  sightLine(ax, ay, az, bx, by, bz) {
+  // lowH: 숫자면 낮은 소품(상자·통·왕좌 발판 등)도 가림으로 친다 — 높이 없는 낮은 소품은 lowH 로 본다
+  //  (2026-12-02 사용자 B안: 잉크병을 낮은 소품 뒤에 숨길 수 있게)
+  sightLine(ax, ay, az, bx, by, bz, lowH = null) {
     const dx = bx - ax, dz = bz - az;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return true;
     if (this.raycast(ax, az, dx, dz, d, false) < d - 0.05) return false; // 벽만
     const ux = dx / d, uz = dz / d;
-    for (const p of this.solids) {
-      if (!p.tall) continue;
+    for (const q of this.solids) {
+      if (!q.tall && lowH === null) continue;
+      const p = !q.tall && q.h === undefined ? { ...q, h: lowH } : q;
       if (p.h === undefined) {
         if (this._propHit(p, ax, az, ux, uz) < d) return false;
         continue;

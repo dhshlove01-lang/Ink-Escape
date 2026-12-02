@@ -24,6 +24,15 @@ export function regenFactor(b, grown, mapId) {
 export const isGrown = (w, time) => time >= w.grownAt;
 
 /**
+ * 플레이어 눈(p.y + eyeH)에서 병 윗부분(wellH)이 보이나. 벽·키 큰 소품에 더해 낮은 소품(상자·통·왕좌 발판)도 가린다
+ * (2026-12-02 사용자 B안) — 방장의 "보이는 곳" 검사와 플레이어 화면의 빨간 오로라가 같이 쓴다.
+ */
+export function wellInSight(b, map, p, x, z) {
+  const w = b.inkwell;
+  return map.sightLine(p.x, (p.y ?? 0) + w.eyeH, p.z, x, w.wellH, z, w.lowPropH);
+}
+
+/**
  * 잉크병을 놓을 수 있는 자리인가. 이유 키를 돌려준다 (null = 놓을 수 있음).
  * @param wells  [{x,z}] 지금 놓인 병
  * @param players [{x,z,alive}] (prep 이면 플레이어 규칙은 보지 않는다 — 준비 시간엔 플레이어가 돌아다니므로)
@@ -39,7 +48,7 @@ export function wellSpotProblem({ b, map, x, z, wells, players = [], prep = fals
       if (!p.alive) continue;
       const d = Math.hypot(p.x - x, p.z - z);
       if (d < w.minPlayerDist) return 'well.nearPlayer';
-      if (d < w.seenDist && map.lineOfSight(p.x, p.z, x, z)) return 'well.seen';
+      if (d < w.seenDist && wellInSight(b, map, p, x, z)) return 'well.seen';
     }
   }
   return null;

@@ -8,6 +8,7 @@
 //   base·tint  다른 모델(base)을 그대로 쓰고 모자·목도리 색만 tint 로 바꿈 (render/HatTint.js) — 토끼 4색
 //   material   재질 보정: metalness·roughness 덮어쓰기,
 //              darkenNeutral = 무채색(회색) 텍스처를 이 배율로 어둡게 (Stable Fast 3D 가 밝게 구워서)
+//              brighten = 색에 이 배율을 곱해 밝게 (텍스처가 원래 어두운 모델)
 //
 // 파일이 아직 없으면 그 줄을 넣지 않는다 (없는 파일은 404 가 되고, 임시 모델로 대신 그린다).
 
@@ -53,7 +54,7 @@ export const MODEL_DEFS = {
   // 맵·게임 소품 (Tripo, 2026-11-27). 원본 앞면이 +Z → 돌리지 않고, 놓는 쪽(MapModels·PalaceBuilder)이 ry 로 방향을 준다.
   // lazy: 경기 화면을 만들 때 받는다. size = 가장 긴 변(m). 못 받으면 간단한 도형으로 대신 그린다.
   ...prop('prop_barrel', 1.1),
-  ...prop('prop_crate', 1.05),
+  ...prop('prop_crate', 1.05, 'bottom', { material: { brighten: 2.0 } }), // 텍스처가 원래 어두워 검은 덩어리처럼 보이던 것 — 좀만 밝게 (2026-12-02 사용자)
   ...prop('prop_pad', 3.0),
   ...prop('prop_inkbottle', 0.6),
   ...prop('prop_chandelier', 3.2),
