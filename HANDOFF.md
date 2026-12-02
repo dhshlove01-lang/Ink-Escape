@@ -160,6 +160,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **12-02 사용자 10개 요청 묶음 — 코드로 할 수 있는 건 끝 (작업 기록 2026-12-02). 남은 3개는 사용자 답·기기를 기다림:**
   - [ ] 2(다) **내 그림 프리셋** (사용자: 다른 판에서도 바로 써서 좋아요 누적 — 그림 id 가 획 내용의 해시라 같은 그림이면 좋아요가 한 곳에 모인다, `shared/drawingId.js`). **사용자에게 물어본 것(답 대기)**: 저장 방식(소환한 그림 자동 저장 / ★ 눌러 직접) · 칸 수 · 저장 위치(이 PC만 localStorage / 계정 따라 Firebase) · 프리셋으로 꺼내도 잉크는 그대로 드는지.
   - [ ] 3 마카롱 3D: 사용자 2D 그림 `art/models/art_macaron/ref.webp`(흰 껍질 — 코드가 기둥마다 색을 칠하므로). **TRELLIS 는 ComfyUI 켜진 사용자 PC 에서** — 12-02 클라우드 세션은 그 PC 에 못 붙음(Remote Control 폴더 없음). 넣을 때: `assets/models/art_macaron.glb` + `models.js` 의 `art_macaron` 을 `prop('art_macaron', 1)`(+ lazy) 로, 기둥마다 색은 `PalaceBuilder` `stack()` 의 tint 가 `userData.shell` 재질만 칠한다 → GLB 는 재질 표시가 없으니 **흰 껍질 재질을 통째로 곱해 칠하게** tint 를 바꿔야 함(크림 부분은 색이 덜 먹게 — 밝기로 나누든가).
+    - 12-02 c6f50ab: 입력 PNG `art/models/art_macaron/art_macaron.png`(RGB, 배경 있음) + `stack()` tint 가 GLB 도 칠하게(흰색 쪽 0.85 섞음) — 준비 끝.
+    - **12-02 집 PC(AMD RX 9070 XT, ComfyUI 0.46.3 · torch 2.12 ROCm 7.14)에서 실행 → ComfyUI 서버가 죽음**: 첫 GPU 계산인 배경 지우기(BiRefNet) 합성곱에서 `Windows fatal exception: access violation (0xC0000005)` (로그 `%LOCALAPPDATA%/Comfy-Desktop/ComfyUI-Installs/ComfyUI/logs/comfyui.log`). 11-30 과 같은 증상 — 드라이버 재설치 뒤에도 9070 XT 에서 GPU 계산이 안 됨. GLB 못 만듦, `models.js` 는 아직 procedural 그대로. **NVIDIA PC(사무실 RTX 4060)에서 같은 명령으로 돌리면 됨**.
   - [ ] 6 궁전 잉크병 숨기기: 사용자가 ②(높은 곳)·③(작게) 거절 → 새 안 제시함(아래 "의논 중"), 답 대기.
 
 
