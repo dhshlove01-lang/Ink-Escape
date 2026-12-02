@@ -256,6 +256,7 @@ input {
 .like-btn.on { background: var(--red-2); border-color: var(--red-2); color: #fff; }
 .like-btn.pop { animation: like-pop 0.35s ease-out; } /* 누르는 즉시 톡 (2026-12-01 반응 속도) */
 @keyframes like-pop { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.like-btn.bump { animation: like-pop 0.35s ease-out; } /* 남이 누른 좋아요가 들어올 때 (2026-12-02) */
 .like-btn:disabled:not(.on) { opacity: 0.7; cursor: default; }
 .result-bottom .btn.big { width: auto; min-width: 260px; margin-top: 0; }
 .table-wrap { overflow-x: auto; margin: 16px 0 20px; }

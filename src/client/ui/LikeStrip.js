@@ -2,6 +2,7 @@ import { el, toast } from './dom.js';
 import { t } from '../i18n.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { drawingId } from '../../shared/drawingId.js';
+import { GALLERY } from '../../config/gallery.js';
 
 // 결과 화면의 "술래 그림 좋아요" 칸 (2026-11-30 사용자: 보스가 그린 그림이 마음에 들면 자율로 좋아요).
 // 저장소는 몰라도 된다 — DrawingGallery 인터페이스(src/net/gallery)만 쓴다.
@@ -17,7 +18,7 @@ export class LikeStrip {
       el('div', { class: 'like-title' }, canLike ? t('likes.title') : t('likes.titleMine')),
       el('div', { class: 'like-row' }, ...this.cards.map((c) => c.root)),
     );
-    this.load();
+    this.load().then(() => this.poll());
     // 익명 로그인을 미리 (2026-12-01 사용자: 눌러도 반응이 조금 느림 — 첫 좋아요 때 로그인부터 하느라 기다렸다)
     if (canLike) this.gallery.warmup?.();
   }
@@ -50,6 +51,34 @@ export class LikeStrip {
         c.btn.disabled = !this.canLike || !c.id;
       }
     }
+  }
+
+  // 결과 화면이 떠 있는 동안 남이 누른 좋아요를 주기적으로 반영 (화면이 닫히면 멈춤). 내가 방금 올린 수보다 작아지지는 않게
+  poll() {
+    const sec = GALLERY.pollSec;
+    if (!sec || !this.cards.some((c) => c.id)) return;
+    let shown = false;
+    const tick = async () => {
+      if (!this.root.isConnected) {
+        if (shown) return; // 결과 화면을 떠남 → 끝
+      } else shown = true;
+      try {
+        const counts = await this.gallery.counts(this.cards.map((c) => c.id));
+        for (const c of this.cards) {
+          if (!c.id || c.busy) continue;
+          const n = counts.get(c.id) || 0;
+          if (n > c.count) {
+            c.count = n;
+            c.n.textContent = String(n);
+            c.btn.classList.remove('bump');
+            void c.btn.offsetWidth;
+            c.btn.classList.add('bump');
+          }
+        }
+      } catch {}
+      this.timer = setTimeout(tick, sec * 1000);
+    };
+    this.timer = setTimeout(tick, sec * 1000);
   }
 
   show(c, liked) {

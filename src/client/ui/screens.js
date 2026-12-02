@@ -10,6 +10,7 @@ import { t, tr, LANGS, getLang, setLang, onLangChange } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { optionsModal, describeRules } from './OptionsView.js';
 import { settingsModal } from './SettingsView.js';
+import { preloadMap } from '../player/MapPreload.js';
 import { flagIcon } from './flags.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
@@ -381,6 +382,7 @@ export class LobbyView {
     // 3D 대기실: 배경은 이번 판 맵의 테마, 로비에 있는 사람들이 각자 단상 위에 선다
     const stage = this.ensureStage();
     stage.setTheme(state.settings.mapId || 'palace');
+    preloadMap(state.settings.mapId || 'palace'); // 이번 판 맵 소품을 미리 받아 둔다 (준비 시간에 늦게 뜨지 않게)
     stage.setCharacters(
       state.members.map((m) => ({ id: m.id, kind: m.animal, name: m.name, ready: m.ready, role: m.role })),
       { me: this.me, ownerId: state.ownerId, solo: this.solo },
