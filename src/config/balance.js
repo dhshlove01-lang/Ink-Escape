@@ -79,8 +79,8 @@ export const BALANCE = {
       //  인원 값 = 세 맵의 기하평균, 맵 값(byMap)은 ±20% 안만 (사용자 결정). 예전 monDmg 0.75·0.8·1.0·1.5
       1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 1.55 },
       2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 1.25 },
-      3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.3 },
-      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.6 },
+      3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.35 },
+      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.75 }, // 확인 돌리기(confirm_1202) 3인 0.57·4인 0.49 → 1.3→1.35 · 1.6→1.75
     },
     solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
     // 맵 보정 (인원수 보정에 곱한다, shared/inkProfile.js). 새 맵은 한 줄, 없으면 1.
