@@ -236,6 +236,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 술래 화면 정리 2 · 캐릭터 번쩍임 없앰
+- **술래 화면** (사용자 캡처): 맨 위 DIRECTOR 띠 뺌(잉크 게이지가 맨 위) · 색 칸을 오른쪽 줄 폭(`--palw` = 책상 폭의 24%, 120~170px)·세로 꽉(최대 420px)으로 키움 — `ColorPicker({ fit: true })` 가 화면 크기대로 캔버스를 다시 만들어 흐리거나 동그라미가 찌그러지지 않음(캔버스 자체 크기가 칸을 밀어 넓히지 않게 `min-width:0`·`width:0; flex:1 1 0`) · 지우개·휴지통 버튼 = 색 칸과 같은 폭, 높이 44px.
+- **캐릭터가 하얗게 빛남** (술래 화면·1인칭 모두): 흰 털이 조명을 받아 블룸 문턱(`PostRenderer threshold 0.85`)을 넘어 번졌음 → 캐릭터 재질만 조명 받은 색을 채널마다 0.78 이하로 누름(`ModelLibrary capLight`, `models.js CHARACTER.material.maxLight`) — 번짐·반짝이는 하이라이트 없음, 흰색은 그대로. 토끼 4색은 색을 바꾸며 재질을 복사하므로 그 뒤에 다시 적용(재질 복사 때 onBeforeCompile 은 안 따라감 — 표시는 userData 가 아닌 `m._maxLight`). 비교 `art/reference/character_noglow_before_after.jpg`.
+- **보류 (사용자 12-02)**: 궁전 잉크병 숨기기 · 마카롱 3D(이 PC 에서 안 함).
+- **검증**: `npm test` 67/67, smoke 통과, 헤드리스 술래 화면·따라가기 카메라 캡처.
+
 ### 2026-12-02 · 프리셋·술래 화면 (사용자 요청 + 답: 대기방에서 3장 · 칸은 누르면 놓기+× · 5색 빼고 색 칸만 · SPAWN|보스|올인)
 - **내 프리셋** 새 `client/state/PresetStore.js` (8칸, 이 PC localStorage `ink.presets.v1`, 순서·삭제·"시작할 때" 최대 3장 — Steam 때 같은 함수로 서버 저장) · 새 `client/ui/PresetView.js` (`presetModal` 8칸 창: ◀▶ 순서·🗑·"시작할 때" 체크 / `presetSaveButton` 결과 화면 "+ 프리셋"). 대기방 오른쪽 "🖼 내 프리셋 (n/8) · ★n" 버튼(누구나). 결과 화면: 술래 본인(혼자 테스트 포함) 그림마다 "+ 프리셋"(`LikeStrip` canSave, 좋아요 저장소 없어도 뜸 — `App.likeStrip`). 같은 그림 = 같은 id 라 다시 써도 좋아요가 쌓임. 잉크는 똑같이.
 - **재소환 칸** (`TaggerView`): 칸 번호 고정(빈칸 null) · 경기 시작 때 "시작할 때" 프리셋으로 채움 · **빈칸을 누르면 지금 도화지 그림이 그 칸에**(잉크는 소환할 때) · 채운 칸은 누르면 놓기(예전대로) + 모서리 × 로 비우기 · 도화지에서 소환한 그림은 첫 빈칸에(다 차면 예전처럼 맨 앞에 넣고 밀어냄).

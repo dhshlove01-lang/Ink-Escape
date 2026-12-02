@@ -17,7 +17,8 @@ export const PAW_SIZE = 0.38; // 1인칭 앞발(주먹+팔뚝) 긴 변(m) — An
 // ComfyUI TRELLIS.2 로 만든 소품 공통: 결과가 금속(1)으로 나와 어두우니 비금속으로 덮어쓴다 (2026-11-30)
 const TRELLIS = { material: { metalness: 0, roughness: 0.85 } };
 
-const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88 } };
+// maxLight: 조명 받은 색의 상한(선형) — 흰 털이 블룸(0.85)으로 번쩍이지 않게, 반사 하이라이트도 없앰 (2026-12-02 사용자)
+const CHARACTER = { rotateY: Math.PI, size: 1.55, anchor: 'bottom', material: { metalness: 0, roughness: 0.88, maxLight: 0.78 } };
 
 export const MODEL_DEFS = {
   gun: {
