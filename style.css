@@ -918,7 +918,7 @@ body.art-title-card .title-card {
   background: var(--img-title-card) center / 100% 100% no-repeat;
   border: 0; border-image: none; border-radius: 0; box-shadow: none;
   filter: drop-shadow(0 26px 40px rgba(0,0,0,0.55));
-  padding: 58px 50px;
+  padding: 44px 50px 88px; /* 아래 띠(빨간 낙서·찢긴 가장자리)에 조작법·설정 버튼이 겹치지 않게 위로 (2026-12-02 사용자) */
 }
 body.art-title-card .title-card .title-top { margin: -10px 0 10px; }
 @media (max-width: 560px) { body.art-title-card .title-card { padding: 10.4% 8.9%; } }

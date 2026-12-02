@@ -240,6 +240,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - **사용자**: 압축 묶음 `ink_escape_torn_logos.zip`(로고 5종 + 시작 화면 팝업 틀 3종 + 적용 설명) 중 "2번" → 물어봄 → **2번 랜섬노트 콜라주 로고 + 틀 B(크라프트 스케치북)**, **바로 교체·옛 로고 백업**.
 - `assets/ui/logo.webp` = 2번 로고(옛 것 `assets/ui/logo_v1.webp` — 되돌리려면 이름만 바꾸면 됨) · `assets/ui/title_card_frame_b.webp`(`ui.title_card` → main.js `art-title-card` → `style.css` 맨 끝: 한 장을 100% 100% 로, 9-slice 아님 — 테이프가 모서리 칸을 넘어감). 묶음의 설명서·5종 비교는 `art/ui/title/`(다른 로고·틀 A·C 로 바꾸고 싶으면 거기 CSS 그대로).
 - **검증**: 헤드리스 시작 화면 캡처 `art/reference/title_logo2_frameB.jpg`, smoke 통과.
+- (이어서) 사용자 "조작법·설정이 아래 그림(빨간 낙서·찢긴 띠)과 겹침" → 카드 안쪽 여백 위 44·아래 88px 로 내용을 위로.
 
 ### 2026-12-02 · 프리셋 그림 넣기 · 멀리서 모자 깨짐
 - **프리셋 그림** (사용자 Gemini 3장, 원본 `art/ui/presets/ref_panel|card|icons.webp`) → 새 `tools/process_preset_art.py`(증강 도구 함수 재사용: 흰 배경·✦ 워터마크) → `assets/ui/presets/panel|card|album|pin|ribbon.webp` + `assets/ui/icons/eraser.webp`(코드 SVG 대신). 카드는 왼쪽 스프링 틈으로 배경 지우기가 종이 안으로 새서 몸통은 불투명으로 메움. CSS: `art-preset-panel`(창 9-slice, 820px) · `art-preset-card`(칸 = 공책 종이, 고른 칸은 노란 빛) · 대기방 버튼 앨범 아이콘·고른 수 압정 · "시작할 때" 압정 · 결과 화면 리본. 캡처 `art/reference/preset_modal.jpg`.
