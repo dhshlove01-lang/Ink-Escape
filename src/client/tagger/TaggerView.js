@@ -1,4 +1,5 @@
 import { DrawingStore } from '../state/DrawingStore.js';
+import { PresetStore } from '../state/PresetStore.js';
 import { el, fmtTime, Banner, toast, icon } from '../ui/dom.js';
 import { MSG, EV, PSTATE, playerColor } from '../../shared/protocol.js';
 import { DrawingPad, BRUSHES } from './DrawingPad.js';
@@ -30,14 +31,15 @@ export class TaggerView {
     this.judge = judge;
     this.sfx = sfx;
     this.active = true;
-    this.recall = [];
+    // 재소환 칸: 칸 번호 고정(빈칸 = null). 대기방에서 고른 프리셋으로 미리 채운다 (2026-12-02 사용자)
+    this.recall = Array.from({ length: RECALL_SLOTS }, (_, i) => PresetStore.picked()[i] || null).map((s) => (s ? this.recallEntry(s) : null));
     this.boss = false;
     this.allIn = false;
     this.preview = null;
     this.waiting = false;
 
     this.pad = new DrawingPad({ palette, classify: nearestPaletteIndex });
-    this.picker = new ColorPicker(this.pad.rgb);
+    this.picker = new ColorPicker(this.pad.rgb, { w: 74, h: 250 }); // 오른쪽 줄에 늘 보이는 색 칸 (2026-12-02 사용자: 5색 버튼 대신)
     this.placing = null; // SPAWN 을 누른 뒤 화면 클릭을 기다리는 그림
     this.attr = null; // 고른 속성 (null = 기본). 색과 무관 — 사용자 C안
     this.topdown = new TopDownMap({ session, palette, balance, mini: true }); // 미니맵
@@ -142,11 +144,11 @@ export class TaggerView {
       this.stage);
 
     // ── 오른쪽: DIRECTOR ─────────────────────────────────────
-    this.bossBtn = el('button', { class: 'toggle', onclick: () => this.toggle('boss') }, t('tagger.boss'));
-    this.allInBtn = el('button', { class: 'toggle', onclick: () => this.toggle('allIn') }, t('tagger.allIn'));
+    // 보스·올인: SPAWN 옆에 3분의 1씩 (2026-12-02 사용자 — 예전엔 오른쪽 위 작은 버튼)
+    this.bossBtn = el('button', { class: 'toggle spawn-toggle boss', onclick: () => this.toggle('boss') }, t('tagger.boss'));
+    this.allInBtn = el('button', { class: 'toggle spawn-toggle allin', onclick: () => this.toggle('allIn') }, t('tagger.allIn'));
     const dirHead = el('header', { class: 'tg-dir' },
-      el('span', { class: 'tg-dir-badge' }, t('tagger.director')),
-      el('div', { class: 'tg-dir-toggles' }, this.bossBtn, this.allInBtn));
+      el('span', { class: 'tg-dir-badge' }, t('tagger.director')));
 
     // PENCIL INK 게이지 + %
     this.inkFill = el('i');
@@ -164,15 +166,11 @@ export class TaggerView {
     for (let i = 0; i < 12; i++) this.spiral.append(el('i'));
     this.padWrap = el('div', { class: 'tg-padwrap' }, this.spiral, this.pad.canvas);
 
-    this.colorBtns = this.palette.slice(1).map((p) =>
-      el('button', { class: 'pal', title: t('color.' + p.key), style: { '--c': p.hex }, onclick: () => this.pad.setRgb(parseInt(p.hex.slice(1), 16)) }));
-    this.pickerBtn = el('button', { class: 'tool pal-tool', title: t('tagger.customColor'), onclick: () => this.togglePicker() }, '🎨');
-    this.eraserBtn = el('button', { class: 'tool pal-tool', title: t('tagger.eraser'), onclick: () => this.pad.setEraser(!this.pad.eraser) }, '⌫');
+    // 오른쪽 줄: 색 칸(채도·밝기 네모 + 색상 막대)이 늘 보인다 → 지우개 · 전부 지우기 (2026-12-02 사용자: 5색·🎨 팝업 대신)
+    this.eraserBtn = el('button', { class: 'tool pal-tool eraser', title: t('tagger.eraser'), onclick: () => this.pad.setEraser(!this.pad.eraser) }, icon('ui.eraser', '⌫'));
     this.trashBtn = el('button', { class: 'tool pal-tool', title: t('tagger.clear'), onclick: () => this.pad.clear() }, '🗑');
-    this.paletteCol = el('div', { class: 'tg-palette' }, ...this.colorBtns, el('div', { class: 'pal-sep' }), this.pickerBtn, this.eraserBtn, this.trashBtn);
-
-    this.pickerPop = el('div', { class: 'tg-pickerpop', hidden: true }, this.picker.root);
-    this.desk = el('div', { class: 'tg-desk' }, this.padWrap, this.paletteCol, this.pickerPop);
+    this.paletteCol = el('div', { class: 'tg-palette' }, this.picker.root, el('div', { class: 'pal-sep' }), this.eraserBtn, this.trashBtn);
+    this.desk = el('div', { class: 'tg-desk' }, this.padWrap, this.paletteCol);
 
     // 속성 (색과 분리 — C안)
     this.attrKeys = [null, ...this.palette.filter(Boolean).map((p) => p.key)];
@@ -207,7 +205,7 @@ export class TaggerView {
       this.previewEl,
       el('div', { class: 'tg-slots-wrap' }, el('span', { class: 'slots-label' }, t('tagger.recall')), this.slots),
       this.wellRow,
-      this.spawnBtn);
+      el('div', { class: 'tg-spawnrow' }, this.spawnBtn, this.bossBtn, this.allInBtn));
 
     this.root.append(left, right);
     this.renderSlots();
@@ -246,11 +244,6 @@ export class TaggerView {
     if (e.code === 'ArrowRight') this.setView(this.viewIdx + 1);
   }
 
-  togglePicker() {
-    this.pickerPop.hidden = !this.pickerPop.hidden;
-    this.refreshTools();
-  }
-
   setAttr(k) {
     this.attr = k;
     this.refreshTools();
@@ -269,14 +262,12 @@ export class TaggerView {
     const hex = '#' + this.pad.rgb.toString(16).padStart(6, '0');
     this.cpSwatch.style.background = hex;
     this.cpHex.textContent = hex.toUpperCase();
-    this.pickerBtn.classList.toggle('on', !this.pickerPop.hidden);
-    this.pickerPop.classList.toggle('dim', this.pad.eraser);
+    this.picker.root.classList.toggle('dim', this.pad.eraser);
     this.attrBtns.forEach((b, i) => b.classList.toggle('on', this.attrKeys[i] === this.attr));
     this.brushBtns.forEach((b, i) => b.classList.toggle('on', this.pad.width === BRUSHES[i].w));
     this.eraserBtn.classList.toggle('on', this.pad.eraser);
     this.bossBtn.classList.toggle('on', this.boss);
     this.allInBtn.classList.toggle('on', this.allIn);
-    this.colorBtns.forEach((b) => b.classList.toggle('on', b.style.getPropertyValue('--c').toLowerCase() === hex.toLowerCase()));
   }
 
   judgeOpts() {
@@ -469,11 +460,34 @@ export class TaggerView {
     this.refreshPreview();
   }
 
+  recallEntry(strokes) {
+    return { key: JSON.stringify(strokes), strokes, thumb: buildCutout(strokes, this.palette, { outline: 8 }).canvas };
+  }
+
+  // 도화지에서 소환한 그림: 이미 칸에 있으면 그대로, 빈칸이 있으면 첫 빈칸에, 다 찼으면 예전처럼 맨 앞에 넣고 맨 뒤를 밀어낸다
   pushRecall(strokes) {
     const key = JSON.stringify(strokes);
-    this.recall = this.recall.filter((r) => r.key !== key);
-    this.recall.unshift({ key, strokes, thumb: buildCutout(strokes, this.palette, { outline: 8 }).canvas });
-    this.recall = this.recall.slice(0, RECALL_SLOTS);
+    if (this.recall.some((r) => r?.key === key)) return;
+    const e = this.recallEntry(strokes);
+    const free = this.recall.indexOf(null);
+    if (free >= 0) this.recall[free] = e;
+    else this.recall = [e, ...this.recall.slice(0, RECALL_SLOTS - 1)];
+    this.renderSlots();
+  }
+
+  // 빈칸을 누르면 지금 도화지 그림이 그 칸에 들어간다 (준비 시간에 미리 그려 두기, 2026-12-02 사용자). 잉크는 소환할 때 든다
+  putSlot(i) {
+    const strokes = this.pad.getStrokes();
+    if (!strokes.length) return toast(t('tagger.slotNeedDrawing'), 'warn');
+    const key = JSON.stringify(strokes);
+    if (this.recall.some((r) => r?.key === key)) return toast(t('tagger.slotDup'), 'warn');
+    this.recall[i] = this.recallEntry(strokes);
+    this.pad.clear();
+    this.renderSlots();
+  }
+
+  clearSlot(i) {
+    this.recall[i] = null;
     this.renderSlots();
   }
 
@@ -482,14 +496,17 @@ export class TaggerView {
     for (let i = 0; i < RECALL_SLOTS; i++) {
       const r = this.recall[i];
       if (!r) {
-        nodes.push(el('div', { class: 'slot empty' }, t('tagger.emptySlot')));
+        nodes.push(el('button', { class: 'slot empty', title: t('tagger.slotPut'), onclick: () => this.putSlot(i) }, t('tagger.emptySlot')));
         continue;
       }
       const res = this.judge.judge(r.strokes, { ...this.judgeOpts(), boss: false, allIn: false });
       const thumb = r.thumb;
       thumb.className = 'slot-thumb';
+      const x = el('span', { class: 'slot-x', role: 'button', title: t('tagger.slotClear'), onclick: (e) => (e.stopPropagation(), this.clearSlot(i)) }, '×');
       nodes.push(
-        el('button', { class: 'slot', title: t('tagger.slotTitle'), onclick: () => this.beginPlace(r.strokes, false) }, thumb, el('span', { class: 'slot-cost' }, `${res.icons || ''} · ${t('tagger.inkCost', { n: res.cost })}`)),
+        el('div', { class: 'slot-wrap' },
+          el('button', { class: 'slot', title: t('tagger.slotTitle'), onclick: () => this.beginPlace(r.strokes, false) }, thumb, el('span', { class: 'slot-cost' }, `${res.icons || ''} · ${t('tagger.inkCost', { n: res.cost })}`)),
+          x),
       );
     }
     this.slots.replaceChildren(...nodes);

@@ -163,7 +163,7 @@ export class App {
         if (this.screen === this.lobby) this.screen = null;
         this.lobby.destroy();
       }
-      this.lobby = new LobbyView(this.root, { conn, me: m.id, code, solo, onLeave: () => this.showTitle() });
+      this.lobby = new LobbyView(this.root, { conn, me: m.id, code, solo, palette: this.palette, onLeave: () => this.showTitle() });
       this.setScreen(this.lobby);
     });
     // 계산 PC 자동 선택 (2026-11-30, server/HostMigration.js · client/HostSwitch.js)
@@ -289,9 +289,13 @@ export class App {
   }
 
   // 결과 화면 좋아요 칸: 사람 술래의 그림만 (AI 술래·혼자 테스트는 없음). 술래 본인은 받은 수만 본다.
+  // 술래 본인(혼자 테스트 포함)은 그림마다 "+ 프리셋" 저장 버튼 (2026-12-02 사용자) — 좋아요 저장소가 없어도 뜬다
   likeStrip(session) {
-    if (!this.gallery?.available || !session || session.solo || session.roster?.ai || !session.drawings.length) return null;
-    return new LikeStrip({ gallery: this.gallery, drawings: session.drawings, palette: this.palette, canLike: session.role !== 'tagger' }).root;
+    if (!session || session.roster?.ai || !session.drawings.length) return null;
+    const mine = session.role === 'tagger' || session.solo;
+    const gallery = this.gallery?.available && !session.solo ? this.gallery : null;
+    if (!gallery && !mine) return null;
+    return new LikeStrip({ gallery, drawings: session.drawings, palette: this.palette, canLike: !!gallery && session.role !== 'tagger', canSave: mine }).root;
   }
 
   endMatch(result) {

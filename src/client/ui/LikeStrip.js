@@ -3,21 +3,25 @@ import { t } from '../i18n.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { drawingId } from '../../shared/drawingId.js';
 import { GALLERY } from '../../config/gallery.js';
+import { presetSaveButton } from './PresetView.js';
 
 // 결과 화면의 "술래 그림 좋아요" 칸 (2026-11-30 사용자: 보스가 그린 그림이 마음에 들면 자율로 좋아요).
 // 저장소는 몰라도 된다 — DrawingGallery 인터페이스(src/net/gallery)만 쓴다.
 //   drawings  이번 판 술래가 소환한 그림들 [strokes, ...] (중복 없음)
 //   canLike   false = 술래 본인 (자기 그림 수만 본다)
+//   canSave   술래 본인: 그림마다 "+ 프리셋" (2026-12-02) · gallery 가 null 이면(혼자 테스트·오프라인) 좋아요 없이 저장만
 
 export class LikeStrip {
-  constructor({ gallery, drawings, palette, canLike }) {
+  constructor({ gallery, drawings, palette, canLike, canSave = false }) {
     this.gallery = gallery;
     this.canLike = canLike;
+    this.canSave = canSave;
     this.cards = drawings.map((strokes) => this.card(strokes, palette));
     this.root = el('div', { class: 'like-strip' },
-      el('div', { class: 'like-title' }, canLike ? t('likes.title') : t('likes.titleMine')),
+      el('div', { class: 'like-title' }, !gallery ? t('preset.title') : canLike ? t('likes.title') : t('likes.titleMine')),
       el('div', { class: 'like-row' }, ...this.cards.map((c) => c.root)),
     );
+    if (!gallery) return; // 좋아요 저장소 없음: 프리셋 저장만
     this.load().then(() => this.poll());
     // 익명 로그인을 미리 (2026-12-01 사용자: 눌러도 반응이 조금 느림 — 첫 좋아요 때 로그인부터 하느라 기다렸다)
     if (canLike) this.gallery.warmup?.();
@@ -33,7 +37,7 @@ export class LikeStrip {
     }, '♥ ', n);
     const thumb = buildCutout(strokes, palette, { outline: 8 }).canvas;
     thumb.classList.add('like-thumb');
-    const c = { strokes, id: null, count: 0, btn, n, root: el('div', { class: 'like-card' }, thumb, btn) };
+    const c = { strokes, id: null, count: 0, btn, n, root: el('div', { class: 'like-card' }, thumb, this.gallery ? btn : null, this.canSave ? presetSaveButton(strokes) : null) };
     return c;
   }
 

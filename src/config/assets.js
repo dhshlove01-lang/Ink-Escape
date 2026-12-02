@@ -35,6 +35,7 @@ export const IMAGE_DEFS = {
   'ui.title_bg': A + 'ui/title_bg.webp',
   'ui.paper': A + 'ui/paper.webp',
   'ui.spawn_btn': A + 'ui/spawn_btn.webp',
+  'ui.eraser': A + 'ui/icons/eraser.svg', // 술래 도화지 지우개 버튼 (2026-12-02, 코드로 그린 SVG)
   'ui.bar_hp': A + 'ui/bar_hp.webp',
   'ui.bar_boss': A + 'ui/bar_boss.webp',
   'ui.pencil': A + 'ui/pencil_full.webp',

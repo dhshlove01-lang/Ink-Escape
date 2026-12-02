@@ -11,6 +11,8 @@ import { gfx } from '../render/GraphicsSettings.js';
 import { optionsModal, describeRules } from './OptionsView.js';
 import { settingsModal } from './SettingsView.js';
 import { preloadMap } from '../player/MapPreload.js';
+import { presetModal } from './PresetView.js';
+import { PresetStore, PRESET_MAX } from '../state/PresetStore.js';
 import { flagIcon } from './flags.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
@@ -210,8 +212,9 @@ export class TitleView {
 // 로비: 3D 대기실(폴가이즈 스타일) + 캐릭터 선택 + READY.
 // DOM 은 처음에 한 번만 만들고, 상태가 올 때마다 값만 갱신한다 (3D 화면을 다시 만들지 않기 위해).
 export class LobbyView {
-  constructor(parent, { conn, me, code, solo, onLeave }) {
+  constructor(parent, { conn, me, code, solo, palette, onLeave }) {
     this.conn = conn;
+    this.palette = palette;
     this.me = me;
     this.code = code;
     this.solo = solo;
@@ -245,6 +248,10 @@ export class LobbyView {
     this.rulesLine = el('div', { class: 'lobby-rules' }); // 방장이 옵션 창에서 바꾼 규칙 (마우스를 올리면 목록)
     this.actionRow = el('div', { class: 'lobby-actions' });
     this.note = el('p', { class: 'muted lobby-note' });
+    // 내 프리셋 (2026-12-02 사용자): 8칸 보기·삭제·순서·"시작할 때"(술래면 재소환 칸에 미리) — 누구나 열 수 있다
+    this.presets = presetModal({ palette, onChange: () => this.refreshPresetBtn() });
+    this.presetBtn = el('button', { class: 'btn small preset-open', onclick: () => this.presets.open() });
+    this.refreshPresetBtn();
 
     this.root = el('div', { class: 'screen lobby-screen' },
       el('div', { class: 'lobby-card' },
@@ -257,6 +264,7 @@ export class LobbyView {
             (this.h3Map = el('h3', {}, t('lobby.map'))), this.mapRow,
             (this.h3Time = el('h3', {}, t('lobby.time'))), this.timeRow,
             (this.h3Prep = el('h3', {}, t('lobby.prep'))), this.prepRow, this.rulesLine,
+            this.presetBtn,
             this.actionRow,
             this.note,
           ),
@@ -264,7 +272,7 @@ export class LobbyView {
       ),
     );
     this.settings = settingsModal(); // ⚙ 버튼: 그래픽·잉크 선·음향 (내 PC) — 로비 판들 위에 뜨게 화면 맨 위(body)에
-    document.body.append(this.settings);
+    document.body.append(this.settings, this.presets);
     parent.append(this.root);
     this.ensureStage();
     this.stageHint.textContent = this.solo ? t('lobby.stageSolo') : t('lobby.stageHint');
@@ -281,8 +289,15 @@ export class LobbyView {
       this.h3Map.textContent = t('lobby.map');
       this.h3Time.textContent = t('lobby.time');
       this.h3Prep.textContent = t('lobby.prep');
+      this.refreshPresetBtn();
       if (this.state) this.render(this.state);
     });
+  }
+
+  refreshPresetBtn() {
+    const list = PresetStore.list();
+    const picks = list.filter((e) => e.pick).length;
+    this.presetBtn.textContent = t('preset.open', { n: list.length, max: PRESET_MAX }) + (picks ? ` · ★${picks}` : '');
   }
 
   render(state) {
@@ -403,6 +418,7 @@ export class LobbyView {
     this.stage?.dispose();
     this.stage = null;
     if (this.settings) this.settings.hidden = true; // 경기가 시작되면 열려 있던 설정 창도 닫는다
+    if (this.presets) this.presets.hidden = true;
     this.root.remove();
   }
 
@@ -412,6 +428,7 @@ export class LobbyView {
     this.picker?._off?.();
     this.settings?._off?.();
     this.settings?.remove();
+    this.presets?.remove();
   }
 
   pause() {

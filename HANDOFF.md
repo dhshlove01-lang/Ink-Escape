@@ -159,8 +159,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 ## 지금 진행 중
 
 - **12-02 사용자 10개 요청 묶음 — 코드로 할 수 있는 건 끝 (작업 기록 2026-12-02). 남은 3개는 사용자 답·기기를 기다림:**
-  - [ ] **12-02 사용자 술래 화면·프리셋 묶음 (질문 중 — 답 오면 시작)**: ① 결과 화면에서 술래 본인 그림마다 작은 "프리셋에 저장" ② "내 프리셋 보기" — 8칸, 삭제·순서 바꾸기 ③ 시작 전 프리셋에서 미리 등록 ④ 이 PC 저장(localStorage, Steam 때 서버로) · 꺼내 써도 잉크 똑같이 ⑤ 준비 시간에 그린 그림을 재소환 빈 칸 클릭으로 그 칸에 넣기 ⑥ 색: 🎨 팝업 대신 색 고르는 칸(채도·명도 네모 + 색상 막대)이 바로 보이게 ⑦ 지우개 아이콘 그림 ⑧ 보스·올인 버튼을 SPAWN 자리에 3분의 1씩. 참고: 이미 `client/state/DrawingStore.js`(소환한 그림 30장 자동 저장, AI 술래용)가 있음 — 프리셋은 따로.
-  - [ ] 2(다) **내 그림 프리셋** (위 묶음으로 구체화됨) (사용자: 다른 판에서도 바로 써서 좋아요 누적 — 그림 id 가 획 내용의 해시라 같은 그림이면 좋아요가 한 곳에 모인다, `shared/drawingId.js`). **사용자에게 물어본 것(답 대기)**: 저장 방식(소환한 그림 자동 저장 / ★ 눌러 직접) · 칸 수 · 저장 위치(이 PC만 localStorage / 계정 따라 Firebase) · 프리셋으로 꺼내도 잉크는 그대로 드는지.
+  - [x] **12-02 술래 화면·프리셋 묶음 — 코드 끝** (작업 기록 2026-12-02 "프리셋·술래 화면"). 남은 것: 사용자가 뽑은 그림 3장(프리셋 창 틀·칸 카드·아이콘 4개 — 앨범·별 압정·+리본·지우개)을 넣기. 그림 파일이 이 세션에 안 들어와 다시 받기로.
   - [ ] 3 마카롱 3D: 사용자 2D 그림 `art/models/art_macaron/ref.webp`(흰 껍질 — 코드가 기둥마다 색을 칠하므로). **TRELLIS 는 ComfyUI 켜진 사용자 PC 에서** — 12-02 클라우드 세션은 그 PC 에 못 붙음(Remote Control 폴더 없음). 넣을 때: `assets/models/art_macaron.glb` + `models.js` 의 `art_macaron` 을 `prop('art_macaron', 1)`(+ lazy) 로, 기둥마다 색은 `PalaceBuilder` `stack()` 의 tint 가 `userData.shell` 재질만 칠한다 → GLB 는 재질 표시가 없으니 **흰 껍질 재질을 통째로 곱해 칠하게** tint 를 바꿔야 함(크림 부분은 색이 덜 먹게 — 밝기로 나누든가).
     - 12-02 c6f50ab: 입력 PNG `art/models/art_macaron/art_macaron.png`(RGB, 배경 있음) + `stack()` tint 가 GLB 도 칠하게(흰색 쪽 0.85 섞음) — 준비 끝.
     - **12-02 집 PC(AMD RX 9070 XT, ComfyUI 0.46.3 · torch 2.12 ROCm 7.14)에서 실행 → ComfyUI 서버가 죽음**: 첫 GPU 계산인 배경 지우기(BiRefNet) 합성곱에서 `Windows fatal exception: access violation (0xC0000005)` (로그 `%LOCALAPPDATA%/Comfy-Desktop/ComfyUI-Installs/ComfyUI/logs/comfyui.log`). 11-30 과 같은 증상 — 드라이버 재설치 뒤에도 9070 XT 에서 GPU 계산이 안 됨. GLB 못 만듦, `models.js` 는 아직 procedural 그대로. **NVIDIA PC(사무실 RTX 4060)에서 같은 명령으로 돌리면 됨**.
@@ -236,6 +235,14 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 · 프리셋·술래 화면 (사용자 요청 + 답: 대기방에서 3장 · 칸은 누르면 놓기+× · 5색 빼고 색 칸만 · SPAWN|보스|올인)
+- **내 프리셋** 새 `client/state/PresetStore.js` (8칸, 이 PC localStorage `ink.presets.v1`, 순서·삭제·"시작할 때" 최대 3장 — Steam 때 같은 함수로 서버 저장) · 새 `client/ui/PresetView.js` (`presetModal` 8칸 창: ◀▶ 순서·🗑·"시작할 때" 체크 / `presetSaveButton` 결과 화면 "+ 프리셋"). 대기방 오른쪽 "🖼 내 프리셋 (n/8) · ★n" 버튼(누구나). 결과 화면: 술래 본인(혼자 테스트 포함) 그림마다 "+ 프리셋"(`LikeStrip` canSave, 좋아요 저장소 없어도 뜸 — `App.likeStrip`). 같은 그림 = 같은 id 라 다시 써도 좋아요가 쌓임. 잉크는 똑같이.
+- **재소환 칸** (`TaggerView`): 칸 번호 고정(빈칸 null) · 경기 시작 때 "시작할 때" 프리셋으로 채움 · **빈칸을 누르면 지금 도화지 그림이 그 칸에**(잉크는 소환할 때) · 채운 칸은 누르면 놓기(예전대로) + 모서리 × 로 비우기 · 도화지에서 소환한 그림은 첫 빈칸에(다 차면 예전처럼 맨 앞에 넣고 밀어냄).
+- **색 칸**: 5색 버튼·🎨 팝업을 빼고 채도·밝기 네모 + 색상 막대가 오른쪽 줄에 늘 보임(`ColorPicker` 에 크기 옵션 `{w:74,h:250}`), 지우개 든 동안 흐리게. **지우개** 아이콘 `assets/ui/icons/eraser.svg`(코드로 그린 SVG, `ui.eraser`) — 사용자 그림 오면 교체.
+- **SPAWN | 보스 | 올인** 3분의 1씩(`.tg-spawnrow`, 보스 보라·올인 주황, 켜면 꽉 찬 색). 오른쪽 위 작은 버튼은 뺌.
+- **증강 카드 위치**: 플레이어 = 화면 정중앙, 술래 = 탑뷰(왼쪽 칸, 머리줄 아래) 위아래·좌우 가운데 (`style.css .aug-pick` — `translate` 속성이라 pop 애니메이션과 안 부딪힘).
+- **검증**: `npm test` 67/67, smoke `{"monsters":1,"errors":[]}`, 헤드리스 캡처 `art/reference/tagger_panel_presets.jpg`·`preset_modal.jpg`·`aug_center_tagger.jpg` (프리셋 3장이 재소환 칸에 미리 들어간 것 확인).
 
 ### 2026-12-02 · 사용자 10개 요청 + 벽 안 채우기
 - **케이크 위 사격** (5): 원인 둘 — ① 몬스터 원기둥 판정이 들어가는 한 점 높이만 봐서, 위에서 비스듬히 쏘면 머리 위로 들어가 빗나감 처리 → 원기둥 구간 ∩ 높이 구간으로(`PlayerView.raycast`) ② 날아오른 몬스터의 맞는 높이가 땅에 남음(`MonsterRenderer.targets()` 에 group.position.y). 덤: 총알이 키 큰 소품을 2D 로만 봐서 윗면 위로 지나가도 막혔음 → `GameMap.shotDistance`(높이까지, 윗면에 내려앉으면 멈춤). 시험 `tests/map.test.mjs` 하나 추가.

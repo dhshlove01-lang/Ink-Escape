@@ -16,7 +16,8 @@ function hsvToRgb(h, s, v) {
 }
 
 export class ColorPicker extends Emitter {
-  constructor(initial = 0x1d1b22) {
+  // size: { w, h } 네모 크기(px) — 술래 화면 오른쪽 줄에 늘 보이는 세로로 긴 칸 (2026-12-02)
+  constructor(initial = 0x1d1b22, { w = SQ, h = SQ } = {}) {
     super();
     const hsv = rgbToHsv(initial);
     this.h = hsv.h;
@@ -27,11 +28,12 @@ export class ColorPicker extends Emitter {
     this.root.className = 'color-picker';
     this.sq = document.createElement('canvas');
     this.sq.className = 'cp-square';
-    this.sq.width = this.sq.height = SQ * dpr;
+    this.sq.width = w * dpr;
+    this.sq.height = h * dpr;
     this.bar = document.createElement('canvas');
     this.bar.className = 'cp-hue';
     this.bar.width = BAR_W * dpr;
-    this.bar.height = SQ * dpr;
+    this.bar.height = h * dpr;
     this.root.append(this.sq, this.bar);
     this.dpr = dpr;
     this.drawBar();
@@ -93,21 +95,21 @@ export class ColorPicker extends Emitter {
 
   draw() {
     const g = this.sq.getContext('2d');
-    const S = this.sq.width;
+    const W = this.sq.width, H = this.sq.height;
     g.fillStyle = `hsl(${this.h},100%,50%)`;
-    g.fillRect(0, 0, S, S);
-    const white = g.createLinearGradient(0, 0, S, 0);
+    g.fillRect(0, 0, W, H);
+    const white = g.createLinearGradient(0, 0, W, 0);
     white.addColorStop(0, '#fff');
     white.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = white;
-    g.fillRect(0, 0, S, S);
-    const black = g.createLinearGradient(0, 0, 0, S);
+    g.fillRect(0, 0, W, H);
+    const black = g.createLinearGradient(0, 0, 0, H);
     black.addColorStop(0, 'rgba(0,0,0,0)');
     black.addColorStop(1, '#000');
     g.fillStyle = black;
-    g.fillRect(0, 0, S, S);
+    g.fillRect(0, 0, W, H);
     // 고른 자리 표시
-    const x = this.s * S, y = (1 - this.v) * S, r = 6 * this.dpr;
+    const x = this.s * W, y = (1 - this.v) * H, r = 6 * this.dpr;
     g.lineWidth = 2 * this.dpr;
     g.strokeStyle = this.v > 0.5 ? '#000' : '#fff';
     g.beginPath();
