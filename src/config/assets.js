@@ -31,7 +31,9 @@ export const IMAGE_DEFS = {
   'vfx.proj_yellow': A + 'vfx/proj_yellow.webp',
   'vfx.proj_purple': A + 'vfx/proj_purple.webp',
   // UI
+  // 로고 (2026-12-02 사용자: '종이 찢어진 로고 5종' 중 2번 랜섬노트 콜라주. 옛 로고 = ui/logo_v1.webp, 5종 비교 art/ui/title/torn_logos_sheet.png)
   'ui.logo': A + 'ui/logo.webp',
+  'ui.title_card': A + 'ui/title_card_frame_b.webp', // 시작 화면 팝업 카드 = 크라프트 스케치북 콜라주 틀 B (같은 묶음)
   'ui.title_bg': A + 'ui/title_bg.webp',
   'ui.paper': A + 'ui/paper.webp',
   'ui.spawn_btn': A + 'ui/spawn_btn.webp',

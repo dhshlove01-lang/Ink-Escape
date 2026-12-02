@@ -911,3 +911,14 @@ body.art-preset-card .preset-tool { background: rgba(255,255,255,0.6); border-co
 .preset-picks .ico { width: 18px; height: 18px; }
 .preset-save { display: inline-flex; align-items: center; gap: 3px; }
 .preset-save .ico { width: 14px; height: 14px; }
+
+/* 시작 화면 팝업 = 크라프트 스케치북 콜라주 틀 B (2026-12-02 사용자, 원본 묶음 설명 art/ui/title/title_card_apply.md).
+   테이프·스테이플이 모서리 칸을 넘어가 9-slice 로 자르면 찌그러져서 한 장을 100% 100% 로 깐다 (1120×1400 = 카드 560px 의 2배) */
+body.art-title-card .title-card {
+  background: var(--img-title-card) center / 100% 100% no-repeat;
+  border: 0; border-image: none; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 26px 40px rgba(0,0,0,0.55));
+  padding: 58px 50px;
+}
+body.art-title-card .title-card .title-top { margin: -10px 0 10px; }
+@media (max-width: 560px) { body.art-title-card .title-card { padding: 10.4% 8.9%; } }
