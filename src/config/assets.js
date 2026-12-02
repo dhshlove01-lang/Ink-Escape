@@ -47,6 +47,15 @@ export const IMAGE_DEFS = {
   'ui.timer_frame': A + 'ui/timer/frame.webp', // 시간 옆 타이머 바 틀 (2026-12-02 사용자, tools/process_timer_art.py)
   'ui.timer_fill': A + 'ui/timer/fill.webp', // 그 채움 막대
   'ui.eraser': A + 'ui/icons/eraser.webp',
+  // 술래 화면 버튼 판 (2026-12-02 사용자 Gemini, tools/process_button_art.py): 판(늘려 깖) + 왼쪽 문양 칸(원래 비율로 얹음)
+  'ui.btn_spawn': A + 'ui/buttons/spawn.webp',
+  'ui.btn_spawn_emblem': A + 'ui/buttons/spawn_emblem.webp',
+  'ui.btn_boss': A + 'ui/buttons/boss.webp',
+  'ui.btn_boss_emblem': A + 'ui/buttons/boss_emblem.webp',
+  'ui.btn_allin': A + 'ui/buttons/allin.webp',
+  'ui.btn_allin_emblem': A + 'ui/buttons/allin_emblem.webp',
+  'ui.btn_inkwell': A + 'ui/buttons/inkwell.webp',
+  'ui.btn_inkwell_emblem': A + 'ui/buttons/inkwell_emblem.webp',
   'ui.inkwell': A + 'ui/icons/inkwell.webp', // 잉크병 아이콘 = 게임 속 prop_inkbottle 모델을 찍은 그림 (2026-12-02) // 술래 도화지 지우개 버튼 (2026-12-02 사용자 Gemini, tools/process_preset_art.py)
   // 내 프리셋 (2026-12-02 사용자 Gemini, 원본 art/ui/presets/ref_*.webp → tools/process_preset_art.py)
   'ui.preset_panel': A + 'ui/presets/panel.webp', // 창 틀 (9-slice)

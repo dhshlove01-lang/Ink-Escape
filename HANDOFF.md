@@ -171,8 +171,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [x] 프리셋 칸 그림 가운데 정렬 · 닫기 버튼 4분의 1 폭(`.preset-card .modal-actions` 1fr 25%).
 - [ ] **E 길게(잉크병 지우기) 링 그림 넣기**: 사용자 그림 `art/ui/erase_ring/ref_erase_ring.webp`(1376×768 — 왼쪽 빈 링 + 지우개, 오른쪽 보라 크레용 채움 링). 할 일: `tools/process_*` 처럼 흰 배경 지우고 두 장으로 자르기(`assets/ui/erase_ring/empty.webp`·`fill.webp`) → 지금 초록 링(1인칭 가운데, `Hud` 의 revive/erase 링 — `grep -n "ring" src/client/player/Hud.js`)을 그림으로: 빈 링 깔고 채움 링을 conic-gradient mask 로 진행만큼 드러내기.
 - [ ] **정리할 작은 문구** — 목록 14개를 사용자에게 줌(대화 기록 12-02, 아래 "의논 중"에 그대로 옮김). 사용자가 번호를 고르면 지우거나 짧게.
+- [ ] **방 만들기·참가하기 화면 고치기 (12-02 사용자, 진행 중)**: ① 방 만들기 = 예전처럼 바로 방(로비)으로, 비공개 체크는 로비 '⚙ 방 설정'(옵션) 버튼 왼쪽에 · 방 이름은? (만들기 창이 없어짐 → 로비에서 바꾸게) ② 참가하기 창: 방 코드 칸 + 참가 버튼을 맨 위 새로고침 왼쪽에 같은 높이로.
 - [ ] **방 목록**: 사용자가 12-02 규칙 게시 완료. 남은 것: 진짜 Firebase 로 올리기·목록·지우기 시험 + 사람 2명 판 확인.
-- [ ] **버튼 판 그림 넣기 (12-02 받음, 진행 중)**: 원본 `art/ui/buttons/ref_spawn_boss_allin.webp`(빨강 SPAWN·보라 보스(뿔)·주황 올인(불꽃) 세로 3장) · `ref_inkwell.webp`(보라 잉크병 막대). 흰 배경 지우고 잘라 `assets/ui/buttons/*.webp` → 술래 화면 `.tg-spawnrow`·`.well-btn` 배경(그림 왼쪽 문양 자리 피해 글씨). 보스·올인 꺼짐 = 흐리게.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
 ## 사용자와 의논 중 · 기다리는 것 (2026-11-30 정리 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다)
@@ -225,6 +225,9 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-02 · 술래 버튼 판 그림 (SPAWN·보스·올인·잉크병)
+- 사용자 그림 원본 `art/ui/buttons/ref_spawn_boss_allin.webp`·`ref_inkwell.webp` → 새 `tools/process_button_art.py`(흰 배경·✦ 워터마크, 판과 왼쪽 문양 칸을 나눔 — 판의 문양 자리는 크레용 결로 메움) → `assets/ui/buttons/{spawn,boss,allin,inkwell}.webp` + `*_emblem.webp`. CSS(`style.css` 끝 "술래 화면 버튼 판 그림"): 판은 늘려 깔고 문양 칸은 높이에 맞춰 원래 비율로 왼쪽에 → 좁은 3분의 1 버튼에서도 문양이 안 찌그러짐. 보스·올인 꺼짐 = 흐리게, 켬 = 노란 빛. 잉크병 버튼은 🧪 아이콘 숨김(판에 병 있음). 캡처 `art/reference/tagger_buttons_art.png`.
 
 ### 2026-12-02 · 미술실 벽 그림 (아이들 낙서 6장)
 - 사용자 압축 `artroom_taped_drawings.zip`(마스킹 테이프로 붙인 낙서 6장, 투명 PNG) → 물어봄: **방마다 나눠서 · 한 변 5m**. `assets/tex/artroom/wall_1~6.webp`(1024px), 비교 시트 `art/textures/artroom_wall/artroom_tape_sheet.png`.

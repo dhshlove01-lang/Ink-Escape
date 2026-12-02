@@ -80,7 +80,9 @@ await Promise.race([Promise.all([loadImages(IMAGE_DEFS), loadFonts()]), new Prom
 for (const [key, name] of [['ui.title_bg', 'title-bg'], ['ui.spawn_btn', 'spawn-btn'], ['ui.bar_hp', 'bar-hp'], ['ui.bar_boss', 'bar-boss'], ['ui.pencil', 'pencil'], ['ui.crosshair', 'crosshair'],
   ['ui.aug_panel_player', 'aug-panel-player'], ['ui.aug_panel_tagger', 'aug-panel-tagger'], ['ui.aug_card_player', 'aug-card-player'], ['ui.aug_card_tagger', 'aug-card-tagger'],
   ['ui.preset_panel', 'preset-panel'], ['ui.preset_card', 'preset-card'], ['ui.title_card', 'title-card'],
-  ['ui.timer_frame', 'timer-frame'], ['ui.timer_fill', 'timer-fill']]) {
+  ['ui.timer_frame', 'timer-frame'], ['ui.timer_fill', 'timer-fill'],
+  ['ui.btn_spawn', 'btn-spawn'], ['ui.btn_spawn_emblem', 'btn-spawn-emblem'], ['ui.btn_boss', 'btn-boss'], ['ui.btn_boss_emblem', 'btn-boss-emblem'],
+  ['ui.btn_allin', 'btn-allin'], ['ui.btn_allin_emblem', 'btn-allin-emblem'], ['ui.btn_inkwell', 'btn-inkwell'], ['ui.btn_inkwell_emblem', 'btn-inkwell-emblem']]) {
   const u = url(key);
   if (!u) continue;
   document.documentElement.style.setProperty(`--img-${name}`, `url("${u}")`);
