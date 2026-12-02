@@ -77,10 +77,10 @@ export const BALANCE = {
       // 2026-12-01 사용자가 관리자 옵션에서 정한 값으로 기본값을 바꿈: regen 0.5·0.8·1.1·1.4 → 1·2·4·6, 4인 monDmg 1.2 → 1.5 (위 승률 숫자는 바꾸기 전 모의전)
       // 2026-12-02 사용자 "술래 6 : 플레이어 4" → 모의전 monDmg 훑기(art/balance/sweep_k*.json · sweep2_palace_k*.json, 판마다 40판)로 칸(인원×맵)마다 0.6 이 되는 값을 찾아
       //  인원 값 = 세 맵의 기하평균, 맵 값(byMap)은 ±20% 안만 (사용자 결정). 예전 monDmg 0.75·0.8·1.0·1.5
-      1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 1.45 },
-      2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 1.04 },
+      1: { max: 100, regen: 1, bossHp: 1.0, monHp: 1.0, monDmg: 1.47 },
+      2: { max: 200, regen: 2, bossHp: 1.0, monHp: 1.3, monDmg: 1.09 },
       3: { max: 200, regen: 4, bossHp: 1.0, monHp: 1.7, monDmg: 1.01 },
-      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.31 }, // 12-02 증강 2차 조정 뒤 다시: ×0.85·×1·×1.15 돌려 0.6 사이값 (art/balance/aug2fix_re_k*.json). 그 전 1.48·1.19·1.09·1.35
+      4: { max: 300, regen: 6, bossHp: 1.0, monHp: 2.0, monDmg: 1.31 }, // 12-02 증강 3차 뒤 확인(art/balance/aug3fix_re_k*.json, 인원당 120판): 0.54·0.51·0.59·0.61 → 2·3인만 올림 1.45→1.47 · 1.04→1.09
     },
     solo: { max: 300, regen: 3, bossHp: 1.0, monHp: 1, monDmg: 1 }, // 혼자 테스트용 넉넉한 잉크
     // 맵 보정 (인원수 보정에 곱한다, shared/inkProfile.js). 새 맵은 한 줄, 없으면 1.
@@ -90,7 +90,7 @@ export const BALANCE = {
     // 2026-12-02 사용자 "맵 보정은 ±20% 안쪽만": 칸마다 0.6 이 되는 값 ÷ 인원 값 → 궁전 1.12 · 미로 1.15 · 미술실 0.77(→ 한도 0.8).
     //  미술실이 가장 술래 쪽(케이크·탁자 위 시야), 궁전·미로가 플레이어 쪽 — 남는 차이는 맵 배치로 고칠 것 (HANDOFF)
     byMap: {
-      palace: { monHp: 1, monDmg: 1.12 },
+      palace: { monHp: 1, monDmg: 1.2 }, // 12-02 증강 3차 뒤 궁전만 낮음(평균 0.46, 미로 0.59·미술실 0.64) → 한도 1.2
       // 2026-11-30 미로 기둥 22개를 빼고(사용자) 낮은 소품으로 바꾸자 시야가 트여 술래 ~25% → 0.9 → 1.15 (다시 ~48%)
       maze: { monHp: 1, monDmg: 1.15 },
       artroom: { monHp: 1, monDmg: 0.8 },

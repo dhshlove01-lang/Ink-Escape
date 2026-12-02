@@ -193,7 +193,8 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - [x] 인원별 monDmg 다시 (`art/balance/aug2fix_re_k*.json`, 그 전 값에서 0.62·0.70·0.68·0.64) → **1.45 · 1.04 · 1.01 · 1.31** (2·3·4·5인).
   - [x] 내린 10개 다시 재기 (`art/balance/aug3_1202.json`, 기준 0.53): eraserShot −0.19 · snack −0.15 · paws −0.15 · twin +0.19 · wind +0.14 · thick +0.10 · recycle +0.09 · sharp +0.08 · sticky +0.01 · sharpener −0.01. twin 은 확률 0 → 효과 0, 3% → +0.09 (공짜 몬스터라 아주 셈, 코드 버그 아님).
   - [x] 3차: snack 1.5→1 · eraserShot dmg 12→8 · paws 재장전 0.85→1 · twin 0.07→0.04 · wind 0.08→0.05 / 너무 내린 것 중간값 sharpener 0.2→0.28 · sticky 0.45→0.52.
-  - [ ] (돌리는 중) 인원별 monDmg 확인·다시 맞춤.
+  - [x] 확인(`art/balance/aug3fix_re_k*.json`, 인원당 120판): 0.54·0.51·0.59·0.61 → **monDmg 1.47 · 1.09 · 1.01 · 1.31** (2·3·4·5인), 궁전만 낮아(평균 0.46) **byMap 궁전 1.12→1.2**(±20% 한도).
+  - 남은 것: 약한 증강(heart·eraserPro·pencil·bigBrush·shadow·swift)은 사람 판 뒤 (사용자 "센 것만 내림"). 맵 차이(궁전이 플레이어 쪽)는 배치로 — 궁전은 넓고 기둥·석상·갑옷·양옆 방 통로가 엄폐가 됨.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
 - 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
