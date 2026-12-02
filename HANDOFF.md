@@ -240,6 +240,10 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
 
+### 2026-12-02 · 미로 탈출문 앞 통로 넓힘
+- 사용자: 벽 중간만 깎으면 이상 → "복도를 실제로 넓힘" 선택. `maps.js widenApproach(cells, W, H, door, 1)`: 문 앞에서 안쪽으로 한 줄씩 통로 양옆 벽 칸을 바닥으로(방에 닿으면 멈춤, 넓힌 칸 바깥 벽 한 칸은 남김), 문 바로 앞 실제 빈 폭을 `door.approach`(m)에. 미로 세 문 모두 10m(서·동 넓힘, 북은 원래 5칸). 문틀은 `EscapeGate.frameHeight(hw, approach)` 로 통로보다 넓으면 통로 폭에 맞춰 줄임(문 구멍이 문 칸보다 약간 좁아짐 — 가장자리 0.5m). `gateFootprint` 도 같은 높이. 보이는 것 = 부딪힘. 전·후 `art/reference/maze_door_widened.jpg`.
+- 맵 모양이 바뀜(서·동 문 앞 통로 2칸씩) → 밸런스 모의전은 안 돌림(영향 작다고 봄 — 필요하면 `node tools/sim.mjs --maps maze`).
+
 ### 2026-12-02 · 타이머 바 · 프리셋 창 단순화
 - **타이머 바**(사용자 그림, 원본 `art/ui/timer/ref_timer_bar.webp`): 새 `tools/process_timer_art.py` → `assets/ui/timer/frame.webp`(시계·지우개 달린 틀)·`fill.webp`(빨강→주황 크레용, 채도로 투명). 새 `client/ui/TimeBar.js`(남은 비율만큼 clip-path 로 오른쪽부터 깎음, 1분 아래·문 열림이면 깜빡) → 1인칭 HUD 시간 오른쪽(`.hud-timerow`)·술래 화면 머리줄 시간 옆. 준비 시간엔 가득. 그림 없으면 CSS 기본 막대. 캡처 `art/reference/timer_bar.jpg`.
 - **내 프리셋 창**(사용자): 칸 자체를 누르면 "시작할 때" 고르기(최대 3), 오른쪽 위 ✕(동그라미 없이)로 삭제, 체크박스·◀▶🗑 줄 없앰(순서 바꾸기도 빠짐), 안내 한 줄로.

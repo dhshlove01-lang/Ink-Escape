@@ -159,7 +159,7 @@ export class EscapeGate {
     back.position.set(0, WALL_H / 2, -this.depth - 0.25);
     root.add(back);
     if (!this.models?.frame) return root.add(arch);
-    const H = (this.hw + 0.1) / FRAME_INNER; // 문 구멍이 문 칸 너비에 맞는 문틀 높이
+    const H = frameHeight(this.hw, this.door?.approach); // 문 구멍이 문 칸 너비에 맞는 문틀 높이 (통로보다 넓으면 통로에 맞춤)
     this.openTop = H * FRAME_OPEN_TOP;
     const frame = placeModel(this.models.frame, { fallback: arch, fit: { y: H } });
     frame.position.z = 0.35;
@@ -600,7 +600,7 @@ export function gateFootprint(door) {
   const minZ = Math.min(...ys) * CELL, maxZ = (Math.max(...ys) + 1) * CELL;
   const horizontal = door.dir.z !== 0;
   const hw = (horizontal ? maxX - minX : maxZ - minZ) / 2;
-  const H = (hw + 0.1) / FRAME_INNER;
+  const H = frameHeight(hw, door.approach);
   const half = H * FRAME_HALF_W, back = H * FRAME_BACK, front = H * FRAME_FRONT;
   if (horizontal) {
     const cx = (minX + maxX) / 2, face = door.dir.z < 0 ? maxZ : minZ, f = -door.dir.z; // f: 방 쪽
@@ -608,4 +608,10 @@ export function gateFootprint(door) {
   }
   const cz = (minZ + maxZ) / 2, face = door.dir.x < 0 ? maxX : minX, f = -door.dir.x;
   return { x0: Math.min(face - f * back, face + f * front), x1: Math.max(face - f * back, face + f * front), z0: cz - half, z1: cz + half };
+}
+
+/** 문틀 높이: 문 구멍이 문 칸 너비에 맞게. 문 앞 통로 폭(approach, maps.js widenApproach)보다 문틀이 넓으면 통로 폭에 맞춰 줄인다 */
+function frameHeight(hw, approach) {
+  const H = (hw + 0.1) / FRAME_INNER;
+  return approach ? Math.min(H, approach / (2 * FRAME_HALF_W)) : H;
 }

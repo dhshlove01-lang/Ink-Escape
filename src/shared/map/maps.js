@@ -335,6 +335,8 @@ function buildMaze() {
   door('door.north', span(28, 30, (x) => [[x, 0], [x, 1]]), { x: 0, z: -1 });
   door('door.west', span(32, 34, (y) => [[0, y], [1, y]]), { x: -1, z: 0 });
   door('door.east', span(35, 37, (y) => [[W - 1, y], [W - 2, y]]), { x: 1, z: 0 });
+  // 2026-12-02 사용자: 문틀(12m)이 문 앞 통로(6m)보다 넓어 옆벽에 파묻힘 → 통로를 양옆 한 칸씩 끝까지 넓힌다(10m, 보이는 것 = 부딪힘)
+  for (const d of doors) widenApproach(cells, W, H, d, 1);
 
   // 횃불: 방·복도 벽면에 고르게 (문 장식과 7m 이내는 건너뜀). 후보를 섞어서 9m 이상 띄워 최대 60개.
   const torches = [];
@@ -657,6 +659,39 @@ export const MAPS = {
 
 // 로비에서 고를 수 있는 맵 (순서 = 버튼 순서)
 export const PLAYABLE_MAP_IDS = ['palace', 'maze', 'artroom'];
+
+// 탈출문 앞 통로를 양옆으로 extra 칸씩 넓힌다 (2026-12-02 — 문틀이 통로보다 넓어 옆벽에 파묻히던 것).
+// 문에서 안쪽으로 한 줄씩 가며 통로 양옆 벽 칸을 바닥으로 — 양옆이 이미 바닥(방에 닿음)이면 멈춘다.
+// 넓힌 칸 바깥이 바닥이면(다른 길과 붙어 버림) 그쪽은 넓히지 않는다. 넓힌 폭(m)은 door.approach 에 (문틀 크기 맞춤).
+function widenApproach(cells, W, H, d, extra) {
+  const inX = -d.dir.x, inZ = -d.dir.z; // 방 쪽
+  const along = d.dir.z !== 0; // 문이 가로(북·남)면 통로 폭은 x 방향
+  const perp = d.cells.map((c) => (along ? c[0] : c[1]));
+  const a = Math.min(...perp), b = Math.max(...perp);
+  const depth = d.cells.map((c) => (along ? c[1] : c[0]));
+  let row = inZ + inX > 0 ? Math.max(...depth) + 1 : Math.min(...depth) - 1; // 문 바로 앞 줄
+  const step = inZ + inX > 0 ? 1 : -1;
+  const at = (p, r) => (along ? r * W + p : p * W + r);
+  const inside = (p, r) => p >= 0 && r >= 0 && (along ? p < W && r < H : p < H && r < W);
+  const first = row;
+  for (let k = 0; k < 14; k++, row += step) {
+    if (!inside(a, row) || !inside(b, row)) break;
+    let corridor = true;
+    for (let p = a; p <= b; p++) if (cells[at(p, row)] !== TILE.FLOOR) corridor = false;
+    if (!corridor) break;
+    const left = a - extra, right = b + extra;
+    if (cells[at(left, row)] === TILE.FLOOR && cells[at(right, row)] === TILE.FLOOR) break; // 방에 닿음
+    for (const [lo, hi, beyond] of [[left, a - 1, left - 1], [b + 1, right, right + 1]]) {
+      if (!inside(beyond, row) || cells[at(beyond, row)] === TILE.FLOOR) continue; // 바깥에 벽 한 칸은 남긴다
+      for (let p = lo; p <= hi; p++) if (cells[at(p, row)] === TILE.WALL) cells[at(p, row)] = TILE.FLOOR;
+    }
+  }
+  // 문 바로 앞 줄의 실제 빈 폭 (원래부터 넓었던 통로 포함)
+  let lo = a, hi = b;
+  while (inside(lo - 1, first) && cells[at(lo - 1, first)] === TILE.FLOOR) lo--;
+  while (inside(hi + 1, first) && cells[at(hi + 1, first)] === TILE.FLOOR) hi++;
+  d.approach = (hi - lo + 1) * CELL;
+}
 
 export function createMap(id) {
   const build = MAPS[id] || MAPS.palace;
