@@ -132,11 +132,24 @@ export class App {
     }
     this.server = server;
     this.hosting = hosting;
-    this.roomInfo = { code, name: roomName.trim() || t('room.defaultName', { name }), priv };
+    const defaultName = t('room.defaultName', { name });
+    this.roomInfo = { code, name: roomName.trim() || defaultName, defaultName, priv };
     this._roomKey = '';
     const [a, b] = MemoryLink.pair();
     this.localId = server.attach(a, { local: true });
     this.connect(b, name, code, false);
+  }
+
+  // 로비 위 방 이름·비공개를 바꿈. 공개↔비공개는 목록 문서 id 가 달라서(공개 = 방 코드, 비공개 = 무작위) 지우고 새로 올린다
+  setRoom(patch) {
+    if (!this.roomInfo) return;
+    if (patch.priv !== undefined && patch.priv !== this.roomInfo.priv) {
+      this.roomInfo.priv = patch.priv;
+      this._roomKey = '';
+      this.rooms?.remove().catch(() => {}).finally(() => this.syncRoom({}));
+      return;
+    }
+    this.syncRoom(patch);
   }
 
   // 내 방을 방 목록에 올리거나 고친다 — 바뀐 게 있을 때만 (사용자 12-02: 주기적 갱신 없이). 한 번에 하나씩 보낸다
@@ -194,7 +207,7 @@ export class App {
         if (this.screen === this.lobby) this.screen = null;
         this.lobby.destroy();
       }
-      this.lobby = new LobbyView(this.root, { conn, me: m.id, code, solo, palette: this.palette, onLeave: () => this.showTitle() });
+      this.lobby = new LobbyView(this.root, { conn, me: m.id, code, solo, palette: this.palette, onLeave: () => this.showTitle(), room: this.roomInfo, onRoom: (p) => this.setRoom(p) });
       this.setScreen(this.lobby);
     });
     // 계산 PC 자동 선택 (2026-11-30, server/HostMigration.js · client/HostSwitch.js)

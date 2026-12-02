@@ -905,11 +905,8 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 
 /* 방 만들기·방 목록 (2026-12-02 사용자, ui/RoomViews.js) */
 .modal-card.room-card { width: min(620px, 94vw); max-height: calc(100vh - 32px); overflow: auto; }
-.room-label { font-family: var(--font-display); color: var(--pencil); font-size: 16px; }
-.room-vis { display: flex; width: 100%; }
-.room-vis .lang-btn { flex: 1 1 0; padding: 8px 10px; font-size: 15px; }
 .room-hint { margin: 0; color: var(--muted); font-size: 13px; }
-.room-hint.ask { color: var(--pencil); font-weight: 600; }
+.room-hint { color: var(--pencil) !important; font-weight: 600; }
 .room-tools { display: flex; gap: 8px; justify-content: flex-end; }
 .room-list { display: grid; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 4px; }
 .room-row {
@@ -927,8 +924,6 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 .room-state { font-size: 12px; text-align: center; border-radius: 999px; padding: 2px 6px; background: rgba(94,227,154,0.15); color: var(--good); }
 .room-row.playing .room-state { background: rgba(255,255,255,0.08); color: var(--muted); }
 .room-empty { color: var(--muted); text-align: center; margin: 14px 0; }
-.room-code-row { display: flex; gap: 8px; }
-.room-code-row .title-input { flex: 1; }
 
 /* 대기방 설정 구역 판 (2026-12-02 사용자: 카테고리별로 나눠 가시성) */
 .lobby-sec { background: rgba(255,255,255,0.035); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px 10px; margin-bottom: 8px; }
@@ -1005,3 +1000,13 @@ body.art-btn-inkwell .well-btn .ico { display: none; } /* 판 문양에 잉크�
 body.art-btn-inkwell .well-btn:disabled { filter: grayscale(0.6) brightness(0.7); opacity: 1; }
 body.art-btn-spawn .tg-spawnrow .spawn-btn { font-size: 23px; letter-spacing: 1px; text-overflow: clip; }
 body.art-btn-spawn .tg-spawnrow .spawn-btn.placing { font-size: 16px; }
+/* 방 목록 창 맨 위 한 줄: 방 코드 + 참가 | 새로고침 + 빠른 참가 — 같은 높이 (2026-12-02 사용자) */
+.room-tools { align-items: center; }
+.room-tools .grow { flex: 1; }
+.room-tools .code-input { width: 130px; height: 36px; margin: 0; padding: 0 10px; font-size: 16px; letter-spacing: 3px; text-align: center; }
+.room-tools .btn.small { height: 36px; }
+/* 로비 위 방 이름 · 🔒 비공개 (방장, ⚙ 왼쪽) */
+.room-controls { display: flex; align-items: center; gap: 8px; }
+.room-name-input { width: 170px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--ink-3); color: var(--paper); font-family: var(--font-display); font-size: 14px; }
+.room-name-input:focus { border-color: var(--pencil); outline: none; }
+.room-priv { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-size: 14px; color: var(--paper-2); cursor: pointer; white-space: nowrap; }

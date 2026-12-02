@@ -12,7 +12,7 @@ import { optionsModal, describeRules } from './OptionsView.js';
 import { settingsModal } from './SettingsView.js';
 import { preloadMap } from '../player/MapPreload.js';
 import { presetModal } from './PresetView.js';
-import { createRoomModal, roomListModal } from './RoomViews.js';
+import { roomListModal } from './RoomViews.js';
 import { PresetStore, PRESET_MAX } from '../state/PresetStore.js';
 
 // 시작 화면 · 로비 · 결과 화면. 화면은 그리기와 버튼만 맡고, 실제 동작은 콜백으로 받는다.
@@ -89,7 +89,6 @@ export class TitleView {
       }
     };
     // 방 만들기 → 방 이름·공개/비공개 창, 참가하기 → 방 목록 창 (2026-12-02 사용자, ui/RoomViews.js)
-    const create = createRoomModal({ nick: () => name.value.trim() || t('common.noName'), onCreate: (opts) => onCreate(getName(), opts) });
     const modal = roomListModal({ rooms: this.rooms, onJoin: (c) => onJoin(c, getName()) });
     const openJoin = () => modal.open();
     // 조작법 → 가운데 팝업 (역할별 칸, ' · ' 로 나눈 줄)
@@ -125,7 +124,7 @@ export class TitleView {
         el('p', { class: 'title-sub' }, t('title.sub' + this.subNo)),
         el('div', { class: 'title-actions' },
           name,
-          el('button', { class: 'btn primary', onclick: () => create.open() }, t('title.create')),
+          el('button', { class: 'btn primary', onclick: () => run(() => onCreate(getName())) }, t('title.create')), // 바로 방으로 (비공개·방 이름은 로비 위에서, 2026-12-02 사용자)
           el('button', { class: 'btn primary', onclick: openJoin }, t('title.joinRoom')),
           el('button', { class: 'btn ghost', onclick: () => run(() => onSolo(getName())) }, t('title.solo')),
         ),
@@ -141,7 +140,6 @@ export class TitleView {
         ),
       ),
       modal,
-      create,
       help,
       settings,
       options,
@@ -159,8 +157,11 @@ export class TitleView {
 // 로비: 3D 대기실(폴가이즈 스타일) + 캐릭터 선택 + READY.
 // DOM 은 처음에 한 번만 만들고, 상태가 올 때마다 값만 갱신한다 (3D 화면을 다시 만들지 않기 위해).
 export class LobbyView {
-  constructor(parent, { conn, me, code, solo, palette, onLeave }) {
+  // room: 내가 연 방의 목록 정보 { name, priv } + onRoom(patch) — 방장만 (방 이름·비공개를 로비 위에서 바꿈, 2026-12-02)
+  constructor(parent, { conn, me, code, solo, palette, onLeave, room = null, onRoom = null }) {
     this.conn = conn;
+    this.room = room;
+    this.onRoom = onRoom;
     this.palette = palette;
     this.me = me;
     this.code = code;
@@ -181,7 +182,7 @@ export class LobbyView {
     this.readyCount = el('span', { class: 'lobby-ready-count' }, '');
     this.head = el('header', { class: 'lobby-head' },
       this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), el('b', {}, this.code), copy),
-      el('div', { class: 'lobby-head-right' }, this.readyCount, (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
+      el('div', { class: 'lobby-head-right' }, this.readyCount, this.roomControls(), (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
     );
 
     this.stageMount = el('div', { class: 'lobby-stage' });
@@ -244,6 +245,21 @@ export class LobbyView {
       this.refreshPresetBtn();
       if (this.state) this.render(this.state);
     });
+  }
+
+  // 방장: 방 이름 칸 + 🔒 비공개 체크 (⚙ 왼쪽, 2026-12-02 사용자 — 방 만들기 창 대신). 바꾸면 방 목록에 바로 반영
+  roomControls() {
+    if (!this.room || this.solo) return null;
+    const name = el('input', { class: 'room-name-input', maxlength: 24, value: this.room.name, 'aria-label': t('room.name'), title: t('room.name') });
+    const commit = () => {
+      const v = name.value.trim() || this.room.defaultName;
+      name.value = v;
+      this.onRoom?.({ name: v });
+    };
+    name.addEventListener('change', commit);
+    name.addEventListener('keydown', (e) => e.key === 'Enter' && name.blur());
+    const box = el('input', { type: 'checkbox', checked: !!this.room.priv, onchange: () => this.onRoom?.({ priv: box.checked }) });
+    return el('div', { class: 'room-controls' }, name, el('label', { class: 'room-priv', title: t('room.privateHint') }, box, '🔒 ', t('room.private')));
   }
 
   // 설정 구역 판 하나: 제목(+ 방장만이면 👑 표시) + 내용
