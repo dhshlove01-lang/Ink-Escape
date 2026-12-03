@@ -192,6 +192,9 @@ export class Weapon {
       this.ammo = this.g.mag;
     }
     this.cooldown -= dt;
+    // 재장전 중에 방아쇠를 새로 당기면 빈 탄창 '딸깍' 한 번 (2026-12-03 — 파일은 있는데 안 쓰던 empty.wav)
+    if (this.trigger && canFire && this.reloading && !this._emptyClick) this.sfx.play('empty');
+    this._emptyClick = this.trigger;
     if (this.trigger && canFire && !this.reloading && this.cooldown <= 0) {
       if (this.ammo <= 0) {
         this.reload(now);

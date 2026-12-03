@@ -66,6 +66,9 @@ export const SFX_DEFS = {
   tick: { gain: 0.45 },
 };
 
+// 남은 시간 '똑딱'(tick.wav)을 마지막 몇 초부터 (2026-12-03): 준비 시간 끝 · 판(문 열린 뒤 탈출 시간 포함) 끝
+export const TICK_LAST_SEC = { prep: 5, match: 10 };
+
 // 플레이어 발소리 간격(m) — 걸음 길이. 달리면 걸음이 길어져 소리 간격은 시간상 비슷하게 빨라진다
 export const STEP_STRIDE = { walk: 1.7, run: 2.3 };
 

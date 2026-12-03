@@ -34,6 +34,21 @@ export const THEMES = {
     // 건축 모듈 (ArchKit): 벽 몰딩 패널·벽-천장 아치 리브 (전부 InstancedMesh).
     // 천장 서까래(아치 들보 고리, ceil_rafter_module)는 2026-11-30 사용자 지시로 뺌 — 기둥 위 다리로 바꿔 보다가 원래대로 하고 아치만 없앰
     arch: { panel: 'arch_wall_molding', rib: 'arch_wall_arch_rib' },
+    // 둥근 벽 꾸미기 (2026-12-03 사용자 궁전 아트 A·B — render/PalaceRing.js). 자리는 maps.js(기둥)·각도(하늘 창)
+    ring: {
+      // 벽에 반쯤 박힌 기둥: 전용 모델(palace_pilaster)이 오면 그것, 아니면 홀 기둥 모델. 폭·높이(m) — 높이 8.6 = 위 리브 밑동
+      pilaster: { models: ['palace_pilaster', 'arch_pillar_ornate'], width: 1.5, height: 8.6 },
+      // 하늘 창: 리브 사이(15°+30°×k) 스테인드글라스 위. tex = 2:1 파노라마 그림 키(assets.js, 없으면 코드 하늘)
+      sky: {
+        tex: 'tex.palace_sky', count: 12, phase: 0.5, w: 3.2, y0: 8.4, y1: 13.3, horizon: 0.31, frame: 0.32, depth: 0.35, skipDoor: 5,
+        tint: 0xffffff, frameColor: 0x2a2230, trimColor: 0xb08a3a,
+        fallbackGradient: [[0, '#07040c'], [0.1, '#2a0b1c'], [0.22, '#8a1b22'], [0.3, '#e0602e'], [0.36, '#3a0d14'], [1, '#050306']],
+        fallbackSilhouette: '#0b0610',
+      },
+      // 벽 맨 위 처마 띠: 단면 [벽에서 튀어나온 m, 띠 아래에서의 높이 m] · 금색 줄
+      cornice: { height: 1.3, profile: [[0, 0], [0.18, 0], [0.18, 0.22], [0.1, 0.32], [0.12, 0.6], [0.45, 1.05], [0.5, 1.3], [0, 1.3]],
+        color: 0x2c2533, bandColor: 0xb08a3a, bandInset: 0.19, bandH: 0.08, bandY: 0.25 },
+    },
     lobby: { window: 'palace_window' }, // 대기실 뒷벽 가운데 (banner 자리)
     annexCut: 3.5, // 양옆 네모 방 벽: 술래 화면에선 이 높이(m)까지만 (위는 1인칭 화면에만) — 방 안이 보이고 소환할 수 있게 (2026-12-02 사용자)
   },

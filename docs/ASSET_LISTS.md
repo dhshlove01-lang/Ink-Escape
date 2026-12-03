@@ -154,7 +154,7 @@
 | ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry heavy trigger click on an empty rifle, metallic` · `brass rifle casing dropping on a wooden floor, metallic ting and bounce` · `heavy old clock tick, low wooden knock` |
 | 나중 | 배경음악 | 로비·전투·마지막 1분 | 1~2분 반복 | 따로 의논 |
 
-**12-03 정리 — 파일이 이미 있는 것**: 46개 묶음(`assets/sfx/*.wav`, 위 표 거의 전부)이 들어가 있다. 파일은 있는데 아직 안 쓰는 것: card·crate·death·draw·empty·escape·lose·pickup·tick·shotb(다른 사람 총소리). **아직 소리 자체가 없는 것(새로 받을 것)** — 프롬프트 = 이것 + 위 공통 끝말:
+**12-03 정리 — 파일이 이미 있는 것**: 46개 묶음(`assets/sfx/*.wav`, 위 표 거의 전부)이 들어가 있다. (12-03 다시 확인: card·crate·draw·escape·lose·pickup·shotb 는 이미 쓰고 있었음(`sfx?.play?.(` 꼴이라 검색에서 빠졌던 것) · `empty`(재장전 중 방아쇠 — `Weapon.update`)·`tick`(준비 마지막 5초·판 마지막 10초 — 새 `CountdownTick`, 초는 `config/sfx.js TICK_LAST_SEC`) 연결 · `death` 는 '펑'(poof)으로, `shell` 은 사용자가 뺀 것이라 일부러 안 씀.) **아직 소리 자체가 없는 것(새로 받을 것)** — 프롬프트 = 이것 + 위 공통 끝말:
 | 키 | 언제 | 길이 | 프롬프트 |
 | --- | --- | --- | --- |
 | `jump` | 점프 | 0.2s | `light quick jump push-off, cloth rustle and a soft grunt-less thump` |
@@ -170,6 +170,24 @@
 | `boss_ready` | 술래 보스 쿨 끝 | 0.8s | `low demonic drum hit with a short growl, ready signal` |
 | `allin` | 술래 올인 | 1.5s | `huge dark ink wave crashing, heavy rumble and roar` |
 | `banner` | 큰 공지 뜰 때(선택) | 0.3s | `heavy paper banner unfurling, short snap` |
+
+**한 번에 붙이는 프롬프트 (12-03 사용자 "하나로 줘")** — 13개를 한 번에 요청할 때. 파일 이름은 그대로 `assets/sfx/<키>.wav` 로 받으면 코드가 바로 쓴다:
+```
+Make 13 separate short game sound effects, each as its own file with the exact filename given. Style for all: realistic game sound effect, heavy, weighty, grounded, mature tone, high quality foley, clean, dry, close-mic, no music, no voice, no reverb tail, 44.1kHz mono WAV, trimmed with no silence at the start.
+1. jump.wav (0.2s): light quick jump push-off, cloth rustle and a soft thump, no grunt
+2. boing.wav (0.3s): springy air double jump, quick rising whoosh with a soft rubbery bounce
+3. land.wav (0.2s): heavy landing on a wooden floor, solid thud with a short creak
+4. well_place.wav (0.6s): thick glass ink bottle set down on stone, heavy clink then a low dark ink gurgle
+5. well_grown.wav (0.8s): dark ink welling up and bubbling, low ominous swell
+6. well_erase.wav (1.0s, seamless loop): rubber eraser scrubbing hard on thick paper, continuous
+7. well_gone.wav (0.6s): glass ink bottle shattering softly into paper dust, short dry crumble
+8. levelup.wav (0.8s): deep warm power-up swell with a low brass hit, serious, no chime
+9. heal.wav (0.6s): bandage wrap and a short warm low healing hum
+10. gren_ready.wav (0.3s): solid metal click of a grenade clipped onto a belt
+11. boss_ready.wav (0.8s): low demonic drum hit with a short growl, ready signal
+12. allin.wav (1.5s): huge dark ink wave crashing, heavy rumble and roar
+13. banner.wav (0.3s): heavy paper banner unfurling, short snap
+```
 
 ## 2D 이미지 부족 목록 (2026-11-27 기록 — 지금은 이모지·코드 그림으로 대신)
 
@@ -221,4 +239,18 @@ Row 1: a waving checkered start flag (yellow rim); an hourglass with red sand al
 Row 2: a cute round animal face with X eyes and dizzy stars (red rim); a paw holding a glowing pink heart with a plus sign shape (pink rim); a circular arrow wrapped around a small heart (cyan rim); a small round animal running out through a glowing doorway (green rim).
 Row 3: a first-aid crate hanging from a small parachute (green rim); an open first-aid kit with a white cross and a heart (green rim); a big upward arrow with a sparkling star (yellow rim); three fanned playing cards with a star on the front card (blue rim).
 Row 4: a horned demon skull with glowing red eyes (red rim); a huge monster claw footprint with ink drips (dark red rim); a black ink bottle being rubbed out by a pink eraser (purple rim); a triangle warning sign with an exclamation mark drawn as a thick bar and dot (orange rim).
+```
+
+## 궁전 아트 A·B 그림 (2026-12-03 사용자 "궁전 아트 A랑 B하자")
+
+지금은 코드 그림(붉은 하늘 + 첨탑 실루엣)·홀 기둥 모델(`arch_pillar_ornate`)로 대신하고 있다. 오면 바로 바뀐다.
+
+**A 창밖 원경 파노라마** → `assets/tex/palace_sky.webp` + `assets.js` 에 `'tex.palace_sky'` 한 줄 (테마 `palace.ring.sky.tex` 가 이미 부름). 창이 높아(8~13m) 늘 올려다보므로 **첨탑·노을은 그림 위에서 25~40% 높이**에 있어야 보인다 (아래 절반은 거의 안 보임). 다르면 AI 가 위아래를 옮겨 맞춘다.
+```
+Seamless 360-degree equirectangular panorama, exactly 2:1 (2048x1024), left and right edges tile perfectly. Dark fantasy demon king's realm seen from a high castle window at night: blood-red and crimson sky with heavy dark clouds, a glowing ember-orange band of light low in the sky, a distant skyline of black gothic castle spires, thin needle towers and broken battlements silhouetted against the glow. Put the horizon line and the tops of the spires at about one third from the top of the image; the bottom half is only dark rocky ground and black silhouettes. Painterly hand-painted game art, deep crimson, black and gold palette, no moon in the center, no text, no watermark, no people.
+```
+
+**B 벽 기둥 3D** → `palace_pilaster` (TRELLIS, 공통 앞말 + 이것 + 궁전 끝말 + 깨지지 않게 끝말). 오면 `models.js` 한 줄 → 테마가 홀 기둥 대신 자동으로 씀. 높이 8.6m · 폭 1.5m 로 맞춤.
+```
+a tall gothic half-column pilaster that is built into a wall, flat back side, front is a thick rounded column shaft with a carved pointed-arch capital and a heavy stepped stone base, dark carved stone with thin gold trim lines and a small red gem near the top, tall and narrow about 1:6
 ```

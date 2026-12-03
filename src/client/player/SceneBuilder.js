@@ -13,6 +13,7 @@ import { buildPalaceAtmosphere } from '../render/PalaceAtmosphere.js';
 import { buildWindowLight } from '../render/WindowLight.js';
 import { buildWindowViews } from '../render/WindowView.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
+import { buildPalaceRing } from '../render/PalaceRing.js';
 import { getModelLibrary } from '../render/AnimalModels.js';
 import { buildHeightHaze } from '../render/HeightHaze.js';
 import { addFlameAt } from '../render/FlameSprites.js';
@@ -344,6 +345,7 @@ export function buildScene(map) {
 
   // 건축 모듈: 벽 몰딩 패널·벽-천장 아치 리브·천장 서까래 (전부 InstancedMesh, 천장 것은 레이어 1)
   if (map.bounds) buildRoundArch(scene, map, theme, CEILING_LAYER);
+  if (map.bounds) buildPalaceRing(scene, map, theme, CEILING_LAYER); // 벽 기둥·하늘 창·처마 띠 (2026-12-03)
   else buildGridArch(scene, map, theme, CEILING_LAYER);
 
   // 공기·빛 (마왕 궁전): 따뜻한 빛 웅덩이·스테인드글라스 빛줄기·붉은 불티·바닥 안개

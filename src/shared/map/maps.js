@@ -166,6 +166,13 @@ function buildPalace() {
   const add = (p) => props.push(p);
   // 스테인드글라스 창 (벽에 붙음, 높이는 VIEW_H 안)
   for (const d of [30, 60, 120, 150, 180, 210, 240, 300, 330]) { const w = onWall(d, 0.12); add({ kind: 'window', x: w.x, z: w.z, ry: w.ry }); }
+  // 벽에 반쯤 박힌 기둥 (2026-12-03 사용자 궁전 아트 B안): 창마다 양옆에 하나씩 — 창을 기둥이 감싼 모양. 그림은 render/PalaceRing.js
+  //  중심을 벽 바로 뒤(벽 밖 PILASTER.back m)에 두어 반쯤만 홀로 나온다. 부딪힘·시야도 막음(키 큰 돌기둥)
+  const PILASTER = { side: 3.3, back: 0.15, r: 0.6 }; // 창 가운데에서 벽 따라 떨어진 거리(m) · 벽 뒤로 들어간 거리 · 부딪힘 반지름
+  for (const d of [30, 60, 120, 150, 180, 210, 240, 300, 330]) for (const k of [-1, 1]) {
+    const w = onWall(d + ((k * PILASTER.side) / R) * (180 / Math.PI), -PILASTER.back);
+    add({ kind: 'pilaster', x: w.x, z: w.z, ry: w.ry, solid: { r: PILASTER.r }, tall: true });
+  }
   // 왕좌의 방: 왕좌(북쪽을 봄) + 앞 계단 + 붉은 카펫 + 잉크병
   // 2026-11-30: 발판(pad) → 왕좌 계단(stairs, 장식 — 한 층 맵이라 오르지 못함), 카펫은 가운데 마법진(sigil) 앞뒤로 나눔
   const throneZ = cz + 10;
