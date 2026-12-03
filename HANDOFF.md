@@ -207,7 +207,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - 남은 것: 약한 증강(heart·eraserPro·pencil·bigBrush·shadow·swift)은 사람 판 뒤 (사용자 "센 것만 내림"). 맵 차이(궁전이 플레이어 쪽)는 배치로 — 궁전은 넓고 기둥·석상·갑옷·양옆 방 통로가 엄폐가 됨.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
-- 보류(사용자): 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
 ## 사용자와 의논 중 · 기다리는 것 (2026-11-30 정리 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다)
 
