@@ -153,12 +153,18 @@ export function createCharacterRig(model, { gun = null } = {}) {
 
   // 총: 오른손 위치를 따라가되 방향은 캐릭터 앞(-Z)으로 고정 → 달려도 찌그러지지 않는다
   const gunOffset = new THREE.Vector3(0.02, 0.03, -0.06);
+  // gun.userData.gripToHand = 손 기준 자리(m, Vector3): 총을 돌려 들어도(대기실) 손잡이(모델 userData.grip)가 손에 오게 (2026-12-03 사용자 "뒷손잡이를 제대로")
   function placeGun() {
     if (!gun || !holder || !hand) return;
     hand.updateWorldMatrix(true, false);
     hand.getWorldPosition(v0);
     holder.worldToLocal(v0);
-    gun.position.copy(v0).add(gunOffset);
+    const toHand = gun.userData.gripToHand;
+    if (!toHand) return gun.position.copy(v0).add(gunOffset);
+    const g = gun.children[0]?.userData?.grip;
+    if (!g) return gun.position.copy(v0).add(gunOffset);
+    v1.set(g.x, g.y, g.z).multiply(gun.scale).applyQuaternion(gun.quaternion); // 총 원점 → 손잡이 (holder 기준)
+    gun.position.copy(v0).add(toHand).sub(v1);
   }
 
   return {

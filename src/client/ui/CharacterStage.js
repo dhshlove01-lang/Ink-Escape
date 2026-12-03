@@ -772,12 +772,13 @@ function findRig(root) {
     const g = o.userData.gun;
     if (g && !g.userData.lowReady) {
       g.rotation.set(LOW_READY.x, LOW_READY.y, LOW_READY.z);
+      g.userData.gripToHand = new THREE.Vector3(...LOW_READY.hand); // 손잡이를 손에 (CharacterRig.placeGun)
       g.userData.lowReady = true;
     }
   });
   return rig;
 }
-const LOW_READY = { x: -0.9, y: 0.7, z: 0 };
+const LOW_READY = { x: -0.9, y: 0.7, z: 0, hand: [0, 0, 0] }; // hand = 손잡이가 놓일 자리(손뼈에서 m)
 
 function pickAct(f, result) {
   if (!result && f.tagger && Math.random() < 0.75) {
