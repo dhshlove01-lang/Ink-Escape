@@ -102,6 +102,7 @@ export const MODEL_DEFS = {
   ...prop('palace_pilaster', 8.6, 'bottom', { ...TRELLIS, rotateY: Math.PI }),
   // 궁전 하늘 창 틀 (PalaceRing 연결은 클라우드 세션). 가운데는 뚫리지 않은 어두운 붉은 판 — 하늘은 그 앞에 그릴 것
   ...prop('palace_sky_window', 5.3, 'bottom', TRELLIS),
+  ...prop('maze_statue', 10, 'bottom', TRELLIS),       // 미로 중앙 홀 랜드마크 — 목 부러진 갑옷 석상 (배치는 클라우드 세션)
   // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
   // 2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품을 모두 3배 (예전 크기 × 3). 부딪힘 치수는 maps.js ART 표.
   ...prop('art_cake', 13.5, 'bottom', TRELLIS),
