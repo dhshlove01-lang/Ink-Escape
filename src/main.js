@@ -83,6 +83,7 @@ for (const [key, name] of [['ui.title_bg', 'title-bg'], ['ui.spawn_btn', 'spawn-
   ['ui.timer_frame', 'timer-frame'], ['ui.timer_fill', 'timer-fill'],
   ['ui.btn_spawn', 'btn-spawn'], ['ui.btn_spawn_emblem', 'btn-spawn-emblem'], ['ui.btn_boss', 'btn-boss'], ['ui.btn_boss_emblem', 'btn-boss-emblem'],
   ['ui.ring_empty', 'ring-empty'], ['ui.ring_fill', 'ring-fill'],
+  ['ann.band_info', 'ann-band-info'], ['ann.band_warn', 'ann-band-warn'], ['ann.band_good', 'ann-band-good'], ['ann.band_boss', 'ann-band-boss'],
   ['ui.btn_allin', 'btn-allin'], ['ui.btn_allin_emblem', 'btn-allin-emblem'], ['ui.btn_inkwell', 'btn-inkwell'], ['ui.btn_inkwell_emblem', 'btn-inkwell-emblem']]) {
   const u = url(key);
   if (!u) continue;

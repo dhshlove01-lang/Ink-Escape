@@ -68,24 +68,24 @@ export class TaggerView {
     this._off = [
       session.on('spawnResult', (r) => this.onSpawnResult(r)),
       // 잉크병·준비 시간 (2026-11-30)
-      session.on('wellResult', (r) => (r.ok ? this.banner.show(t('tagger.wellPlaced'), { kind: 'info', ms: 1400 }) : toast(r.reason ? tr(r.reason) : t('tagger.badSpot'), 'warn'))),
-      session.on(EV.WELL_GONE, (e) => this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000 })),
-      session.on(EV.PREP_END, () => this.banner.show(t('tagger.prepEnd'), { kind: 'boss', ms: 2600 })),
+      session.on('wellResult', (r) => (r.ok ? this.banner.show(t('tagger.wellPlaced'), { kind: 'info', ms: 1400, icon: 'ui.inkwell' }) : toast(r.reason ? tr(r.reason) : t('tagger.badSpot'), 'warn'))),
+      session.on(EV.WELL_GONE, (e) => this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000, icon: 'ann.well_erased' })),
+      session.on(EV.PREP_END, () => this.banner.show(t('tagger.prepEnd'), { kind: 'boss', ms: 2600, icon: 'ann.start' })),
       session.on('snap', () => this.onSnap()),
       session.on(EV.BOSS, () => this.sfx.play('boss')),
-      session.on(EV.DOOR_OPEN, () => this.banner.show(t('tagger.frenzy'), { kind: 'boss', ms: 3500 })),
-      session.on(EV.ONE_MIN, () => this.banner.show(t('game.oneMin'), { kind: 'warn' })),
-      session.on(EV.PDEATH, (e) => this.banner.show(t('tagger.downed', { name: session.nameOf(e.id) }), { kind: 'good', ms: 1800 })),
-      session.on(EV.PESCAPE, (e) => this.banner.show(t('tagger.escapedBanner', { name: session.nameOf(e.id) }), { kind: 'warn' })),
+      session.on(EV.DOOR_OPEN, () => this.banner.show(t('tagger.frenzy'), { kind: 'boss', ms: 3500, icon: 'ann.frenzy' })),
+      session.on(EV.ONE_MIN, () => this.banner.show(t('game.oneMin'), { kind: 'warn', icon: 'ann.onemin' })),
+      session.on(EV.PDEATH, (e) => this.banner.show(t('tagger.downed', { name: session.nameOf(e.id) }), { kind: 'good', ms: 1800, icon: 'ann.down' })),
+      session.on(EV.PESCAPE, (e) => this.banner.show(t('tagger.escapedBanner', { name: session.nameOf(e.id) }), { kind: 'warn', icon: 'ann.escape' })),
       // 보급: 상자 위치 알림, 내 카드, 누가 무엇을 얻었나 (플레이어 카드·내 증강 줄)
-      session.on(EV.SUPPLY, () => this.banner.show(t('supply.dropTagger'), { kind: 'warn', ms: 3500 })),
-      session.on('offer', (o) => o.side === 'tagger' && this.banner.show(t('supply.cards'), { kind: 'good', ms: 2200 })),
+      session.on(EV.SUPPLY, () => this.banner.show(t('supply.dropTagger'), { kind: 'warn', ms: 3500, icon: 'ann.drop' })),
+      session.on('offer', (o) => o.side === 'tagger' && this.banner.show(t('supply.cards'), { kind: 'good', ms: 2200, icon: 'ann.cards' })),
       session.on(EV.AUG, (e) => {
         if (e.side === 'tagger') this.myAugs.replaceChildren(...augChips(session.taggerAugs, this.b, { small: true }));
         else {
           const r = this.prows.get(e.id);
           if (r) r.augs.replaceChildren(...augChips(session.augOf(e.id), this.b, { small: true }));
-          if (!(session.role === 'both')) this.banner.show(t('supply.got', { name: session.nameOf(e.id), aug: augName(e.key) }), { kind: 'warn', ms: 1800 });
+          if (!(session.role === 'both')) this.banner.show(t('supply.got', { name: session.nameOf(e.id), aug: augName(e.key) }), { kind: 'warn', ms: 1800, icon: 'aug.' + e.key });
         }
       }),
     ];
@@ -332,7 +332,7 @@ export class TaggerView {
       this.timeBar.set(1);
       if (!this._prepShown) {
         this._prepShown = true;
-        this.banner.show(t('tagger.prepBanner', { n: startWells(this.b, this.session.map.id) }), { kind: 'info', ms: 5000 });
+        this.banner.show(t('tagger.prepBanner', { n: startWells(this.b, this.session.map.id) }), { kind: 'info', ms: 5000, icon: 'ui.inkwell' });
       }
       return this.snapRest(s);
     }

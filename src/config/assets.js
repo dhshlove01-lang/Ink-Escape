@@ -141,6 +141,10 @@ export const IMAGE_DEFS = {
   'kit.banner_alert': A + 'ui/kit/banner_alert.webp',
   'kit.badge_crown': A + 'ui/kit/badge_crown.webp',
   'kit.badge_check': A + 'ui/kit/badge_check.webp',
+  // 게임 중 공지: 띠 4장 + 아이콘 16개 (2026-12-03 사용자 Gemini 한 장 — 원본 art/ui/announce/ref_sheet.webp, 만든 도구 tools/process_announce_art.py)
+  ...Object.fromEntries(['info', 'warn', 'good', 'boss'].map((k) => [`ann.band_${k}`, `${A}ui/announce/band_${k}.webp`])),
+  ...Object.fromEntries(['start', 'onemin', 'door', 'frenzy', 'down', 'revive', 'respawn', 'escape', 'drop', 'medkit', 'levelup', 'cards', 'boss', 'giant', 'well_erased', 'warn']
+    .map((k) => [`ann.${k}`, `${A}ui/announce/${k}.webp`])),
 };
 
 // 벽·바닥에 흩뿌릴 낙서 데칼

@@ -49,8 +49,9 @@ export class Banner {
     parent.append(this.root);
   }
 
-  show(text, { kind = 'info', ms = 2600 } = {}) {
-    const b = el('div', { class: `banner banner-${kind}` }, text);
+  // icon: 그림 키 (assets.js 'ann.*' · 'aug.*' · 'ui.inkwell') — 글 앞에 붙는다, 그림이 없으면 글만
+  show(text, { kind = 'info', ms = 2600, icon: key = null } = {}) {
+    const b = el('div', { class: `banner banner-${kind}` }, key && url(key) ? icon(key) : null, el('span', {}, text));
     this.root.append(b);
     setTimeout(() => b.classList.add('out'), ms);
     setTimeout(() => b.remove(), ms + 400);
@@ -63,7 +64,7 @@ export function toast(text, kind = 'info') {
     host = el('div', { id: 'toasts' });
     document.body.append(host);
   }
-  const t = el('div', { class: `toast toast-${kind}` }, text);
+  const t = el('div', { class: `toast toast-${kind}` }, kind === 'warn' && url('ann.warn') ? icon('ann.warn') : null, el('span', {}, text));
   host.append(t);
   setTimeout(() => t.classList.add('out'), 2600);
   setTimeout(() => t.remove(), 3000);

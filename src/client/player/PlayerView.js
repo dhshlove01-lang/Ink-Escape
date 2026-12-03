@@ -130,18 +130,18 @@ export class PlayerView {
         this.sfx.play('hitKill');
       }),
       s.on(EV.BOSS, (e) => {
-        this.banner.show(t(e.kind === 'giant' ? 'player.giantAppear' : 'player.bossAppear', { icons: e.icons }), { kind: 'boss', ms: 3000 });
+        this.banner.show(t(e.kind === 'giant' ? 'player.giantAppear' : 'player.bossAppear', { icons: e.icons }), { kind: 'boss', ms: 3000, icon: e.kind === 'giant' ? 'ann.giant' : 'ann.boss' });
         this.sfx.play('boss');
         this.hud.redAlert(2200);
       }),
       s.on(EV.ONE_MIN, () => {
         this.sfx.play('siren');
-        this.banner.show(t('player.oneMin'), { kind: 'warn' });
+        this.banner.show(t('player.oneMin'), { kind: 'warn', icon: 'ann.onemin' });
       }),
       // 어느 문인지는 글씨로 알려 주지 않는다 (2026-12-01 사용자) — 빛기둥만 서고, 열릴 때 "문이 열렸다!"
       s.on(EV.DOOR_OPEN, () => {
         this.sfx.play('door');
-        this.banner.show(t('player.doorOpen'), { kind: 'boss', ms: 3500 });
+        this.banner.show(t('player.doorOpen'), { kind: 'boss', ms: 3500, icon: 'ann.door' });
       }),
       s.on(EV.PDEATH, (e) => {
         if (e.id === s.me) {
@@ -149,35 +149,35 @@ export class PlayerView {
           this.deathFx.start(this.camera);
         } else {
           if (e.x != null) this.sfx.play('poof', { x: e.x, z: e.z }); // 남이 쓰러지면 거리만큼 작게
-          this.banner.show(t('player.downed', { name: name(e.id) }), { kind: 'warn', ms: 1800 });
+          this.banner.show(t('player.downed', { name: name(e.id) }), { kind: 'warn', ms: 1800, icon: 'ann.down' });
         }
       }),
       s.on(EV.PREVIVE, (e) => {
         this.sfx.play('revive');
-        this.banner.show(e.id === s.me ? t('player.revivedMe', { name: name(e.by) }) : t('player.revivedOther', { by: name(e.by), name: name(e.id) }), { kind: 'good', ms: 2000 });
+        this.banner.show(e.id === s.me ? t('player.revivedMe', { name: name(e.by) }) : t('player.revivedOther', { by: name(e.by), name: name(e.id) }), { kind: 'good', ms: 2000, icon: 'ann.revive' });
       }),
       s.on(EV.PRESPAWN, (e) => {
         if (e.id !== s.me) return;
         this.ctrl.setPosition(e.x, e.z);
         this.sfx.play('revive');
-        this.banner.show(t('player.respawn'), { kind: 'good' });
+        this.banner.show(t('player.respawn'), { kind: 'good', icon: 'ann.respawn' });
       }),
-      s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good' })), // 승리 소리는 판이 끝날 때 (App.endMatch)
+      s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good', icon: 'ann.escape' })), // 승리 소리는 판이 끝날 때 (App.endMatch)
       s.on(EV.PDAMAGE, (e) => e.id === s.me && this.sfx.play('hurt')),
       // 준비 시간 · 잉크병 (2026-11-30): 끝나면 가운데로 모여 시작
       s.on(EV.PREP_END, (e) => {
         const p = e.pos?.[s.me];
         if (p) this.ctrl.setPosition(p[0], p[1]);
-        this.banner.show(t('hud.prepEnd'), { kind: 'boss', ms: 2600 });
+        this.banner.show(t('hud.prepEnd'), { kind: 'boss', ms: 2600, icon: 'ann.start' });
       }),
-      s.on(EV.WELL_GONE, (e) => this.banner.show(t('player.wellErased', { name: name(e.by) }), { kind: 'good', ms: 1800 })),
+      s.on(EV.WELL_GONE, (e) => this.banner.show(t('player.wellErased', { name: name(e.by) }), { kind: 'good', ms: 1800, icon: 'ann.well_erased' })),
       // 구급 상자 · 레벨업 (2026-11-30)
-      s.on(EV.SUPPLY, () => this.banner.show(t('supply.drop'), { kind: 'good', ms: 3500 })),
-      s.on(EV.SUPPLY_TAKE, (e) => e.heal > 0 && this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800 })),
+      s.on(EV.SUPPLY, () => this.banner.show(t('supply.drop'), { kind: 'good', ms: 3500, icon: 'ann.drop' })),
+      s.on(EV.SUPPLY_TAKE, (e) => e.heal > 0 && this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800, icon: 'ann.medkit' })),
       s.on(EV.LEVEL, (e) => {
         if (e.id !== s.me) return;
         this.sfx.play('revive');
-        this.banner.show(t('hud.levelUp', { n: e.level }), { kind: 'good', ms: 2200 });
+        this.banner.show(t('hud.levelUp', { n: e.level }), { kind: 'good', ms: 2200, icon: 'ann.levelup' });
       }),
       s.on(EV.AUG, (e) => {
         if (e.side !== 'player') return;
@@ -186,11 +186,11 @@ export class PlayerView {
           this.ctrl.moveMult = moveMult(this.b, a);
           this.ctrl.maxJumps = jumps(a);
           this.hud.setAugments(a);
-        } else this.banner.show(t('supply.got', { name: name(e.id), aug: augName(e.key) }), { kind: 'info', ms: 1800 });
+        } else this.banner.show(t('supply.got', { name: name(e.id), aug: augName(e.key) }), { kind: 'info', ms: 1800, icon: 'aug.' + e.key });
       }),
       s.on(EV.HEART, (e) => {
         if (e.id === s.me) this.sfx.play('heart');
-        this.banner.show(t('supply.heart', { name: name(e.id) }), { kind: 'good', ms: 2200 });
+        this.banner.show(t('supply.heart', { name: name(e.id) }), { kind: 'good', ms: 2200, icon: 'aug.heart' });
       }),
     ];
   }
