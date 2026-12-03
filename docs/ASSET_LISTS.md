@@ -266,3 +266,17 @@ a tall gothic half-column pilaster that is built into a wall, flat back side, fr
 ```
 a tall gothic pointed-arch window frame for a castle wall, thick carved dark stone frame with thin gold trim, a small red gem at the top of the arch, a heavy stone sill at the bottom, the opening is completely filled with one flat smooth dark glass pane flush inside the frame, no bars, no tracery, flat back side, tall about 2:3
 ```
+
+## 12-03 3D 돌리기 지시문 (사무실 PC 세션용 — 2D 참고 그림 7장, 사용자 "3d 돌릴 수 있게 프롬프트")
+
+그림은 모두 `art/models/<이름>/<이름>.png` (워터마크 지움, 흰 배경). 크기 = `models.js` prop 한 줄의 긴 변(m).
+
+| 이름 | 크기(m) | FACES | 쓰는 곳 (코드는 이미 이름으로 찾음) |
+| --- | --- | --- | --- |
+| `palace_pilaster` | 8.6 | 10000 | 궁전 벽 기둥 (themes `ring.pilaster.models` 첫 번째) |
+| `palace_sky_window` | 5.3 | 10000 | 궁전 하늘 창 틀 (PalaceRing — GLB 오면 코드 틀 대신 쓰게 클라우드 세션이 연결) |
+| `maze_gate` | 8 | 10000 | 레버 문 문판 (LeverGates — 자동) |
+| `maze_lever_base` | 1.0 | 6000 | 레버 받침 (자동) |
+| `maze_lever_handle` | 0.9 | 6000 | 레버 손잡이 (자동, 경첩 쪽이 아래가 되게) |
+| `maze_statue` | 10 | 10000 | 미로 중앙 홀 랜드마크 (배치는 클라우드 세션) — 목 부러진 모양은 일부러 → 깨짐 검사에 걸리면 `--broken-ok` |
+| `maze_statue_head` | 3 | 10000 | 석상 옆 떨어진 머리 (같음, `--broken-ok` 가능) |
