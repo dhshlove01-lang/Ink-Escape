@@ -181,7 +181,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - **사용자 답(12-03 배치)**: 조명 = 큰 방마다 1개(A·B·C·D·F·H 가운데 천장, 6개 — 미술실엔 샹들리에 자리가 없었음) · 모빌 = 전시실 네 모서리 천장 4개(가운데는 13.5m 케이크) · 건조대 = A 서쪽 벽 + C 동쪽 벽 2개, 개수대 = A 북쪽 벽 1개 · 책상 장식 = 책상 3·큰 탁자 2 = 5곳에 세 가지 섞어 2~3개씩(약 12개, 부딪힘 없음). 크기는 목록 × 3(거대 나라): 조명 3.6 · 건조대 6.0 · 개수대 5.4 · 모빌 6.0 · 팔레트 1.5 · 붓 물통·크레파스 1.05.
 - [ ] (12-03) **미술실 ☆ 7장 받음(Gemini, 워터마크 없음)** → `art/models/<이름>/ref_gemini.webp`·`ref_clean.png` (art_lamp·drying_rack·sink·palette·brush_jar·crayon_box·mobile). 3D 는 사용자가 NVIDIA PC 에서 `node tools/comfy_trellis.mjs` (그림 이름 = 모델 이름 .png) → GLB 오면 `models.js` 한 줄 + 미술실 배치. (12-03 사용자가 새 세션에서 ComfyUI 로 돌린다고 함 — 그 세션용 지시문을 줌.) 주의: 붓 물통은 투명 유리라 3D 가 이상할 수 있음, 개수대는 위 붓 컵·비누통·수도꼭지 같은 작은 조각이 깨질 수 있음, 건조대는 선반 사이 틈.
 - [x] **(12-03) 공지 그림 넣음** — 사용자가 한 장(띠 4 + 아이콘 4×4, Gemini, `art/ui/announce/ref_sheet.webp`) → 새 도구 `tools/process_announce_art.py`(흰 배경 빼기는 process_augment_art 함수 재사용, 오른쪽 아래 경고 아이콘 위 ✦ 는 이 장이 작아 되돌리기 계산이 안 맞아 주황·검정 두 색으로 다시 칠함) → `assets/ui/announce/band_{info,warn,good,boss}.webp`·아이콘 16개. `assets.js 'ann.*'`, `main.js` 띠가 있으면 `art-ann-band-*`(style.css border-image, 양 끝 지그재그만 안 늘림), `dom.js Banner.show(text, { icon })` — 그림 키를 글 앞에, warn 토스트엔 경고 아이콘. PlayerView·TaggerView 공지 전부 아이콘 연결(누가 고른 증강 = 그 증강 아이콘, 두 번째 심장 = aug.heart, 잉크병 놓음·준비 = ui.inkwell). 글의 이모지(🧪➕🃏⚠⬆💗)는 그림이 대신해 ko/en 에서 뺌. 확인 `art/reference/announce_banners.png`, npm test 75/75, smoke errors []. 공지 글 자체 수정은 사용자가 아직 안 고름.
-- [ ] **(진행 중) 밸런스 시뮬레이션 (사용자 12-02)**: 2·3·4·5인 각각 술래 6 : 플레이어 4 승률이 되게 맞추기(`tools/sim.mjs`) + 증강마다 너무 셈/약함 재서 고칠 수치 제안.
+- [x] **밸런스 시뮬레이션 (사용자 12-02, 12-03 끝 — 마지막 final3_1203 0.60·0.65·0.57·0.56; 남은 건 사람 판에서 pencil·shadow·swift 세기)**: 2·3·4·5인 각각 술래 6 : 플레이어 4 승률이 되게 맞추기(`tools/sim.mjs`) + 증강마다 너무 셈/약함 재서 고칠 수치 제안.
   - 기준값(12-02, `node tools/sim.mjs --runs 40`, 술래 AI 보통·명중 75%): 술래 승률 1인 0.12 · 2인 0.23 · 3인 0.33 · 4인 0.50 (맵별 1인 궁전 0·미로 0.08·미술실 0.28 / 4인 0.28·0.53·0.70) → 모두 목표 0.6 보다 낮음, 궁전이 가장 플레이어 쪽.
   - 손잡이: `ink.byPlayers.{1..4}.monDmg·monHp·regen·max` (인원별) + `ink.byMap.{palace,maze,artroom}.monDmg·monHp` (맵별). sim 에 `--grant '{"player":["키"]}'`(증강 시작부터 주기) 추가 — 증강 세기 = 기준 대비 술래 승률 차이로 잴 계획.
   - 다음: ① monDmg 배율 k(1·1.4·1.8·2.4)를 모든 칸(인원×맵)에 걸어 돌림(결과 `art/balance/sweep_k*.json`) → 칸마다 0.6 되는 k 를 보간 → 인원 값 × 맵 값으로 나눠 balance.js ② 확인 돌리기 ③ 증강 20개 --grant → 수치 제안.
@@ -208,7 +208,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - 남은 것: 약한 증강(heart·eraserPro·pencil·bigBrush·shadow·swift)은 사람 판 뒤 (사용자 "센 것만 내림"). 맵 차이(궁전이 플레이어 쪽)는 배치로 — 궁전은 넓고 기둥·석상·갑옷·양옆 방 통로가 엄폐가 됨.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
-- 보류(사용자): 궁전 잉크병 숨기기 · 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
+- 보류(사용자): 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
 ## 사용자와 의논 중 · 기다리는 것 (2026-11-30 정리 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다)
 
