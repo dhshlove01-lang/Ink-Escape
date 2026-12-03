@@ -18,6 +18,8 @@
 | 일본어 | M PLUS Rounded 1c 500·800 (800 은 'M PLUS Rounded 1c Heavy' 이름으로) | SIL OFL 1.1 | display·num·hand 800, body 500 |
 | 스페인어 | 기존 4개 그대로 (Latin-1 에 á é ñ ¿ ¡ 있음) | | |
 
+- 닉네임은 화면 언어와 상관없이 아무 글자나 와서, 한국어·영어 화면의 토큰 뒤에도 일·중 글꼴을 붙였다(가나·한자만 그 글꼴로, 조각이라 쓸 때만 받음). 캔버스 닉네임(로비 이름표·술래 지도·머리 위)은 `src/client/ui/canvasFont.js` `nameFont`.
+
 - 출처: npm `@fontsource/jua`, `@fontsource/luckiest-guy`, `@fontsource/gaegu` (5.3.0), `pretendard` (1.3.9), `@fontsource/zcool-kuaile`·`@fontsource/m-plus-rounded-1c` (5.3.0). woff2 만 넣었다.
 - `fonts.css` 가 글자 범위(unicode-range)별로 나눠 두어, 화면에 나온 글자의 조각만 내려받는다.
 - 새 글씨는 위 4개 토큰만 쓴다. 다른 폰트를 쓰려면 이 표와 라이선스를 먼저 추가한다.

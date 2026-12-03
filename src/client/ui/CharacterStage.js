@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nameFont, loadNameFonts } from './canvasFont.js';
 import { placeModel } from '../render/MapModels.js';
 import { FrameRenderer } from '../render/FrameRenderer.js';
 import { el } from './dom.js';
@@ -305,11 +306,8 @@ export class CharacterStage {
     this._plateFontsKey = key;
     const text = `${names} ${t('role.both')} ${t('role.taggerShort')} ${t('role.playerShort')} ${t('role.randomShort')} 👑🎲👁🔫·READY WIN 0123456789`;
     // 주의: FontFaceSet.load 의 첫 인자는 글꼴 이름만 준다 (fallback 목록을 붙이면 Jua 조각이 안 불러와진다)
-    Promise.allSettled([
-      fonts.load(`${PLATE_NAME_PX}px Jua`, text),
-      fonts.load(`${PLATE_ROLE_PX}px Jua`, text),
-      fonts.load(`${PLATE_DOT_PX}px Jua`, text),
-    ]).then(() => this.refreshPlates());
+    // 화면 언어 글꼴 + 닉네임용 한글·가나·한자 글꼴 (ui/canvasFont.js — 이름마다 따로 load)
+    Promise.allSettled([loadNameFonts(PLATE_NAME_PX, text), loadNameFonts(PLATE_ROLE_PX, text), loadNameFonts(PLATE_DOT_PX, text)]).then(() => this.refreshPlates());
   }
 
   /** 이름표를 모두 다시 그린다 — 웹폰트·이모지 글꼴은 늦게 불러와져서, 먼저 잰 폭으로 그린 이름표는 글자가 잘릴 수 있다 */
@@ -497,9 +495,8 @@ const PLATE_DS = 2; // 캔버스를 2배로 그려 글자를 또렷하게
 const PLATE_H_W = 0.27; // 이름표 높이 (m). 옛 2줄 이름표(0.46)의 이름 글자 크기와 비슷하게
 const PLATE_MAX_W = 1.78; // 5인 로비 간격(2.05m)에서 이웃과 겹치지 않는 최대 폭 (m)
 
-// 이름표 글꼴 = CSS 토큰 --font-display (언어마다 style.css :lang 이 값을 바꿈 — 중·일은 그 언어 글꼴)
-const displayFamily = () => getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || '"Jua", sans-serif';
-const plateFont = (px, weight = '') => `${weight}${px}px ${displayFamily()}`;
+// 이름표 글꼴 = 화면 언어 글꼴(--font-display) + 닉네임에 올 수 있는 한글·가나·한자 글꼴 (ui/canvasFont.js)
+const plateFont = (px, weight = '') => nameFont(px, weight);
 
 function plateRoleText(role, solo) {
   return solo ? t('role.both') : role === 'tagger' ? t('role.taggerShort') : role === 'player' ? t('role.playerShort') : t('role.randomShort');

@@ -3,6 +3,7 @@ import { PSTATE, STATUS_BIT, speciesOf, playerColor } from '../../shared/protoco
 import { createAnimalModel, ANIMAL_LOOK } from '../render/AnimalModels.js';
 import { texture, img } from '../render/Images.js';
 import { tintedHatImage } from '../render/HatTint.js';
+import { nameFont, onFontReady } from '../ui/canvasFont.js';
 
 // 다른 플레이어(동물)와 시체 표시.
 
@@ -11,15 +12,24 @@ function nameSprite(text, color) {
   c.width = 256;
   c.height = 64;
   const g = c.getContext('2d');
-  g.font = '30px "Jua","Malgun Gothic",sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.lineWidth = 6;
-  g.strokeStyle = 'rgba(0,0,0,0.8)';
-  g.strokeText(text, 128, 32);
-  g.fillStyle = color;
-  g.fillText(text, 128, 32);
+  const font = nameFont(30); // 닉네임 = 아무 언어 — 중·일 글자 조각이 늦게 오면 다시 그림
+  const draw = () => {
+    g.clearRect(0, 0, c.width, c.height);
+    g.font = font;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 6;
+    g.strokeStyle = 'rgba(0,0,0,0.8)';
+    g.strokeText(text, 128, 32);
+    g.fillStyle = color;
+    g.fillText(text, 128, 32);
+  };
+  draw();
   const t = new THREE.CanvasTexture(c);
+  onFontReady(30, text, () => {
+    draw();
+    t.needsUpdate = true;
+  });
   t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }));
   s.scale.set(1.6, 0.4, 1);

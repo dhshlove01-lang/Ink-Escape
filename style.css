@@ -14,10 +14,10 @@
   --good: #5ee39a;
   --warn: #ffb340;
   /* 폰트 (assets/fonts, 모두 상업용 무료) — 새 글씨는 이 4개 토큰만 쓴다 */
-  --font-display: 'Jua', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;               /* 한글 제목·버튼·배너 */
-  --font-num: 'Luckiest Guy', 'Jua', 'Malgun Gothic', sans-serif;                            /* 영문·숫자 강조 (한글은 주아로) */
-  --font-body: 'Pretendard', system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; /* 본문·작은 글씨 */
-  --font-hand: 'Gaegu', 'Jua', 'Malgun Gothic', cursive;                                     /* 낙서 포인트 */
+  --font-display: 'Jua', 'M PLUS Rounded 1c Heavy', 'ZCOOL KuaiLe', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; /* 한글 제목·버튼·배너 (닉네임의 가나·한자는 일·중 글꼴로) */
+  --font-num: 'Luckiest Guy', 'Jua', 'M PLUS Rounded 1c Heavy', 'ZCOOL KuaiLe', 'Malgun Gothic', sans-serif; /* 영문·숫자 강조 (한글은 주아로) */
+  --font-body: 'Pretendard', 'M PLUS Rounded 1c', 'ZCOOL KuaiLe', system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; /* 본문·작은 글씨 */
+  --font-hand: 'Gaegu', 'Jua', 'M PLUS Rounded 1c Heavy', 'ZCOOL KuaiLe', 'Malgun Gothic', cursive; /* 낙서 포인트 */
   color-scheme: dark;
 }
 /* 중국어(간체)·일본어: 토큰 값만 바꾼다 (주아·개구엔 한자·가나가 없고, 있는 한자는 한국식 모양이라 언어 글꼴을 앞에). 폰트 표 assets/fonts/README.md */

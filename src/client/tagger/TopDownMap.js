@@ -1,4 +1,5 @@
 import { Emitter } from '../Emitter.js';
+import { nameFont } from '../ui/canvasFont.js';
 import { minPlayerDist } from '../../shared/augmentMath.js';
 import { CELL, TILE } from '../../shared/map/GameMap.js';
 import { PSTATE, EV } from '../../shared/protocol.js';
@@ -651,7 +652,7 @@ export class TopDownMap extends Emitter {
       const sz = this.mini ? 6 : 3.6; // 미니맵은 작게 그려지므로 크게
       g.drawImage(icon, c.x - sz / 2, c.z - sz / 2, sz, sz);
       const fs = 12 * u * dpr;
-      g.font = `${fs}px Jua, "Malgun Gothic", sans-serif`;
+      g.font = nameFont(fs);
       g.textAlign = 'center';
       g.textBaseline = 'top';
       g.lineWidth = 3 * u * dpr;
@@ -760,7 +761,7 @@ export class TopDownMap extends Emitter {
       drawAnimalFace(g, S.animalOf(p.id), pp.x, pp.z + 0.2, 1.1, { dead });
       // 닉네임 (얼굴 아래, 화면 크기와 상관없이 같은 글씨 크기)
       const fs = 13 * u * dpr;
-      g.font = `${fs}px Jua, "Malgun Gothic", sans-serif`;
+      g.font = nameFont(fs); // 닉네임 = 아무 언어 (ui/canvasFont.js)
       g.textAlign = 'center';
       g.textBaseline = 'top';
       g.lineJoin = 'round';
