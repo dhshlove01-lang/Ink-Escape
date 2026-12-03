@@ -98,7 +98,10 @@ export const MODEL_DEFS = {
   // 12-03 3D 7개 (Gemini 그림 art/models/<이름>/<이름>.png → 사무실 PC TRELLIS.2, 크기·면 수는 docs/ASSET_LISTS.md "12-03 3D 돌리기 지시문")
   ...prop('maze_gate', 8, 'bottom', TRELLIS),         // 레버 문 문판 (LeverGates, themes maze leverGate.models)
   ...prop('maze_lever_base', 1.0, 'bottom', TRELLIS), // 레버 받침 (돌 블록 + 세로 홈 쇠판)
-  ...prop('palace_pilaster', 8.6, 'bottom', TRELLIS), // 궁전 벽 기둥 (themes palace ring.pilaster.models 첫 번째). 장식 면이 GLB -Z 쪽 (+Z 는 벽에 붙는 평평한 면)
+  // 궁전 벽 기둥 (themes palace ring.pilaster.models 첫 번째). 장식 면이 GLB -Z 쪽이라 반 바퀴 — maps.js 기둥 ry 는 +Z 가 홀 안쪽
+  ...prop('palace_pilaster', 8.6, 'bottom', { ...TRELLIS, rotateY: Math.PI }),
+  // 궁전 하늘 창 틀 (PalaceRing 연결은 클라우드 세션). 가운데는 뚫리지 않은 어두운 붉은 판 — 하늘은 그 앞에 그릴 것
+  ...prop('palace_sky_window', 5.3, 'bottom', TRELLIS),
   // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
   // 2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품을 모두 3배 (예전 크기 × 3). 부딪힘 치수는 maps.js ART 표.
   ...prop('art_cake', 13.5, 'bottom', TRELLIS),
