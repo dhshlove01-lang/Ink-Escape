@@ -182,7 +182,7 @@ export class LobbyView {
     this.readyCount = el('span', { class: 'lobby-ready-count' }, '');
     this.head = el('header', { class: 'lobby-head' },
       this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), el('b', {}, this.code), copy),
-      el('div', { class: 'lobby-head-right' }, this.readyCount, this.roomControls(), (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
+      el('div', { class: 'lobby-head-right' }, this.roomControls(), (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
     );
 
     this.stageMount = el('div', { class: 'lobby-stage' });
@@ -207,17 +207,19 @@ export class LobbyView {
         el('div', { class: 'lobby-main' },
           el('div', { class: 'lobby-stage-wrap' }, this.stageMount, this.stageHint),
           // 구역마다 판으로 나눔 (2026-12-02 사용자: 카테고리 구분이 잘 안 됨) — 방장만 바꾸는 구역은 👑 표시, 손님에겐 흐리게
+          // 설정 판들만 스크롤, READY 수·시작/READY 버튼은 아래에 늘 보이게 (2026-12-03 사용자 "스크롤 안 내려도 바로 보여야")
           el('aside', { class: 'lobby-side' },
-            this.secMembers = this.section(this.h3Members = el('h3', {}, t('lobby.members')), false, this.memberList),
-            this.secRole = this.section(this.h3Role = el('h3', {}, t('lobby.role')), false, this.roleRow),
-            this.secBots = this.section(this.h3Bots = el('h3', {}, t('lobby.secBots')), true, this.aiBox),
-            this.secMap = this.section(this.h3Map = el('h3', {}, t('lobby.map')), true, this.mapRow),
-            this.secRules = this.section(this.h3Rules = el('h3', {}, t('lobby.secRules')), true,
-              (this.h3Time = el('h4', {}, t('lobby.time'))), this.timeRow,
-              (this.h3Prep = el('h4', {}, t('lobby.prep'))), this.prepRow, this.rulesLine),
-            this.presetBtn,
-            this.actionRow,
-            this.note,
+            el('div', { class: 'lobby-side-scroll' },
+              this.secMembers = this.section(this.h3Members = el('h3', {}, t('lobby.members')), false, this.memberList),
+              this.secRole = this.section(this.h3Role = el('h3', {}, t('lobby.role')), false, this.roleRow),
+              this.secBots = this.section(this.h3Bots = el('h3', {}, t('lobby.secBots')), true, this.aiBox),
+              this.secMap = this.section(this.h3Map = el('h3', {}, t('lobby.map')), true, this.mapRow),
+              this.secRules = this.section(this.h3Rules = el('h3', {}, t('lobby.secRules')), true,
+                (this.h3Time = el('h4', {}, t('lobby.time'))), this.timeRow,
+                (this.h3Prep = el('h4', {}, t('lobby.prep'))), this.prepRow, this.rulesLine),
+              this.presetBtn,
+            ),
+            el('div', { class: 'lobby-foot' }, this.readyCount, this.actionRow, this.note),
           ),
         ),
       ),

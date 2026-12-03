@@ -166,7 +166,12 @@ input {
   white-space: nowrap; pointer-events: none;
 }
 
-.lobby-side { min-width: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+.lobby-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* 설정 판들만 스크롤 · 아래 lobby-foot(READY 수 + 시작/READY 버튼)은 늘 보임 (2026-12-03 사용자) */
+.lobby-side-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; }
+.lobby-foot { flex: none; padding-top: 10px; display: grid; gap: 4px; }
+.lobby-foot .lobby-ready-count { justify-self: center; }
+.lobby-foot .lobby-ready-count:empty { display: none; }
 .lobby-side h3 { font-family: var(--font-hand); font-size: 18px; margin: 8px 0 4px; color: var(--paper-2); }
 .lobby-side h3:first-child { margin-top: 0; }
 .members { display: grid; gap: 6px; }
@@ -199,7 +204,7 @@ input {
 .animal.on { border-color: var(--pencil); background: rgba(240,189,30,0.12); }
 /* 술래(악마) 카드 옆 안내: 한 칸에 갇혀 세 줄로 꺾이던 것 → 남은 칸을 다 쓰고 가운데 높이에 (2026-12-01 사용자) */
 .animal-btns > .animal-note { grid-column: 2 / -1; align-self: center; margin: 0 0 0 6px; line-height: 1.45; }
-.lobby-actions { margin-top: auto; padding-top: 10px; }
+.lobby-actions { display: grid; }
 .lobby-actions .btn.big { margin-top: 0; padding: 12px 20px; font-size: 24px; }
 .lobby-note { font-size: 12.5px; line-height: 1.45; margin: 6px 0 0; }
 .btn.ready-btn.on { background: var(--good); border-color: var(--good); color: #08210f; }
