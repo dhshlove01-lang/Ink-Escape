@@ -88,14 +88,41 @@ export class HostMigration {
     this.phase = 'moved';
     s.movedTo = addr;
     const name = s.lobby.members.get(this.target)?.name || '';
-    s.broadcast({ t: MSG.MIGRATE_GO, addr, host: this.target, name });
+    const go = { t: MSG.MIGRATE_GO, addr, host: this.target, name, handoff: !!this.handoff };
+    if (this.handoff) for (const id of s.links.keys()) id !== s.localId && s.send(id, go); // 나가는 방장은 따라가지 않는다
+    else s.broadcast(go);
+    if (this.handoff) {
+      const done = this.handoff;
+      this.handoff = null;
+      done(true);
+    }
   }
 
-  // 옮기지 않음(또는 실패) → 지금 호스트가 시작
+  // 옮기지 않음(또는 실패) → 지금 호스트가 시작 (방장 넘기기였으면 실패를 알린다)
   fallback() {
     clearTimeout(this.timer);
     this.phase = null;
+    if (this.handoff) {
+      const done = this.handoff;
+      this.handoff = null;
+      return done(false);
+    }
     this.s.startMatch(this.starter);
+  }
+
+  // 방장이 나감 (2026-12-03 사용자 "다음에 들어온 사람이 방장"): 남은 첫 사람(target)에게 로비를 넘겨 새 방을 열게 하고
+  //  모두 그리로 옮긴다. 같은 MIGRATE → MIGRATE_READY → MIGRATE_GO 흐름 (경기는 시작하지 않는다). → Promise<boolean>
+  handOff(target) {
+    const s = this.s;
+    clearTimeout(this.timer);
+    if (!target || !s.addrs.get(target)) return Promise.resolve(false);
+    this.phase = 'migrate';
+    this.target = target;
+    s.send(target, { t: MSG.MIGRATE, snapshot: { ...s.lobby.snapshot(), handoff: true } });
+    return new Promise((resolve) => {
+      this.handoff = resolve;
+      this.timer = setTimeout(() => this.fallback(), this.cfg.readyMs ?? 6000);
+    });
   }
 
   close() {

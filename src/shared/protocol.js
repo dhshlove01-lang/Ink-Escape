@@ -10,6 +10,7 @@ export const MSG = {
   SETTINGS: 'settings',    // { matchSeconds }   (방 만든 사람만)
   START: 'start',          // {}                 (방 만든 사람만)
   KICK: 'kick',            // { id }             (방 만든 사람만, 로비에서 — 2026-12-02)
+  ROOM_INFO: 'roominfo',   // { name, priv, code, listId }  방 목록에 올린 정보 (방장만) — 방장이 바뀌면 새 방장이 이어서 올린다 (2026-12-03)
   PSTATE: 'ps',            // { x, y, z, yaw, moving }
   HIT: 'hit',              // { id, d }
   SHOT: 'shot',            // { a:[x,y,z], b:[x,y,z] }  연출용
@@ -40,7 +41,7 @@ export const MSG = {
   WELL_RESULT: 'wellres',  // { ok, reason }  잉크병 놓기 결과 (술래에게)
   PROBE: 'probe',          // { targets: [{ id, addr }] }  이 사람들까지 핑을 재서 알려 줘
   MIGRATE: 'migrate',      // { snapshot }  네가 새 호스트 — 이 로비 상태로 새 방을 열어 줘
-  MIGRATE_GO: 'miggo',     // { addr, host, name }  모두 새 주소로 다시 접속 (HELLO 에 resume = 예전 id)
+  MIGRATE_GO: 'miggo',     // { addr, host, name, handoff? }  모두 새 주소로 다시 접속 (HELLO 에 resume = 예전 id). handoff = 방장이 나가 넘겨줌
   REDIRECT: 'redirect',    // { addr }  이 방은 옮겨 갔다 — 새 주소로
 };
 

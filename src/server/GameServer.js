@@ -31,7 +31,7 @@ export class GameServer {
     this.movedTo = null;
     this.migration = new HostMigration(this);
     if (restore) {
-      this.autoStart = true;
+      this.autoStart = !restore.handoff; // 방장 넘겨받음(handoff)은 로비 그대로, 계산 PC 옮기기는 모두 오면 바로 경기
       this._rejoin = setTimeout(() => this.rejoinDone(), this.b.net.host?.rejoinMs ?? 8000);
     }
   }
@@ -79,7 +79,7 @@ export class GameServer {
         if (msg.addr) this.addrs.set(id, String(msg.addr));
         this.send(id, { t: MSG.WELCOME, id });
         this.broadcastLobby();
-        if (this.autoStart && !this.lobby.reserved?.size) this.rejoinDone(); // 옮겨 받은 방: 모두 다시 왔으면 바로 시작
+        if (this._rejoin && !this.lobby.reserved?.size) this.rejoinDone(); // 옮겨 받은 방: 모두 다시 왔으면 (계산 PC 옮기기면 바로 시작)
         return;
       case MSG.PONG: {
         const m = this.lobby.members.get(id);
@@ -95,6 +95,8 @@ export class GameServer {
         return lobbyOnly(() => this.lobby.setReady(id, msg.ready));
       case MSG.SETTINGS:
         return lobbyOnly(() => this.lobby.setSettings(id, msg));
+      case MSG.ROOM_INFO:
+        return this.lobby.setRoom(id, msg);
       case MSG.KICK: {
         // 강퇴 (2026-12-02 사용자): 방장만, 로비에서만. 알린 뒤 잠깐 있다 연결을 끊는다 (끊기면 onLeave 가 로비에서 뺀다)
         if (this.match) return;
@@ -118,13 +120,15 @@ export class GameServer {
   }
 
   // 옮겨 받은 방: 다시 오기를 기다리는 시간이 끝났거나 모두 왔다 → 온 사람끼리 바로 경기 시작
+  //  방장 넘겨받은 방(autoStart 아님)은 안 온 사람 자리만 비운다
   rejoinDone() {
     clearTimeout(this._rejoin);
-    if (!this.autoStart) return;
+    this._rejoin = null;
+    const start = this.autoStart;
     this.autoStart = false;
     this.lobby.dropReserved();
     this.broadcastLobby();
-    if (this.lobby.ownerId && !this.match) this.startMatch(this.lobby.ownerId);
+    if (start && this.lobby.ownerId && !this.match) this.startMatch(this.lobby.ownerId);
   }
 
   startMatch(id) {
@@ -217,13 +221,29 @@ export class GameServer {
     this.broadcastLobby();
   }
 
-  // 방장이 나갈 때: 경기 중이면 결과를 먼저 보내고(술래였다면 플레이어 승리) 잠시 뒤 연결을 닫는다.
-  shutdown(hostClientId) {
+  // 이 PC(서버) 사람이 나갈 때: 경기 중이면 결과를 먼저 보낸다(술래였다면 플레이어 승리)
+  endForHostLeave(hostClientId) {
     if (this.match && !this.match.result) {
       this.match.leave(hostClientId);
       if (!this.match.result) this.match.finish(null, say('reason.hostLeft'));
       this.endMatch();
     }
+  }
+
+  // 방장(이 PC)이 나감 → 판을 끝내고 남은 사람 중 먼저 들어온 사람에게 방을 넘긴다 (2026-12-03 사용자).
+  //  true = 넘김(모두 새 방장에게 옮겨 감 — 부른 쪽이 잠깐 뒤 닫는다), false = 넘길 사람이 없거나 실패(그냥 닫는다)
+  async handOff() {
+    const me = this.localId;
+    if (this.solo || me == null || this.movedTo || this.migration.busy) return false;
+    this.endForHostLeave(me);
+    this.lobby.leave(me); // 방장 자리는 다음에 들어온 사람에게 (Lobby.leave)
+    this.broadcastLobby();
+    return this.migration.handOff(this.lobby.ownerId);
+  }
+
+  // 방장이 나갈 때(넘기지 못함): 경기 중이면 결과를 먼저 보내고 잠시 뒤 연결을 닫는다.
+  shutdown(hostClientId) {
+    this.endForHostLeave(hostClientId);
     this.stopLoop();
     clearInterval(this._ping);
     this.migration.close();

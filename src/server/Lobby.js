@@ -16,6 +16,7 @@ export class Lobby {
     this.rng = rng;
     this.members = new Map(); // id → { id, name, role, animal, ping }
     this.ownerId = null;
+    this.room = null; // 방 목록에 올린 정보 { name, priv, code, listId } — 방장이 바뀌면 새 방장이 이어 올린다 (2026-12-03)
     this.settings = { matchSeconds: 600, mapId: 'palace', aiLevel: 'normal', bots: 0, prepSeconds: BALANCE.match.prepSec }; // mapId: 로비 배경·경기 맵 (로비 맵 고르기에서 바뀜), aiLevel: AI 술래 난이도
   }
 
@@ -38,7 +39,14 @@ export class Lobby {
       members: [...this.members.values()].map((m) => ({ key: m.id, name: m.name, role: m.role, animal: m.animal, ready: m.ready })),
       ownerKey: this.ownerId,
       settings: { ...this.settings },
+      room: this.room,
     };
+  }
+
+  // 방 목록 정보 (방장만). 글자 길이는 목록 저장소 규칙(firestore.rules)과 같게 자른다
+  setRoom(id, r) {
+    if (id !== this.ownerId || !r || typeof r !== 'object') return;
+    this.room = { name: String(r.name || '').slice(0, 40), priv: !!r.priv, code: String(r.code || '').slice(0, 8), listId: String(r.listId || '').slice(0, 40) };
   }
 
   // 새 호스트의 로비: 사람 자리는 비워 두고(reserved) 다시 접속하면(HELLO resume = 예전 id) 그 자리로
@@ -47,6 +55,7 @@ export class Lobby {
     Object.assign(l.settings, snap.settings || {});
     l.reserved = new Map((snap.members || []).map((m) => [m.key, m]));
     l.ownerKey = snap.ownerKey ?? null;
+    l.room = snap.room || null;
     return l;
   }
 
@@ -174,6 +183,7 @@ export class Lobby {
     return {
       ownerId: this.ownerId,
       settings: this.settings,
+      room: this.room,
       allReady: this.allReady(),
       aiTagger: this.aiTagger(),
       members: [...this.members.values()].map((m) => ({ ...m, animal: this.shownAnimal(m) })), // 술래는 악마로 보인다 (단상·참가자 얼굴)

@@ -147,3 +147,53 @@ test('핑 차이가 작으면 옮기지 않고 바로 시작', async () => {
   assert.ok([H, A, B].every((c) => c.log.length === 1));
   old.close();
 });
+
+// 2026-12-03 사용자: "방장이 나가면 그 다음으로 들어온 사람이 방장". 게임 중이면 판을 끝내고 새 방장 로비로.
+test('방장이 나감: 다음에 들어온 사람의 PC 로 방을 넘기고, 남은 사람은 그 로비로 (게임 중이면 판 끝냄)', async () => {
+  for (const inMatch of [false, true]) {
+    const world = { seq: 0, rooms: new Map(), ping: {} };
+    const old = createServer();
+    old.lobby.settings.prepSeconds = 0;
+    world.rooms.set('ROOM3', (l) => old.attach(l));
+    const [ha, hb] = MemoryLink.pair();
+    old.attach(ha, { local: true });
+    const H = client(world, 'H', hb, fakeNet(world, 'H'));
+    const A = client(world, 'A', await fakeNet(world, 'A').joinRoom('ROOM3'), fakeNet(world, 'A'));
+    const B = client(world, 'B', await fakeNet(world, 'B').joinRoom('ROOM3'), fakeNet(world, 'B'));
+    await sleep(20);
+    H.conn.send({ t: MSG.ROOM_INFO, name: '테스트 방', priv: true, code: 'ROOM3', listId: 'pabc' });
+    await sleep(10);
+    const over = [];
+    for (const c of [A, B]) c.conn.on(MSG.GAME_OVER, (r) => over.push(r));
+    if (inMatch) {
+      for (const c of [A, B]) c.conn.send({ t: MSG.READY, ready: true });
+      await sleep(10);
+      H.conn.send({ t: MSG.START });
+      await sleep(40);
+      assert.ok(old.match, '경기 중');
+    }
+    const ok = await old.handOff();
+    await sleep(60);
+    assert.equal(ok, true, '넘김 성공');
+    assert.ok(A.server, 'A(다음에 들어온 사람)가 새 호스트');
+    const lob = A.server.lobby;
+    assert.equal(lob.members.get(lob.ownerId).name, 'A', 'A 가 방장');
+    assert.deepEqual([...lob.members.values()].map((m) => m.name).sort(), ['A', 'B'], 'B 도 옮겨 옴, H 는 없음');
+    assert.equal(lob.room?.name, '테스트 방', '방 목록 정보도 넘어감 (새 방장이 이어 올림)');
+    assert.equal(A.server.match, null, '새 방은 로비');
+    if (inMatch) assert.equal(over.length, 2, '경기 중이었으면 둘 다 결과를 받음');
+    old.close();
+    A.server.close();
+    void H; void B;
+  }
+});
+
+test('방장이 나감: 남은 사람이 없으면 넘기지 않는다 (방은 바로 닫힘)', async () => {
+  const old = createServer();
+  const [ha, hb] = MemoryLink.pair();
+  old.attach(ha, { local: true });
+  client({ seq: 0, rooms: new Map(), ping: {} }, 'H', hb, fakeNet({ seq: 0, rooms: new Map(), ping: {} }, 'H'));
+  await sleep(10);
+  assert.equal(await old.handOff(), false);
+  old.close();
+});
