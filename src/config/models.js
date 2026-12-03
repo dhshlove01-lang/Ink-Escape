@@ -98,6 +98,7 @@ export const MODEL_DEFS = {
   // 12-03 3D 7개 (Gemini 그림 art/models/<이름>/<이름>.png → 사무실 PC TRELLIS.2, 크기·면 수는 docs/ASSET_LISTS.md "12-03 3D 돌리기 지시문")
   ...prop('maze_gate', 8, 'bottom', TRELLIS),         // 레버 문 문판 (LeverGates, themes maze leverGate.models)
   ...prop('maze_lever_base', 1.0, 'bottom', TRELLIS), // 레버 받침 (돌 블록 + 세로 홈 쇠판)
+  ...prop('maze_lever_handle', 0.9, 'bottom', TRELLIS), // 레버 손잡이 (경첩 블록이 아래, 막대가 −X 쪽으로 기울어짐 — SEED=1000 결과)
   // 궁전 벽 기둥 (themes palace ring.pilaster.models 첫 번째). 장식 면이 GLB -Z 쪽이라 반 바퀴 — maps.js 기둥 ry 는 +Z 가 홀 안쪽
   ...prop('palace_pilaster', 8.6, 'bottom', { ...TRELLIS, rotateY: Math.PI }),
   // 궁전 하늘 창 틀 (PalaceRing 연결은 클라우드 세션). 가운데는 뚫리지 않은 어두운 붉은 판 — 하늘은 그 앞에 그릴 것
