@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { WALL_H } from '../../shared/map/GameMap.js';
-import { getModelLibrary } from './AnimalModels.js';
+import { placeModel } from './MapModels.js';
 
 // 레버 문 그리기 (2026-12-03 사용자, 미로). 판정·상태는 맵(map.closedGates — GameSession 이 스냅샷으로 맞춤), 여기는 모양·움직임만.
 //  · 문틀 위 벽(lintel): 문 줄 위 openH ~ 천장. 벽 재질(world UV)이라 옆벽과 벽돌이 이어진다
@@ -10,13 +10,12 @@ import { getModelLibrary } from './AnimalModels.js';
 
 export function buildLeverGates(scene, map, cfg, wallMat) {
   if (!cfg || !map.gates?.length) return null;
-  const lib = getModelLibrary();
   const mats = {
     wood: new THREE.MeshStandardMaterial({ color: cfg.colors.wood, roughness: 0.85 }),
     iron: new THREE.MeshStandardMaterial({ color: cfg.colors.iron, roughness: 0.55, metalness: 0.6 }),
     knob: new THREE.MeshStandardMaterial({ color: cfg.colors.knob, roughness: 0.5 }),
   };
-  const items = map.gates.map((g) => buildOne(scene, g, cfg, lib, mats, wallMat));
+  const items = map.gates.map((g) => buildOne(scene, g, cfg, mats, wallMat));
   return {
     update(dt) {
       items.forEach((it, i) => it.step(map.closedGates.has(i), dt));
@@ -24,20 +23,22 @@ export function buildLeverGates(scene, map, cfg, wallMat) {
   };
 }
 
-function modelOr(lib, name, size, fallback) {
-  const m = name && lib?.has?.(name) ? lib.get(name) : null;
-  if (!m) return fallback();
-  const box = new THREE.Box3().setFromObject(m), s = box.getSize(new THREE.Vector3());
-  const k = Math.min(size.x / (s.x || 1), size.y / (s.y || 1));
-  m.scale.multiplyScalar(k);
-  const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3());
-  m.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z)); // 가운데 아래 = 원점
-  const g = new THREE.Group();
-  g.add(m);
-  return g;
+// 모델(늦게 받아져도 그때 바뀜 — placeModel) 또는 코드 도형. 모델은 폭·높이 안에 들어가게 같은 비율로 줄이고 가운데 아래 = 원점
+function modelOr(name, size, fallback, { rotY = 0, onModel = null } = {}) {
+  return placeModel(name, {
+    fallback: fallback(),
+    decorate: (m) => {
+      m.rotation.y = rotY;
+      onModel?.();
+      const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+      m.scale.multiplyScalar(Math.min(size.x / (s.x || 1), size.y / (s.y || 1)));
+      const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3());
+      m.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
+    },
+  });
 }
 
-function buildOne(scene, g, cfg, lib, mats, wallMat) {
+function buildOne(scene, g, cfg, mats, wallMat) {
   const ry = g.along === 'x' ? 0 : Math.PI / 2; // 문판 앞면 = 통로 방향
   const root = new THREE.Group();
   root.position.set(g.center.x, 0, g.center.z);
@@ -55,7 +56,7 @@ function buildOne(scene, g, cfg, lib, mats, wallMat) {
   });
 
   // 문판
-  const slab = modelOr(lib, cfg.models.slab, { x: g.span, y: cfg.openH }, () => codeSlab(g.span, cfg, mats));
+  const slab = modelOr(cfg.models.slab, { x: g.span, y: cfg.openH }, () => codeSlab(g.span, cfg, mats));
   root.add(slab);
   const lift = cfg.openH - cfg.peek;
 
@@ -64,7 +65,7 @@ function buildOne(scene, g, cfg, lib, mats, wallMat) {
     const grp = new THREE.Group();
     grp.position.set(l.x, cfg.lever.y, l.z);
     grp.rotation.y = Math.atan2(l.nx, l.nz); // 앞(+z) = 벽 바깥(통로 쪽)
-    const base = modelOr(lib, cfg.models.base, { x: cfg.lever.base, y: cfg.lever.base }, () => {
+    const base = modelOr(cfg.models.base, { x: cfg.lever.base, y: cfg.lever.base }, () => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.8, 0.22), mats.iron);
       m.position.set(0, 0.4, 0.11);
       const o = new THREE.Group();
@@ -74,7 +75,8 @@ function buildOne(scene, g, cfg, lib, mats, wallMat) {
     base.position.y = -cfg.lever.base / 2;
     const pivot = new THREE.Group();
     pivot.position.set(0, 0, cfg.lever.out);
-    const handle = modelOr(lib, cfg.models.handle, { x: cfg.lever.len * 0.6, y: cfg.lever.len }, () => {
+    // 손잡이 모델은 막대가 −X 로 기울어 있음 → Y 로 90° 돌려 벽 밖(+z)으로 기울게. 모델이면 열림 0, 닫힘 π − 2×기울기
+    const handle = modelOr(cfg.models.handle, { x: cfg.lever.len, y: cfg.lever.len }, () => {
       const o = new THREE.Group();
       const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, cfg.lever.len, 8), mats.iron);
       bar.position.y = cfg.lever.len / 2;
@@ -82,7 +84,7 @@ function buildOne(scene, g, cfg, lib, mats, wallMat) {
       knob.position.y = cfg.lever.len;
       o.add(bar, knob);
       return o;
-    });
+    }, { rotY: Math.PI / 2, onModel: () => (pivot.userData.model = true) });
     pivot.add(handle);
     grp.add(base, pivot);
     scene.add(grp);
@@ -96,7 +98,10 @@ function buildOne(scene, g, cfg, lib, mats, wallMat) {
       if (c !== target) c = closed ? Math.min(1, c + dt / cfg.closeSec) : Math.max(0, c - dt / cfg.openSec);
       const e = closed ? c * c : 1 - (1 - c) * (1 - c); // 닫힘 = 떨어지듯 빨라짐, 열림 = 처음에 빨리 끌어올림
       slab.position.y = (1 - e) * lift;
-      for (const p of levers) p.rotation.x = THREE.MathUtils.lerp(cfg.lever.angle, Math.PI - cfg.lever.angle, c); // 열림 = 손잡이 위로, 닫힘 = 아래로 (둘 다 벽에서 angle 만큼 기울어 나옴)
+      for (const p of levers) {
+        const [a, b] = p.userData.model ? [0, Math.PI - 2 * cfg.lever.modelLean] : [cfg.lever.angle, Math.PI - cfg.lever.angle];
+        p.rotation.x = THREE.MathUtils.lerp(a, b, c);
+      } // 열림 = 손잡이 위로, 닫힘 = 아래로 (둘 다 벽에서 angle 만큼 기울어 나옴)
     },
   };
 }

@@ -204,6 +204,8 @@ const FALLBACK = {
   tombstone: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.3).translate(0, 0.6, 0), lam(0x6a6a70)),
   rockpile: () => new THREE.Mesh(new THREE.DodecahedronGeometry(0.8).translate(0, 0.5, 0), lam(0x5a5a60)),
   boneflag: () => new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.05).translate(0, 1.6, 0), lam(0x4a5060)),
+  bigstatue: () => new THREE.Mesh(new THREE.BoxGeometry(5.6, 10, 4.8).translate(0, 5, 0), lam(0x6a6a70)), // 미로 랜드마크 (12-03)
+  statuehead: () => new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 10).translate(0, 1.4, 0), lam(0x6a6a70)),
   // 햇살 미술실 소품 (2026-11-30) — 파스텔 임시 도형
   cake: () => new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.0, 4.5, 20).translate(0, 2.25, 0), lam(0xf6b6c4)),
   bust: () => new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.9, 0.8).translate(0, 0.95, 0), lam(0xf4efe6)),
@@ -240,6 +242,7 @@ const MODEL_OF = {
   armor: 'palace_armor', sigil: 'palace_sigil', tiles: 'palace_broken_tiles', standard: 'palace_banner',
   skulls: 'maze_skull_pile', bones: 'maze_bones', coffin: 'maze_coffin', cage: 'maze_cage', signpost: 'maze_signpost',
   chainpile: 'maze_chain_pile', tombstone: 'maze_tombstone', candles: 'maze_candles', rockpile: 'maze_rubble', boneflag: 'maze_banner',
+  bigstatue: 'maze_statue', statuehead: 'maze_statue_head', // 미로 랜드마크 (12-03)
   cake: 'art_cake', bust: 'art_bust', easel: 'art_easel', desk: 'art_desk', bigtable: 'art_big_table', stool: 'art_stool',
   paintbucket: 'art_paint_bucket', shelf: 'art_shelf', canvases: 'art_canvas_stack', artwindow: 'art_window',
   artlamp: 'art_lamp', mobile: 'art_mobile', dryrack: 'art_drying_rack', sink: 'art_sink',

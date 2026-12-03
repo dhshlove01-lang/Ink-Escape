@@ -46,6 +46,8 @@ export const THEMES = {
         //  horizonV = 올려다본 각 horizonElev(°)일 때 보이는 그림 높이(위에서 비율) · vScale = 1 rad 당 그림 높이 (repeat/π 면 가로세로 비율 그대로, 조금 작게 해 위쪽까지 담음) ·
         //  topFade = 그림 맨 위 이 비율 안은 어두운 하늘로 녹임 (더 올려다봐도 줄무늬 없이)
         view: { repeat: 5, horizonV: 0.37, horizonElev: 28, vScale: 1.15, topFade: 0.06, topColor: 0x1a0a10 },
+        // 창틀 모델 (12-03 GLB): 열린 곳(하늘 깔 곳) 비율 = 모델 전체 폭·높이 대비 w·h, 아래끝 높이 y. 못 받으면 코드 창틀(frame·depth)
+        model: { name: 'palace_sky_window', open: { w: 0.46, h: 0.75, y: 0.13 }, wallGap: 0 },
         tint: 0xffffff, frameColor: 0x2a2230, trimColor: 0xb08a3a,
         fallbackGradient: [[0, '#07040c'], [0.1, '#2a0b1c'], [0.22, '#8a1b22'], [0.3, '#e0602e'], [0.36, '#3a0d14'], [1, '#050306']],
         fallbackSilhouette: '#0b0610',
@@ -84,12 +86,12 @@ export const THEMES = {
     banner: true,
     models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 궁전과 같은 모양 유지
     // 레버 문 겉모습 (2026-12-03, render/LeverGates.js — 판정·대기시간은 balance.gate). openH = 문판 높이 = 위 벽 밑면, peek = 열렸을 때 위 벽 아래로 보이는 문판,
-    //  closeSec·openSec = 내려오는·올라가는 시간, lever: 높이 y · 받침 크기 · 손잡이 길이 · 벽에서 나온 거리 · 세로에서 벽 밖으로 기운 각(rad)
+    //  closeSec·openSec = 내려오는·올라가는 시간, lever: 높이 y · 받침 크기 · 손잡이 길이 · 벽에서 나온 거리 · 세로에서 벽 밖으로 기운 각(rad, 코드 손잡이) · modelLean = 손잡이 모델이 원래 기운 각
     leverGate: {
       openH: 7.5, slabT: 0.5, peek: 0.6, closeSec: 0.45, openSec: 1.6,
       models: { slab: 'maze_gate', base: 'maze_lever_base', handle: 'maze_lever_handle' },
       colors: { wood: 0x6e4c32, iron: 0x5c5048, knob: 0xb02a24 },
-      lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45 },
+      lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45, modelLean: 0.5 },
     },
     arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
   },

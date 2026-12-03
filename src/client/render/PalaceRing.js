@@ -3,6 +3,7 @@ import { WALL_H } from '../../shared/map/GameMap.js';
 import { instancedModel } from './ArchKit.js';
 import { getModelLibrary } from './AnimalModels.js';
 import { url } from './Images.js';
+import { placeModel } from './MapModels.js';
 
 // 둥근 궁전 벽 꾸미기 (2026-12-03 사용자 궁전 아트 4단계 "A 창밖 원경 + B 벽 형태"). 설정은 themes.js palace.ring
 //  · 벽 기둥(pilaster): maps.js 가 창 양옆에 놓은 'pilaster' 소품 자리에 기둥 모델 (부딪힘은 맵 데이터, 여기는 그림만)
@@ -127,13 +128,15 @@ function buildSkyWindows(scene, map, cfg, layer) {
     const th = ((i + cfg.phase) / cfg.count) * Math.PI * 2;
     const x = b.x + Math.sin(th) * b.r, z = b.z - Math.cos(th) * b.r;
     if (!away(x, z, doors, cfg.skipDoor) || !away(x, z, passages, cfg.skipDoor)) continue;
-    const win = new THREE.Group();
+    // 코드 창틀 = 모델(cfg.model)을 못 받을 때·받기 전 대체
+    const code = new THREE.Group();
     const g = new THREE.Mesh(glass, skyMat);
     g.position.z = 0.02;
     const f = new THREE.Mesh(frameGeo, frameMat);
     const sl = new THREE.Mesh(sill, trimMat);
     sl.position.set(0, -0.06, cfg.depth / 2);
-    win.add(g, f, sl);
+    code.add(g, f, sl);
+    const win = cfg.model ? placeModel(cfg.model.name, { fallback: code, decorate: (m) => fitWindowModel(m, cfg, skyMat, layer) }) : code;
     // 벽 안쪽 면(반지름 r)에 붙여 홀 가운데를 보게
     win.position.set(b.x + Math.sin(th) * (b.r - 0.06), y0, b.z - Math.cos(th) * (b.r - 0.06));
     win.rotation.y = -th; // 앞(+z)이 홀 가운데 쪽
@@ -141,6 +144,29 @@ function buildSkyWindows(scene, map, cfg, layer) {
     group.add(win);
   }
   scene.add(group);
+}
+
+// 창틀 모델(가운데 판이 막힌 돌 아치): 열린 곳 높이가 하늘 창 높이(y1-y0)가 되게 키우고, 등을 벽(z=0)에 붙이고,
+// 판 앞(정면에서 쏜 광선이 처음 닿는 곳)에 하늘을 깐다. 열린 곳 비율 open {w, h, y} 은 모델 전체 대비 (themes sky.model)
+function fitWindowModel(m, cfg, skyMat, layer) {
+  const o = cfg.model.open;
+  const box = new THREE.Box3().setFromObject(m);
+  const size = box.getSize(new THREE.Vector3());
+  const k = (cfg.y1 - cfg.y0) / o.h / size.y;
+  m.scale.multiplyScalar(k);
+  m.updateMatrixWorld(true);
+  box.setFromObject(m);
+  const H = box.max.y - box.min.y, W = box.max.x - box.min.x;
+  m.position.add(new THREE.Vector3(-(box.min.x + box.max.x) / 2, -box.min.y - o.y * H, -box.min.z + (cfg.model.wallGap ?? 0)));
+  m.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(new THREE.Vector3(0, (o.h / 2) * H, 50), new THREE.Vector3(0, 0, -1));
+  const hit = ray.intersectObject(m, true)[0];
+  const sky = new THREE.Mesh(new THREE.ShapeGeometry(archShape(o.w * W, o.h * H), 24), skyMat);
+  sky.position.set(0, 0, (hit ? hit.point.z : 0.05) + 0.02);
+  sky.updateMatrix();
+  sky.applyMatrix4(m.matrixWorld.clone().invert()); // m 의 자식으로 (m 의 배율·회전을 되돌려 제자리)
+  m.add(sky);
+  m.traverse((c) => c.layers.set(layer));
 }
 
 function buildCornice(scene, b, cfg, layer) {
