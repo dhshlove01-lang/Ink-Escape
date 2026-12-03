@@ -65,13 +65,13 @@
 | ★ | `art_shelf` | 물감·붓·종이가 든 재료 선반 | 2.4 | 벽 쪽 |
 | ★ | `art_canvas_stack` | 벽에 기대 놓은 캔버스 더미 | 1.6 | 구석, 엄폐물 |
 | ★ | `art_window` | 햇살 드는 큰 교실 창문 (흰 창틀) | 5.2 | 궁전 창(`palace_window`) 자리 |
-| ☆ | `art_lamp` | 천장 둥근 조명 / 펜던트 등 | 1.2 | 샹들리에 자리 |
-| ☆ | `art_drying_rack` | 그림 말리는 철제 건조대 | 2.0 | 방 가장자리 |
-| ☆ | `art_sink` | 물감 묻은 개수대 | 1.8 | 한 곳 |
-| ☆ | `art_palette` | 물감 팔레트 | 0.5 | 책상 위 장식 |
-| ☆ | `art_brush_jar` | 붓 꽂힌 물통 | 0.35 | 책상 위 장식 |
-| ☆ | `art_crayon_box` | 크레파스 상자 | 0.35 | 책상 위 장식 |
-| ☆ | `art_mobile` | 천장에 매단 종이 모빌 (별·구름) | 2.0 | 전시실 천장, 분위기 |
+| ☆ | `art_lamp` | 천장 둥근 조명 / 펜던트 등 | 1.2 | 샹들리에 자리 | 프롬프트: `round pastel pendant ceiling lamp, chunky dome shade with a short thick stem on top, warm glowing bulb underneath` (줄·사슬은 코드가 그림) |
+| ☆ | `art_drying_rack` | 그림 말리는 철제 건조대 | 2.0 | 방 가장자리 | 프롬프트: `chunky wooden painting drying rack with five thick solid shelves, small colorful paintings lying on the shelves` |
+| ☆ | `art_sink` | 물감 묻은 개수대 | 1.8 | 한 곳 | 프롬프트: `classroom sink counter with a deep basin and a thick faucet, covered in colorful paint splashes` |
+| ☆ | `art_palette` | 물감 팔레트 | 0.5 | 책상 위 장식 | 프롬프트: `wooden artist paint palette with a thumb hole and thick blobs of rainbow paint` |
+| ☆ | `art_brush_jar` | 붓 꽂힌 물통 | 0.35 | 책상 위 장식 | 프롬프트: `chunky glass water jar with cloudy colored water and three thick paint brushes sticking out` |
+| ☆ | `art_crayon_box` | 크레파스 상자 | 0.35 | 책상 위 장식 | 프롬프트: `open cardboard crayon box with thick rainbow crayons standing up inside` |
+| ☆ | `art_mobile` | 천장에 매단 종이 모빌 (별·구름) | 2.0 | 전시실 천장, 분위기 | 프롬프트: `hanging paper mobile: one thick wooden ring with chunky star and cloud shapes attached directly to the ring, no strings` |
 
 ~~2D~~ (**2026-12-01 사용자: 일단 뺌** — 다시 하자고 할 때까지 만들지 않음) (같은 목록, 넣는 법은 아래 2D 목록 방식 — 테마 `themes.js` 에 키): 바닥 텍스처(밝은 나무 마루, 심리스) · 벽 텍스처(크림색/파스텔 벽, 심리스) · 천장 텍스처 · 벽에 붙일 아이들 그림 포스터 4~6장 · 물감 튄 자국 데칼 3~4장 (투명 PNG).
 
@@ -81,7 +81,7 @@
 - 방향: 무섭기보다 **귀여운 으스스함** (만화 해골, 둥근 모서리). 궁전 = 검붉은 돌·금장식, 미로 = 이끼 낀 회색 돌·녹슨 쇠.
 - **엄폐물(★엄)** 은 시야·동선을 바꿔 맵 밸런스가 달라지니 넣은 뒤 `node tools/sim.mjs --maps <맵>` 으로 다시 재서 `ink.byMap` 조정.
 - 넣는 법: 위 3D 목록과 같음 (`assets/models/<이름>.glb` + `config/models.js` `prop()` 한 줄, 배치는 `maps.js` props). 파일 조건은 미술실 목록과 같음.
-- **ComfyUI 순서**: TRELLIS 는 그림 → 3D 라서 ① 글→그림으로 참고 그림 ② 그 그림을 TRELLIS 에. 그림 프롬프트 공통 앞말: `single game prop, centered, whole object visible, 3/4 front view, plain white background, soft even lighting, stylized cartoon, chunky rounded beveled shapes, hand-painted texture,` + 맵별 끝말 + **깨지지 않게 쓰는 끝말 (2026-11-30, 일부러 부서진 모양 제외)**: `Every part is thick, solid and connected: no thin parts, no floating pieces, no see-through gaps or openings, no railings with holes. Nothing else in the image: no floor, no shadow, no text, no watermark.` — TRELLIS 는 가는 막대·난간 틈·몸에서 떨어진 조각에서 면이 접히고 겹쳐 깨진다(왕좌 계단·갑옷 사례) (궁전 `dark demon king palace, deep crimson and gold, black stone` / 미로 `cute spooky dungeon keep, mossy grey stone, rusty iron`).
+- **ComfyUI 순서**: TRELLIS 는 그림 → 3D 라서 ① 글→그림으로 참고 그림 ② 그 그림을 TRELLIS 에. 그림 프롬프트 공통 앞말: `single game prop, centered, whole object visible, 3/4 front view, plain white background, soft even lighting, stylized cartoon, chunky rounded beveled shapes, hand-painted texture,` + 맵별 끝말 + **깨지지 않게 쓰는 끝말 (2026-11-30, 일부러 부서진 모양 제외)**: `Every part is thick, solid and connected: no thin parts, no floating pieces, no see-through gaps or openings, no railings with holes. Nothing else in the image: no floor, no shadow, no text, no watermark.` — TRELLIS 는 가는 막대·난간 틈·몸에서 떨어진 조각에서 면이 접히고 겹쳐 깨진다(왕좌 계단·갑옷 사례) (궁전 `dark demon king palace, deep crimson and gold, black stone` / 미로 `cute spooky dungeon keep, mossy grey stone, rusty iron` / 미술실 (12-03) `bright sunny cute art classroom, soft pastel colors, light wood, paint splatters and crayon doodles`).
 
 **궁전 (대마왕의 궁전)**
 
