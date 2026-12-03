@@ -332,8 +332,11 @@ function stack(p, { model, unit }) {
     const c = new THREE.Color(0xffffff).lerp(new THREE.Color(color), 0.85);
     m.traverse((o) => { if (o.isMesh) (o.material = o.material.clone()), o.material.color.copy(c); });
   };
+  // GLB 를 못 받으면 기둥 색 원판 (밟는 윗면이 안 보이는 계단이 되지 않게)
+  const fbGeo = new THREE.CylinderGeometry(d / 2, d / 2, step * 0.9, 20).translate(0, step * 0.45, 0);
+  const fbMat = lam(color);
   for (let i = 0; i < n; i++) {
-    const one = placeModel(model, { fit: { x: d, z: d, y: step }, decorate: tint });
+    const one = placeModel(model, { fit: { x: d, z: d, y: step }, decorate: tint, fallback: new THREE.Mesh(fbGeo, fbMat) });
     one.position.set(p.x, y0 + i * step, p.z);
     one.rotation.y = (p.ry || 0) + i * 0.7;
     g.add(one);

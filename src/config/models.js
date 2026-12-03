@@ -106,7 +106,9 @@ export const MODEL_DEFS = {
   ...prop('art_paint_bucket', 1.8, 'bottom', TRELLIS),
   ...prop('art_shelf', 7.2, 'bottom', TRELLIS),
   ...prop('art_canvas_stack', 4.8, 'bottom', TRELLIS),
-  art_macaron: { procedural: 'macaron', size: 1, rotateY: 0, anchor: 'bottom', lazy: true }, // 케이크 오르는 마카롱 계단 (코드 모델, 놓을 때 크기를 맞춤)
+  // 케이크 오르는 마카롱 계단 (2026-12-03 사용자 "GLB 로 바꿔"): 흰 그림 art/models/art_macaron/art_macaron.png → TRELLIS 면 2000.
+  //  쌓기·기둥 색은 PalaceBuilder STACKED (흰 GLB 에 기둥 색을 곱함, 놓을 때 지름·한 칸 높이로 맞춤). 예전 코드 마카롱은 ?models=code
+  ...prop('art_macaron', 1, 'bottom', TRELLIS),
   ...prop('art_window', 5.2, 'bottom', TRELLIS),
   // ☆ 소품 7개 (2026-12-03, Gemini 그림 art/models/<이름>/ref_clean.png → TRELLIS.2). 크기 = 목록 긴 변 × 3 (거대 나라)
   ...prop('art_lamp', 3.6, 'bottom', TRELLIS),        // 천장 조명 — 큰 방 가운데에 매닮 (maps.js hang)
@@ -136,11 +138,7 @@ export const MODEL_VARIANTS = {
     // 코드로 만든 시바 (img2threejs, art/models/shiba). 앞이 +Z 라 반 바퀴 돌림. 재질은 모델 것 그대로(눈 광택 유지).
     shiba: { procedural: 'shiba', rotateY: Math.PI, size: CHARACTER.size, anchor: 'bottom' },
     palace_throne_stairs: { procedural: 'throneStairs', size: 4.2, rotateY: 0, anchor: 'bottom', lazy: true }, // 예전 코드 계단 (11-30)
-  },
-  // 2026-12-03 비교: ?models=macaron → 케이크 계단 마카롱을 TRELLIS GLB 로 (흰 그림 art/models/art_macaron/art_macaron.png, 면 2000).
-  //  쌓기·색은 PalaceBuilder STACKED 가 그대로 (흰 GLB 는 재질 복사 후 기둥 색을 곱함, 크기는 fit 으로 지름·한 칸 높이)
-  macaron: {
-    ...prop('art_macaron', 1, 'bottom', TRELLIS),
+    art_macaron: { procedural: 'macaron', size: 1, rotateY: 0, anchor: 'bottom', lazy: true }, // 예전 코드 마카롱 (11-30, 12-03 GLB 로 바꿈)
   },
 };
 
