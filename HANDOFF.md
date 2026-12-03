@@ -173,6 +173,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - **palace_pilaster** (면 10000, 1차 통과, 비율 폭 0.11 : 높이 1 : 깊이 0.08 → 8.6m 면 약 0.95 × 0.69) — **장식 면(아치 머리·기둥)이 GLB −Z 쪽, +Z 는 평평한 뒷면** → `maps.js` 기둥 ry 는 +Z 가 홀 안쪽이라 `models.js` 에 `rotateY: Math.PI` 로 돌려 둠(이 모델은 PalaceRing 이 이름으로 바로 씀) (`art/models/palace_pilaster/glb_views.jpg`: 1번 칸 +Z 평평, 3번 칸 −Z 장식).
   - **palace_sky_window** (면 10000, 1차 통과, 비율 폭 0.54 : 높이 1 : 두께 0.16 → 5.3m 면 2.9 × 0.85) — 그림 그대로(돌 아치·금테·붉은 보석), 앞뒤 둘 다 장식. **가운데는 뚫린 게 아니라 어두운 붉은 판** → 클라우드 세션이 PalaceRing 에 연결할 때 하늘 파노라마를 그 판 바로 앞에(또는 판을 숨기고) 그려야 함. `art/models/palace_sky_window/glb_views.jpg`.
   - **maze_statue** (면 10000, 일부러 부서진 모양인데도 **1차 통과**(`--broken-ok` 필요 없었음), 비율 폭 0.65 : 높이 1 : 깊이 0.54 → 10m 면 6.5 × 5.4) — 그림 그대로(목 부러진 갑옷 기사, 검, 받침대, 덩굴). 어깨에 검은 얼룩 무늬가 조금 진함. 앞(검)이 +Z. 배치는 클라우드 세션. `art/models/maze_statue/glb_views.jpg`.
+  - **maze_statue_head** (면 10000·16000·20000 모두 "세 면 이상 겹친 모서리 26~42개"로 BROKEN → 지시대로 `--broken-ok` 로 면 10000 설치, 1MB) — 눈으로 보면 그림 그대로(녹슨 면갑·리벳·이끼·돌 볏·부서진 목 단면), 구멍·찢어짐 안 보임. 비율 폭 0.84 : 높이 1 : 깊이 0.95. 면갑이 +Z. 배치는 클라우드 세션. `art/models/maze_statue_head/glb_views.jpg`.
 
 - [x] 횃불이 벽에 사선으로 붙고 불이 끝에 안 붙음(모든 횃불) → `DungeonKit.buildTorch`: 기울기(-0.35) 없애고 뒤판을 벽에 딱(모델 -z 끝 0.2m), 불꽃·빛무리는 모델에서 잰 끝(`TORCH_TIP`)에. 화면 확인 끝(`art/reference/torch_flush.jpg` — 곧게 서서 벽에 딱, 불꽃이 끝에).
 - [x] 구급상자 빛기둥: 하늘 끝까지(60m) + 뿌옇게 → `SupplyCrates`: 원기둥 대신 카메라를 보는 세로 판 2겹(가운데 줄기 1.1m + 번짐 3.6m), 가로 가우스·세로 바닥이 밝은 그림. 화면 확인 끝(`art/reference/crate_beam_soft.jpg` — 1인칭은 천장까지, 탑뷰는 하늘로).
