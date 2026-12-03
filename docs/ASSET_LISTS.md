@@ -154,6 +154,23 @@
 | ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry heavy trigger click on an empty rifle, metallic` · `brass rifle casing dropping on a wooden floor, metallic ting and bounce` · `heavy old clock tick, low wooden knock` |
 | 나중 | 배경음악 | 로비·전투·마지막 1분 | 1~2분 반복 | 따로 의논 |
 
+**12-03 정리 — 파일이 이미 있는 것**: 46개 묶음(`assets/sfx/*.wav`, 위 표 거의 전부)이 들어가 있다. 파일은 있는데 아직 안 쓰는 것: card·crate·death·draw·empty·escape·lose·pickup·tick·shotb(다른 사람 총소리). **아직 소리 자체가 없는 것(새로 받을 것)** — 프롬프트 = 이것 + 위 공통 끝말:
+| 키 | 언제 | 길이 | 프롬프트 |
+| --- | --- | --- | --- |
+| `jump` | 점프 | 0.2s | `light quick jump push-off, cloth rustle and a soft grunt-less thump` |
+| `boing` | 2단 점프(지금 합성음) | 0.3s | `springy air double jump, quick rising whoosh with a soft rubbery bounce` |
+| `land` | 착지 | 0.2s | `heavy landing on a wooden floor, solid thud with a short creak` |
+| `well_place` | 술래가 잉크병 놓음 | 0.6s | `thick glass ink bottle set down on stone, heavy clink then a low dark ink gurgle` |
+| `well_grown` | 잉크병 다 자람 | 0.8s | `dark ink welling up and bubbling, low ominous swell` |
+| `well_erase` | 잉크병 지우는 중(반복) | 1.0s 반복 | `rubber eraser scrubbing hard on thick paper, continuous, seamless loop` |
+| `well_gone` | 잉크병 지움 | 0.6s | `glass ink bottle shattering softly into paper dust, short dry crumble` |
+| `levelup` | 레벨업 | 0.8s | `deep warm power-up swell with a low brass hit, serious, no chime` |
+| `heal` | 구급 상자 회복 | 0.6s | `bandage wrap and a short warm low healing hum` |
+| `gren_ready` | 수류탄 충전 끝 | 0.3s | `solid metal click of a grenade clipped onto a belt` |
+| `boss_ready` | 술래 보스 쿨 끝 | 0.8s | `low demonic drum hit with a short growl, ready signal` |
+| `allin` | 술래 올인 | 1.5s | `huge dark ink wave crashing, heavy rumble and roar` |
+| `banner` | 큰 공지 뜰 때(선택) | 0.3s | `heavy paper banner unfurling, short snap` |
+
 ## 2D 이미지 부족 목록 (2026-11-27 기록 — 지금은 이모지·코드 그림으로 대신)
 
 넣는 법: `assets/...` 에 webp 저장 → `config/assets.js IMAGE_DEFS` 에 키 한 줄. 키가 있으면 코드가 자동으로 그림을 쓰고, 없으면 지금 대체물.
