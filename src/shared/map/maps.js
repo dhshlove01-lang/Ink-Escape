@@ -480,7 +480,7 @@ function buildMaze() {
   // 랜드마크 (2026-12-03 사용자 "미로맵에 엄청 큰 부서진 석상"): 중앙 홀 가운데 목 부러진 기사 석상(높이 10m, 받침 약 5.6×4.8m — 시야·총알 막음)
   //  + 북동쪽 바닥에 떨어진 머리(3m, 큰 몸 길을 막지 않는 자리 — 서쪽 팔 입구는 막혀서 옮김). 석상이 홀 가운데라 시작 자리(spawn)는 그 남쪽으로 옮김
   props.push({ kind: 'bigstatue', x: 28.5 * CELL, z: 27.75 * CELL, ry: 0, solid: { hx: 2.8, hz: 2.4 }, tall: true });
-  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, ry: 0.9, tilt: { x: 0, z: 0, h: 1.3 }, solid: { r: 1.35 }, tall: true });
+  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, y: -0.35, ry: 0.9, tilt: { x: 0, z: 1.25, h: 1.3 }, solid: { r: 1.35 }, tall: true }); // 옆으로 쓰러져 볼이 바닥에 (12-03 사용자 A안 — PalaceBuilder p.tilt)
   // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
   put('cage', 10, 11);
   put('cage', 12.5, 14);
