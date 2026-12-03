@@ -262,6 +262,18 @@ function glowGlass(m) {
   });
 }
 
+// 랜드마크 발밑 원판 + 테 (themes.js plaza) — 바닥 바로 위, 그림자·충돌 없음
+function plaza(p, c) {
+  const g = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(c.r, 48).rotateX(-Math.PI / 2), lam(c.color));
+  const rim = new THREE.Mesh(new THREE.RingGeometry(c.r - c.rim, c.r, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c.rimColor }));
+  disc.position.y = 0.02;
+  rim.position.y = 0.03;
+  g.add(disc, rim);
+  g.position.set(p.x, 0, p.z);
+  return g;
+}
+
 // opts.upperLayer: p.upper 인 소품(1인칭에만 보일 것)을 둘 레이어 (SceneBuilder 의 CEILING_LAYER)
 export function buildMapProps(scene, map, theme, { upperLayer = null } = {}) {
   const chandeliers = [];
@@ -298,6 +310,7 @@ export function buildMapProps(scene, map, theme, { upperLayer = null } = {}) {
     holder.position.set(p.x, y, p.z);
     holder.rotation.y = p.ry || 0;
     scene.add(holder);
+    if (theme.plaza?.[p.kind]) scene.add(plaza(p, theme.plaza[p.kind]));
     addFlames(scene, holder, name); // 불 붙는 소품(샹들리에·촛대·양초): 초마다 작은 불꽃 (config/flames.js)
   }
   // 샹들리에·매달린 소품: 천장까지 사슬. 촛불은 위 addFlames (render/FlameSprites.js — 진짜 빛 없음)

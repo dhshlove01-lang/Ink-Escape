@@ -398,6 +398,8 @@ export class TopDownMap extends Emitter {
         g.lineWidth = 1.4 * u;
         g.strokeRect(-p.w / 2 + 0.2, -p.len / 2, p.w - 0.4, p.len);
         g.restore();
+      } else if (p.kind === 'bigstatue' || p.kind === 'statuehead') {
+        this.drawStatue(g, u, p);
       } else if (p.solid) {
         // 그 밖의 부딪히는 소품(왕좌·발판·잉크병): 실제 충돌 모양 그대로
         g.fillStyle = p.kind === 'throne' ? '#3a1622' : p.kind === 'inkbottle' ? '#3b2a5a' : '#2e2a34';
@@ -414,6 +416,46 @@ export class TopDownMap extends Emitter {
         g.restore();
       }
     }
+  }
+
+  // 미로 랜드마크 석상·떨어진 머리 (12-03 사용자 "탑뷰에서도 잘 보이게"): 금테 둥근 바닥 위에 밝은 돌 받침 + 칼 모양, 머리는 투구 원
+  drawStatue(g, u, p) {
+    const big = p.kind === 'bigstatue';
+    const r = big ? 4.8 : 2.0;
+    g.save();
+    g.translate(p.x, p.z);
+    g.fillStyle = 'rgba(58,46,38,0.95)';
+    g.strokeStyle = 'rgba(214,170,70,0.95)';
+    g.lineWidth = 2 * u;
+    g.beginPath();
+    g.arc(0, 0, r, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.rotate(-(p.ry || 0));
+    g.fillStyle = '#b8b2c4';
+    g.strokeStyle = '#3a3448';
+    g.lineWidth = 1.5 * u;
+    g.beginPath();
+    if (p.solid.r !== undefined) g.arc(0, 0, p.solid.r, 0, Math.PI * 2);
+    else g.rect(-p.solid.hx, -p.solid.hz, p.solid.hx * 2, p.solid.hz * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#3a3448';
+    g.lineWidth = 2.2 * u;
+    g.beginPath();
+    if (big) {
+      // 칼(세로 날 + 가로 손잡이)
+      g.moveTo(0, -p.solid.hz * 0.75);
+      g.lineTo(0, p.solid.hz * 0.75);
+      g.moveTo(-p.solid.hx * 0.45, -p.solid.hz * 0.3);
+      g.lineTo(p.solid.hx * 0.45, -p.solid.hz * 0.3);
+    } else {
+      // 투구 눈구멍 줄
+      g.moveTo(-p.solid.r * 0.6, 0);
+      g.lineTo(p.solid.r * 0.6, 0);
+    }
+    g.stroke();
+    g.restore();
   }
 
   // 탈출문: 닫힘(철창) → 공개(붉은 빛·X사슬·자물쇠) → 열림(밝은 탈출구)

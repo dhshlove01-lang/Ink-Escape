@@ -161,7 +161,7 @@ export class PlayerView {
         if (e.id !== s.me) return;
         this.ctrl.setPosition(e.x, e.z);
         this.sfx.play('revive');
-        this.banner.show(t('player.respawn'), { kind: 'good', icon: 'ann.respawn' });
+        this.banner.show(t('player.respawn', { n: Math.max(0, s.myPlayer()?.lives ?? 0) }), { kind: 'good', icon: 'ann.respawn' }); // 12-03 사용자 '남은 목숨 @'
       }),
       s.on(EV.PESCAPE, (e) => this.banner.show(t('player.escaped', { name: name(e.id) }), { kind: 'good', icon: 'ann.escape' })), // 승리 소리는 판이 끝날 때 (App.endMatch)
       s.on(EV.PDAMAGE, (e) => e.id === s.me && this.sfx.play('hurt')),
