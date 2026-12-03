@@ -63,10 +63,13 @@ test('가시 별 → 돌진', () => {
   assert.equal(judge.judge([star(256, 256, 200, 110, 8, 1)], opt).traits.dash, true);
 });
 
-test('긴 촉수 + 보라 → 원거리', () => {
-  const s = [circle(256, 200, 70, 5), { c: 5, w: 16, p: [256, 270, 250, 350, 270, 420, 250, 500] }, { c: 5, w: 16, p: [200, 240, 120, 330, 60, 420] }];
-  const r = judge.judge(s, opt);
-  assert.ok(r.stats.ranged > 0);
+test('옆으로 뻗은 긴 촉수 → 원거리, 몸 아래로 내려간 건 다리 (2026-12-03 부위 판정)', () => {
+  const body = fill(256, 200, 70, 5);
+  const side = judge.judge([...body, { c: 5, w: 16, p: [190, 210, 110, 185, 10, 205] }, { c: 5, w: 16, p: [322, 210, 402, 185, 502, 205] }], opt);
+  assert.ok(side.stats.ranged > 0, JSON.stringify(side.traits.parts));
+  const down = judge.judge([...body, { c: 5, w: 16, p: [230, 260, 220, 360, 235, 470] }, { c: 5, w: 16, p: [282, 260, 292, 360, 277, 470] }], opt);
+  assert.equal(down.stats.ranged, 0);
+  assert.equal(down.traits.parts.leg, 2);
 });
 
 test('보스는 잉크 2배, HP 3배', () => {

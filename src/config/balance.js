@@ -227,16 +227,36 @@ export const BALANCE = {
   judge: {
     grid: 128,
     blackWeight: 0.6,    // 검정 외곽선 보정
-    wingSideMin: 0.05,
-    wingSymmetry: 0.45,
-    wingUpperBias: 1.2,
-    peakProminence: 0.18,
-    limbRatio: 1.7,
-    spikeCount: 5,
+    // 부위 판정 (2026-12-03, shared/judge/detectors/parts.js). R = 그림에서 가장 두꺼운 곳의 반폭(칸). 시험 그림: tests/judge_parts.test.mjs
+    parts: {
+      core: 0.7,         // 몸통 씨앗 = 두께가 R 의 이 비율 이상인 덩어리
+      minArea: 10,       // 이보다 작은 조각(칸)은 몸통에 붙은 티끌
+      minLen: 0.35,      // 길이가 R×이 값 미만인 가지는 몸통 일부 (작은 가시도 이보단 길어야)
+      sliver: 1.8,       // 몸통에 닿은 길이 ÷ 가지 길이가 이보다 크면 몸통 끝 조각 (길쭉한 몸의 양 끝 — 가시는 뿌리만 닿아 1 이하)
+      shortLen: 1.3,     // R×이 값 미만은 짧은 가지 (가시 후보, 뭉툭하면 몸통)
+      spikeSharp: 2.2,   // 가시: 길이 ≥ 가장 두꺼운 곳 반폭 × 이 값 (뾰족)
+      headW: 0.45,       // 머리: 몸 위쪽에 붙은 둥근 덩어리 — 반폭 ≥ R×이 값
+      headRound: 2.2,    //       길이 < 반폭 × 이 값 (길쭉하지 않음 = 둥긂). 날개는 이보다 길쭉해야 함
+      legBelow: 0.2,     // 다리: 끝이 몸통 아랫끝보다 R×이 값 넘게 아래 (몸을 받침 — 처진 날개 끝·옆으로 뻗은 팔은 아님)
+      legDown: 0.2,      //       뿌리→끝이 아래쪽을 향함 (세로 성분)
+      wingW: 0.4,        // 날개: 가장 두꺼운 곳 반폭 ≥ R×이 값 (넓적 — 가는 팔·귀와 구분)
+      wingHang: 0.1,     //       가지 덩어리 가운데가 뿌리보다 길이×이 값 넘게 처지지 않음 (끝이 처진 날개는 됨)
+      wingBit: 0.3,      //       날개에 닿은 조각이 날개 넓이의 이 비율보다 작으면 날개에 붙임 (잘린 깃털 끝)
+      spikeBody: 3,      // 가시가 이 개수 이상 나 있으면 아래로 난 짧고 뾰족한 것도 다리 말고 가시
+      earUp: -0.75,      // 귀·뿔: 거의 곧게 위로
+      earCenter: 0.55,   //        뿌리가 몸 가운데 쪽 (몸 반폭 × 이 값 안) — 옆에서 든 팔은 팔
+      tipBox: 5,         // 끝 갈래 세기: 둘레 이 칸 안에서 가장 먼 점 = 끝
+      tipFar: 0.3,       //               뿌리에서 길이 × 이 값보다 먼 곳만
+    },
+    minWings: 1,         // 날개가 이 개수 이상이면 비행 (옆모습 용은 날개가 하나만 보임)
+    spikeCount: 5,       // 가시가 이 개수 이상이면 돌진
+    armRanged: 2.2,      // 팔·촉수 길이 ≥ R×이 값이면 원거리
+    armRangedSpan: 1.8,  // 그보다 이만큼(R 배) 더 길면 최대 사거리
     limbRangeMin: 8,
     limbRangeMax: 15,
     comboRangeMult: 1.3,
   },
+
 
   // AI 술래·봇 (2026-11-29): 로비에서 술래 자리가 비면 AI 가 맡고, 방장이 봇 수(0~3)와 난이도를 고른다.
   //  firstSec 첫 소환까지 · gapSec 소환 간격[최소, 최대] · bossMinSec 이 시각부터 보스 · bossChance 보스가 준비됐을 때 쓸 확률

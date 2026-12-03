@@ -108,11 +108,11 @@ export class StatCalculator {
     }
     const flyY = t.fly ? Math.max(m.minFlyY, Math.min(m.flyHeight, m.maxHeight - height)) : 0;
 
-    // 원거리: 촉수 길이 비례, 보라(독)는 15m, 둘 다면 1.3배
+    // 원거리: 긴 팔·촉수 길이 비례 (몸통 두께 R 기준), 보라(독)는 15m, 둘 다면 1.3배
     const j = b.judge;
     let ranged = 0;
     if (t.limbs > 0) {
-      ranged = j.limbRangeMin + (j.limbRangeMax - j.limbRangeMin) * clamp((t.limbRatio - j.limbRatio) / 1.3, 0, 1);
+      ranged = j.limbRangeMin + (j.limbRangeMax - j.limbRangeMin) * clamp((t.limbRatio - j.armRanged) / j.armRangedSpan, 0, 1);
     }
     const purple = attrs.some((a) => this.attrs[a.key].ranged);
     if (purple) {
