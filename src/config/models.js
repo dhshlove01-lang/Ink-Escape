@@ -137,6 +137,11 @@ export const MODEL_VARIANTS = {
     shiba: { procedural: 'shiba', rotateY: Math.PI, size: CHARACTER.size, anchor: 'bottom' },
     palace_throne_stairs: { procedural: 'throneStairs', size: 4.2, rotateY: 0, anchor: 'bottom', lazy: true }, // 예전 코드 계단 (11-30)
   },
+  // 2026-12-03 비교: ?models=macaron → 케이크 계단 마카롱을 TRELLIS GLB 로 (흰 그림 art/models/art_macaron/art_macaron.png, 면 2000).
+  //  쌓기·색은 PalaceBuilder STACKED 가 그대로 (흰 GLB 는 재질 복사 후 기둥 색을 곱함, 크기는 fit 으로 지름·한 칸 높이)
+  macaron: {
+    ...prop('art_macaron', 1, 'bottom', TRELLIS),
+  },
 };
 
 export function modelDefsFor(variant) {
