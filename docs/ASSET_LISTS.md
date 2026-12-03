@@ -114,6 +114,9 @@
 | ☆ | `maze_banner` | 벽 깃발 (코드 도형 대체) | 3.0 | 지금 깃발 자리 | `tattered wall banner with a crossed bones emblem` |
 | ★★ | `maze_statue` | (12-03 랜드마크) 목 부러진 거대 기사 석상 | 10 | 중앙 홀 가운데 | `giant headless knight statue standing on a thick square stone pedestal, broken off cleanly at the neck with a flat jagged stump, both hands resting on a huge sword planted point-down in front of its body, heavy armor plates, deep cracks, patches of moss and ivy, one shoulder chipped, tall and massive` |
 | ★★ | `maze_statue_head` | (12-03 랜드마크) 떨어진 석상 머리 | 3 | 석상 옆 바닥 | `giant fallen stone knight helmet head lying on its side on the ground, closed visor with a dark eye slit, a broken jagged neck stump on the bottom, deep cracks, moss growing on the top, heavy and solid` |
+| ★★ | `maze_gate` | (12-03 레버 문) 위에서 내려오는 두꺼운 문판 | 8 (폭) × 7.5 (높이) | 홀 북쪽·서쪽 팔 | `huge heavy dungeon gate slab, thick dark wooden planks held by wide rusty iron bands and big rivets, a row of short blunt iron spikes along the bottom edge, flat front, completely solid with no holes and no bars, wide almost square shape` |
+| ★★ | `maze_lever_base` | (12-03 레버 문) 벽에 붙은 레버 받침 | 1.4 | 문 양쪽 벽 | `wall-mounted lever base, a thick rounded iron plate bolted onto a square stone block, a deep vertical slot in the middle where a handle goes, a small skull emblem on top, flat back side` |
+| ★★ | `maze_lever_handle` | (12-03 레버 문) 레버 손잡이 (코드로 돌림) | 1.2 | 받침 위 | `chunky iron lever handle, a short thick straight bar with a big round red knob on one end and a heavy round hinge block on the other end, simple and solid` |
 
 2D 로 충분한 것: 거미줄(모서리, 투명 PNG), 벽 낙서·핏자국 대신 **잉크 낙서** 데칼.
 
@@ -257,4 +260,9 @@ Seamless 360-degree equirectangular panorama, exactly 2:1 (2048x1024), left and 
 **B 벽 기둥 3D** → `palace_pilaster` (TRELLIS, 공통 앞말 + 이것 + 궁전 끝말 + 깨지지 않게 끝말). 오면 `models.js` 한 줄 → 테마가 홀 기둥 대신 자동으로 씀. 높이 8.6m · 폭 1.5m 로 맞춤.
 ```
 a tall gothic half-column pilaster that is built into a wall, flat back side, front is a thick rounded column shaft with a carved pointed-arch capital and a heavy stepped stone base, dark carved stone with thin gold trim lines and a small red gem near the top, tall and narrow about 1:6
+```
+
+**A 하늘 창 틀 3D (12-03 사용자 "창문도 프롬프트")** → `palace_sky_window` (TRELLIS, 공통 앞말 + 이것 + 궁전 끝말 + 깨지지 않게 끝말). 창 구멍은 TRELLIS 가 깨뜨리므로 **어두운 유리판으로 막힌 모양**으로 받고, 코드가 그 앞에 하늘(파노라마) 판을 얹는다. 오면 `models.js` 한 줄 → `PalaceRing.buildSkyWindows` 가 코드 틀 대신 씀. 크기 폭 3.8m · 높이 5.3m.
+```
+a tall gothic pointed-arch window frame for a castle wall, thick carved dark stone frame with thin gold trim, a small red gem at the top of the arch, a heavy stone sill at the bottom, the opening is completely filled with one flat smooth dark glass pane flush inside the frame, no bars, no tracery, flat back side, tall about 2:3
 ```
