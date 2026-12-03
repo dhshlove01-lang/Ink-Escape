@@ -287,6 +287,7 @@ export const es = {
   'net.browser': "Este navegador no admite WebRTC",
   'net.timeout': "Se agotó el tiempo de conexión",
   'net.hostMoved': "Ahora el PC de {name} (mejor ping) ejecuta la partida — reconectando…",
+  'net.hostHandoff': "El anfitrión se fue; ahora {name} es el anfitrión — reconectando…",
   'judge.empty': "Dibuja algo",
   'judge.smallArea': "Muy poca tinta ({n}% o más)",
   'judge.smallSize': "El dibujo es demasiado pequeño",

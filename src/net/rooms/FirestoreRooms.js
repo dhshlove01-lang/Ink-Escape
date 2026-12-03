@@ -23,7 +23,8 @@ export class FirestoreRooms extends FirebaseRest {
   async publish(room) {
     const auth = await this._auth();
     if (!this.mine) this.mine = { id: room.priv ? 'p' + randomHex(16) : room.code, created: false };
-    const id = this.mine.id;
+    const mine = this.mine; // 올리는 사이에 remove·release 로 this.mine 이 비워질 수 있다
+    const id = mine.id;
     const fields = {
       o: { stringValue: auth.uid },
       n: { stringValue: String(room.name || '').slice(0, 40) },
@@ -36,11 +37,11 @@ export class FirestoreRooms extends FirebaseRest {
       s: { stringValue: room.playing ? 'playing' : 'lobby' },
     };
     const name = `${this.root}/rooms/${id}`;
-    const write = this.mine.created
+    const write = mine.created
       ? { update: { name, fields }, updateMask: { fieldPaths: Object.keys(fields) }, updateTransforms: [{ fieldPath: 'u', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: true } }
       : { update: { name, fields }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }, { fieldPath: 'u', setToServerValue: 'REQUEST_TIME' }] };
     await this._call(this.api + ':commit', { writes: [write] }, auth.idToken);
-    this.mine.created = true;
+    mine.created = true;
     return id;
   }
 
@@ -59,6 +60,11 @@ export class FirestoreRooms extends FirebaseRest {
       return;
     }
     await this.forget(mine.id);
+  }
+
+  /** 내 방을 목록에 둔 채 손을 뗀다 — 방장이 바뀌어 새 방장이 이어 올린다 (2026-12-03) */
+  release() {
+    this.mine = null;
   }
 
   /** 안 열리는 방(방장 PC 가 꺼짐)을 목록에서 지운다 — 누구나 */

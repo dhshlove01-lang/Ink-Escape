@@ -313,6 +313,7 @@ export const STRINGS = {
     'net.browser': '이 브라우저는 WebRTC 를 지원하지 않아요',
     'net.timeout': '연결 시간이 초과됐어요',
     'net.hostMoved': '핑이 가장 좋은 {name} 님 PC 가 게임 계산을 맡아요 — 잠깐 다시 연결 중…',
+    'net.hostHandoff': '방장이 나가서 {name} 님이 새 방장이에요 — 잠깐 다시 연결 중…',
 
     // 판정·소환
     'judge.empty': '그림을 그려주세요',
@@ -946,6 +947,7 @@ export const STRINGS = {
     'net.browser': 'This browser does not support WebRTC',
     'net.timeout': 'Connection timed out',
     'net.hostMoved': "{name}'s PC (best ping) is now running the game — reconnecting…",
+    'net.hostHandoff': "The host left, so {name} is the new host — reconnecting…",
 
     'judge.empty': 'Draw something',
     'judge.smallArea': 'Too little ink ({n}% or more)',

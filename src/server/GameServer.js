@@ -213,6 +213,9 @@ export class GameServer {
   onLeave(id) {
     this.links.delete(id);
     this.addrs.delete(id);
+    // 새 호스트로 옮겨 간 뒤(movedTo)엔 이 로비는 끝났다 — 방장을 다시 정해 알리면 아직 옮기는 중인 사람이
+    //  자기가 방장인 줄 안다 (2026-12-03 방장 넘기기 실제 시험에서 B 가 방 목록을 자기 이름으로 올림)
+    if (this.movedTo) return;
     this.lobby.leave(id);
     if (this.match) {
       this.match.leave(id);

@@ -29,7 +29,10 @@ export class App {
     // 창·탭을 닫으면 방 목록에서 내 방을 지운다. pagehide 때 보내면 서비스 워커(sw.js)가 붙은 페이지에선 지우기 요청
     //  (DELETE + 로그인 헤더 → CORS 사전 요청)이 3번에 2번꼴로 사라져 방이 목록에 남았다 (2026-12-03 사용자 "방 나가면 바로 사라지게").
     //  beforeunload 는 페이지가 아직 살아 있을 때라 끝까지 간다. pagehide 는 예비 (remove 는 한 번만 보낸다)
-    const bye = () => this.rooms?.remove({ keepalive: true });
+    //  방장 넘기기(12-03): 서버가 다른 PC 에 있고 남은 사람이 있으면 지우지 않는다 — 다음 방장이 이어 올린다
+    const bye = () => {
+      if (this.server || (this.lastLobby?.members.length || 0) <= 1) this.rooms?.remove({ keepalive: true });
+    };
     window.addEventListener('beforeunload', bye);
     window.addEventListener('pagehide', bye);
     // 새 배포가 나오면: 시작 화면이면 바로 새로고침, 방·경기 중이면 알리고 시작 화면으로 돌아갈 때 새로고침
@@ -169,8 +172,10 @@ export class App {
     this._roomKey = key;
     if (this._roomBusy) return void (this._roomAgain = true);
     this._roomBusy = true;
-    this.rooms
-      .publish({ code: r.code, name: r.name, priv: r.priv, host: this.myName, map: r.map, count: r.count, max: 5, playing: !!r.playing })
+    Promise.resolve(this._roomAdopt)
+      .then(() => this.rooms.publish({ code: r.code, name: r.name, priv: r.priv, host: this.myName, map: r.map, count: r.count, max: 5, playing: !!r.playing }))
+      // 서버(로비)도 들고 있게 → 방장이 나가면 다음 방장이 이 정보로 이어 올린다 (2026-12-03)
+      .then((listId) => this.conn?.send({ t: MSG.ROOM_INFO, name: r.name, priv: r.priv, code: r.code, listId }))
       .catch((e) => console.warn('[rooms] 방 목록에 못 올림', e))
       .finally(() => {
         this._roomBusy = false;
@@ -180,6 +185,45 @@ export class App {
           this.syncRoom({});
         }
       });
+  }
+
+  // 방장이 나가 내가 방장이 됨 (2026-12-03 사용자): 예전 방장이 올린 목록을 지우고 내 이름으로 다시 올린다.
+  //  내가 새 서버(PC)면 예전 방 코드를 되찾는 중일 수 있어서(reclaimCode) 그게 끝난 뒤 코드가 정해진다
+  adoptRoom(room) {
+    this.roomInfo = { code: room.code, name: room.name, defaultName: room.name, priv: room.priv };
+    this._roomKey = '';
+    this._roomAdopt = Promise.resolve(this._reclaim)
+      .then(() => {
+        if (this.roomInfo) this.roomInfo.code = this.roomCode;
+        this.lobby?.setRoom(this.roomInfo, this.roomCode);
+        return room.listId && this.rooms?.forget(room.listId);
+      })
+      .catch(() => {});
+  }
+
+  // 새 방장 PC: 예전 방장이 쓰던 방 코드를 되찾아 같은 코드로 계속 들어올 수 있게 (사용자 답 "같은 코드 유지 시도").
+  //  예전 방장이 닫을 때까지 잠깐 걸린다 — balance.net.host.reclaimTries 번 reclaimMs 간격. 못 잡으면 새 주소가 방 코드
+  reclaimCode(code, fallback) {
+    const cfg = this.balance?.net?.host || {};
+    const server = this.server;
+    this._reclaim = (async () => {
+      for (let i = 0; i < (cfg.reclaimTries ?? 10) && this.server === server; i++) {
+        await new Promise((r) => setTimeout(r, cfg.reclaimMs ?? 1000));
+        try {
+          this.codeAlias = await this.network.hostRoom(code, (link) => server.attach(link));
+          return;
+        } catch (e) {
+          console.info('[host] 예전 방 코드 되찾기 재시도', i + 1, e.message);
+        }
+      }
+      if (this.server === server) {
+        // 못 되찾음 → 새 주소가 방 코드. 목록·서버 로비(ROOM_INFO)는 다음 syncRoom 이, 손님 화면은 LOBBY 의 room.code 로 따라온다
+        this.roomCode = fallback;
+        if (this.roomInfo) this.roomInfo.code = fallback;
+        this.lobby?.setRoom(this.roomInfo, fallback);
+      }
+    })();
+    return this._reclaim;
   }
 
   async joinRoom(code, name) {
@@ -230,8 +274,15 @@ export class App {
     conn.on(MSG.MIGRATE_GO, (m) => this.switchHost(conn, m));
     conn.on(MSG.REDIRECT, (m) => this.rejoin(conn, m.addr, null));
     conn.on(MSG.LOBBY, (st) => {
+      if (this.conn !== conn || this.moving === conn) return; // 옮기는 중엔 예전 방 소식을 무시
       applyRules(st.rules); // 이 방의 밸런스 = 방장 규칙 (내가 방장이면 내 규칙 그대로)
       this.lastLobby = st;
+      if (st.ownerId === this.me && !this.roomInfo && st.room && !this.solo) this.adoptRoom(st.room); // 방장을 넘겨받음
+      if (!this.server && st.room?.code && st.room.code !== this.roomCode) {
+        // 새 방장이 예전 코드를 못 되찾아 방 코드가 바뀜 → 손님 화면의 코드도 (2026-12-03)
+        this.roomCode = st.room.code;
+        this.lobby?.setRoom(this.lobby.room, st.room.code);
+      }
       if (st.ownerId === this.me) this.syncRoom({ map: st.settings?.mapId || 'palace', count: st.members.length, playing: false });
       if (this.screen === this.lobby) this.lobby.render(st);
     });
@@ -242,7 +293,7 @@ export class App {
     });
     conn.on(MSG.ERROR, (e) => toast(tr(e.message), 'warn'));
     conn.on('close', () => {
-      if (this.conn !== conn) return;
+      if (this.conn !== conn || this.moving === conn) return; // 새 방장에게 옮기는 중 예전 방이 닫힘 → rejoin 이 정한다
       toast(t('common.disconnected'), 'warn');
       // 결과 화면은 남겨 두고, '로비로' 를 누르면 시작 화면으로
       if (this.screen instanceof ResultView) this.disconnected = true;
@@ -255,7 +306,8 @@ export class App {
   // 예전 호스트(나)는 서버·방 코드를 그대로 열어 두고(relay) 새로 오는 사람을 새 주소로 넘긴다.
   async switchHost(oldConn, m) {
     if (this.conn !== oldConn) return;
-    toast(t('net.hostMoved', { name: m.name }), 'info');
+    this.moving = oldConn;
+    toast(t(m.handoff ? 'net.hostHandoff' : 'net.hostMoved', { name: m.name }), 'info');
     const next = this.nextHost;
     this.nextHost = null;
     if (next && m.host === this.me) {
@@ -266,6 +318,7 @@ export class App {
       this.localId = next.server.attach(a, { local: true });
       this.conn = null;
       oldConn.close();
+      if (m.handoff && this.roomCode) this.reclaimCode(this.roomCode, next.addr); // 방장이 나가 넘겨받음
       return this.connect(b, this.myName, this.roomCode, false, this.me);
     }
     next?.server.close();
@@ -275,17 +328,26 @@ export class App {
       this.server = null;
       this.hosting = null;
     }
-    return this.rejoin(oldConn, m.addr, this.me);
+    return this.rejoin(oldConn, m.addr, this.me, m.handoff ? this.roomCode : null);
   }
 
   // 새 주소로 다시 접속 (계산 PC 옮김 · 옮겨 간 방의 예전 코드로 들어온 경우)
-  async rejoin(oldConn, addr, resume) {
+  //  backup: 방장 넘기기면 예전 방 코드 — 새 주소로 못 붙으면 새 방장이 되찾은(reclaimCode) 그 코드로 몇 번 더 (2026-12-03)
+  async rejoin(oldConn, addr, resume, backup = null) {
     if (this.conn !== oldConn) return;
-    let link;
-    try {
-      link = await this.network.joinRoom(addr);
-    } catch (e) {
-      toast(tr(e.message), 'warn');
+    const cfg = this.balance?.net?.host || {};
+    let link, err;
+    for (let i = 0; !link && i <= (backup ? cfg.reclaimTries ?? 10 : 0) && this.conn === oldConn; i++) {
+      if (i > 0) await new Promise((r) => setTimeout(r, cfg.reclaimMs ?? 1000));
+      try {
+        link = await this.network.joinRoom(i === 0 ? addr : backup);
+      } catch (e) {
+        err = e;
+      }
+    }
+    if (!link) {
+      if (this.conn !== oldConn) return;
+      toast(tr(err?.message || 'net.timeout'), 'warn');
       return this.showTitle();
     }
     if (this.conn !== oldConn) return link.close();
@@ -384,15 +446,22 @@ export class App {
 
   teardownNet() {
     this.quitting = true;
-    if (this.roomInfo) this.rooms?.remove().catch(() => {}); // 방장이 나가면 방이 없어진다 → 목록에서도
+    // 방에 나 말고 남은 사람이 있으면 방은 계속된다 (2026-12-03 사용자 "다음에 들어온 사람이 방장") → 목록은 새 방장이 이어 올림.
+    //  나 혼자였으면 방이 없어진다 → 목록에서도 바로 지운다
+    const others = !this.solo && (this.lastLobby?.members.length || 0) > 1;
+    const listId = this.rooms?.mine?.id;
+    if (this.roomInfo) others ? this.rooms?.release?.() : this.rooms?.remove().catch(() => {});
     this.roomInfo = null;
+    this._roomAdopt = this._reclaim = null;
     this.disposeMatch();
     const conn = this.conn;
     const server = this.server;
     const hosting = this.hosting;
+    const alias = this.codeAlias;
     this.conn = null;
     this.server = null;
     this.hosting = null;
+    this.codeAlias = null;
     // 계산 PC 를 넘겨준 예전 서버(새 주소 안내만 하던 것)·열다 만 새 방도 닫는다
     for (const r of [this.relay, this.nextHost]) {
       r?.server.close();
@@ -401,11 +470,20 @@ export class App {
     this.relay = null;
     this.nextHost = null;
     if (server) {
-      // 손님들에게 결과를 먼저 보낸 뒤 닫는다
-      server.shutdown(this.localId).then(() => {
-        conn?.close();
-        hosting?.close();
-      });
+      // 내 PC 가 서버: 남은 사람이 있으면 다음에 들어온 사람에게 방을 넘긴 뒤 닫는다. 못 넘기면 결과를 먼저 보내고 닫는다
+      const localId = this.localId;
+      (others ? server.handOff() : Promise.resolve(false))
+        .then((ok) => {
+          if (ok) return new Promise((r) => setTimeout(r, 1500)); // 모두 새 방장에게 옮겨 갈 시간
+          if (others && listId) this.rooms?.forget(listId).catch(() => {}); // 못 넘김 → 방이 없어짐
+          return server.shutdown(localId);
+        })
+        .then(() => {
+          server.close();
+          conn?.close();
+          hosting?.close();
+          alias?.close();
+        });
     } else conn?.close();
   }
 }

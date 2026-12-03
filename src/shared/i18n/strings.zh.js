@@ -287,6 +287,7 @@ export const zh = {
   'net.browser': "此浏览器不支持 WebRTC",
   'net.timeout': "连接超时",
   'net.hostMoved': "现在由{name}的电脑（延迟最低）运行游戏——重新连接中…",
+  'net.hostHandoff': "房主已离开，{name}成为新房主——重新连接中…",
   'judge.empty': "请画点什么",
   'judge.smallArea': "墨水太少（需{n}%以上）",
   'judge.smallSize': "画得太小了",

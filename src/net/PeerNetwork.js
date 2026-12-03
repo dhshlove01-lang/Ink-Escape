@@ -74,22 +74,28 @@ export function hostRoom(code, onLink) {
     const Peer = PeerCtor();
     const peer = new Peer(ID_PREFIX + code, peerOptions());
     let opened = false;
+    let closed = false; // PeerJS destroy() 는 'disconnected' 를 destroyed 표시 전에 알린다 → 아래 재연결이 닫는 방을 되살려
+    //  방 코드가 계속 잡혀 있었다 (2026-12-03 방장 넘기기에서 새 방장이 같은 코드를 못 받음)
+    const close = () => {
+      closed = true;
+      peer.destroy();
+    };
     peer.on('open', () => {
       opened = true;
-      resolve({ code, close: () => peer.destroy() });
+      resolve({ code, close });
     });
     peer.on('connection', (conn) => {
       conn.on('open', () => onLink(new PeerLink(conn)));
     });
     peer.on('error', (e) => {
       if (!opened) {
-        peer.destroy();
+        close();
         reject(new Error(errText(e)));
       } else console.warn('[peer]', e);
     });
     peer.on('disconnected', () => {
       // 시그널링 서버와 끊겨도 이미 연결된 손님은 유지된다. 새 손님을 받으려면 재연결.
-      if (!peer.destroyed) peer.reconnect();
+      if (!closed && !peer.destroyed) peer.reconnect();
     });
   });
 }

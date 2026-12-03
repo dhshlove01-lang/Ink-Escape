@@ -181,8 +181,8 @@ export class LobbyView {
 
     this.readyCount = el('span', { class: 'lobby-ready-count' }, '');
     this.head = el('header', { class: 'lobby-head' },
-      this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), el('b', {}, this.code), copy),
-      el('div', { class: 'lobby-head-right' }, this.roomControls(), (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave')))),
+      this.solo ? (this.titleEl = el('h2', {}, t('lobby.solo'))) : el('div', { class: 'room-code' }, (this.codeLabel = el('span', {}, t('lobby.roomCode'))), (this.codeEl = el('b', {}, this.code)), copy),
+      (this.headRight = el('div', { class: 'lobby-head-right' }, (this.roomCtl = this.roomControls()), (this.settingsBtn = el('button', { class: 'icon-btn set-open', title: t('settings.title'), 'aria-label': t('settings.title'), onclick: () => this.settings.open() }, '⚙')), (this.leaveBtn = el('button', { class: 'btn ghost small', onclick: () => this.onLeave() }, t('common.leave'))))),
     );
 
     this.stageMount = el('div', { class: 'lobby-stage' });
@@ -247,6 +247,17 @@ export class LobbyView {
       this.refreshPresetBtn();
       if (this.state) this.render(this.state);
     });
+  }
+
+  // 방장이 바뀌어 내가 방 목록을 이어받음 / 방 코드가 바뀜 (2026-12-03 방장 넘기기)
+  setRoom(room, code = this.code) {
+    this.room = room;
+    this.code = code;
+    if (this.codeEl) this.codeEl.textContent = code;
+    const ctl = this.roomControls();
+    this.roomCtl?.remove();
+    if (ctl) this.headRight?.prepend(ctl);
+    this.roomCtl = ctl;
   }
 
   // 방장: 방 이름 칸 + 🔒 비공개 체크 (⚙ 왼쪽, 2026-12-02 사용자 — 방 만들기 창 대신). 바꾸면 방 목록에 바로 반영

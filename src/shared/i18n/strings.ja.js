@@ -287,6 +287,7 @@ export const ja = {
   'net.browser': "このブラウザは WebRTC に対応していません",
   'net.timeout': "接続がタイムアウトしました",
   'net.hostMoved': "{name}のPC（最も低遅延）がゲームを動かします — 再接続中…",
+  'net.hostHandoff': "ホストが退出したので、{name}さんが新しいホストです — 再接続中…",
   'judge.empty': "何か描いてください",
   'judge.smallArea': "インクが少なすぎます（{n}%以上）",
   'judge.smallSize': "絵が小さすぎます",

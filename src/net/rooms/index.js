@@ -4,6 +4,7 @@
 //   available                 boolean — 쓸 수 있나 (false 면 참가하기는 코드 입력만)
 //   publish(room)             Promise<id> — 내 방 올리기·고치기. room = { code, name, priv, host, map, count, max, playing }
 //   remove({ keepalive })     Promise — 내 방 빼기 (keepalive: 창이 닫히는 중)
+//   release()                 내 방을 목록에 둔 채 손 떼기 (방장이 바뀌어 새 방장이 이어 올림 — 2026-12-03)
 //   forget(id)                Promise — 안 열리는 방 지우기 (방장 PC 가 꺼진 방)
 //   list()                    Promise<[{ id, name, code|null, priv, host, map, count, max, playing, at, u }]> — 대기 중 최신순 → 게임 중
 // 실패하면 GalleryError(code) 를 던진다.
@@ -18,6 +19,7 @@ export class NullRooms {
     return null;
   }
   async remove() {}
+  release() {}
   async forget() {}
   async list() {
     return [];
