@@ -10,6 +10,7 @@ Steam 출시 전에 모든 줄의 "상업 사용"이 확인돼 있어야 한다.
 | `shell_1.wav` ~ `shell_3.wav` | (12-01 교체) `soundsforstory-ring-drop-263966.mp3`(반지 금속 '팅', 0.45·0.69초) + `tohubohu-pencil-drop-clatter-605290.mp3`(연필 '타닥', 0.82·1.13·1.29초부터)를 1.6 : 0.55 로 겹쳐 0.5초, 최대 -3dB, 변형 3개 | 사용자가 받음 — 파일 이름 모양으로 보아 **Pixabay** | Pixabay 라이선스면 상업 무료 — **확인** | 2026-12-01 |
 | `shotb_1.wav` ~ `shotb_5.wav` | `u_f09vejvoga-gun-shot-350315.mp3` (8.5초, 단발 5번 + 긴 울림·0.4초 뒤 메아리) → "탕"만 0.2초(0.09초부터 페이드), 최대 -1dB | 사용자가 받음 — 파일 이름 모양으로 보아 **Pixabay** | 위와 같음 — **확인** | 2026-12-01 |
 | `poof.wav` | `dragon-studio-bang-487680.mp3`(묵직한 쿵, 시작 0.01초) + `freesound_community-lightening-bang-impact-40580.mp3`(파직 터짐, 시작 0.255초)를 시작점 맞춰 0.6 : 1.1 로 겹치고 1.3초(0.55초부터 잦아듦), 최대 -1dB | 사용자가 받음 — 파일 이름 모양으로 보아 **Pixabay**(dragon-studio, freesound_community) | Pixabay 라이선스면 상업 무료 — **확인** | 2026-12-01 |
+| `jump` `land` `well_place` `well_grown` `well_erase` `well_gone` `levelup` `heal` `gren_ready` `boss_ready` `allin` (`.wav`) | **임시** — 이 폴더의 다른 소리(46개 묶음 + step·reload)를 `tools/sfx_mix.py` 로 자르고·높낮이·겹침 (재료는 스크립트 주석) | AI 가 편집 (2026-12-03 사용자 "있는 소리 편집해서 임시로") | 재료 파일들의 라이선스를 따름 — 진짜 소리를 받으면 덮어쓰고 이 줄 고칠 것 | 2026-12-03 |
 | 나머지 `*.wav` | "Dark_Action_SFX_46_Pack" (2026-11-30 사용자가 보냄, `docs/ASSET_LISTS.md` 효과음 목록) | 사용자 | (그 묶음 출처·라이선스를 여기 적을 것) | 2026-11-30 |
 
 자르기 방법 (다시 할 때): ffmpeg 로 원본을 먼저 wav 로 풀고(`-ac 1 -ar 44100`), `silencedetect=n=-35dB:d=0.06` 의 silence_end 를 걸음 시작으로 보고, 시작 0.012초 앞부터 `atrim=duration=0.24` + 끝 0.07초 페이드 + `volume` 으로 최대 -1dB. (압축 파일에서 바로 `-ss` 로 자르면 위치가 틀어짐.)

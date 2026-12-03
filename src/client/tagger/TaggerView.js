@@ -68,8 +68,15 @@ export class TaggerView {
     this._off = [
       session.on('spawnResult', (r) => this.onSpawnResult(r)),
       // 잉크병·준비 시간 (2026-11-30)
-      session.on('wellResult', (r) => (r.ok ? this.banner.show(t('tagger.wellPlaced'), { kind: 'info', ms: 1400, icon: 'ui.inkwell' }) : toast(r.reason ? tr(r.reason) : t('tagger.badSpot'), 'warn'))),
-      session.on(EV.WELL_GONE, (e) => this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000, icon: 'ann.well_erased' })),
+      session.on('wellResult', (r) => {
+        if (!r.ok) return toast(r.reason ? tr(r.reason) : t('tagger.badSpot'), 'warn');
+        this.sfx.play('well_place');
+        this.banner.show(t('tagger.wellPlaced'), { kind: 'info', ms: 1400, icon: 'ui.inkwell' });
+      }),
+      session.on(EV.WELL_GONE, (e) => {
+        if (!session.isPlayer) this.sfx.play('well_gone'); // 혼자 시험(둘 다)이면 플레이어 화면이 이미 울림
+        this.banner.show(t('tagger.wellErased', { name: session.nameOf(e.by) }), { kind: 'warn', ms: 2000, icon: 'ann.well_erased' });
+      }),
       session.on(EV.PREP_END, () => this.banner.show(t('tagger.prepEnd'), { kind: 'boss', ms: 2600, icon: 'ann.start' })),
       session.on('snap', () => this.onSnap()),
       session.on(EV.BOSS, () => this.sfx.play('boss')),
@@ -363,6 +370,7 @@ export class TaggerView {
     this.inkPct.textContent = s.open ? '∞' : `${Math.floor(pct)}%`;
     this.inkCard.classList.toggle('frenzy', s.open);
     this.bossBtn.title = s.bossIn > 0 ? t('tagger.bossWait', { n: Math.ceil(s.bossIn) }) : '';
+    this.snapSounds(s);
     for (const [id, r] of this.prows) {
       const p = s._p.get(id);
       if (!p) continue;
@@ -445,6 +453,19 @@ export class TaggerView {
     this.refreshPreview();
   }
 
+  // 술래 알림 소리 (2026-12-03): 보스 대기 끝 · 잉크병이 다 자람 (병마다 한 번, 처음 받은 스냅샷의 병은 조용히)
+  snapSounds(s) {
+    if (this._bossIn > 0 && !(s.bossIn > 0)) this.sfx.play('boss_ready');
+    this._bossIn = s.bossIn;
+    const first = !this._grown;
+    this._grown ??= new Set();
+    for (const [id, w] of this.session.wells) {
+      if (this._grown.has(id) || w.grownAt > s.time) continue;
+      this._grown.add(id);
+      if (!first) this.sfx.play('well_grown');
+    }
+  }
+
   onSpawnResult(r) {
     this.waiting = false;
     if (!r.ok) {
@@ -459,7 +480,10 @@ export class TaggerView {
       this.pushRecall(sent.strokes);
       this.pad.clear();
     }
-    if (this.allIn) this.allIn = false;
+    if (this.allIn) {
+      this.sfx.play('allin'); // 올인 소환 '쿠구궁' (2026-12-03)
+      this.allIn = false;
+    }
     if (this.boss) this.boss = false;
     this.refreshTools();
     this.refreshPreview();

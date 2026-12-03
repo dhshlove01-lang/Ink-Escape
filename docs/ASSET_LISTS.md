@@ -161,7 +161,7 @@
 | ☆ | `empty` · `shell` · `tick` | 탄 없음 · 탄피 · 카운트 | 0.1s | `dry heavy trigger click on an empty rifle, metallic` · `brass rifle casing dropping on a wooden floor, metallic ting and bounce` · `heavy old clock tick, low wooden knock` |
 | 나중 | 배경음악 | 로비·전투·마지막 1분 | 1~2분 반복 | 따로 의논 |
 
-**12-03 정리 — 파일이 이미 있는 것**: 46개 묶음(`assets/sfx/*.wav`, 위 표 거의 전부)이 들어가 있다. (12-03 다시 확인: card·crate·draw·escape·lose·pickup·shotb 는 이미 쓰고 있었음(`sfx?.play?.(` 꼴이라 검색에서 빠졌던 것) · `empty`(재장전 중 방아쇠 — `Weapon.update`)·`tick`(준비 마지막 5초·판 마지막 10초 — 새 `CountdownTick`, 초는 `config/sfx.js TICK_LAST_SEC`) 연결 · `death` 는 '펑'(poof)으로, `shell` 은 사용자가 뺀 것이라 일부러 안 씀.) **아직 소리 자체가 없는 것(새로 받을 것)** — 프롬프트 = 이것 + 위 공통 끝말:
+**12-03 정리 — 파일이 이미 있는 것**: 46개 묶음(`assets/sfx/*.wav`, 위 표 거의 전부)이 들어가 있다. (12-03 다시 확인: card·crate·draw·escape·lose·pickup·shotb 는 이미 쓰고 있었음(`sfx?.play?.(` 꼴이라 검색에서 빠졌던 것) · `empty`(재장전 중 방아쇠 — `Weapon.update`)·`tick`(준비 마지막 5초·판 마지막 10초 — 새 `CountdownTick`, 초는 `config/sfx.js TICK_LAST_SEC`) 연결 · `death` 는 '펑'(poof)으로, `shell` 은 사용자가 뺀 것이라 일부러 안 씀.) **아직 소리 자체가 없는 것(새로 받을 것)** — 프롬프트 = 이것 + 위 공통 끝말. **12-03: `boing`·`banner` 빼고 11개는 있는 소리를 편집한 임시 파일이 들어가 있음**(`tools/sfx_mix.py`, 이미 게임에 연결) → 진짜를 받으면 같은 이름으로 덮어쓰기만:
 | 키 | 언제 | 길이 | 프롬프트 |
 | --- | --- | --- | --- |
 | `jump` | 점프 | 0.2s | `light quick jump push-off, cloth rustle and a soft grunt-less thump` |

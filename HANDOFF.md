@@ -167,6 +167,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 ## 지금 진행 중
 
 - [x] **(12-03) 언어 추가: 중국어(간체)·일본어·스페인어** — 작업 기록 '언어 3개 추가'. 원어민 검수는 Steam 체크리스트 13.
+- [x] **(12-03) 닉네임 글꼴 · 임시 효과음 11개** — 작업 기록 '닉네임 글꼴'·'임시 효과음'. 진짜 소리를 받으면 같은 이름으로 덮어쓰기만.
 
 > **2026-12-02 마지막 묶음 (클라우드 세션, 토큰 끝나기 직전 정리)** — 아래 [ ] 가 남은 것. 코드는 모두 커밋·푸시됨(이 줄 아래 커밋 포함).
 
@@ -259,6 +260,18 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-03 · 임시 효과음 11개 (있는 소리 편집) + 이벤트 연결
+- **왜**: 사용자 "효과음 한 번에 못 뽑아주더라" → 답 "있는 소리 편집해서 임시로". 진짜 소리를 받으면 `assets/sfx/<키>.wav` 를 같은 이름으로 덮어쓰면 끝(코드·표 그대로).
+- **만든 것**: 새 `tools/sfx_mix.py`(numpy, 다시 돌리면 같은 결과) — 46개 묶음과 발소리·재장전 파일을 자르고·높낮이·저역/고역·겹쳐 `jump · land · well_place · well_grown · well_erase(1초 이음매 없는 반복) · well_gone · levelup · heal · gren_ready · boss_ready · allin` (모노 44.1k, 최대 -1dB, 합 668KB). 재료는 스크립트 주석에. `boing` 은 지금 합성음 그대로, `banner`(선택)는 공지마다 소리가 나면 시끄러워 뺌.
+- **연결**: `config/sfx.js SFX_DEFS` 11줄 + `LAND_MIN_VY 3`(이보다 느리게 떨어지면 착지 소리 없음 — 작은 턱·계단) · `FpsController` 새 `onJump`(땅 점프)·`onLand(낙하 속도)` · `PlayerView`: 점프·착지, WELL_GONE → well_gone, 내가 구급 상자로 회복 → heal, LEVEL → levelup(전엔 revive), 잉크병 지우는 동안 well_erase 반복(`updateErase`, dispose 때 멈춤), 지우개 수가 늘면 gren_ready · `TaggerView`: 잉크병 놓음 → well_place, 지워짐 → well_gone(혼자 시험이면 플레이어 화면만), 새 `snapSounds` — 보스 대기 끝 → boss_ready, 병이 다 자라면 병마다 한 번 well_grown, 올인 소환 성공 → allin.
+- **출처**: `assets/sfx/CREDITS.md` 한 줄(재료 파일의 라이선스를 따름). `docs/ASSET_LISTS.md` 표에 '임시 있음' 표시.
+- **검증**: npm test 79/79 · smoke `{"monsters":1,"errors":[]}` · 11개 파일 200. 소리 느낌은 사람이 들어 봐야 함.
+
+### 2026-12-03 · 닉네임 글꼴 (캔버스도 화면 언어 글꼴)
+- **왜**: 사용자 "닉네임 글꼴도 수정해줘" — 로비 이름표·술래 지도·머리 위 이름이 캔버스라 '주아' 고정 → 한자·가나 닉네임이 시스템 글꼴로 나옴.
+- **어디**: 새 `src/client/ui/canvasFont.js`(`nameFont(px)` = CSS `--font-display` + 주아·M PLUS Rounded Heavy·ZCOOL KuaiLe 대체, `loadNameFonts`/`onFontReady` — 글꼴 조각은 이름마다 따로 불러야 받아짐, 받으면 다시 그림) · `CharacterStage`(이름표·뱃지) · `TopDownMap` 2곳 · `RemotePlayers.nameSprite` · `style.css` 기본 토큰 뒤에 두 글꼴(한국어 화면에서 일본어·중국어 닉네임도 둥글게).
+- **검증**: 한국어 화면에서 닉네임 '小明ちゃん' 이 로비 이름표·HUD 모두 둥근 글꼴. npm test·smoke 통과.
 
 ### 2026-12-03 · 언어 3개 추가 (중국어 간체·일본어·스페인어)
 - **사용자 결정**: 간체만(번체는 나중에 같은 방법으로 쉽게) · AI 번역 후 Steam 출시 전 원어민 검수(Steam 체크리스트 13) · 중·일은 둥근 무료 글꼴.

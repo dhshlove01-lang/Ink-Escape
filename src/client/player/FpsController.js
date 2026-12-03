@@ -104,7 +104,10 @@ export class FpsController {
       if (!this.onGround) {
         this.jumpsLeft--;
         this.onAirJump?.(); // 공중 점프 (소리는 화면 쪽이)
-      } else this.jumpsLeft = this.maxJumps - 1;
+      } else {
+        this.jumpsLeft = this.maxJumps - 1;
+        this.onJump?.();
+      }
       this.vy = this.b.jumpV;
       this.onGround = false;
     }
@@ -114,6 +117,7 @@ export class FpsController {
     this.vy -= this.b.gravity * dt;
     this.y += this.vy * dt;
     if (this.y <= ground) {
+      if (!this.onGround) this.onLand?.(-this.vy); // 땅에 닿는 순간 (떨어지던 속도)
       this.y = ground;
       this.vy = 0;
       this.onGround = true;

@@ -64,7 +64,23 @@ export const SFX_DEFS = {
   //  12-01 사용자 "탄피 배출 소리를 빼줘" → 쓰지 않음 (Shells.js 가 안 부름). 파일은 남겨 둠
   shell: { n: 3, gain: 0.7, pitch: 0.1, dur: 0.18 },
   tick: { gain: 0.45 },
+  // 임시 소리 13개 중 11개 (2026-12-03 사용자 "있는 소리 편집해서 임시로"): 위 46개 묶음을 자르고·높낮이·겹쳐 만듦 (tools/sfx_mix.py).
+  //  진짜 파일을 받으면 같은 이름으로 덮어쓰기만. 목록·프롬프트: docs/ASSET_LISTS.md 효과음 "새로 필요한 소리"
+  jump: { gain: 0.45, pitch: 0.05 },
+  land: { gain: 0.5, pitch: 0.05 },
+  well_place: { gain: 0.5 },
+  well_grown: { gain: 0.45 },
+  well_erase: { gain: 0.3, loop: true },
+  well_gone: { gain: 0.55 },
+  levelup: { gain: 0.6 },
+  heal: { gain: 0.55 },
+  gren_ready: { gain: 0.45 },
+  boss_ready: { gain: 0.55 },
+  allin: { gain: 0.7 },
 };
+
+// 착지 소리: 떨어지는 속도(m/s)가 이 값 이상일 때만 (계단·작은 턱에서 매번 나지 않게)
+export const LAND_MIN_VY = 3;
 
 // 남은 시간 '똑딱'(tick.wav)을 마지막 몇 초부터 (2026-12-03): 준비 시간 끝 · 판(문 열린 뒤 탈출 시간 포함) 끝
 // 레버 문 소리 (2026-12-03, render/GateSounds.js) — 전용 소리(gate_close·gate_open·lever)를 받으면 이름만 바꾼다

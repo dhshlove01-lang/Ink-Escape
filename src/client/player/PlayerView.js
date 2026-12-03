@@ -18,7 +18,7 @@ import { t } from '../i18n.js';
 import { gfx } from '../render/GraphicsSettings.js';
 import { moveMult, jumps, pierceTargets } from '../../shared/augmentMath.js';
 import { augName } from '../ui/AugmentPicker.js';
-import { STEP_STRIDE } from '../../config/sfx.js';
+import { STEP_STRIDE, LAND_MIN_VY } from '../../config/sfx.js';
 import { nearestLever } from '../../shared/gates.js';
 
 // 플레이어 1인칭 화면. 하위 부품을 조립하고 입력·네트워크를 잇는다.
@@ -52,6 +52,8 @@ export class PlayerView {
     const animal = session.animalOf(session.me);
     this.ctrl = new FpsController({ camera: this.camera, dom: this.renderer.domElement, map: session.map, balance });
     this.ctrl.onAirJump = () => this.sfx.play('boing'); // 2단 점프 '뽀잉~' (2026-12-02 사용자)
+    this.ctrl.onJump = () => this.sfx.play('jump');
+    this.ctrl.onLand = (vy) => vy >= LAND_MIN_VY && this.sfx.play('land');
     const me0 = session.roster.players.findIndex((p) => p.id === session.me);
     const ang = (Math.max(0, me0) / Math.max(1, session.playerCount)) * Math.PI * 2;
     this.ctrl.setPosition(session.map.spawn.x + Math.cos(ang) * 2, session.map.spawn.z + Math.sin(ang) * 2);
@@ -171,13 +173,20 @@ export class PlayerView {
         if (p) this.ctrl.setPosition(p[0], p[1]);
         this.banner.show(t('hud.prepEnd'), { kind: 'boss', ms: 2600, icon: 'ann.start' });
       }),
-      s.on(EV.WELL_GONE, (e) => this.banner.show(t('player.wellErased', { name: name(e.by) }), { kind: 'good', ms: 1800, icon: 'ann.well_erased' })),
+      s.on(EV.WELL_GONE, (e) => {
+        this.sfx.play('well_gone');
+        this.banner.show(t('player.wellErased', { name: name(e.by) }), { kind: 'good', ms: 1800, icon: 'ann.well_erased' });
+      }),
       // 구급 상자 · 레벨업 (2026-11-30)
       s.on(EV.SUPPLY, () => this.banner.show(t('supply.drop'), { kind: 'good', ms: 3500, icon: 'ann.drop' })),
-      s.on(EV.SUPPLY_TAKE, (e) => e.heal > 0 && this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800, icon: 'ann.medkit' })),
+      s.on(EV.SUPPLY_TAKE, (e) => {
+        if (!(e.heal > 0)) return;
+        if (e.by === s.me) this.sfx.play('heal');
+        this.banner.show(t('supply.medkit', { name: name(e.by), n: e.heal }), { kind: 'good', ms: 1800, icon: 'ann.medkit' });
+      }),
       s.on(EV.LEVEL, (e) => {
         if (e.id !== s.me) return;
-        this.sfx.play('revive');
+        this.sfx.play('levelup');
         this.banner.show(t('hud.levelUp', { n: e.level }), { kind: 'good', ms: 2200, icon: 'ann.levelup' });
       }),
       s.on(EV.AUG, (e) => {
@@ -363,6 +372,8 @@ export class PlayerView {
     }
     if (target !== this.eraseTarget) {
       this.eraseTarget = target;
+      if (target != null) this.sfx.startLoop('well_erase'); // 지우는 동안 박박 (방장이 취소해도 손을 떼면 멈춤)
+      else this.sfx.stopLoop('well_erase');
       this.session.send({ t: MSG.ERASE, id: target });
     }
     if (!prompt) return this.updateLever(me, holding); // 근처에 병도 없으면 레버 문 (같은 E 키)
@@ -386,6 +397,9 @@ export class PlayerView {
     this.time += dt;
     const me = this.session.myPlayer();
     const alive = !me || me.st === PSTATE.ALIVE;
+    // 지우개 수류탄이 하나 늘면 '철컥' (충전 끝 · 2026-12-03)
+    if (me && this._gren != null && me.gren > this._gren && alive) this.sfx.play('gren_ready');
+    this._gren = me?.gren ?? null;
 
     let center = null;
     if (alive) {
@@ -453,6 +467,7 @@ export class PlayerView {
 
   dispose() {
     this._off.forEach((f) => f());
+    this.sfx.stopLoop?.('well_erase');
     window.removeEventListener('resize', this.onResize);
     this._offGfx?.();
     window.removeEventListener('mouseup', this._up);
