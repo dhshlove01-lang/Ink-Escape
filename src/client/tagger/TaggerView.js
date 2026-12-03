@@ -200,7 +200,7 @@ export class TaggerView {
     this.toolRow = el('div', { class: 'tg-toolrow' }, ...this.brushBtns, this.undoBtn, el('span', { class: 'grow' }), this.cpSwatch, this.cpHex);
 
     this.previewEl = el('div', { class: 'tg-preview' });
-    this.partThumb = new PartThumb(); // 게임이 이해한 부위 (2026-12-03)
+    this.partThumb = new PartThumb(84); // 게임이 이해한 부위 (2026-12-03)
     this.slots = el('div', { class: 'tg-slots' });
     this.spawnBtn = el('button', { class: 'spawn-btn', onclick: () => (this.placing ? this.cancelPlace() : this.beginPlace(this.pad.getStrokes(), true)) }, 'SPAWN');
     // 잉크병 놓기 (2026-11-30): 개수 · 비용 · 버튼 → 무대 클릭
@@ -320,9 +320,9 @@ export class TaggerView {
     if (r.traits?.fly) parts.push(el('span', { class: 'chip' }, icon('icon.fly', '🪽'), ' ' + t('trait.fly')));
     if (r.traits?.dash) parts.push(el('span', { class: 'chip' }, icon('icon.dash', '💨'), ' ' + t('trait.dash')));
     if (r.stats?.ranged) parts.push(el('span', { class: 'chip' }, icon('icon.ranged', '🎯'), ' ' + t('trait.ranged', { m: r.stats.ranged })));
-    const info = [];
-    if (r.stats) info.push(t('tagger.stats', { hp: r.stats.hp, h: r.stats.height, s: r.stats.speed }));
-    if (strokes.length) info.push(t('tagger.inkCost', { n: r.cost }));
+    // 수치 네 칸 (2026-12-03 사용자 "비는 부분이 많다" → 미리보기 오른쪽에 HP·키·속도·잉크)
+    const tile = (k, v) => el('div', { class: 'pv-stat' }, el('span', { class: 'pv-stat-k' }, t('pv.' + k)), el('span', { class: 'pv-stat-v' }, v));
+    const stats = r.stats ? [tile('hp', r.stats.hp), tile('height', `${r.stats.height}m`), tile('speed', r.stats.speed), tile('ink', r.cost)] : strokes.length ? [tile('ink', r.cost)] : [];
     // 부위 한 줄 — 글자색 = 작은 그림의 부위 색 (범례 겸)
     const pc = r.traits?.parts;
     const partSpans = pc ? PART_ORDER.filter((k) => pc[k] > 0).map((k) => el('span', { class: 'pv-part', style: { color: PART_COLORS[k] } }, t('part.' + k, { n: pc[k] }))) : [];
@@ -334,11 +334,10 @@ export class TaggerView {
       // (replaceChildren 은 null 을 "null" 글자로 넣으므로 빈 것은 배열 펼치기로 뺀다)
       ...(parts.length ? [el('div', { class: 'chips' }, parts)] : []),
       ...(strokes.length ? [el('div', { class: 'pv-parts' }, ...(partSpans.length ? partSpans : [el('span', { class: 'pv-part' }, t('part.none'))]))] : []),
-      ...(info.length ? [el('div', { class: 'pv-info' }, info.join(' · '))] : []),
       reason ? el('div', { class: 'pv-reason' }, reason) : el('div', { class: 'pv-ok' }, t('tagger.ready', { kind: t('kind.' + (r.kind || 'normal')) })),
     );
     this.partThumb.canvas.title = t('part.thumbTitle');
-    this.previewEl.replaceChildren(...(strokes.length ? [this.partThumb.canvas] : []), text);
+    this.previewEl.replaceChildren(...(strokes.length ? [this.partThumb.canvas] : []), text, ...(stats.length ? [el('div', { class: 'pv-stats' }, stats)] : []));
     this.spawnBtn.disabled = !this.placing && (!r.ok || this.waiting);
   }
 

@@ -542,7 +542,6 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 .tg-preview { background: var(--ink-2); border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; display: grid; gap: 3px; min-height: 56px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .chip { border: 1.5px solid var(--c, var(--chalk)); color: var(--c, var(--chalk)); border-radius: 999px; padding: 1px 9px; font-size: 13px; }
-.pv-info { color: var(--chalk); font-size: 13px; font-variant-numeric: tabular-nums; }
 .pv-reason { color: var(--warn); font-size: 13px; }
 .pv-ok { color: var(--good); font-size: 13px; }
 
@@ -1093,8 +1092,13 @@ body.art-btn-allin .spawn-toggle.allin {
 .team-augs .aug-chip { padding: 0; background: none; border: 0; }
 
 /* 술래 미리보기 부위 그림 (2026-12-03 부위 판정, tagger/PartThumb.js) — 도화지는 깨끗하게, 옆 작은 그림 + 한 줄 */
-.tg-preview:has(.part-thumb) { grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: 10px; }
-.part-thumb { width: 64px; height: 64px; border-radius: 8px; background: var(--ink-3); border: 1.5px solid var(--line); }
+.tg-preview:has(.part-thumb) { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 12px; padding: 7px 10px; }
+.part-thumb { width: 84px; height: 84px; border-radius: 8px; background: var(--ink-3); border: 1.5px solid var(--line); }
+/* 수치 네 칸 (2026-12-03 사용자 "비는 부분이 많다") */
+.pv-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.pv-stat { background: var(--ink-3); border-radius: 7px; padding: 3px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.pv-stat-k { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pv-stat-v { font-family: var(--font-num); font-size: 17px; color: var(--chalk); font-variant-numeric: tabular-nums; }
 .pv-text { display: grid; gap: 3px; min-width: 0; }
-.pv-parts { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 13px; }
+.pv-parts { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 15px; }
 .pv-part { font-family: var(--font-display); }
