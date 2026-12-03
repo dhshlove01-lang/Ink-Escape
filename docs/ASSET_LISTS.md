@@ -112,6 +112,8 @@
 | ☆ | `maze_candles` | 바닥 초 무리 | 0.6 | 해골 옆 | `cluster of short melting candles on the floor` |
 | ☆ | `maze_rubble` | 돌무더기 (코드 도형 대체) | 1.5 | 지금 돌무더기 자리 | `pile of broken stone blocks and rubble` |
 | ☆ | `maze_banner` | 벽 깃발 (코드 도형 대체) | 3.0 | 지금 깃발 자리 | `tattered wall banner with a crossed bones emblem` |
+| ★★ | `maze_statue` | (12-03 랜드마크) 목 부러진 거대 기사 석상 | 10 | 중앙 홀 가운데 | `giant headless knight statue standing on a thick square stone pedestal, broken off cleanly at the neck with a flat jagged stump, both hands resting on a huge sword planted point-down in front of its body, heavy armor plates, deep cracks, patches of moss and ivy, one shoulder chipped, tall and massive` |
+| ★★ | `maze_statue_head` | (12-03 랜드마크) 떨어진 석상 머리 | 3 | 석상 옆 바닥 | `giant fallen stone knight helmet head lying on its side on the ground, closed visor with a dark eye slit, a broken jagged neck stump on the bottom, deep cracks, moss growing on the top, heavy and solid` |
 
 2D 로 충분한 것: 거미줄(모서리, 투명 PNG), 벽 낙서·핏자국 대신 **잉크 낙서** 데칼.
 
