@@ -24,7 +24,8 @@ export function buildLeverGates(scene, map, cfg, wallMat) {
 }
 
 // 모델(늦게 받아져도 그때 바뀜 — placeModel) 또는 코드 도형. 모델은 폭·높이 안에 들어가게 같은 비율로 줄이고 가운데 아래 = 원점
-function modelOr(name, size, fallback, { rotY = 0, onModel = null } = {}) {
+//  afterFit(m): 맞춘 뒤 한 번 더 손볼 것 (손잡이 회전축 옮기기 등)
+function modelOr(name, size, fallback, { rotY = 0, onModel = null, afterFit = null } = {}) {
   return placeModel(name, {
     fallback: fallback(),
     decorate: (m) => {
@@ -34,8 +35,27 @@ function modelOr(name, size, fallback, { rotY = 0, onModel = null } = {}) {
       m.scale.multiplyScalar(Math.min(size.x / (s.x || 1), size.y / (s.y || 1)));
       const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3());
       m.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
+      afterFit?.(m);
     },
   });
+}
+
+// 모델 m 의 아래쪽 low(0~1) 높이 안에 든 꼭짓점들의 상자. 손잡이 경첩 블록 찾기용.
+//  decorate 는 holder 에 붙이기 전에 불리므로(MapModels.placeModel) m 의 월드 행렬 = holder 안 좌표
+function lowBox(m, low) {
+  m.updateWorldMatrix(false, true);
+  const all = new THREE.Box3().setFromObject(m);
+  const cut = all.min.y + (all.max.y - all.min.y) * low;
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  m.traverse((o) => {
+    const pos = o.isMesh && o.geometry.attributes.position;
+    if (!pos) return;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      if (v.y <= cut) box.expandByPoint(v);
+    }
+  });
+  return box;
 }
 
 function buildOne(scene, g, cfg, mats, wallMat) {
@@ -65,16 +85,18 @@ function buildOne(scene, g, cfg, mats, wallMat) {
     const grp = new THREE.Group();
     grp.position.set(l.x, cfg.lever.y, l.z);
     grp.rotation.y = Math.atan2(l.nx, l.nz); // 앞(+z) = 벽 바깥(통로 쪽)
+    const pivot = new THREE.Group();
+    pivot.position.set(0, 0, cfg.lever.out);
+    // 받침 모델이면 손잡이 경첩을 받침 앞면 가운데에 (2026-12-03 사용자 "손잡이가 너무 떨어져 있음")
+    const onBase = (m) => (pivot.position.z = new THREE.Box3().setFromObject(m).max.z + cfg.lever.hubOut);
     const base = modelOr(cfg.models.base, { x: cfg.lever.base, y: cfg.lever.base }, () => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.8, 0.22), mats.iron);
       m.position.set(0, 0.4, 0.11);
       const o = new THREE.Group();
       o.add(m);
       return o;
-    });
+    }, { afterFit: onBase });
     base.position.y = -cfg.lever.base / 2;
-    const pivot = new THREE.Group();
-    pivot.position.set(0, 0, cfg.lever.out);
     // 손잡이 모델은 막대가 −X 로 기울어 있음 → Y 로 90° 돌려 벽 밖(+z)으로 기울게. 모델이면 열림 0, 닫힘 π − 2×기울기
     const handle = modelOr(cfg.models.handle, { x: cfg.lever.len, y: cfg.lever.len }, () => {
       const o = new THREE.Group();
@@ -84,7 +106,12 @@ function buildOne(scene, g, cfg, mats, wallMat) {
       knob.position.y = cfg.lever.len;
       o.add(bar, knob);
       return o;
-    }, { rotY: Math.PI / 2, onModel: () => (pivot.userData.model = true) });
+    }, {
+      rotY: Math.PI / 2,
+      onModel: () => (pivot.userData.model = true),
+      // 회전축 = 경첩 블록 가운데 (예전엔 모델 바닥 가운데라 닫힐 때 손잡이가 벽에서 멀리 휙 나갔다)
+      afterFit: (m) => m.position.sub(lowBox(m, cfg.lever.hubLow).getCenter(new THREE.Vector3())),
+    });
     pivot.add(handle);
     grp.add(base, pivot);
     scene.add(grp);

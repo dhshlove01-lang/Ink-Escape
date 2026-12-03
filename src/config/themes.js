@@ -87,13 +87,12 @@ export const THEMES = {
     models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 궁전과 같은 모양 유지
     // 레버 문 겉모습 (2026-12-03, render/LeverGates.js — 판정·대기시간은 balance.gate). openH = 문판 높이 = 위 벽 밑면, peek = 열렸을 때 위 벽 아래로 보이는 문판,
     //  closeSec·openSec = 내려오는·올라가는 시간, lever: 높이 y · 받침 크기 · 손잡이 길이 · 벽에서 나온 거리 · 세로에서 벽 밖으로 기운 각(rad, 코드 손잡이) · modelLean = 손잡이 모델이 원래 기운 각
-    // 소품 발밑 둥근 바닥 (render/PalaceBuilder): 바닥과 다른 색 원판 + 금빛 테 → 술래 탑뷰에서 랜드마크가 바닥과 구분됨 (12-03 사용자 "석상 탑뷰에서도 잘 보이게")
-    plaza: { bigstatue: { r: 4.8, rim: 0.35, color: 0x3a2e26, rimColor: 0xb08a3a }, statuehead: { r: 2.0, rim: 0.2, color: 0x3a2e26, rimColor: 0xb08a3a } },
+    //  hubLow = 손잡이 모델 아래 몇 % 를 경첩 블록으로 볼지(회전축 = 그 가운데) · hubOut = 경첩 가운데가 받침 앞면에서 나온 거리(m) — 모델일 때
     leverGate: {
       openH: 7.5, slabT: 0.5, peek: 0.6, closeSec: 0.45, openSec: 1.6,
       models: { slab: 'maze_gate', base: 'maze_lever_base', handle: 'maze_lever_handle' },
       colors: { wood: 0x6e4c32, iron: 0x5c5048, knob: 0xb02a24 },
-      lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45, modelLean: 0.5 },
+      lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45, modelLean: 0.5, hubLow: 0.3, hubOut: 0.02 },
     },
     arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
   },

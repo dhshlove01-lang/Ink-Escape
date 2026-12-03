@@ -379,7 +379,7 @@ function buildMaze() {
   // 아래 "이야기 소품" 에서 같은 자리(pillarSpots)에 돌무더기·관·묘비·해골·깃발을 놓는다 (엄폐물 역할 이어받음).
   // (예전 기둥: 큰 방 안쪽, 출입구에서 2칸 이상 — 보스가 지나갈 폭)
   const pillarSpots = [
-    [25, 25, 'rockpile'], [31, 25, 'coffin'], [25, 31, 'skulls'], [31, 31, 'tombstone'], // 홀 네 모서리
+    [25, 25, 'rockpile'], [31, 25, 'coffin'], [25, 31, 'skulls'], [31, 31, 'tombstone'], // 홀 네 모서리 — 12-03 아래 'inHall' 에서 빠짐(난수 순서 지키려고 줄은 남김)
     [7, 8, 'rockpile'], [13, 8, 'coffin'], [7, 13, 'boneflag'],                         // A
     [26, 6, 'rockpile'], [29, 10, 'skulls'],                                            // B
     [43, 8, 'tombstone'], [49, 8, 'rockpile'], [43, 13, 'skulls'], [49, 13, 'boneflag'], // C
@@ -480,7 +480,7 @@ function buildMaze() {
   // 랜드마크 (2026-12-03 사용자 "미로맵에 엄청 큰 부서진 석상"): 중앙 홀 가운데 목 부러진 기사 석상(높이 10m, 받침 약 5.6×4.8m — 시야·총알 막음)
   //  + 북동쪽 바닥에 떨어진 머리(3m, 큰 몸 길을 막지 않는 자리 — 서쪽 팔 입구는 막혀서 옮김). 석상이 홀 가운데라 시작 자리(spawn)는 그 남쪽으로 옮김
   props.push({ kind: 'bigstatue', x: 28.5 * CELL, z: 27.75 * CELL, ry: 0, solid: { hx: 2.8, hz: 2.4 }, tall: true });
-  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, ry: 0.9, solid: { r: 1.35 }, tall: true });
+  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, ry: 0.9, tilt: { x: 0, z: 0, h: 1.3 }, solid: { r: 1.35 }, tall: true });
   // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
   put('cage', 10, 11);
   put('cage', 12.5, 14);
@@ -529,6 +529,12 @@ function buildMaze() {
   props.push({ kind: 'boneflag', x: 27.6 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });
   props.push({ kind: 'boneflag', x: 31.3 * CELL, z: 4.6 * CELL, ry: 0, ...MZ.boneflag });
 
+  // 중앙 홀은 석상·머리만 (2026-12-03 사용자 "석상과 석상 머리 제외하고 오브젝트 없애줘"): 홀 네 모서리 소품·표지판을 뺀다.
+  //  위에서 놓을 때 빼지 않고 여기서 거르는 건, 난수 쓰는 횟수가 같아야 다른 방 소품 자리가 그대로이기 때문
+  const [, hx0, hy0, hx1, hy1] = roomDefs.find(([n]) => n === 'hall');
+  const HALL_KEEP = new Set(['bigstatue', 'statuehead']);
+  const inHall = (p) => p.x >= hx0 * CELL && p.x <= (hx1 + 1) * CELL && p.z >= hy0 * CELL && p.z <= (hy1 + 1) * CELL;
+  for (let i = props.length - 1; i >= 0; i--) if (inHall(props[i]) && !HALL_KEEP.has(props[i].kind)) props.splice(i, 1);
   const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
 
   return new GameMap({
