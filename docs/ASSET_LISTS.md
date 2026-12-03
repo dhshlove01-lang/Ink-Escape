@@ -73,6 +73,8 @@
 | ☆ | `art_crayon_box` | 크레파스 상자 | 0.35 | 책상 위 장식 | 프롬프트: `open cardboard crayon box with thick rainbow crayons standing up inside` |
 | ☆ | `art_mobile` | 천장에 매단 종이 모빌 (별·구름) | 2.0 | 전시실 천장, 분위기 | 프롬프트: `hanging paper mobile: one thick wooden ring with chunky star and cloud shapes attached directly to the ring, no strings` |
 
+✅ **☆ 7개 2026-12-03 3D 로 넣음** (Gemini 그림 → 사무실 PC TRELLIS.2, 7개 모두 깨짐 검사 1차 통과 — 면 수·배치·눈 확인 메모는 HANDOFF 작업 기록 "미술실 ☆ 소품 7개 3D"). 붓 물통은 투명 유리가 불투명 병으로 나옴, 팔레트는 세워져 나와 `rotateX` 로 눕힘.
+
 ~~2D~~ (**2026-12-01 사용자: 일단 뺌** — 다시 하자고 할 때까지 만들지 않음) (같은 목록, 넣는 법은 아래 2D 목록 방식 — 테마 `themes.js` 에 키): 바닥 텍스처(밝은 나무 마루, 심리스) · 벽 텍스처(크림색/파스텔 벽, 심리스) · 천장 텍스처 · 벽에 붙일 아이들 그림 포스터 4~6장 · 물감 튄 자국 데칼 3~4장 (투명 PNG).
 
 ## 맵 1·2 추가 오브젝트 목록 (2026-11-30 — 사용자 "미로에 해골바가지 같은 거", ComfyUI 로 만들어 줌)

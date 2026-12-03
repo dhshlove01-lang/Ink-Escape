@@ -77,6 +77,7 @@ export class ModelLibrary {
   // 앞이 -Z, 가장 긴 변 = size, anchor 'bottom' 이면 발이 y=0
   normalize(scene, def) {
     scene.rotation.y = def.rotateY || 0;
+    scene.rotation.x = def.rotateX || 0; // 세워져 나온 모델 눕히기 (예: 팔레트, 2026-12-03)
     hideClearParts(scene);
     const holder = new THREE.Group();
     holder.add(scene);

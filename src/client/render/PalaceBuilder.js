@@ -215,9 +215,20 @@ const FALLBACK = {
   shelf: () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.6).translate(0, 1.2, 0), lam(0xd9b07a)),
   canvases: () => new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.5, 0.8).translate(0, 0.75, 0), lam(0xfaf6ee)),
   artwindow: () => new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.4).translate(0, 1.7, 0), new THREE.MeshBasicMaterial({ color: 0xcfeeff })),
+  // ☆ 소품 7개 (2026-12-03)
+  artlamp: () => new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), lam(0xfde2a6)),
+  mobile: () => new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.1, 8, 24).translate(0, 1.0, 0), lam(0xe8c99a)),
+  dryrack: () => new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.0, 0.8).translate(0, 1.0, 0), lam(0xe3c28e)),
+  sink: () => new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 1.2).translate(0, 0.7, 0), lam(0xe3c28e)),
+  palette: () => new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 16).translate(0, 0.02, 0), lam(0xd9a46a)),
+  brushjar: () => new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 12).translate(0, 0.125, 0), lam(0xc9b8f0)),
+  crayons: () => new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.15).translate(0, 0.1, 0), lam(0xf6b6c4)),
 };
 // 미술실 소품은 2026-11-30 "거대 나라"로 3배 (config/models.js) — 못 받았을 때 도형도 같은 배율
-const FALLBACK_SCALE = { cake: 3, bust: 3, easel: 3, desk: 3, bigtable: 3, stool: 3, paintbucket: 3, shelf: 3, canvases: 3 };
+const FALLBACK_SCALE = {
+  cake: 3, bust: 3, easel: 3, desk: 3, bigtable: 3, stool: 3, paintbucket: 3, shelf: 3, canvases: 3,
+  artlamp: 3, mobile: 3, dryrack: 3, sink: 3, palette: 3, brushjar: 3, crayons: 3,
+};
 // 쌓아 올리는 소품: 모델 하나를 바닥(y)부터 윗면(h)까지 unit 높이쯤으로 쌓는다 (지름 = solid.r × 2)
 const STACKED = { macaron: { model: 'art_macaron', unit: 0.5 } };
 const MACARON_COLORS = [0xf6b6c8, 0xbfe3c0, 0xc9b8f0, 0xfde2a6, 0xa9d8f2, 0xf7c9a5];
@@ -231,6 +242,8 @@ const MODEL_OF = {
   chainpile: 'maze_chain_pile', tombstone: 'maze_tombstone', candles: 'maze_candles', rockpile: 'maze_rubble', boneflag: 'maze_banner',
   cake: 'art_cake', bust: 'art_bust', easel: 'art_easel', desk: 'art_desk', bigtable: 'art_big_table', stool: 'art_stool',
   paintbucket: 'art_paint_bucket', shelf: 'art_shelf', canvases: 'art_canvas_stack', artwindow: 'art_window',
+  artlamp: 'art_lamp', mobile: 'art_mobile', dryrack: 'art_drying_rack', sink: 'art_sink',
+  palette: 'art_palette', brushjar: 'art_brush_jar', crayons: 'art_crayon_box',
 };
 const GLOWING = new Set(['window', 'artwindow']); // 유리가 빛나 보이게 (스테인드글라스·햇살 창)
 
@@ -274,9 +287,10 @@ export function buildMapProps(scene, map, theme, { upperLayer = null } = {}) {
       chandeliers.push({ x: p.x, z: p.z, y });
     }
     if (p.hang) {
-      // 매달린 소품(미로 철창 등, p.hang = 모델 높이): 위끝이 VIEW_H, 그 위 천장까지 사슬 (2026-11-30)
-      y = VIEW_H - p.hang;
-      hangChains.push({ x: p.x, z: p.z, top: VIEW_H });
+      // 매달린 소품(미로 철창 등, p.hang = 모델 높이): 위끝이 p.top(없으면 VIEW_H), 그 위 천장까지 사슬 (2026-11-30)
+      const top = p.top ?? VIEW_H;
+      y = top - p.hang;
+      hangChains.push({ x: p.x, z: p.z, top, upper: !!upper });
     }
     holder.position.set(p.x, y, p.z);
     holder.rotation.y = p.ry || 0;
@@ -285,9 +299,12 @@ export function buildMapProps(scene, map, theme, { upperLayer = null } = {}) {
   }
   // 샹들리에·매달린 소품: 천장까지 사슬. 촛불은 위 addFlames (render/FlameSprites.js — 진짜 빛 없음)
   const chainMat = lam(0x1c1a20);
+  const cordMat = theme.hangCord != null ? lam(theme.hangCord) : chainMat; // 밝은 맵은 줄 색을 테마에서 (미술실 나무색 끈)
   for (const c of hangChains) {
-    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, WALL_H - c.top, 5), chainMat);
+    if (WALL_H - c.top < 0.05) continue;
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, WALL_H - c.top, 5), cordMat);
     chain.position.set(c.x, (WALL_H + c.top) / 2, c.z);
+    if (c.upper) chain.layers.set(upperLayer); // 1인칭에만 보이는 소품은 줄도 1인칭에만
     scene.add(chain);
   }
   for (const c of chandeliers) {

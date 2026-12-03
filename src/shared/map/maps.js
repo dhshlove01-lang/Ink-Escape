@@ -606,7 +606,11 @@ function buildArtRoom() {
     canvases: { solid: { hx: 2.4, hz: 1.85 }, h: 3.0, tall: true }, // 4.8 × 3.75, 높이 3.0
     bust: { solid: { hx: 1.5, hz: 1.35 }, tall: true },             // 받침대 위 흉상 5.7
     shelf: { solid: { hx: 3.0, hz: 3.1 }, tall: true },             // 문 열린 찬장 6 × 6.3 × 7.2
+    dryrack: { solid: { hx: 3.0, hz: 1.5 }, tall: true },           // 그림 건조대 6 × 3.03, 높이 5.69 (2026-12-03)
+    sink: { solid: { hx: 2.63, hz: 2.13 }, tall: true },            // 개수대 5.26 × 4.27, 조리대 3.42 · 수도꼭지 끝 5.4 (2026-12-03)
   };
+  // 매다는 소품 (2026-12-03): 모델 높이(잰 값)와 위끝 높이(m). 천장 14m
+  const ART_HANG = { lamp: 3.31, lampTop: 9.5, mobile: 6.0, mobileTop: 13.5 };
   const props = [];
   const place = (kind, x, z, ry = 0) => {
     const a = ART[kind];
@@ -683,6 +687,31 @@ function buildArtRoom() {
   place('bust', 38, 88.5, N); place('bust', 60, 88.5, N);
   place('canvases', 49, 90, N);
   place('easel', 37, 82, E);
+
+  // ☆ 소품 (2026-12-03 사용자 답 — HANDOFF). 부딪힘 없는 장식은 solid 없이 (방장 충돌·미니맵이 무시)
+  // 천장 조명: 큰 방(A·B·C·D·F·H) 가운데 천장에 하나씩. 모빌: 전시실 네 모서리(이젤·흉상·캔버스·물감통 위) 천장.
+  //  hang = 모델 높이(PalaceBuilder 가 위끝 top 에서 아래로 걸고 천장까지 줄), upper = 1인칭에만 (술래 탑뷰를 안 가림)
+  const hangLamp = (x, z) => props.push({ kind: 'artlamp', x, z, ry: 0, hang: ART_HANG.lamp, top: ART_HANG.lampTop, upper: true });
+  [[18, 17], [49, 14], [80, 17], [15, 49], [83, 49], [49, 82]].forEach(([x, z]) => hangLamp(x, z));
+  for (const [x, z] of [[40.5, 40.5], [58, 40.5], [40.5, 58], [59, 59]]) {
+    props.push({ kind: 'mobile', x, z, ry: face(x, z, cakeX, cakeZ), hang: ART_HANG.mobile, top: ART_HANG.mobileTop, upper: true });
+  }
+  // 그림 건조대: 미술실 1·2 남쪽 벽 (서·동쪽 벽엔 창·이젤이 있어서) — 두 방이 좌우 대칭, 선반이 방 안(북)을 봄
+  place('dryrack', 25.5, 26.4, N); place('dryrack', 72.5, 26.4, N);
+  // 개수대: 미술실 1 북서쪽 모서리 (북쪽 벽, 창 옆) — 서랍이 방 안(남)을 봄
+  place('sink', 8.75, 8.25, S);
+  // 책상·큰 탁자 위 장식 (팔레트·붓 물통·크레파스 상자, 2~3개씩). 좌표는 소품 기준 [x, z, 종류, 돌림] — 책상은 앞쪽(+z) 작업면만
+  // (뒤쪽은 선반, 오른쪽 앞은 모델의 붓 컵), 높이는 모델을 잰 윗면: 책상 작업면 2.23 · 큰 탁자 3.62
+  const TOP_Y = { desk: 2.23, bigtable: 3.62 };
+  const onTop = (kind, x, z, ry, items) => {
+    const c = Math.cos(ry), sn = Math.sin(ry);
+    for (const [lx, lz, deco, r] of items) props.push({ kind: deco, x: x + lx * c + lz * sn, z: z - lx * sn + lz * c, ry: ry + r, y: TOP_Y[kind] });
+  };
+  onTop('desk', 12, 13, S, [[-1.9, 0.9, 'palette', 0.3], [-0.2, 0.7, 'brushjar', 0]]);
+  onTop('desk', 21.5, 13, S, [[-2.1, 0.8, 'crayons', -0.4], [-0.6, 1.0, 'palette', 2.2], [0.6, 0.6, 'brushjar', 0.5]]);
+  onTop('desk', 78.5, 55.6, N, [[-1.6, 0.8, 'brushjar', 1.0], [0.1, 0.9, 'crayons', 0.2]]);
+  onTop('bigtable', 80, 14, S, [[-3.5, 0.6, 'palette', -0.5], [-1.0, -1.2, 'brushjar', 0], [2.2, 0.9, 'crayons', 0.7]]);
+  onTop('bigtable', 49, 83, S, [[-2.8, -0.8, 'crayons', 1.1], [0.8, 1.0, 'palette', 0.9]]);
 
   const roomCenters = roomDefs.map(([, x0, y0, x1, y1]) => ({ x: ((x0 + x1 + 1) / 2) * CELL, z: ((y0 + y1 + 1) / 2) * CELL }));
   roomCenters[0] = { x: 49, z: 59 }; // 전시실 가운데는 케이크 속 → 남쪽 빈자리 (시작 지점)

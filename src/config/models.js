@@ -108,6 +108,14 @@ export const MODEL_DEFS = {
   ...prop('art_canvas_stack', 4.8, 'bottom', TRELLIS),
   art_macaron: { procedural: 'macaron', size: 1, rotateY: 0, anchor: 'bottom', lazy: true }, // 케이크 오르는 마카롱 계단 (코드 모델, 놓을 때 크기를 맞춤)
   ...prop('art_window', 5.2, 'bottom', TRELLIS),
+  // ☆ 소품 7개 (2026-12-03, Gemini 그림 art/models/<이름>/ref_clean.png → TRELLIS.2). 크기 = 목록 긴 변 × 3 (거대 나라)
+  ...prop('art_lamp', 3.6, 'bottom', TRELLIS),        // 천장 조명 — 큰 방 가운데에 매닮 (maps.js hang)
+  ...prop('art_mobile', 6.0, 'bottom', TRELLIS),      // 종이 모빌 — 전시실 네 모서리 천장
+  ...prop('art_drying_rack', 6.0, 'bottom', TRELLIS), // 그림 건조대 — 미술실 1·2 벽가
+  ...prop('art_sink', 5.4, 'bottom', TRELLIS),        // 개수대 — 미술실 1
+  ...prop('art_palette', 1.5, 'bottom', { ...TRELLIS, rotateX: -Math.PI / 2 }), // 책상·탁자 위 장식 셋 (부딪힘 없음). 팔레트는 세워져 나와서 눕힘(물감 면이 위)
+  ...prop('art_brush_jar', 1.05, 'bottom', TRELLIS),
+  ...prop('art_crayon_box', 1.05, 'bottom', TRELLIS),
 
   // 건축 모듈 (Tripo 2026-11-29). 크기는 놓는 쪽(ArchKit)이 fit 으로 맞춘다.
   // 기둥은 원본이 35도 대각선이라 세워 둔 파일을 쓴다 (assets/models/arch_pillar_ornate.glb).

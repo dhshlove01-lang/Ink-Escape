@@ -95,6 +95,7 @@ export const THEMES = {
     key: { color: 0xfff0d2, intensity: 1.6 }, // 창으로 드는 오후 햇빛
     torch: 0xffd27a,
     torches: false,
+    hangCord: 0xb48a64, // 천장 조명·모빌을 매단 줄 (render/PalaceBuilder — 기본은 검은 사슬)
     decals: null,
     rune: false,
     banner: false,
