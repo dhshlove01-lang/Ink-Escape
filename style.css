@@ -20,6 +20,20 @@
   --font-hand: 'Gaegu', 'Jua', 'Malgun Gothic', cursive;                                     /* 낙서 포인트 */
   color-scheme: dark;
 }
+/* 중국어(간체)·일본어: 토큰 값만 바꾼다 (주아·개구엔 한자·가나가 없고, 있는 한자는 한국식 모양이라 언어 글꼴을 앞에). 폰트 표 assets/fonts/README.md */
+:root:lang(zh) {
+  --font-display: 'ZCOOL KuaiLe', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-num: 'Luckiest Guy', 'ZCOOL KuaiLe', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Pretendard', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --font-hand: 'ZCOOL KuaiLe', 'Microsoft YaHei', cursive;
+}
+:root:lang(ja) {
+  --font-display: 'M PLUS Rounded 1c Heavy', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  --font-num: 'Luckiest Guy', 'M PLUS Rounded 1c Heavy', 'Yu Gothic', sans-serif;
+  --font-body: 'M PLUS Rounded 1c', 'Yu Gothic', 'Hiragino Sans', system-ui, sans-serif;
+  --font-hand: 'M PLUS Rounded 1c Heavy', 'Yu Gothic', cursive;
+}
+
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -909,6 +923,9 @@ body.art-title-card .title-card .title-top { margin: 6px 0 -6px; } /* 언어 국
 /* 언어·화면 버튼 묶음 크기를 같게 (2026-12-02 사용자: 언어 기준) — 폭 고정, 버튼은 나눠 채움 */
 .set-sec-row .set-choice { display: flex; width: 236px; }
 .set-sec-row .set-choice .lang-btn { flex: 1 1 0; padding: 7px 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+/* 언어는 5개라(12-03 중·일·스 추가) 한 줄 묶음 대신 낱개 알약으로 줄 바꿈 */
+.set-sec-row .set-choice-wrap { flex: 1; width: auto; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+.set-sec-row .set-choice-wrap .lang-btn { flex: 0 0 auto; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; white-space: nowrap; }
 
 /* 방 만들기·방 목록 (2026-12-02 사용자, ui/RoomViews.js) */
 .modal-card.room-card { width: min(620px, 94vw); max-height: calc(100vh - 32px); overflow: auto; }

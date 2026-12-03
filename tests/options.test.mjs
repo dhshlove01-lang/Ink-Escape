@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BALANCE } from '../src/config/balance.js';
 import { DEFAULTS, EDITABLE, leaves, applyRules, currentRules, validRule } from '../src/config/balanceStore.js';
-import { STRINGS } from '../src/shared/i18n/strings.js';
+import { STRINGS, LANGS } from '../src/shared/i18n/strings.js';
 
 // OptionsView.labelOf 와 같은 규칙으로 글씨 키를 만든다
 const keyOf = (p) => {
@@ -19,7 +19,7 @@ test('옵션 창: 바꿀 수 있는 모든 밸런스 값에 한국어·영어 �
   const missing = [];
   for (const [p] of leaves(DEFAULTS)) {
     if (!EDITABLE(p)) continue;
-    for (const key of keyOf(p)) for (const lang of ['ko', 'en']) if (!STRINGS[lang][key]) missing.push(`${lang}:${key}`);
+    for (const key of keyOf(p)) for (const lang of LANGS.map((l) => l.code)) if (!STRINGS[lang][key]) missing.push(`${lang}:${key}`);
   }
   assert.deepEqual(missing, []);
 });

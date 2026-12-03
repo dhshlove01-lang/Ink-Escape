@@ -29,7 +29,31 @@ function usa() {
   return s;
 }
 
-const FLAGS = { ko: korea, en: usa };
+// 중국 국기 (중국어 간체): 빨간 바탕 + 왼쪽 위 큰 별 하나·작은 별 넷
+function star(cx, cy, r, rot = 0) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = rot - Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.382 : r;
+    pts.push(`${(cx + Math.cos(a) * rr).toFixed(2)},${(cy + Math.sin(a) * rr).toFixed(2)}`);
+  }
+  return `<polygon points="${pts.join(' ')}" fill="#ffde00"/>`;
+}
+function china() {
+  return `<rect width="100" height="100" fill="#de2910"/>` + star(30, 32, 15) + star(52, 14, 5, 0.4) + star(60, 24, 5, 0.9) + star(60, 37, 5, 0) + star(52, 46, 5, 0.6);
+}
+
+// 일본 국기: 흰 바탕 + 가운데 빨간 원
+function japan() {
+  return `<rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="27" fill="#bc002d"/>`;
+}
+
+// 스페인 국기: 빨강·노랑(두 배)·빨강 가로 줄 (작게 보여서 문장은 뺌)
+function spain() {
+  return `<rect width="100" height="100" fill="#aa151b"/><rect y="25" width="100" height="50" fill="#f1bf00"/>`;
+}
+
+const FLAGS = { ko: korea, en: usa, zh: china, ja: japan, es: spain };
 
 /** 동그란 국기 요소 (span.flag > svg). 국기가 없으면 언어 코드 글자 */
 export function flagIcon(code) {

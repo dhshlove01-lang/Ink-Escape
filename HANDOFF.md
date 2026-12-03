@@ -160,12 +160,13 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 | 10 | 사용자 그림 관리 | 없음 | 신고·숨기기·스트리머 모드 (Workshop 운영) | 다음 할 일 "신고·숨기기" |
 | 11 | 저장소·개인정보 | 공개 저장소 · 익명 uid 만 | 비공개 전환 검토 · Steam ID 쓰면 개인정보 처리방침 | 갤러리 구현 |
 | 12 | 조작 | 키보드·마우스 | Steam Deck·패드 지원 여부 결정 | 입력 처리 |
+| 13 | 번역 | 한국어·영어 + 중국어(간체)·일본어·스페인어 (12-03 **AI 번역**) | 출시 전 **원어민 검수** (상점 페이지 언어 표시 전에), 상점 소개문도 5개 언어 | `src/shared/i18n/strings.{zh,ja,es}.js` |
 
 이 파일은 "지금 상태"만 둔다: 예전 작업 기록 → `docs/HANDOFF_log.md`, 예전 질문·답·설계 메모 → `docs/HANDOFF_reference.md`, 만들 에셋 목록·ComfyUI 설치 기록 → `docs/ASSET_LISTS.md`. 작업 기록이 길어지면 오래된 것부터 HANDOFF_log 로 옮긴다.
 
 ## 지금 진행 중
 
-- [ ] **(12-03 진행 중) 언어 추가: 중국어(간체)·일본어·스페인어** — 사용자 답: 간체만 · AI 번역 후 Steam 전에 원어민 검수(체크리스트) · 중·일은 둥근 무료 글꼴 추가(그 언어 고른 사람만 필요한 글자 조각 받음). 계획: `strings.<lang>.js` 파일로 나눔(키는 en 과 같게) → `LANGS`·브라우저 언어 감지 → `:lang(zh|ja)` 에서 폰트 토큰 값만 바꿈(ZCOOL KuaiLe / M PLUS Rounded 1c, fontsource 조각) → 옵션 테스트가 모든 언어 키 확인 → 화면별 넘침 확인.
+- [x] **(12-03) 언어 추가: 중국어(간체)·일본어·스페인어** — 작업 기록 '언어 3개 추가'. 원어민 검수는 Steam 체크리스트 13.
 
 > **2026-12-02 마지막 묶음 (클라우드 세션, 토큰 끝나기 직전 정리)** — 아래 [ ] 가 남은 것. 코드는 모두 커밋·푸시됨(이 줄 아래 커밋 포함).
 
@@ -258,6 +259,15 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-03 · 언어 3개 추가 (중국어 간체·일본어·스페인어)
+- **사용자 결정**: 간체만(번체는 나중에 같은 방법으로 쉽게) · AI 번역 후 Steam 출시 전 원어민 검수(Steam 체크리스트 13) · 중·일은 둥근 무료 글꼴.
+- **번역**: `src/shared/i18n/strings.{zh,ja,es}.js` 언어마다 파일 하나(601키, en 과 같은 순서). `strings.js` 가 import 해 `STRINGS` 에 넣고 `LANGS` 에 이름. 용어: 술래 = zh 画师 · ja 鬼 · es Cazador / 잉크병 = 墨水瓶 · インク瓶 · frasco de tinta / 증강 = 强化 · 強化 · mejora. 글이 넘치던 곳은 줄임(ja 'ボス (×2)'·'全力→巨大', es 속성 'Tipo/Base/Escudo', 'Todo → Gigante', 'Laberinto Oscuro', 'Admin').
+- **새 언어 넣는 법**: `strings.<코드>.js` + `strings.js` import·`LANGS`·`STRINGS` 한 줄씩 + `ui/flags.js` 국기 한 줄 (+ 한자·가나처럼 글꼴에 없는 글자면 `style.css :root:lang(..)` 토큰 값). 새 시험 `tests/i18n.test.mjs` 가 빠진 키·남는 키·{값} 차이를 잡고, `options.test.mjs` 도 모든 언어 확인.
+- **언어 고르기**: 첫 실행은 브라우저 언어 앞 두 글자가 있는 언어면 그것(zh-TW 도 zh), 아니면 en (`client/i18n.js`). 번역이 없으면 en → ko 순으로. 설정 창 언어 줄은 5개라 낱개 알약으로 줄 바꿈(`.set-choice-wrap`). 국기 SVG 중·일·스 (`flags.js`). 숫자 표시는 언어 코드 그대로 `toLocaleString`.
+- **글꼴**: ZCOOL KuaiLe 400 (중국어 제목·손글씨, 1.9MB) · M PLUS Rounded 1c 500(일본어 본문)·800(제목 — 'M PLUS Rounded 1c Heavy' 라는 이름으로 400 에 등록해 font-weight 400 제목도 두껍게, 5.7MB). fontsource 조각(unicode-range)이라 그 글자가 나올 때만 받음 → 한국어·영어 사용자는 안 받음. 토큰 이름은 그대로, `style.css :root:lang(zh|ja)` 가 값만 바꿈. 중국어 본문은 기기 글꼴(微软雅黑·苹方). 스페인어는 기존 글꼴(Latin-1). 로비 이름표 캔버스도 `--font-display` 를 읽음(`CharacterStage.displayFamily`). 표·라이선스 `assets/fonts/README.md`.
+- 확인: `art/reference/lang_zh_lobby.png`·`lang_ja_tagger.png`·`lang_es_title.png`·`lang_settings.png` — 세 언어 모두 시작·로비·플레이어·술래 화면 pageerror·404 0. npm test 79/79, smoke `{"monsters":1,"errors":[]}`.
+- 남은 것: 원어민 검수 · 이미지 속 글자(SPAWN 버튼 그림 등 영어)는 그대로 · 캔버스로 그리는 플레이어 닉네임(탑뷰·머리 위)은 주아 그대로(닉네임은 아무 언어나 옴).
 
 ### 2026-12-03 · 석상 탑뷰에서 잘 보이게 · 공지 글 4개
 - **석상 (사용자 "탑뷰에서도 잘 보이게")**: 회색 돌이 회색 바닥에 묻혀 안 띄었음 → ① `models.js maze_statue·maze_statue_head material.brighten 1.5` ② 발밑 둥근 바닥(어두운 갈색 원판 + 금테) — `themes.js maze.plaza {bigstatue r 4.8, statuehead r 2}`, `PalaceBuilder.plaza()` (테마에 plaza 가 있는 소품 종류면 자동) ③ 2D 지도 `TopDownMap.drawStatue` — 금테 원 + 밝은 돌 받침 + 칼 모양, 머리는 투구 원. 확인 `art/reference/maze_statue_topview.png`(왼쪽 3D 탑뷰·오른쪽 미니맵).

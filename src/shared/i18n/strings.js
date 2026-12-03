@@ -1,10 +1,17 @@
 // 번역 사전. 화면에 보이는 모든 글씨는 여기 키로 넣는다 (코드에 한국어·영어를 직접 쓰지 않는다).
-// {이름} 은 값으로 바뀐다. 새 언어는 같은 키로 객체 하나를 더하면 된다.
+// {이름} 은 값으로 바뀐다. 새 언어 = strings.<코드>.js 파일 하나(en 과 같은 키) + 아래 LANGS·STRINGS 한 줄 + ui/flags.js 국기 한 줄.
+//  (2026-12-03 중국어 간체·일본어·스페인어 추가 — AI 번역, Steam 전에 원어민 검수: HANDOFF Steam 체크리스트)
 // 방장 서버는 문장을 만들지 않고 { key, params } 만 보낸다 → 각자 자기 언어로 표시.
+import { zh } from './strings.zh.js';
+import { ja } from './strings.ja.js';
+import { es } from './strings.es.js';
 
 export const LANGS = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
+  { code: 'zh', label: '简体中文' },
+  { code: 'ja', label: '日本語' },
+  { code: 'es', label: 'Español' },
 ];
 
 export const STRINGS = {
@@ -1247,6 +1254,9 @@ export const STRINGS = {
     'opt.augp.delaySec': 'Summon delay (sec)',
     'opt.augp.targets': 'Monsters hit',
   },
+  zh,
+  ja,
+  es,
 };
 
 /** 방장이 보내는 번역 가능한 메시지 */

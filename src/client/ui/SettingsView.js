@@ -16,10 +16,10 @@ export function settingsModal() {
   back.addEventListener('keydown', (e) => e.key === 'Escape' && close());
 
   // 노란 구역 제목 옆에 버튼 묶음 (2026-12-02 사용자: '언어/언어'처럼 제목이 두 번 나오지 않게 흰 이름은 빼고 제목 옆으로)
-  const secChoice = (title, items, now, pick) =>
+  const secChoice = (title, items, now, pick, extra = '') =>
     el('div', { class: 'set-sec-row' },
       el('h3', { class: 'set-sec' }, title),
-      el('div', { class: 'lang-picker set-choice', role: 'group', 'aria-label': title },
+      el('div', { class: 'lang-picker set-choice' + extra, role: 'group', 'aria-label': title },
         ...items.map(([key, text]) => el('button', { class: 'lang-btn' + (key === now ? ' on' : ''), 'aria-pressed': key === now ? 'true' : 'false', onclick: () => pick(key) }, text)),
       ),
     );
@@ -39,7 +39,7 @@ export function settingsModal() {
     card.setAttribute('aria-label', t('settings.title'));
     card.replaceChildren(
       el('h2', { class: 'modal-title' }, t('settings.title')),
-      secChoice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code)),
+      secChoice(t('common.language'), LANGS.map((l) => [l.code, el('span', { class: 'set-lang' }, flagIcon(l.code), l.label)]), getLang(), (code) => setLang(code), ' set-choice-wrap'),
       secChoice(t('settings.secGraphics'), gfx.levels.map((lv) => [lv, t('gfx.' + lv)]), gfx.level, (lv) => gfx.set(lv)),
       el('h3', { class: 'set-sec' }, t('settings.secSound')),
       slider(t('settings.sfx'), 'sfx'),

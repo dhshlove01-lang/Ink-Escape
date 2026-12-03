@@ -10,6 +10,14 @@
 | `--font-body` | Pretendard (프리텐다드) | SIL OFL 1.1 | 본문·설명·작은 글씨 (KS X 1001 서브셋, 400/600/700) |
 | `--font-hand` | 개구 (Gaegu) | SIL OFL 1.1 | 낙서 느낌 포인트 (안내·라벨) |
 
-- 출처: npm `@fontsource/jua`, `@fontsource/luckiest-guy`, `@fontsource/gaegu` (5.3.0), `pretendard` (1.3.9). woff2 만 넣었다.
+**언어별 (2026-12-03)** — 토큰 이름은 그대로, `style.css` 의 `:root:lang(zh)`·`:root:lang(ja)` 가 값만 바꾼다 (화면 코드는 손대지 않음).
+
+| 언어 | 폰트 | 라이선스 | 토큰 |
+| --- | --- | --- | --- |
+| 중국어(간체) | ZCOOL KuaiLe (站酷快乐体) 400 | SIL OFL 1.1 | display·hand (본문은 기기 글꼴: 微软雅黑·苹方) |
+| 일본어 | M PLUS Rounded 1c 500·800 (800 은 'M PLUS Rounded 1c Heavy' 이름으로) | SIL OFL 1.1 | display·num·hand 800, body 500 |
+| 스페인어 | 기존 4개 그대로 (Latin-1 에 á é ñ ¿ ¡ 있음) | | |
+
+- 출처: npm `@fontsource/jua`, `@fontsource/luckiest-guy`, `@fontsource/gaegu` (5.3.0), `pretendard` (1.3.9), `@fontsource/zcool-kuaile`·`@fontsource/m-plus-rounded-1c` (5.3.0). woff2 만 넣었다.
 - `fonts.css` 가 글자 범위(unicode-range)별로 나눠 두어, 화면에 나온 글자의 조각만 내려받는다.
 - 새 글씨는 위 4개 토큰만 쓴다. 다른 폰트를 쓰려면 이 표와 라이선스를 먼저 추가한다.

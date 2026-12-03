@@ -34,7 +34,7 @@ const saveName = (n) => {
 const roleLabel = (r) => ({ [ROLE.TAGGER]: t('role.tagger'), [ROLE.PLAYER]: t('role.player'), [ROLE.RANDOM]: t('role.random') })[r] || '—';
 
 const fmtDur = (sec) => t('common.duration', { m: Math.floor(sec / 60), s: String(Math.floor(sec % 60)).padStart(2, '0') });
-const fmtNum = (n) => Math.round(n).toLocaleString(getLang() === 'ko' ? 'ko-KR' : 'en-US');
+const fmtNum = (n) => Math.round(n).toLocaleString(getLang()); // 언어 코드(ko·en·zh·ja·es) 그대로 — 스페인어는 1.234 처럼 점
 
 // 언어 고르기는 설정 창(SettingsView) 안으로 옮김 (2026-12-02 사용자 — 예전엔 시작 화면·로비 구석의 국기)
 

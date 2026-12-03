@@ -1,7 +1,7 @@
 import { STRINGS, LANGS } from '../shared/i18n/strings.js';
 
 // 언어 고르기·기억·번역. 화면 코드는 t('키', {값}) 만 쓴다.
-// 첫 실행은 브라우저 언어(한국어면 ko, 아니면 en), 고르면 이 브라우저에 기억.
+// 첫 실행은 브라우저 언어(ko·zh·ja·es 면 그 언어, 아니면 en — 중국어는 간체만이라 zh-TW 도 zh), 고르면 이 브라우저에 기억.
 
 const KEY = 'inkescape.lang';
 const listeners = new Set();
@@ -11,8 +11,8 @@ function initial() {
     const saved = localStorage.getItem(KEY);
     if (saved && STRINGS[saved]) return saved;
   } catch {}
-  const nav = (navigator.language || 'ko').toLowerCase();
-  return nav.startsWith('ko') ? 'ko' : 'en';
+  const nav = (navigator.language || 'ko').toLowerCase().slice(0, 2);
+  return STRINGS[nav] ? nav : 'en';
 }
 
 let lang = initial();
@@ -39,9 +39,9 @@ export function onLangChange(fn) {
 
 export { LANGS };
 
-/** 번역. 키가 없으면 한국어 → 키 그대로 */
+/** 번역. 키가 없으면 영어 → 한국어 → 키 그대로 */
 export function t(key, params) {
-  let s = STRINGS[lang]?.[key] ?? STRINGS.ko[key] ?? key;
+  let s = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? STRINGS.ko[key] ?? key;
   if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? tr(params[k]) : m));
   return s;
 }

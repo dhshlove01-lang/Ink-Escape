@@ -497,7 +497,9 @@ const PLATE_DS = 2; // 캔버스를 2배로 그려 글자를 또렷하게
 const PLATE_H_W = 0.27; // 이름표 높이 (m). 옛 2줄 이름표(0.46)의 이름 글자 크기와 비슷하게
 const PLATE_MAX_W = 1.78; // 5인 로비 간격(2.05m)에서 이웃과 겹치지 않는 최대 폭 (m)
 
-const plateFont = (px, weight = '') => `${weight}${px}px "Jua", "Malgun Gothic", sans-serif`;
+// 이름표 글꼴 = CSS 토큰 --font-display (언어마다 style.css :lang 이 값을 바꿈 — 중·일은 그 언어 글꼴)
+const displayFamily = () => getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || '"Jua", sans-serif';
+const plateFont = (px, weight = '') => `${weight}${px}px ${displayFamily()}`;
 
 function plateRoleText(role, solo) {
   return solo ? t('role.both') : role === 'tagger' ? t('role.taggerShort') : role === 'player' ? t('role.playerShort') : t('role.randomShort');
@@ -524,7 +526,7 @@ function makePlateTexture({ name, badge, role, mine, owner, solo }) {
   const badgeH = badgeText ? Math.round(PLATE_BADGE_PX * 1.65) : 0;
   let badgeW = 0;
   if (badgeText) {
-    m.font = `700 ${PLATE_BADGE_PX}px "Jua", system-ui, sans-serif`;
+    m.font = plateFont(PLATE_BADGE_PX, '700 ');
     badgeW = Math.ceil(m.measureText(badgeText).width) + PLATE_BADGE_PX;
   }
 
@@ -602,7 +604,7 @@ function makePlateTexture({ name, badge, role, mine, owner, solo }) {
     roundRect(g, bx, cy2 - 1 - badgeH / 2, badgeW, badgeH, badgeH / 2);
     g.fill();
     g.fillStyle = '#0d0b10';
-    g.font = `700 ${PLATE_BADGE_PX}px "Jua", system-ui, sans-serif`;
+    g.font = plateFont(PLATE_BADGE_PX, '700 ');
     g.textAlign = 'center';
     g.fillText(badgeText, bx + badgeW / 2, cy2);
   }
