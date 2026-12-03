@@ -322,7 +322,9 @@ export class TaggerView {
     if (r.stats?.ranged) parts.push(el('span', { class: 'chip' }, icon('icon.ranged', '🎯'), ' ' + t('trait.ranged', { m: r.stats.ranged })));
     // 수치 네 칸 (2026-12-03 사용자 "비는 부분이 많다" → 미리보기 오른쪽에 HP·키·속도·잉크)
     const tile = (k, v) => el('div', { class: 'pv-stat' }, el('span', { class: 'pv-stat-k' }, t('pv.' + k)), el('span', { class: 'pv-stat-v' }, v));
-    const stats = r.stats ? [tile('hp', r.stats.hp), tile('height', `${r.stats.height}m`), tile('speed', r.stats.speed), tile('ink', r.cost)] : strokes.length ? [tile('ink', r.cost)] : [];
+    // 네 칸은 늘 같은 자리·같은 크기 (2026-12-03 사용자) — 아직 수치가 없으면 '–'
+    const st = r.stats;
+    const stats = strokes.length ? [tile('hp', st ? st.hp : '–'), tile('height', st ? `${st.height}m` : '–'), tile('speed', st ? st.speed : '–'), tile('ink', r.cost)] : [];
     // 부위 한 줄 — 글자색 = 작은 그림의 부위 색 (범례 겸)
     const pc = r.traits?.parts;
     const partSpans = pc ? PART_ORDER.filter((k) => pc[k] > 0).map((k) => el('span', { class: 'pv-part', style: { color: PART_COLORS[k] } }, t('part.' + k, { n: pc[k] }))) : [];

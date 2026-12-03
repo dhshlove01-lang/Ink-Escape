@@ -1092,13 +1092,14 @@ body.art-btn-allin .spawn-toggle.allin {
 .team-augs .aug-chip { padding: 0; background: none; border: 0; }
 
 /* 술래 미리보기 부위 그림 (2026-12-03 부위 판정, tagger/PartThumb.js) — 도화지는 깨끗하게, 옆 작은 그림 + 한 줄 */
-.tg-preview:has(.part-thumb) { grid-template-columns: 84px fit-content(52%) minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 7px 10px; }
+.tg-preview:has(.part-thumb) { grid-template-columns: 84px minmax(0, 1fr) var(--pv-stats-w); align-items: center; column-gap: 12px; padding: 7px 10px; height: 100px; }
+.tg-preview { --pv-stat-w: 68px; --pv-stats-w: calc(var(--pv-stat-w) * 4 + 15px); }
 .part-thumb { width: 84px; height: 84px; border-radius: 8px; background: var(--ink-3); border: 1.5px solid var(--line); }
-/* 수치 네 칸 — 한 줄 4칸, 이름 위·숫자 아래. 글 칸은 글 길이만큼(fit-content)이라 글과 수치 사이가 비지 않음 (2026-12-03 사용자 "비는 부분이 많다" 두 번) */
-.pv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-.pv-stat { background: var(--ink-3); border-radius: 7px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
-.pv-stat-k { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.pv-stat-v { font-family: var(--font-num); font-size: 17px; color: var(--chalk); font-variant-numeric: tabular-nums; }
-.pv-text { display: grid; gap: 3px; min-width: 0; }
+/* 수치 네 칸 — 크기·자리 고정(칸 68×46, 오른쪽 끝). 가운데 글은 남은 너비에서 줄바꿈 → 글이 길어도 수치를 밀거나 겹치지 않음 (2026-12-03 사용자) */
+.pv-stats { display: grid; grid-template-columns: repeat(4, var(--pv-stat-w)); grid-auto-rows: 46px; gap: 5px; }
+.pv-stat { background: var(--ink-3); border-radius: 7px; padding: 4px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; overflow: hidden; }
+.pv-stat-k { font-size: 11px; color: var(--muted); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pv-stat-v { font-family: var(--font-num); font-size: 17px; color: var(--chalk); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pv-text { display: grid; gap: 3px; min-width: 0; max-height: 84px; overflow: hidden; overflow-wrap: anywhere; }
 .pv-parts { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 15px; }
 .pv-part { font-family: var(--font-display); }
