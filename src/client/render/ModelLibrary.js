@@ -196,7 +196,9 @@ function tintModel(root, hex) {
       if (!m.map?.image) return m;
       const c = m.clone();
       c.map = m.map.clone();
-      c.map.image = tintedHatImage(m.map.image, hex);
+      // clone() 은 그림(source)을 같이 쓴다 → image 만 바꾸면 원본 토끼 그림까지 바뀌어 처음 칠한 빨강이 모두에게 번졌다
+      //  (2026-12-03 사용자 "다 빨강으로 나와"). 새 source 로 따로 둔다.
+      c.map.source = new THREE.Source(tintedHatImage(m.map.image, hex));
       c.map.needsUpdate = true;
       return c;
     });

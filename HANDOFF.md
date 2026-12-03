@@ -166,7 +166,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 ## 지금 진행 중
 
-- [ ] **(12-03 사용자) 로비 READY·버튼 배치 + 궁전 소품** — [x] 모두 READY 여야 시작(`GameServer MSG.START` → `err.notAllReady` 5개 언어, 방장 버튼 `disabled`, 테스트 '시작: 방장 말고 모두 READY') · [x] 시작·READY 버튼 배치(사용자 답 '오른쪽 아래 고정'): `LobbyView` 오른쪽 칸 = `.lobby-side-scroll`(설정 판들만 스크롤) + `.lobby-foot`(READY 수 — 머리줄에서 옮김 · 버튼 · 안내). `art/reference/lobby_foot_pinned_1203.png`(판을 일부러 늘려 본 것) · [x] 궁전 소품 겹침: 양옆 방 촛대·깃발이 탈출문 문틀(GLB, 바깥벽에서 1.73m · ±6m) 안에 파묻혀 있었음 → 문틀 앞으로(깃발 u 2.3 v ±4.6, 촛대 u 2.5 v ±5.9), 동쪽 보물·상자·통도 비켜 놓음. 다른 소품끼리 겹침은 없음(눈으로 본 반지름으로 검사) — `art/reference/palace_annex_door_1203.png` · [x] 양옆 방 창 2개·동쪽 방 악마 석상 뺌 (`buildPalace` 양옆 방) · [x] 대기실 캐릭터 총 잡는 손: 총구를 아래로 돌려 들면서도 총 원점을 손에 두어 손이 총 가운데를 잡던 것 → `CharacterRig.placeGun` 에 `gun.userData.gripToHand`(있으면 모델 손잡이 `userData.grip` 을 손에), 대기실(`CharacterStage.LOW_READY.hand`)만 씀 — 경기 화면 총은 그대로. `art/reference/lobby_gun_grip_1203.png`
 - [x] **(12-03) 언어 추가: 중국어(간체)·일본어·스페인어** — 작업 기록 '언어 3개 추가'. 원어민 검수는 Steam 체크리스트 13.
 - [x] **(12-03) 닉네임 글꼴 · 임시 효과음 11개** — 작업 기록 '닉네임 글꼴'·'임시 효과음'. 진짜 소리를 받으면 같은 이름으로 덮어쓰기만.
 
@@ -264,6 +263,15 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-03 · 로비 READY·버튼 배치 · 궁전 양옆 방 · 대기실 총 손잡이 · 토끼 4색 · 결과 화면 기울어짐
+- **모두 READY 여야 시작**: `GameServer` MSG.START 에서 방장 확인 다음 `lobby.allReady()` 아니면 `err.notAllReady`(5개 언어). 방장 시작 버튼 `disabled: !allReady`(`screens.js`). 테스트: `server.test.mjs setup()` 이 방장 말고 모두 READY 를 보냄 + 새 테스트 '시작: 방장 말고 모두 READY 여야 시작', `options`·`hostMigration` 테스트도 READY 후 시작.
+- **시작·READY 버튼이 스크롤 없이 보이게** (사용자 답 '오른쪽 아래 고정'): `LobbyView` 오른쪽 칸 = `.lobby-side-scroll`(설정 판만 스크롤) + `.lobby-foot`(READY 수 — 머리줄에서 옮김 · 버튼 · 안내). `art/reference/lobby_foot_pinned_1203.png`.
+- **궁전 소품 겹침 / 양옆 방**: 양옆 방 촛대·깃발이 탈출문 문틀 GLB(바깥벽에서 1.73m, ±6m) 안에 파묻혀 있었음 → 깃발 u 2.3 v ±4.6, 촛대 u 2.5 v ±5.9, 동쪽 보물·상자·통도 비킴. 창 2개·동쪽 방 악마 석상 뺌(`maps.js` 양옆 방 반복문). `art/reference/palace_annex_door_1203.png`.
+- **대기실 총 잡는 손**: 손이 총 가운데를 잡고 있었다 → `CharacterRig.placeGun` 에 `gun.userData.gripToHand`(있으면 모델 손잡이 `userData.grip` 을 손뼈에). 대기실(`CharacterStage` `LOW_READY.hand`)만 쓰고 경기 화면 총은 그대로. `art/reference/lobby_gun_grip_1203.png`.
+- **토끼가 노랑·초록·파랑 없이 다 빨강** (사용자 사진): `ModelLibrary.tintModel` 이 `map.clone()` 뒤 `map.image = …` 로 바꿨는데 three r160 의 `Texture.clone()` 은 그림(`source`)을 같이 쓴다 → 처음 칠한 빨강이 **원본 토끼 그림**에 덮였고, 다음 색들은 빨강 모자(색상 0°)에서 칠하려니 모자 색 범위(15~60°)를 벗어나 그대로 빨강. 고침: `c.map.source = new THREE.Source(tintedHatImage(...))`. 검증: 4색을 한꺼번에 받은 뒤 모자 색상 — 고치기 전 모두 0°, 고친 뒤 빨 0 · 노 40 · 초 140 · 파 220 · 원본 40. `art/reference/lobby_colors_1203.jpg`.
+- **결과 화면 캐릭터가 자꾸 앞으로 기울어짐**: 결과 화면 딴짓 '꾸벅 인사(bow)' 가 몸 전체를 발끝 기준 0.45rad(≈26°) 앞으로 돌려 쓰러지는 것처럼 보였다 → `CharacterStage.RESULT_ACTS` 에서 bow 뺌(깡총·한 바퀴만). 아무 목록에도 없던 `look`·`stretch`·`tilt` 자세 코드도 같이 정리.
+- 검증: `npm test` 89/89, smoke `{"monsters":1,"errors":[]}`, 헤드리스 대기실 4색·결과 화면 스크린샷.
 
 ### 2026-12-03 · 미로 손보기 (사용자 사진 3장): 레버 손잡이 · 석상 머리 · 발밑 원 · 문 위 벽 줄무늬 · 중앙 홀 비우기
 - **레버 손잡이가 받침에서 떨어짐**: 손잡이 모델을 바닥 가운데를 축으로 돌려서 닫히면 경첩이 벽에서 0.6m 쯤 휙 나갔다 → `LeverGates`: 손잡이 모델 아래 30% 꼭짓점 상자 가운데(경첩 블록, 새 `lowBox`)를 회전축으로 옮기고, 그 축을 받침 모델 앞면에(`modelOr` 새 `afterFit`). 수치 `themes.js maze.leverGate.lever.hubLow 0.3 · hubOut 0.02`.

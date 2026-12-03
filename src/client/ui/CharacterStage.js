@@ -382,7 +382,7 @@ export class CharacterStage {
       // 대기: 정면을 본 채 천천히 좌우로 고개(몸)만 돌린다. 몸을 늘이거나 찌그러뜨리지 않는다 (사용자 지시 2026-11-27)
       let bob = 0;
       let rx = 0, rz = 0, ry = result ? Math.sin(t * 0.55 + ph) * 0.7 : Math.sin(t * IDLE_SWAY.speed + ph) * IDLE_SWAY.angle;
-      // 딴짓: 대기실에선 술래의 연필 낙서만, 결과 화면에선 인사·깡총·한 바퀴
+      // 딴짓: 대기실에선 술래의 연필 낙서·제자리 걷기, 결과 화면에선 깡총·한 바퀴
       if (!f.act) {
         f.nextAct -= dt;
         if (f.nextAct <= 0) {
@@ -759,7 +759,8 @@ const IDLE_SWAY = { speed: 0.5, angle: 0.32 }; // 대기 좌우 돌기: 속도(r
 // 대기실: 가끔 제자리에서 걷기·달리기 클립을 잠깐 (2026-11-29 사용자). 속도는 CharacterRig 가 클립을 고르는 기준(걷기 0.25~5.2, 달리기 5.2+)
 const PLAYER_ACTS = ['walk', 'run'];
 const LOBBY_MOVE = { chance: 0.5, walk: { speed: 3.2, dur: 2.8 }, run: { speed: 6.5, dur: 2.0 } };
-const RESULT_ACTS = ['hop', 'spin', 'bow'];
+// 결과 화면: 깡총·한 바퀴만. 꾸벅 인사는 몸 전체가 발끝 기준으로 앞으로 기울어 쓰러지는 것처럼 보였다 (2026-12-03 사용자)
+const RESULT_ACTS = ['hop', 'spin'];
 const DOODLES = ['spiral', 'star', 'smile', 'heart', 'zigzag'];
 
 // 캐릭터 모델 안쪽(createAnimalModel 의 holder)에 붙은 리그 — GLB 가 늦게 오면 바뀌므로 매번 찾는다
@@ -790,7 +791,7 @@ function pickAct(f, result) {
   let name = list[Math.floor(Math.random() * list.length)];
   if (name === f.lastAct) name = list[(list.indexOf(name) + 1) % list.length];
   f.lastAct = name;
-  const dur = { bow: 1.6, look: 2.6, stretch: 1.8, hop: 1.1, spin: 1.3, tilt: 1.8, walk: LOBBY_MOVE.walk.dur, run: LOBBY_MOVE.run.dur }[name];
+  const dur = { hop: 1.1, spin: 1.3, walk: LOBBY_MOVE.walk.dur, run: LOBBY_MOVE.run.dur }[name];
   return { name, t: 0, dur };
 }
 
@@ -799,22 +800,12 @@ const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 // 동작별 자세 (sway 기준: rx>0 앞으로 숙임, ry 고개 돌림, rz 옆으로 기울임)
 function actPose(name, k, env, t) {
   switch (name) {
-    case 'bow': { // 꾸벅 인사 + 마지막에 살짝 통
-      const b = Math.sin(Math.PI * Math.min(1, k / 0.7));
-      return { rx: b * b * 0.45, dy: k > 0.75 ? Math.sin(((k - 0.75) / 0.25) * Math.PI) * 0.12 : 0 };
-    }
-    case 'look': // 두리번두리번
-      return { ry: Math.sin(k * Math.PI * 2) * 0.75 * env, rz: Math.sin(k * Math.PI * 2) * 0.05 };
-    case 'stretch': // 기지개: 쭉 늘었다가
-      return { sy: 1 + env * 0.13, sxz: 1 - env * 0.06, rx: -env * 0.12 };
     case 'hop': { // 깡총깡총
       const h = Math.abs(Math.sin(k * Math.PI * 2));
       return { dy: h * 0.38 * (1 - k * 0.35) };
     }
     case 'spin': // 제자리 한 바퀴
       return { ry: ease(k) * Math.PI * 2, dy: env * 0.22 };
-    case 'tilt': // 갸우뚱
-      return { rz: env * 0.24, ry: env * 0.25 };
     case 'draw': // 숙여서 바닥에 끄적끄적
       return { rx: env * 0.3 + Math.sin(t * 9) * 0.02 * env, rz: Math.sin(t * 7) * 0.05 * env, ryAbs: Math.sin(t * 3.1) * 0.12 };
     default:
