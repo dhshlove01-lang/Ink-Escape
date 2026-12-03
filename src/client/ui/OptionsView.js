@@ -17,7 +17,7 @@ function groupOf(path) {
   if (g === 'aug') return AUG_P.has(k) ? 'augPlayer' : 'augTagger';
   return g;
 }
-const TABS = ['match', 'player', 'gun', 'grenade', 'ink', 'spawn', 'monster', 'boss', 'giant', 'supply', 'xp', 'inkwell', 'augPlayer', 'augTagger', 'score'];
+const TABS = ['match', 'player', 'gun', 'grenade', 'ink', 'spawn', 'monster', 'boss', 'giant', 'supply', 'xp', 'inkwell', 'gate', 'augPlayer', 'augTagger', 'score'];
 
 // 경로 → 보이는 이름
 function labelOf(path) {

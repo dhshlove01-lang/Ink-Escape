@@ -10,6 +10,7 @@ export const IMAGE_DEFS = {
   'tex.pillar': A + 'tex/pillar.webp',
   'tex.palace_wall': A + 'tex/palace_wall.webp', // 대마왕 궁전 (심리스 1024)
   'tex.maze_wall': A + 'tex/maze_wall.jpg',
+  'tex.palace_sky': A + 'tex/palace_sky.webp', // 궁전 높은 창 밖 하늘 (2:1 파노라마, 원본 art/reference/palace_sky/ref_gemini.webp — 창틀 자르고 노을을 위 30% 로, 좌우 이음 · 2026-12-03)
   // 미술실 벽 그림 6장 (2026-12-02 사용자, 마스킹 테이프 붙은 아이들 낙서 — render/WallArt.js, 테마 wallArt)
   'art.wall1': A + 'tex/artroom/wall_1.webp',
   'art.wall2': A + 'tex/artroom/wall_2.webp',

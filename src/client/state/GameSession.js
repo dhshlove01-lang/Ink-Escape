@@ -89,6 +89,7 @@ export class GameSession extends Emitter {
     if (this.snaps.length > 40) this.snaps.shift();
     this.latest = s;
     if (s.open && !this.doorOpen) this.setDoorOpen(this.doorRevealed);
+    if (s.gt) s.gt.forEach(([c], i) => this.map.setGate(i, !!c)); // 레버 문: 내 화면의 맵 판정도 같이 (이동·총알·시야)
     this.emit('snap', s);
   }
 

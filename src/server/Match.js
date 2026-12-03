@@ -8,6 +8,7 @@ import { ClockSystem, InkSystem, StatusSystem, EscapeSystem, VictorySystem } fro
 import { SupplySystem } from './systems/SupplySystem.js';
 import { XpSystem } from './systems/XpSystem.js';
 import { InkWellSystem } from './systems/InkWellSystem.js';
+import { GateSystem } from './systems/GateSystem.js';
 import { AiTagger } from './ai/AiTagger.js';
 import { BotPlayers } from './ai/BotPlayers.js';
 import { hitsPerSec, monsterDmgMult } from '../shared/augmentMath.js';
@@ -50,6 +51,7 @@ export class Match {
     this.supply = new SupplySystem({ rng });
     this.xp = new XpSystem();
     this.inkwells = new InkWellSystem({ rng });
+    this.gates = new GateSystem(map); // 레버 문 (없는 맵은 빈 목록)
     const nav = new NavigationSystem(map);
     this.systems = [
       new ClockSystem(),
@@ -294,6 +296,7 @@ export class Match {
       wellIn: r1(Math.max(0, (t.wellReadyAt || 0) - this.time)), // 술래: 다음 병까지
       p: players,
       m: monsters,
+      ...(this.map.gates.length ? { gt: this.gates.snapshot(this) } : {}), // 레버 문 [닫힘, 대기 초]
     };
   }
 }

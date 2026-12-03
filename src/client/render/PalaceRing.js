@@ -7,7 +7,8 @@ import { url } from './Images.js';
 // 둥근 궁전 벽 꾸미기 (2026-12-03 사용자 궁전 아트 4단계 "A 창밖 원경 + B 벽 형태"). 설정은 themes.js palace.ring
 //  · 벽 기둥(pilaster): maps.js 가 창 양옆에 놓은 'pilaster' 소품 자리에 기둥 모델 (부딪힘은 맵 데이터, 여기는 그림만)
 //  · 하늘 창(skyWindows): 리브 사이 높은 곳(스테인드글라스 위)에 뚫린 아치 창 — 안에 창밖 하늘 파노라마.
-//    파노라마는 "굴절 매핑"으로 보는 방향마다 다른 곳이 보여(창이 아니라 진짜 먼 하늘처럼) 움직이면 원경이 따라 바뀐다.
+//    창 안은 "보는 방향"으로 파노라마를 찍어(skyMaterial) 창이 아니라 진짜 먼 하늘처럼, 움직이면 원경이 따라 바뀐다.
+//    진짜 360° 로 찍으면 창(폭 5° 쯤)엔 구름 한 조각만 보여서, 가로로 repeat 번 되풀이하고 세로는 올려다본 각도를 노을 줄에 맞춘다.
 //    그림(themes sky.tex, 2:1 파노라마)이 없으면 코드로 그린 붉은 하늘 + 첨탑 실루엣.
 //  · 코니스(cornice): 벽 맨 위(천장과 만나는 곳)를 두르는 돌 장식 띠 — 코드 모양(회전체)
 //  하늘 창·코니스는 천장 레이어(술래 탑뷰에선 안 보임 — 리브와 같음).
@@ -73,9 +74,37 @@ function fallbackSky(cfg) {
 function skyTexture(cfg) {
   const u = cfg.tex && url(cfg.tex);
   const tex = u ? new THREE.TextureLoader().load(u) : fallbackSky(cfg);
-  tex.mapping = THREE.EquirectangularRefractionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
   return tex;
+}
+
+// 보는 방향 → 그림 좌표: 가로 = 방위각 × repeat, 세로 = 올려다본 각이 horizonElev 일 때 그림의 horizonV (노을 줄), 1 rad 당 vScale
+function skyMaterial(cfg) {
+  const v = cfg.view;
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      map: { value: skyTexture(cfg) },
+      tint: { value: new THREE.Color(cfg.tint) },
+      k: { value: new THREE.Vector4(v.repeat, v.horizonV, THREE.MathUtils.degToRad(v.horizonElev), v.vScale) },
+      top: { value: new THREE.Color(v.topColor) },
+      fade: { value: v.topFade },
+    },
+    vertexShader: `varying vec3 vDir;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vDir = w.xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 tint; uniform vec4 k; uniform vec3 top; uniform float fade; varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float az = atan(d.x, -d.z) / 6.2831853;
+        float el = asin(clamp(d.y, -1.0, 1.0));
+        float t = k.y - (el - k.z) * k.w; // 그림 위에서 비율
+        vec3 c = texture2D(map, vec2(fract(az * k.x), 1.0 - clamp(t, 0.002, 0.998))).rgb;
+        c = mix(top, c, smoothstep(0.0, fade, t)); // 그림 위 끝 너머는 어두운 하늘
+        gl_FragColor = vec4(c * tint, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
 }
 
 function buildSkyWindows(scene, map, cfg, layer) {
@@ -83,7 +112,7 @@ function buildSkyWindows(scene, map, cfg, layer) {
   const away = (x, z, list, d) => list.every((q) => Math.hypot(x - q.x, z - q.z) > d);
   const doors = map.doors.map((d) => d.center);
   const passages = (map.annexes || []).map(({ passage: q }) => ({ x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2 }));
-  const skyMat = new THREE.MeshBasicMaterial({ envMap: skyTexture(cfg), refractionRatio: 0.98, fog: false, color: cfg.tint });
+  const skyMat = skyMaterial(cfg);
   const frameMat = new THREE.MeshStandardMaterial({ color: cfg.frameColor, roughness: 0.75, metalness: 0.2 });
   const trimMat = new THREE.MeshStandardMaterial({ color: cfg.trimColor, roughness: 0.4, metalness: 0.7, emissive: cfg.trimColor, emissiveIntensity: 0.15 });
   const { w, y0, y1 } = cfg;

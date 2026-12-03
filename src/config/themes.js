@@ -40,7 +40,12 @@ export const THEMES = {
       pilaster: { models: ['palace_pilaster', 'arch_pillar_ornate'], width: 1.5, height: 8.6 },
       // 하늘 창: 리브 사이(15°+30°×k) 스테인드글라스 위. tex = 2:1 파노라마 그림 키(assets.js, 없으면 코드 하늘)
       sky: {
-        tex: 'tex.palace_sky', count: 12, phase: 0.5, w: 3.2, y0: 8.4, y1: 13.3, horizon: 0.31, frame: 0.32, depth: 0.35, skipDoor: 5,
+        tex: 'tex.palace_sky', count: 12, phase: 0.5, w: 3.2, y0: 8.4, y1: 13.3, horizon: 0.31,
+        frame: 0.32, depth: 0.35, skipDoor: 5,
+        // 창 안 하늘 찍는 법 (PalaceRing.skyMaterial): repeat = 한 바퀴에 그림 되풀이 수 (창 12개와 서로소인 5 → 12개 창이 모두 다른 부분) ·
+        //  horizonV = 올려다본 각 horizonElev(°)일 때 보이는 그림 높이(위에서 비율) · vScale = 1 rad 당 그림 높이 (repeat/π 면 가로세로 비율 그대로, 조금 작게 해 위쪽까지 담음) ·
+        //  topFade = 그림 맨 위 이 비율 안은 어두운 하늘로 녹임 (더 올려다봐도 줄무늬 없이)
+        view: { repeat: 5, horizonV: 0.37, horizonElev: 28, vScale: 1.15, topFade: 0.06, topColor: 0x1a0a10 },
         tint: 0xffffff, frameColor: 0x2a2230, trimColor: 0xb08a3a,
         fallbackGradient: [[0, '#07040c'], [0.1, '#2a0b1c'], [0.22, '#8a1b22'], [0.3, '#e0602e'], [0.36, '#3a0d14'], [1, '#050306']],
         fallbackSilhouette: '#0b0610',

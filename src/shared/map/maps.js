@@ -405,6 +405,13 @@ function buildMaze() {
   // 2026-12-02 사용자: 문틀(12m)이 문 앞 통로(6m)보다 넓어 옆벽에 파묻힘 → 통로를 양옆 한 칸씩 끝까지 넓힌다(10m, 보이는 것 = 부딪힘)
   for (const d of doors) widenApproach(cells, W, H, d, 1);
 
+  // 레버 문 2개 (2026-12-03 사용자): 중앙 홀 북쪽 팔·서쪽 팔 — 둘 다 돌아가는 길이 있는 곳 (동쪽 팔은 막으면 동쪽 구역이 끊김).
+  //  문 = 통로를 가로지르는 한 줄(4칸 8m), 레버 = 문 양쪽 2칸 앞 옆벽에 하나씩 (어느 쪽에 갇혀도 열 수 있게)
+  const gates = [
+    gateRow({ along: 'x', a: 26, b: 29, at: 20, levers: [[30, 18, -1, 0], [30, 22, -1, 0]] }), // 북쪽 팔: x 26~29 · y 20, 레버는 동쪽 벽(x 30)
+    gateRow({ along: 'z', a: 26, b: 29, at: 19, levers: [[17, 25, 0, 1], [21, 25, 0, 1]] }),  // 서쪽 팔: y 26~29 · x 19, 레버는 북쪽 벽(y 25)
+  ];
+
   // 횃불: 방·복도 벽면에 고르게 (문 장식과 7m 이내는 건너뜀). 후보를 섞어서 9m 이상 띄워 최대 60개.
   const torches = [];
   const nearDoor = (x, y) => doors.some((d) => Math.hypot((x + 0.5) * CELL - d.center.x, (y + 0.5) * CELL - d.center.z) < 7);
@@ -532,6 +539,7 @@ function buildMaze() {
     roomCenters,
     rooms,
     props,
+    gates,
   });
 }
 
@@ -787,6 +795,21 @@ function widenApproach(cells, W, H, d, extra) {
   while (inside(lo - 1, first) && cells[at(lo - 1, first)] === TILE.FLOOR) lo--;
   while (inside(hi + 1, first) && cells[at(hi + 1, first)] === TILE.FLOOR) hi++;
   d.approach = (hi - lo + 1) * CELL;
+}
+
+// 레버 문 한 줄: along 'x' = 가로 줄(y = at, x = a..b), 'z' = 세로 줄(x = at, y = a..b).
+// 레버 [벽 칸 cx, cy, 법선 nx, nz] → 벽 칸의 바닥 쪽 면 위 점
+function gateRow({ along, a, b, at, levers }) {
+  const cells = [];
+  for (let k = a; k <= b; k++) cells.push(along === 'x' ? [k, at] : [at, k]);
+  const mid = (a + b + 1) / 2, c = at + 0.5;
+  return {
+    cells,
+    along,
+    center: along === 'x' ? { x: mid * CELL, z: c * CELL } : { x: c * CELL, z: mid * CELL },
+    span: (b - a + 1) * CELL,
+    levers: levers.map(([cx, cy, nx, nz]) => ({ x: (cx + 0.5 + nx * 0.5) * CELL, z: (cy + 0.5 + nz * 0.5) * CELL, nx, nz, cx, cy })),
+  };
 }
 
 export function createMap(id) {

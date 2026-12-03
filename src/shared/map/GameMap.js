@@ -11,7 +11,7 @@ const ON_TOP = 0.08; // 발이 소품 윗면보다 이만큼 아래까지는 '�
 export const STEP = 0.45;
 
 export class GameMap {
-  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, annexes = [], props = [] }) {
+  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, annexes = [], props = [], gates = [] }) {
     this.id = id;
     this.name = name;
     this.w = w;
@@ -28,6 +28,12 @@ export class GameMap {
     this.solids = props.filter((p) => p.solid);
     this.ramps = this.solids.filter((p) => p.ramp);
     this.openDoor = -1;
+    // 레버 문 (2026-12-03 미로): 칸은 바닥(FLOOR)이고, 닫히면 solid() 가 벽으로 본다 → 이동·길찾기·총알·시야가 모두 따라온다
+    //  [{ cells:[[cx,cy]...], center:{x,z}, along:'x'|'z'(문판이 놓인 방향), levers:[{ x, z, nx, nz }] }]
+    this.gates = gates;
+    this.closedGates = new Set();
+    this._gateOf = new Map();
+    gates.forEach((g, i) => g.cells.forEach(([cx, cy]) => this._gateOf.set(cy * w + cx, i)));
     this._doorOf = new Map();
     doors.forEach((d, i) => d.cells.forEach(([cx, cy]) => this._doorOf.set(cy * w + cx, i)));
     // 문 입구: 둥근 벽이 문 앞을 막지 않게 (문 칸 상자를 안쪽으로 3칸 늘린 사각형)
@@ -138,6 +144,16 @@ export class GameMap {
     this.openDoor = i;
   }
 
+  setGate(i, closed) {
+    if (closed) this.closedGates.add(i);
+    else this.closedGates.delete(i);
+  }
+
+  gateAt(cx, cy) {
+    const g = this._gateOf.get(cy * this.w + cx);
+    return g === undefined ? -1 : g;
+  }
+
   tile(cx, cy) {
     if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h) return TILE.WALL;
     return this.cells[cy * this.w + cx];
@@ -145,7 +161,7 @@ export class GameMap {
 
   solid(cx, cy) {
     const t = this.tile(cx, cy);
-    if (t === TILE.FLOOR) return false;
+    if (t === TILE.FLOOR) return this.closedGates.size > 0 && this.closedGates.has(this._gateOf.get(cy * this.w + cx));
     if (t === TILE.DOOR) return this._doorOf.get(cy * this.w + cx) !== this.openDoor;
     return true;
   }
@@ -189,8 +205,10 @@ export class GameMap {
             x += (dx / d) * (r - d);
             z += (dz / d) * (r - d);
           } else {
-            // 중심이 벽 안: 가장 가까운 면으로
-            const opts = [[x - minX, -1, 0], [maxX - x, 1, 0], [z - minZ, 0, -1], [maxZ - z, 0, 1]];
+            // 중심이 벽 안: 가장 가까운 면으로 — 그 너머도 벽인 면은 빼고 (닫힌 레버 문처럼 넓은 벽 안에서 옆 칸으로만 밀리던 것, 2026-12-03)
+            let opts = [[x - minX, -1, 0], [maxX - x, 1, 0], [z - minZ, 0, -1], [maxZ - z, 0, 1]];
+            const open = opts.filter(([, sx, sz]) => !this.solid(cx + sx, cy + sz));
+            if (open.length) opts = open;
             opts.sort((a, b) => a[0] - b[0]);
             const [d, sx, sz] = opts[0];
             x += sx * (d + r);
@@ -395,7 +413,7 @@ export class GameMap {
   // 바닥 (둥근 벽 안, 소품 위가 아닌 곳)
   isFloor(x, z) {
     const cx = Math.floor(x / CELL), cy = Math.floor(z / CELL);
-    if (this.tile(cx, cy) !== TILE.FLOOR) return false;
+    if (this.tile(cx, cy) !== TILE.FLOOR || this._gateOf.has(cy * this.w + cx)) return false; // 레버 문 칸은 바닥으로 안 침 (병·상자가 문 밑에 놓이지 않게)
     if (!this.inBounds(x, z, 0.3)) return false;
     return !this.solids.some((p) => insideProp(p, x, z, 0.3));
   }

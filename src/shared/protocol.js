@@ -21,6 +21,7 @@ export const MSG = {
   AUG_PICK: 'augpick',     // { side: 'player'|'tagger', key }  보급 증강 고르기
   WELL: 'well',            // { x, z }  술래: 잉크병 놓기 (2026-11-30)
   ERASE: 'erase',          // { id | null }  플레이어: 잉크병 지우기 시작·그만 (E 길게)
+  LEVER: 'lever',          // { i }  플레이어: 레버 문 i 당기기 (E, 2026-12-03 미로)
   // 계산 PC(호스트) 옮기기 — 경기 시작 때 핑 좋은 사람으로 (2026-11-30, server/HostMigration.js)
   PROBE_RESULT: 'proberes',  // { rtt: { 상대 id: ms } }  다른 손님까지 잰 핑
   MIGRATE_READY: 'migready', // { addr }  새 호스트: 새 주소로 방을 열었음

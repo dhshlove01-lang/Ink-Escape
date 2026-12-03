@@ -85,6 +85,11 @@ export const COMMANDS = {
     m.inkwells.erase(m, p, msg.id);
   },
 
+  // 레버 문 (2026-12-03): 거리·대기시간 검사는 GateSystem
+  [MSG.LEVER](m, p, msg) {
+    m.gates.pull(m, p, Math.floor(num(msg.i)));
+  },
+
   [MSG.VIEW](m, p, msg) {
     if (!m.solo || !p) return; // 혼자 테스트에서만: 술래 화면을 보는 동안 내 캐릭터는 공격받지 않는다
     p.afk = !!msg.tagger;
