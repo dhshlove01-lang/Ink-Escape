@@ -14,6 +14,7 @@ import { buildWindowLight } from '../render/WindowLight.js';
 import { buildWindowViews } from '../render/WindowView.js';
 import { instancedModel, buildRoundArch, buildGridArch } from '../render/ArchKit.js';
 import { buildPalaceRing } from '../render/PalaceRing.js';
+import { buildLeverGates } from '../render/LeverGates.js';
 import { getModelLibrary } from '../render/AnimalModels.js';
 import { buildHeightHaze } from '../render/HeightHaze.js';
 import { addFlameAt } from '../render/FlameSprites.js';
@@ -348,6 +349,8 @@ export function buildScene(map) {
   if (map.bounds) buildPalaceRing(scene, map, theme, CEILING_LAYER); // 벽 기둥·하늘 창·처마 띠 (2026-12-03)
   else buildGridArch(scene, map, theme, CEILING_LAYER);
 
+  const leverGates = buildLeverGates(scene, map, theme.leverGate, wallMat); // 레버 문 (2026-12-03 미로)
+
   // 공기·빛 (마왕 궁전): 따뜻한 빛 웅덩이·스테인드글라스 빛줄기·붉은 불티·바닥 안개
   const atmosphere = map.bounds ? buildPalaceAtmosphere(scene, map, theme) : null;
   // 높은 곳 안개 (테마 haze — 미로): 벽 윗부분·천장이 뿌옇고 어둡게. 플레이어만 본다
@@ -374,6 +377,7 @@ export function buildScene(map) {
         }
       }
       for (const g of gates) g.update(dt, time);
+      leverGates?.update(dt);
     },
     revealDoor(i) {
       revealed = i;

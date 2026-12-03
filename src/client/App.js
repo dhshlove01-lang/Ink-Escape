@@ -1,4 +1,5 @@
 import { CountdownTick } from './render/CountdownTick.js';
+import { GateSounds } from './render/GateSounds.js';
 import { applyRules, loadLocalRules } from '../config/balanceStore.js';
 import { MSG } from '../shared/protocol.js';
 import { MemoryLink } from '../net/Link.js';
@@ -305,6 +306,7 @@ export class App {
     if (session.isTagger) this.views.tagger = new TaggerView({ ...common, judge: this.judge });
     if (session.isPlayer) this.views.player = new PlayerView(common);
     new CountdownTick({ session, sfx: this.sfx }); // 마지막 몇 초 똑딱
+    if (session.map.gates.length) new GateSounds({ session, sfx: this.sfx }); // 레버 문 쿵·딸깍
     if (session.role !== 'spectator') this.views.picker = new AugmentPicker({ parent: holder, session, balance: this.balance, sfx: this.sfx });
     if (session.role === 'both') {
       this.views.tagger.setActive(false);

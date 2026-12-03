@@ -67,6 +67,9 @@ export const SFX_DEFS = {
 };
 
 // 남은 시간 '똑딱'(tick.wav)을 마지막 몇 초부터 (2026-12-03): 준비 시간 끝 · 판(문 열린 뒤 탈출 시간 포함) 끝
+// 레버 문 소리 (2026-12-03, render/GateSounds.js) — 전용 소리(gate_close·gate_open·lever)를 받으면 이름만 바꾼다
+export const GATE_SFX = { close: 'door', open: 'door', lever: 'click' };
+
 export const TICK_LAST_SEC = { prep: 5, match: 10 };
 
 // 플레이어 발소리 간격(m) — 걸음 길이. 달리면 걸음이 길어져 소리 간격은 시간상 비슷하게 빨라진다

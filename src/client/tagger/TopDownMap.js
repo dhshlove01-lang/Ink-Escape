@@ -298,6 +298,40 @@ export class TopDownMap extends Emitter {
   }
 
   // 소품 실루엣 (3D 와 같은 배치)
+  // 레버 문 (2026-12-03 미로): 닫힘 = 굵은 녹슨 막대, 열림 = 흐린 점선. 레버 = 작은 빨간 점
+  drawLeverGates(g, u, dpr) {
+    const m = this.map;
+    m.gates?.forEach((gate, i) => {
+      const closed = m.closedGates.has(i);
+      const [x0, z0] = [Math.min(...gate.cells.map((c) => c[0])), Math.min(...gate.cells.map((c) => c[1]))];
+      const [x1, z1] = [Math.max(...gate.cells.map((c) => c[0])) + 1, Math.max(...gate.cells.map((c) => c[1])) + 1];
+      const cx = gate.center.x, cz = gate.center.z;
+      const [ax, az, bx, bz] = gate.along === 'x' ? [x0 * CELL, cz, x1 * CELL, cz] : [cx, z0 * CELL, cx, z1 * CELL];
+      g.save();
+      g.lineCap = 'round';
+      if (closed) {
+        g.strokeStyle = 'rgba(20,12,8,0.95)';
+        g.lineWidth = 1.3;
+        g.beginPath(); g.moveTo(ax, az); g.lineTo(bx, bz); g.stroke();
+        g.strokeStyle = '#b0623a';
+        g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(ax, az); g.lineTo(bx, bz); g.stroke();
+      } else {
+        g.strokeStyle = 'rgba(176,98,58,0.55)';
+        g.lineWidth = 2 * u * dpr;
+        g.setLineDash([6 * u * dpr, 5 * u * dpr]);
+        g.beginPath(); g.moveTo(ax, az); g.lineTo(bx, bz); g.stroke();
+      }
+      g.restore();
+      g.fillStyle = '#e0483c';
+      for (const l of gate.levers) {
+        g.beginPath();
+        g.arc(l.x + l.nx * 0.3, l.z + l.nz * 0.3, this.mini ? 0.7 : 0.45, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+  }
+
   drawProps(g, u) {
     for (const p of this.props) {
       if (p.kind === 'barrel') {
@@ -534,6 +568,7 @@ export class TopDownMap extends Emitter {
 
     // 소품
     this.drawProps(g, u);
+    this.drawLeverGates(g, u, dpr);
 
     // 플레이어 주변 소환 금지 구역 (미니맵에서는 생략 — 작아서 다 덮는다)
     const players = S.players();

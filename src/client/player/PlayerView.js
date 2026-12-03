@@ -19,6 +19,7 @@ import { gfx } from '../render/GraphicsSettings.js';
 import { moveMult, jumps, pierceTargets } from '../../shared/augmentMath.js';
 import { augName } from '../ui/AugmentPicker.js';
 import { STEP_STRIDE } from '../../config/sfx.js';
+import { nearestLever } from '../../shared/gates.js';
 
 // 플레이어 1인칭 화면. 하위 부품을 조립하고 입력·네트워크를 잇는다.
 
@@ -364,7 +365,21 @@ export class PlayerView {
       this.eraseTarget = target;
       this.session.send({ t: MSG.ERASE, id: target });
     }
+    if (!prompt) return this.updateLever(me, holding); // 근처에 병도 없으면 레버 문 (같은 E 키)
     return { prompt, ring: target != null ? Math.max(0.02, me?.er || 0) : 0 };
+  }
+
+  // 레버 문 (2026-12-03 미로): E 를 누르는 순간 한 번 당김 — 거리·대기시간은 방장이 다시 검사 (GateSystem)
+  updateLever(me, holding) {
+    const pressed = holding && !this._leverHeld;
+    this._leverHeld = holding;
+    if (!me || me.st !== PSTATE.ALIVE) return { prompt: null, ring: 0 };
+    const near = nearestLever(this.session.map, this.ctrl.x, this.ctrl.z, this.b.gate.reach);
+    if (!near) return { prompt: null, ring: 0 };
+    const [closed, wait] = this.session.latest?.gt?.[near.gate] || [0, 0];
+    if (wait > 0) return { prompt: t('player.leverWait', { n: Math.ceil(wait) }), ring: 0 };
+    if (pressed) this.session.send({ t: MSG.LEVER, i: near.gate });
+    return { prompt: t(closed ? 'player.leverOpen' : 'player.leverClose'), ring: 0 };
   }
 
   update(dt) {

@@ -83,6 +83,14 @@ export const THEMES = {
     rune: false,
     banner: true,
     models: { torch: 'prop_torch', door: { frame: 'door_frame', leaf: 'door_leaf', lock: 'door_lock' } }, // 탈출문은 게임 표시라 궁전과 같은 모양 유지
+    // 레버 문 겉모습 (2026-12-03, render/LeverGates.js — 판정·대기시간은 balance.gate). openH = 문판 높이 = 위 벽 밑면, peek = 열렸을 때 위 벽 아래로 보이는 문판,
+    //  closeSec·openSec = 내려오는·올라가는 시간, lever: 높이 y · 받침 크기 · 손잡이 길이 · 벽에서 나온 거리 · 세로에서 벽 밖으로 기운 각(rad)
+    leverGate: {
+      openH: 7.5, slabT: 0.5, peek: 0.6, closeSec: 0.45, openSec: 1.6,
+      models: { slab: 'maze_gate', base: 'maze_lever_base', handle: 'maze_lever_handle' },
+      colors: { wood: 0x6e4c32, iron: 0x5c5048, knob: 0xb02a24 },
+      lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45 },
+    },
     arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
   },
   // 햇살 미술실 (2026-11-30 사용자: 귀염뽀짝·낮 햇살·밝게 — 해피한 느낌은 이 맵만). 임시 맵, 2D·소품은 사용자가 바꿔 끼움.
