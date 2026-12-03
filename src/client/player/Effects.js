@@ -108,6 +108,9 @@ function paperScrap(kind) {
 
 // 총알 자국 그림 (처음 쓸 때 한 번 그림): 까만 구멍 + 그을음 + 금
 let holeTex = null;
+const SNAP_M = 0.35; // 기둥 자국을 모델 겉면으로 옮길 때 찾는 앞뒤 거리 (판정 원기둥과 모델 차이보다 크게)
+const _snapO = new THREE.Vector3(), _snapM = new THREE.Matrix4();
+const isShown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 let puddleTex = null;
 function bulletHoleTexture() {
   if (holeTex) return holeTex;
@@ -224,8 +227,35 @@ export class Effects {
     this.holes++;
   }
 
+  // 총알이 멈춘 점 앞뒤 SNAP_M 안에서 장면의 shotSurface 모델(기둥 — SceneBuilder)에 닿는 겉면과 그 면 방향.
+  //  null = 모델에 안 닿음, undefined = 붙일 모델이 없음(그대로 쓴다)
+  snapToSurface(point, dir) {
+    const targets = this.scene.children.filter((o) => o.userData.shotSurface && o.visible);
+    if (!targets.length) return undefined;
+    const rc = (this._rc ||= new THREE.Raycaster());
+    rc.set(_snapO.copy(point).addScaledVector(dir, -SNAP_M), dir);
+    rc.far = SNAP_M * 2;
+    const hit = rc.intersectObjects(targets, true).find((h) => h.face && isShown(h.object));
+    if (!hit) return null;
+    const n = hit.face.normal.clone();
+    if (hit.instanceId != null) {
+      hit.object.getMatrixAt(hit.instanceId, _snapM);
+      n.transformDirection(_snapM);
+    }
+    n.transformDirection(hit.object.matrixWorld);
+    if (n.dot(dir) > 0) n.negate();
+    return { point: hit.point, normal: n };
+  }
+
   // 벽·기둥·바닥·천장에 총알 자국 (holeSec 동안, 마지막 1초에 흐려짐)
-  bulletHole(point, normal, kind) {
+  //  dir(총알 방향, 단위): 기둥은 판정 모양(원기둥)과 그려진 모델(팔각·장식)이 조금 달라서 모델 겉면으로 옮겨 붙인다.
+  //  모델에 안 닿으면(판정만 스친 곳) 자국 없음 — 예전엔 기둥 옆 공중에 떠 있었다 (2026-12-03 사용자 사진)
+  bulletHole(point, normal, kind, dir = null) {
+    if (kind === 'pillar' && dir) {
+      const s = this.snapToSurface(point, dir);
+      if (s === null) return;
+      if (s) ({ point, normal } = s);
+    }
     if (this.holes >= this.holeMax) {
       const old = this.items.find((x) => x.kind === 'hole');
       if (old) old.life = Math.min(old.life, 0.001);
@@ -235,9 +265,7 @@ export class Effects {
     m.scale.setScalar(0.3 + Math.random() * 0.08);
     m.quaternion.setFromUnitVectors(Z_AXIS, normal);
     m.rotateZ(Math.random() * Math.PI * 2);
-    // 기둥은 칸보다 얇게 그려져 있어서(칸의 84%) 그만큼 안쪽에
-    const inset = kind === 'pillar' ? -0.16 : 0;
-    m.position.copy(point).addScaledVector(normal, 0.012 + inset);
+    m.position.copy(point).addScaledVector(normal, 0.012);
     this.scene.add(m);
     this.holes++;
     this.items.push({ obj: m, life: this.holeSec, max: this.holeSec, kind: 'hole', mats: [mat] });

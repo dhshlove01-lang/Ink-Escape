@@ -11,7 +11,7 @@ const ON_TOP = 0.08; // 발이 소품 윗면보다 이만큼 아래까지는 '�
 export const STEP = 0.45;
 
 export class GameMap {
-  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, annexes = [], props = [], gates = [] }) {
+  constructor({ id, name, w, h, cells, spawn, doors, torches, roomCenters, rooms = [], bounds = null, annexes = [], props = [], gates = [], pillarShot = null }) {
     this.id = id;
     this.name = name;
     this.w = w;
@@ -26,6 +26,10 @@ export class GameMap {
     this.props = props;          // [{ kind, x, z, ry, s, y?, solid?: { r } | { hx, hz }, h?, tall?, ramp?, under? }] — h: 윗면 높이 (올라설 수 있음), ramp: 앞에서 뒤로 0→h 경사(계단, 상자 solid 만)
     //   under: 밑 빈 높이(m) — 키(발 + 몸 높이)가 이 이하인 것은 밑으로 지나간다 (탁자·책상 밑, 2026-11-30 미술실). 다리·가로대는 따로 solid 소품
     this.solids = props.filter((p) => p.solid);
+    // 기둥 칸의 총알 모양 (2026-12-03): [{ h, r }] = 높이 h 아래는 반지름 r 인 원기둥 (아래부터). 없으면 칸 전체가 막는다
+    this.pillarShot = pillarShot;
+    this._pillars = [];
+    if (pillarShot) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (cells[y * w + x] === TILE.PILLAR) this._pillars.push({ x: (x + 0.5) * CELL, z: (y + 0.5) * CELL });
     this.ramps = this.solids.filter((p) => p.ramp);
     this.openDoor = -1;
     // 레버 문 (2026-12-03 미로): 칸은 바닥(FLOOR)이고, 닫히면 solid() 가 벽으로 본다 → 이동·길찾기·총알·시야가 모두 따라온다
@@ -221,13 +225,15 @@ export class GameMap {
   }
 
   // 2D 광선이 벽에 닿는 거리 (DDA). 벽은 충분히 높다고 본다. props = false 면 키 큰 소품은 안 본다(벽만)
-  raycast(ox, oz, dx, dz, maxDist, props = true) {
+  // noPillar: 기둥 칸은 벽으로 보지 않는다 (총알이 기둥 모양을 따로 볼 때 — shotDistance)
+  raycast(ox, oz, dx, dz, maxDist, props = true, noPillar = false) {
     const len = Math.hypot(dx, dz);
     if (len < 1e-9) return maxDist;
     dx /= len;
     dz /= len;
     let cx = Math.floor(ox / CELL), cy = Math.floor(oz / CELL);
-    if (this.solid(cx, cy)) return 0;
+    const blocks = noPillar ? (x, y) => this.solid(x, y) && this.tile(x, y) !== TILE.PILLAR : (x, y) => this.solid(x, y);
+    if (blocks(cx, cy)) return 0;
     const stepX = dx > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
     const tDeltaX = Math.abs(CELL / dx), tDeltaZ = Math.abs(CELL / dz);
     let tMaxX = dx !== 0 ? ((dx > 0 ? (cx + 1) * CELL - ox : ox - cx * CELL) / Math.abs(dx)) : Infinity;
@@ -244,7 +250,7 @@ export class GameMap {
         cy += stepZ;
       }
       if (t >= maxDist) break;
-      if (this.solid(cx, cy)) return this._clipRay(ox, oz, dx, dz, t, props);
+      if (blocks(cx, cy)) return this._clipRay(ox, oz, dx, dz, t, props);
     }
     return this._clipRay(ox, oz, dx, dz, maxDist, props);
   }
@@ -296,8 +302,9 @@ export class GameMap {
     let best = maxDist;
     if (a > 1e-12) {
       const h = Math.sqrt(a);
-      best = Math.min(best, this.raycast(ox, oz, dx, dz, maxDist * h, false) / h);
+      best = Math.min(best, this.raycast(ox, oz, dx, dz, maxDist * h, false, !!this.pillarShot) / h);
     }
+    if (this.pillarShot) best = Math.min(best, this._pillarShotHit(ox, oy, oz, dx, dy, dz, best));
     for (const p of this.solids) {
       if (!p.tall) continue;
       const rr = p.solid.r ?? Math.max(p.solid.hx, p.solid.hz);
@@ -329,6 +336,54 @@ export class GameMap {
       }
     }
     return best;
+  }
+
+  // 총알이 기둥(pillarShot 원기둥 층들)에 닿는 가장 가까운 거리. 층마다 [반지름 안 구간] ∩ [높이 구간] 의 시작점
+  _pillarShotHit(ox, oy, oz, dx, dy, dz, maxDist) {
+    let best = maxDist;
+    const a = dx * dx + dz * dz;
+    for (const p of this._pillars) {
+      const fx = ox - p.x, fz = oz - p.z;
+      let y0 = 0;
+      for (const { h, r } of this.pillarShot) {
+        let tIn = -Infinity, tOut = Infinity;
+        const c = fx * fx + fz * fz - r * r;
+        if (a > 1e-12) {
+          const b = fx * dx + fz * dz, disc = b * b - a * c;
+          if (disc >= 0) {
+            const sq = Math.sqrt(disc);
+            tIn = (-b - sq) / a;
+            tOut = (-b + sq) / a;
+          } else tOut = -Infinity;
+        } else if (c > 0) tOut = -Infinity;
+        if (Math.abs(dy) > 1e-9) {
+          const ta = (y0 - oy) / dy, tb = (h - oy) / dy;
+          tIn = Math.max(tIn, Math.min(ta, tb));
+          tOut = Math.min(tOut, Math.max(ta, tb));
+        } else if (oy < y0 || oy >= h) tOut = -Infinity;
+        if (tIn < tOut && tIn > 0 && tIn < best) best = tIn;
+        y0 = h;
+      }
+    }
+    return best;
+  }
+
+  // 이 점이 기둥(pillarShot) 겉면이면 그 면의 바깥 방향, 아니면 null (총알 자국 붙이기 — client/player/surface.js)
+  pillarSurface(x, y, z, eps) {
+    for (const p of this._pillars) {
+      const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez);
+      if (d > CELL) continue;
+      let y0 = 0;
+      for (const { h, r } of this.pillarShot) {
+        if (y >= y0 - eps && y <= h + eps) {
+          if (Math.abs(d - r) < eps && d > 1e-6) return { x: ex / d, y: 0, z: ez / d }; // 옆면
+          if (d < r + eps && Math.abs(y - h) < eps) return { x: 0, y: 1, z: 0 }; // 층 윗면 (받침 위 등)
+          if (d < r + eps && Math.abs(y - y0) < eps && y0 > 0) return { x: 0, y: -1, z: 0 }; // 층 아랫면 (머리 장식 밑)
+        }
+        y0 = h;
+      }
+    }
+    return null;
   }
 
   lineOfSight(ax, az, bx, bz) {

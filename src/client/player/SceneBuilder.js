@@ -278,6 +278,7 @@ export function buildScene(map) {
     om.makeTranslation(px, WALL_H / 2, pz).scale(sc);
     pillarOutline.setMatrixAt(i, om);
   });
+  pillars.userData.shotSurface = pillarCap.userData.shotSurface = pillarBase.userData.shotSurface = true; // 총알 자국을 이 겉면에 (Effects.snapToSurface)
   scene.add(pillars, pillarCap, pillarBase, pillarOutline);
   if (theme.models?.pillar && pillarCells.length) {
     // GLB 기둥은 모델이 도착하면 그 자리에서 돌 기둥을 가린다 (늘어난 기둥 길이만큼 x·z 도 맞춘다)
@@ -290,6 +291,7 @@ export function buildScene(map) {
       cast: true,
       onReady: () => box.forEach((m) => (m.visible = false)),
     });
+    g.userData.shotSurface = true;
     scene.add(g);
   }
 

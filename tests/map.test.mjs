@@ -141,3 +141,23 @@ test('궁전 양옆 네모 방: 홀에서 통로로 걸어 들어가 바깥벽 �
     if (r <= 1.4) for (const d of m.doors) assert.ok(f.at(d.cells[0][0] - d.dir.x * 2, d.cells[0][1] - d.dir.z * 2) >= 0, `r${r} ${d.name} 길 있음`);
   }
 });
+
+// 2026-12-03 사용자 사진: 궁전 기둥 옆 공중에 총알 자국 → 총알이 2m 칸 가장자리가 아니라 기둥 모양(pillarShot)에서 멈춘다
+test('궁전 기둥: 칸 안이라도 기둥 옆 빈 곳은 총알이 지나가고, 기둥 몸통에서 멈추며 그 자리가 겉면이다', () => {
+  const m = createMap('palace');
+  const p = m._pillars[0];
+  const shaft = m.pillarShot.find((s) => s.h > 3).r; // 높이 3m 의 반지름
+  const shoot = (side) => m.shotDistance(p.x - 6, 3, p.z + side, 1, 0, 0, 30);
+  // 가운데로 쏘면 몸통 겉면(6 − r)에서 멈춤
+  const d = shoot(0);
+  assert.ok(Math.abs(d - (6 - shaft)) < 1e-6, `멈춘 거리 ${d}`);
+  const n = m.pillarSurface(p.x - 6 + d, 3, p.z, 0.05);
+  assert.ok(n && n.x < -0.99, '맞은 자리 = 기둥 옆면, 바깥(쏜 쪽)을 봄');
+  // 칸 안(가장자리 0.9m)이지만 몸통 밖 → 기둥에서 멈추지 않음 (예전엔 칸 가장자리 5m 에서 멈춤)
+  assert.ok(shoot(0.8) > 6 + 1, `옆으로 지나감: ${shoot(0.8)}`);
+  // 위에서 받침(낮은 층, 더 넓음) 윗면으로 내려 쏘면 그 윗면에서 멈춤
+  const base = m.pillarShot[0];
+  const ox = p.x - (shaft + base.r) / 2, oy = 4; // 몸통과 받침 끝 사이 바로 위
+  const t = m.shotDistance(ox, oy, p.z, 0, -1, 0, 30);
+  assert.ok(Math.abs(t - (oy - base.h)) < 1e-6, `받침 윗면: ${t}`);
+});
