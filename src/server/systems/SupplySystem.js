@@ -128,6 +128,7 @@ function applyNow(m, side, who, k) {
       if (who.state === PSTATE.ALIVE) who.hp = Math.min(who.maxHp, who.hp + a.maxHp);
     }
     if (k === 'rescue') who.revivesLeft += a.revives;
+    if (k === 'eraserPro') who.grenades += a.grenadeMax; // 늘어난 칸은 바로 채움 (12-02 약한 증강 올리기)
     return;
   }
   if (k === 'pencil') {

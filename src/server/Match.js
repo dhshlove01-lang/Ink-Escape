@@ -140,9 +140,9 @@ export class Match {
     if (onHit) this.applyOnHit(p, onHit);
     if (!silent) this.emit(EV.PDAMAGE, { id: p.id, amount: Math.round(amount) });
     if (p.hp <= 0 && p.aug.heart && !p.heartUsed) {
-      // 두 번째 심장: 한 번 HP 1 로 버티고 잠깐 무적
+      // 두 번째 심장: 한 번 HP keepHp 로 버티고 잠깐 무적 (12-02: 1 → keepHp, 약한 증강 올리기)
       p.heartUsed = true;
-      p.hp = 1;
+      p.hp = Math.max(1, Math.min(p.maxHp, this.b.aug.heart.keepHp));
       p.invulnUntil = this.time + this.b.aug.heart.invulnSec;
       Object.assign(p, { burn: null, poison: null });
       this.emit(EV.HEART, { id: p.id });

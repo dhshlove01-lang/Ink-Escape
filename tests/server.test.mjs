@@ -148,7 +148,7 @@ test('증강 효과: 두 번째 심장·간식 탄·그림자 소환', async () 
   p.aug.heart = 1;
   m.damagePlayer(p, 999);
   assert.equal(p.state, 0);
-  assert.equal(p.hp, 1);
+  assert.equal(p.hp, BALANCE.aug.heart.keepHp);
   m.time = p.invulnUntil + 0.1;
   m.damagePlayer(p, 999);
   assert.equal(p.state, 1, '두 번째는 죽음');
