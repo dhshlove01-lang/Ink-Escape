@@ -95,6 +95,8 @@ export const MODEL_DEFS = {
   ...prop('maze_candles', 1.4, 'bottom', TRELLIS),
   ...prop('maze_rubble', 4.0, 'bottom', TRELLIS),
   ...prop('maze_banner', 5.0, 'bottom', TRELLIS),
+  // 12-03 3D 7개 (Gemini 그림 art/models/<이름>/<이름>.png → 사무실 PC TRELLIS.2, 크기·면 수는 docs/ASSET_LISTS.md "12-03 3D 돌리기 지시문")
+  ...prop('maze_gate', 8, 'bottom', TRELLIS),         // 레버 문 문판 (LeverGates, themes maze leverGate.models)
   // 햇살 미술실 소품 (2026-11-30, 같은 방법 — 크기는 HANDOFF "맵 3 낮 미술실 오브젝트 목록"). 배치는 maps.js buildArtRoom.
   // 2026-11-30 사용자 "거대 나라에 들어온 소인처럼": 창을 뺀 소품을 모두 3배 (예전 크기 × 3). 부딪힘 치수는 maps.js ART 표.
   ...prop('art_cake', 13.5, 'bottom', TRELLIS),
