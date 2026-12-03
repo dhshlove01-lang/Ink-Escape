@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+<style>
+body{margin:0;background:#2a2433;font-family:'Pretendard',sans-serif;color:#f3ecdf;padding:28px 32px;width:1336px}
+h1{font-family:'Jua';font-size:34px;margin:0 0 6px;font-weight:400}
+.sub{opacity:.75;font-size:16px;margin-bottom:16px}
+.legend{display:flex;gap:16px;margin-bottom:18px;font-family:'Jua';font-size:19px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:18px;height:18px;border-radius:5px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:#3a3245;border-radius:16px;padding:14px;border:2px solid #4c4258}
+.card h2{font-family:'Jua';font-weight:400;font-size:22px;margin:0 0 10px}
+.card img{width:100%;border-radius:10px;display:block;border:3px solid #1f1a26}
+.row{margin-top:10px;font-size:15px;line-height:1.45}
+.lab{font-family:'Jua';font-size:15px;opacity:.7;display:block}
+.old{color:#ff8a8a}.ok{color:#9fe0a8}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.chip{font-family:'Jua';font-size:15px;padding:2px 9px;border-radius:999px;color:#fff}
+.new{font-family:'Jua';font-size:18px;color:#ffe08a;margin-top:2px}
+</style></head><body>
+<h1>술래 미리보기 — 부위 판정 시범 (게임엔 아직 안 넣음)</h1>
+<div class="sub">그린 그림을 게임이 어떻게 이해했는지 소환 전에 색으로 보여 줌 · 아래 4장은 실제 판정 코드(시범)로 나눈 결과, '지금 판정'은 현재 게임 코드 결과</div>
+<div class="legend">
+ <span><i style="background:#9696a5"></i>몸통</span><span><i style="background:#f0963c"></i>머리</span>
+ <span><i style="background:#2f6fde"></i>팔</span><span><i style="background:#28aa55"></i>다리</span>
+ <span><i style="background:#ebb414"></i>날개</span><span><i style="background:#d8283f"></i>가시</span><span><i style="background:#8b3fd2"></i>귀·뿔</span>
+</div>
+<div class="grid">
+ <div class="card"><h2>박쥐 (날개 끝 들쭉날쭉)</h2><img src="bat.png">
+  <div class="row"><span class="lab">지금 판정</span><span class="ok">🪽 비행 (맞음)</span></div>
+  <div class="row"><span class="lab">새 판정</span><div class="chips"><span class="chip" style="background:#ebb414">날개 2</span><span class="chip" style="background:#f0963c">머리</span><span class="chip" style="background:#28aa55">다리 2</span></div>
+  <div class="new">🪽 비행 · 날개 퍼덕</div><div style="font-size:13px;opacity:.7">날개 끝 뾰족함은 가시로 안 셈</div></div></div>
+ <div class="card"><h2>만세 괴물 (팔 위로)</h2><img src="cheer.png">
+  <div class="row"><span class="lab">지금 판정</span><span class="old">🪽 비행 · 🎯 원거리 ✗</span></div>
+  <div class="row"><span class="lab">새 판정</span><div class="chips"><span class="chip" style="background:#2f6fde">팔 2</span><span class="chip" style="background:#f0963c">머리</span><span class="chip" style="background:#28aa55">다리 2</span></div>
+  <div class="new">걸어와서 팔 휘두르기</div><div style="font-size:13px;opacity:.7">든 팔 ≠ 날개 (가늘어서)</div></div></div>
+ <div class="card"><h2>팔 긴 거인</h2><img src="giant.png">
+  <div class="row"><span class="lab">지금 판정</span><span class="old">🎯 원거리 던지기 ✗</span></div>
+  <div class="row"><span class="lab">새 판정</span><div class="chips"><span class="chip" style="background:#2f6fde">긴 팔 2</span><span class="chip" style="background:#f0963c">머리</span><span class="chip" style="background:#28aa55">다리 2</span></div>
+  <div class="new">긴 팔로 멀리서 휘두름</div><div style="font-size:13px;opacity:.7">팔 길이 = 때리는 거리</div></div></div>
+ <div class="card"><h2>거미</h2><img src="spider.png">
+  <div class="row"><span class="lab">지금 판정</span><span class="old">🎯 원거리 ✗ (다리를 촉수로 봄)</span></div>
+  <div class="row"><span class="lab">새 판정</span><div class="chips"><span class="chip" style="background:#28aa55">다리 8</span><span class="chip" style="background:#f0963c">머리</span></div>
+  <div class="new">다리 많음 → 빠르게 기어옴</div><div style="font-size:13px;opacity:.7">붙어 그린 다리도 끝 개수로 셈</div></div></div>
+</div></body></html>
