@@ -144,8 +144,11 @@ export class MonsterSystem {
 
       // 나는 몬스터는 쫓는 플레이어의 높이만큼 날아오른다 (2026-11-30 사용자: 케이크 위도 날개 몬스터가 닿게).
       //  평소 높이(flyY)를 플레이어 발 높이 위에 그대로 얹고, 천장 아래에서 멈춘다. 오르내리는 속도 = monster.flyClimb
+      //  쫓는 사람 가까이 오면 그 머리 높이까지 내려와 덮친다 (flyDive — 높이 떠 있으면 근접이 안 닿음, 2026-12-03)
       if (s.fly) {
-        const want = Math.min((tgt ? tgt.y || 0 : 0) + (s.flyY || 0), WALL_H - mb.ceilGap - s.height);
+        const dive = tgt && Math.hypot(tgt.x - mon.x, tgt.z - mon.z) <= s.reach + m.b.player.radius + mb.flyDiveRange;
+        const lift = dive ? Math.min(s.flyY || 0, mb.flyDiveY) : s.flyY || 0;
+        const want = Math.min((tgt ? tgt.y || 0 : 0) + lift, WALL_H - mb.ceilGap - s.height);
         const step = mb.flyClimb * dt;
         mon.y = (mon.y || 0) + Math.max(-step, Math.min(step, want - (mon.y || 0)));
       }

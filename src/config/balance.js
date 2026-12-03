@@ -121,6 +121,10 @@ export const BALANCE = {
     flyClimb: 3,         // 2026-11-30: 나는 몬스터가 높은 곳(케이크 위)의 플레이어 높이로 오르내리는 속도 (m/s)
     ceilGap: 0.5,        // 날아오를 때 머리와 천장 사이 여유 (m)
     meleeReachY: 0.6,    // 근접 공격이 닿는 높이 차 (m) — 몸과 몸 사이 위아래 틈이 이보다 크면 안 닿음
+    // 2026-12-03 사용자 "공중몹이 플레이어를 못 때림": 3m 위를 날면 머리와 1.4m 떨어져 근접이 안 닿았다 →
+    //  쫓는 플레이어에게 이 거리(m, 공격 거리 바깥으로 더)까지 오면 발 높이를 flyDiveY 까지 내려 덮친다. flyDiveY ≤ 키 + meleeReachY 여야 닿는다
+    flyDiveRange: 3,
+    flyDiveY: 1.0,
     dashCd: 6,
     dashMult: 3,
     dashSec: 0.6,

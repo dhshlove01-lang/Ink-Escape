@@ -26,7 +26,12 @@ export class App {
     this.rooms = rooms; // 방 목록 저장소 (src/net/rooms — RoomDirectory 인터페이스, 2026-12-02)
     this.roomInfo = null; // 내가 연 방의 목록 정보 { code, name, priv } (방장일 때만)
     // 창을 닫으면 내 방을 목록에서 뺀다 (방장이 나가면 방이 없어지므로)
-    window.addEventListener('pagehide', () => this.rooms?.remove({ keepalive: true }));
+    // 창·탭을 닫으면 방 목록에서 내 방을 지운다. pagehide 때 보내면 서비스 워커(sw.js)가 붙은 페이지에선 지우기 요청
+    //  (DELETE + 로그인 헤더 → CORS 사전 요청)이 3번에 2번꼴로 사라져 방이 목록에 남았다 (2026-12-03 사용자 "방 나가면 바로 사라지게").
+    //  beforeunload 는 페이지가 아직 살아 있을 때라 끝까지 간다. pagehide 는 예비 (remove 는 한 번만 보낸다)
+    const bye = () => this.rooms?.remove({ keepalive: true });
+    window.addEventListener('beforeunload', bye);
+    window.addEventListener('pagehide', bye);
     // 새 배포가 나오면: 시작 화면이면 바로 새로고침, 방·경기 중이면 알리고 시작 화면으로 돌아갈 때 새로고침
     this.updatePending = false;
     this.updates = updates;

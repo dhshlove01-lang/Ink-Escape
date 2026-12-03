@@ -556,6 +556,8 @@ export const es = {
   'opt.monster.flyClimb': "Velocidad de ascenso de voladores (m/s)",
   'opt.monster.ceilGap': "Espacio de voladores con el techo (m)",
   'opt.monster.meleeReachY': "Alcance vertical cuerpo a cuerpo (m)",
+  'opt.monster.flyDiveRange': "Distancia de picado del volador (m)",
+  'opt.monster.flyDiveY': "Altura de picado del volador (m)",
   'opt.boss.size': "Tamaño ×",
   'opt.boss.hp': "PV ×",
   'opt.boss.dmg': "Daño ×",

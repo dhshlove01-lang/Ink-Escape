@@ -44,7 +44,7 @@ export class FirestoreRooms extends FirebaseRest {
     return id;
   }
 
-  /** 내 방을 목록에서 뺀다. keepalive: 창을 닫는 중(pagehide)에도 요청이 끝까지 가게 */
+  /** 내 방을 목록에서 뺀다. keepalive: 창을 닫는 중(beforeunload·pagehide)에도 요청이 끝까지 가게 */
   async remove({ keepalive = false } = {}) {
     const mine = this.mine;
     this.mine = null;

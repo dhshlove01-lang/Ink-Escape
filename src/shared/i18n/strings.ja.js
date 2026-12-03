@@ -556,6 +556,8 @@ export const ja = {
   'opt.monster.flyClimb': "飛行モンスターの上昇速度（m/秒）",
   'opt.monster.ceilGap': "飛行モンスターと天井の間（m）",
   'opt.monster.meleeReachY': "近接が届く高さ（m）",
+  'opt.monster.flyDiveRange': "飛行モンスターが降下を始める距離（m）",
+  'opt.monster.flyDiveY': "降下時の飛行モンスターの足の高さ（m）",
   'opt.boss.size': "大きさ ×",
   'opt.boss.hp': "HP ×",
   'opt.boss.dmg': "ダメージ ×",

@@ -556,6 +556,8 @@ export const zh = {
   'opt.monster.flyClimb': "飞行怪爬升速度（米/秒）",
   'opt.monster.ceilGap': "飞行怪与天花板间隙（米）",
   'opt.monster.meleeReachY': "近战高度范围（米）",
+  'opt.monster.flyDiveRange': "飞行怪物开始俯冲的距离（米）",
+  'opt.monster.flyDiveY': "俯冲时飞行怪物的脚部高度（米）",
   'opt.boss.size': "体型 ×",
   'opt.boss.hp': "HP ×",
   'opt.boss.dmg': "伤害 ×",

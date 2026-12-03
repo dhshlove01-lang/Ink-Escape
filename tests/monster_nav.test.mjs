@@ -118,3 +118,34 @@ test('큰 몸 길: 세 맵 모두 시작 지점에서 모든 방과 탈출문까
     for (const d of map.doors) assert.ok(near(d.center.x - d.dir.x * 6, d.center.z - d.dir.z * 6), `${id} ${d.name}`);
   }
 });
+
+// 2026-12-03 사용자 "공중몹이 플레이어 못 때리네": 3m 위를 날면 근접 높이 검사(meleeReachY)에 걸려 안 닿았다 → 가까이 오면 내려와 덮친다
+test('날개 몬스터: 평평한 바닥의 플레이어에게 내려와 근접 피해를 준다', () => {
+  const map = createMap('palace');
+  const b = map.bounds;
+  const player = { id: 'p1', state: PSTATE.ALIVE, x: b.x - 6, z: b.z - 14, y: 0, afk: false };
+  const mon = {
+    id: 1, x: player.x + 8, z: player.z, y: BALANCE.monster.flyHeight,
+    stats: { radius: 0.5, speed: 4, reach: 1.2, dps: 10, height: 1.5, width: 1.2, fly: true, flyY: BALANCE.monster.flyHeight },
+    target: null, retargetAt: 0, dashReadyAt: 1e9, dashUntil: 0, rangedReadyAt: 1e9,
+  };
+  const m = fakeMatch(map, player, mon);
+  let dmg = 0;
+  m.damagePlayer = (p, d) => (dmg += d);
+  const nav = new NavigationSystem(map);
+  const sys = new MonsterSystem({ nav });
+  for (let i = 0; i < 60 * 5; i++) {
+    m.time += 1 / 60;
+    nav.update(m, 1 / 60);
+    sys.update(m, 1 / 60);
+  }
+  assert.ok(dmg > 0, `피해 ${dmg}, 몬스터 높이 ${mon.y.toFixed(2)}`);
+  // 멀어지면 다시 원래 높이로
+  player.x -= 30;
+  for (let i = 0; i < 60 * 3; i++) {
+    m.time += 1 / 60;
+    nav.update(m, 1 / 60);
+    sys.update(m, 1 / 60);
+  }
+  assert.ok(mon.y > BALANCE.monster.flyDiveY + 0.5, `멀어지면 다시 떠오름 (높이 ${mon.y.toFixed(2)})`);
+});
