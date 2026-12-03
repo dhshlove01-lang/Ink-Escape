@@ -175,7 +175,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - [x] **(12-02 사용자 답) 궁전 잉크병 B안** — 낮은 소품(상자·통·왕좌 발판·촛대 등)도 "보이는 곳" 검사에서 가림. `GameMap.sightLine(..., lowH)` + `inkwell.wellInSight`(눈 `eyeH` 1.6 → 병 `wellH` 0.5, 높이 없는 낮은 소품은 `lowPropH` 0.8 — 셋 다 balance·옵션 창). 플레이어 화면 빨간 오로라(`InkWells`)도 같은 선으로 가림. 테스트 `inkwell.test.mjs` '상자 바로 뒤'. 놓을 수 있는 바닥(4명 흩어짐 6번 평균): 궁전 0.452→0.459 · 미로 0.613→0.620 · 미술실 0.562→0.576 — 넓이는 조금, 대신 상자·통 바로 뒤가 숨는 자리가 됨.
 - [x] **(12-02 사용자 "좀만 밝게") 궁전·미로 나무 상자** — `models.js prop_crate material.brighten 2.0`(새 재질 보정 — `ModelLibrary` 색 곱). 1.4 는 차이가 거의 안 보여 2.0. 비교 `art/reference/crate_brighten.jpg`(왼쪽 전·오른쪽 후).
 - [x] **(12-02 사용자 "약한 증강도 필요해 운적인 요소가 있어야 증강이니까") 약한 증강 올리기** — heart·eraserPro·swift·cheer / pencil·bigBrush·shadow. 넣은 값(`balance.js aug` 4차 주석): heart 무적 2→3초(HP 는 `keepHp` 새 값·옵션 '버틸 때 HP' — 30·15·10 은 −0.19·−0.17·−0.21 로 너무 세서 1) · cheer 7m·15% · eraserPro 충전 ×0.45 + 늘어난 칸 바로 채움(`SupplySystem.applyNow`) · swift 0.32 · pencil 300 · bigBrush 쿨 20·크기 +30% · shadow 2m·0.5초. 잰 값(`art/balance/aug4_1202.json`, 기준 0.546, 목표 ±0.1): heart −0.08 · cheer −0.11 · eraserPro −0.07 · swift −0.07 · bigBrush +0.11 · pencil −0.01 · shadow −0.04 → **pencil·shadow 는 AI 술래가 못 살려서 모의전엔 0, 사람 판에서 확인**. 증강을 바꿨으니 인원별 확인 → `art/balance/final3_1203.json`(인원당 120판): 2·3·4·5인 **0.60 · 0.65 · 0.57 · 0.56** (궁전 0.63·0.45·0.73·0.50 / 미로 0.63·0.75·0.48·0.55 / 미술실 0.55·0.75·0.5·0.63) — 모두 0.6 ±0.05(판 수 흔들림 안), 값 그대로 둠.
-- [ ] **(12-03 진행 중 — 사무실 PC RTX 4060) 마카롱 3D** (사용자 12-03): `art/models/art_macaron/art_macaron.png` → TRELLIS(`FACES=2000` — 케이크 계단에 60개 넘게 쌓여서) → `assets/models/art_macaron.glb`. 지금 `models.js art_macaron` 은 코드 모델(`render/models/macaron.js`), `PalaceBuilder STACKED.macaron` 이 높이만큼 쌓고 `tint` 로 색. GLB 로 바꿔도 ① 마카롱마다 다른 색 ② 쌓는 높이·밟는 윗면 ③ 충돌 반지름 그대로. **바꾸기 전에 `MODEL_VARIANTS` 로 `?models=` 비교 화면 → 사용자에게 스크린샷 보여 주고 답 받기.** 색이 안 바뀌는 그림이면 사용자에게 먼저 묻기.
 - [x] **(12-03 사용자 답) 효과음·궁전 A·B** — ① 안 쓰던 효과음 연결: `empty`(재장전 중 방아쇠, `Weapon.update`) · `tick`(새 `render/CountdownTick.js` — 준비 마지막 5초·판 마지막 10초, `config/sfx.js TICK_LAST_SEC`, `App.startMatch`). 나머지 '안 쓰는 줄 안' 7개는 이미 쓰고 있었음. `death`·`shell` 은 사용자 지시로 안 씀. ② 아직 없는 13개 소리 → 한 번에 붙이는 프롬프트 `docs/ASSET_LISTS.md` (받으면 `assets/sfx/<키>.wav`). ③ 마카롱 3D 는 사무실 PC 세션에 전달됨(사용자). ④ **궁전 A(창밖 원경)+B(벽 형태)** — 새 `render/PalaceRing.js` (`SceneBuilder` 가 `map.bounds` 있으면 부름, 설정 `themes.js palace.ring`): B 벽 기둥 = `maps.js buildPalace` 가 스테인드글라스 9개 양옆에 `pilaster` 소품(부딪힘 r 0.6, tall) → 모델은 `palace_pilaster` 있으면 그것, 없으면 `arch_pillar_ornate` · 코니스 = 벽 맨 위 회전체 돌 띠 + 금 띠 · A 하늘 창 12개(문·통로 5m 안은 건너뜀, 3.2×4.9m 뾰족 아치, y 8.4~13.3) = 굴절 매핑 파노라마(보는 방향마다 다른 하늘) — 그림 `tex.palace_sky` 없으면 코드 그림(붉은 하늘·첨탑, 지평선 `horizon` 0.31). 그림 프롬프트 2개 `docs/ASSET_LISTS.md` '궁전 아트 A·B'. 확인 `art/reference/palace_ring_ab.png`, npm test 75/75, smoke errors []. **기둥이 벽가에 작은 엄폐물을 더함 → 밸런스 약간 바뀔 수 있음(사람 판·다음 모의전 때).**
 - [ ] **(12-03 사용자 답 "보내준 대로") 미로 레버 문 2개** — **서버·판정 끝**(아래), 화면(문판·레버 그리기·E 안내·술래 지도) 하는 중. 끝난 것: `maps.js gateRow`(북쪽 팔 y20 · 서쪽 팔 x19, 레버 = 양쪽 2칸 앞 옆벽) · `GameMap.gates/closedGates/setGate` — 문 칸은 FLOOR, 닫히면 `solid()` 가 벽 → 이동·몬스터 길찾기·총알·시야 다 막힘, `isFloor` 는 문 칸 제외(병·상자 안 놓임) · `collideCircle` 중심이 벽 안이면 "너머도 벽인 면"은 빼고 밀어냄(닫힌 문 안 → 앞뒤로) · 새 `systems/GateSystem.js`(`MSG.LEVER {i}`, 거리 reach+0.5, 대기시간) · 스냅샷 `gt:[[닫힘, 대기초]]` → `GameSession` 이 내 맵에도 적용 · `balance.gate`(reopenLockSec 15 · recloseLockSec 45 · reach 2.4, 옵션 창 '레버 문' 탭) · `shared/gates.js`(gateWait·nearestLever) · 테스트 `tests/gates.test.mjs`. 주의: 두 문을 다 닫으면 북·서 구역(A·B·D·E, 북·서 탈출문)이 홀과 끊김 — 레버가 양쪽이라 안에서 열 수 있음. — 확정: 플레이어만 당김(E 길게) · 레버는 문 양쪽에 하나씩 · 닫힌 뒤 15초 지나야 다시 열 수 있음, 연 뒤 45초 지나야 다시 닫을 수 있음(balance·옵션) · 보스도 못 부숨(돌아감) · 위치 = 중앙 홀 북쪽 팔·서쪽 팔. 닫힌 문 = 이동·몬스터 길찾기·총알·잉크병 시야·술래 지도에서 벽.
 - [x] **(12-03) 궁전 창밖 하늘 그림 넣음** — 사용자 그림(창틀 안 풍경 16:9, 원본 `art/reference/palace_sky/ref_gemini.webp`) → 창틀·워터마크 잘라 2:1·노을 줄을 위 30% 로·좌우 이음(가운데를 반 바퀴 돌린 것과 섞음) → `assets/tex/palace_sky.webp` + `assets.js tex.palace_sky`. 창 안은 굴절 매핑 대신 새 셰이더(`PalaceRing.skyMaterial`): 보는 방향의 방위각×5(창 12개와 서로소 → **창마다 다른 부분**, 사용자 "모든 창에 같은 그림이면 이상"), 올려다본 각 28° = 그림 0.37, 위 끝은 어두운 하늘로 녹임 (`themes.js palace.ring.sky.view`). 확인 `art/reference/palace_sky_windows.png`·`_2.png`.
@@ -210,7 +209,6 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
   - 남은 것: 약한 증강(heart·eraserPro·pencil·bigBrush·shadow·swift)은 사람 판 뒤 (사용자 "센 것만 내림"). 맵 차이(궁전이 플레이어 쪽)는 배치로 — 궁전은 넓고 기둥·석상·갑옷·양옆 방 통로가 엄폐가 됨.
   - **사용자 답(12-02)**: "인원별 + 맵은 작은 보정만" — 인원별 수치로 60% 맞추고, 맵 숫자 보정은 ±20% 안. 남는 맵 차이는 원인·고칠 곳(엄폐물·배치)을 보고.
 - [ ] 사람 판에서만 볼 수 있는 것: 맞을 때 효과 손맛 · 방향 소리 · 뽀잉 · 실제 인터넷(다른 집) 접속.
-- 보류(사용자): 마카롱 3D(집 PC AMD 9070 XT 는 ROCm fp32 행렬곱 버그 — 우회 환경변수 두 개는 위 기록에, NVIDIA PC 면 바로 됨: `node tools/comfy_trellis.mjs art/models/art_macaron/art_macaron.png --install`).
 
 ## 사용자와 의논 중 · 기다리는 것 (2026-11-30 정리 — 새 작업은 시작 전에 사용자에게 먼저 물어보고 정한다)
 
@@ -243,7 +241,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 3. **TURN 중계 서버**: 지금 PeerJS 공용 서버 + STUN 뿐 → 회사망·일부 공유기에선 접속 실패. 사람을 모아 시험하기 전에 필요(무료 TURN 은 한도가 작음 — 사용자와 의논). Steam 판에선 SDR 이 대신.
 4. ~~재접속~~ — 만들지 않음(사용자 12-02: 나가면 나간 것). 방장이 나가면 판 끝(판 도중 방장 이전은 Steam 때).
 5. **소리**: 효과음·타이틀 곡·맵 곡 3개 넣음 (11-30), 발소리·재장전·총소리 2종·탄피·결과 승리 곡 (12-01). 남은 것: 사용자가 들어 보고 크기·느낌 확인, (탄피·패배 곡·'펑' 소리 모두 12-01 넣음 — 소리 쪽 남은 것은 사용자가 들어 보고 크기 확인뿐)
-6. **미술실 보완**: ☆ 소품 받으면 넣기(2D 는 일단 뺌 — 12-01 사용자), 천장(14m)이 높아 위가 휑함(모빌·조명), 술래 미니맵 소품 모양, 성능(프레임·삼각형) 재기, 밸런스(`ink.byMap.artroom` — 증강 뒤).
+6. **미술실 보완**: ~~☆ 소품·천장 조명·모빌~~ 12-03 넣음(2D 는 일단 뺌 — 12-01 사용자), 술래 미니맵 소품 모양, 성능(프레임·삼각형) 재기, 밸런스(`ink.byMap.artroom` — 증강 뒤).
 7. **신고·다른 사람 그림 숨기기·스트리머 모드** (Steam·공개 갤러리 전에 필수).
 8. 아트 방향 4단계(궁전 형태·밀도 3D 에셋) — `docs/art_direction_dark_palace.md`.
 9. 캐릭터 대기(idle)·피격·사망 클립 (보류 중) — 클립을 GLB 에 넣으면 `CharacterRig` 가 이름으로 찾는다.
@@ -260,6 +258,12 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 - 이 PC(사무실)의 헤드리스 브라우저끼리는 WebRTC 연결이 안 붙어(net.timeout) 멀티 시험을 자동으로 못 한다 — 사람이 브라우저 여러 개로.
 
 ## 작업 기록 (최근 것만 — 끝난 지 오래된 것은 참고 문서로 옮긴다)
+
+### 2026-12-03 · 케이크 계단 마카롱을 GLB 로 (사용자 "GLB 로 바꿔")
+- 무엇을: 흰 마카롱 그림(`art/models/art_macaron/art_macaron.png`, 그림 서비스 Gemini)을 사무실 PC TRELLIS.2 로 `assets/models/art_macaron.glb`(`FACES=2000` — 케이크 계단에 60개 넘게 쌓여서, 530KB, glb_check 1차 통과). `?models=macaron` 비교 사진(`art/reference/macaron_cmp_{code,glb}_{far,close}.jpg`)을 보여 주고 사용자 답 "GLB 로 바꿔" → 기본으로.
+- 어디: `config/models.js` 기본 `art_macaron` = GLB 줄(TRELLIS 재질), 예전 코드 마카롱은 `MODEL_VARIANTS.code`(`?models=code`)로 옮김, 비교 묶음 `macaron` 지움 · `render/PalaceBuilder.js stack()`: 쌓기·기둥 색은 그대로(흰 GLB 에 기둥 색 85% 곱), 크기는 `fit`(지름 = solid.r×2, 한 칸 = 높이/개수)이라 쌓는 높이·밟는 윗면·충돌은 `maps.js` 데이터 그대로 + **GLB 를 못 받으면 기둥 색 원판**(fallback — 안 보이는 계단 방지). 코드 모델 파일 `render/models/macaron.js` 는 `?models=code` 용으로 남김.
+- 눈 확인: 깨짐 없음, 주름·크림 결이 보임. 그림의 베이지 점이 갈색 얼룩처럼 조금 진하고 색이 코드판보다 살짝 탁함(사용자가 비교 보고 고름).
+- 검증: npm test 75/75 · smoke `{"monsters":1,"errors":[]}` · 미술실 혼자 모드 헤드리스 화면(기본 주소) 오류 0, 높이·자리 비교 사진과 같음.
 
 ### 2026-12-03 · 미술실 ☆ 소품 7개 3D (조명·모빌·건조대·개수대·팔레트·붓 물통·크레파스)
 - 무엇을: 사용자 Gemini 그림(`art/models/<이름>/ref_gemini.webp`·`ref_clean.png`, **그림 서비스 = Gemini**) 7장을 사무실 PC(RTX 4060) ComfyUI TRELLIS.2 로 GLB → `assets/models/art_lamp·art_mobile·art_drying_rack·art_sink·art_palette·art_brush_jar·art_crayon_box.glb`(470~780KB). `FACES=10000`(조명·건조대·개수대·모빌)·6000(장식 셋), 빠른 설정. **7개 모두 glb_check 1차 통과**(재시도 없음), 7개 다 6방향·가까이 눈 확인.
