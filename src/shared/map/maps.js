@@ -264,7 +264,7 @@ function buildPalace() {
   scatter('tiles', 4, { inset: [6, 18], gap: 4, extra: { y: -0.03 }, face: false });
 
   // 양옆 네모 방 소품 (2026-12-02 사용자: 오브젝트로 채우기). u = 바깥벽(탈출문)에서 안쪽으로 m (0~14), v = 가운데에서 남북 m (±7 이 벽).
-  //  서쪽 = 무기고(갑옷·상자), 동쪽 = 보물 창고(보물·석상·촛대). 둘 다 샹들리에·창·문 옆 깃발·카펫(문 → 통로), 가운데 낮은 엄폐물.
+  //  서쪽 = 무기고(갑옷·상자), 동쪽 = 보물 창고(보물·촛대 — 악마 석상은 12-03 사용자 지시로 뺌). 둘 다 샹들리에·문 옆 깃발·카펫(문 → 통로), 가운데 낮은 엄폐물.
   const BAR = { solid: { r: 0.5 }, h: 1.1 }, CRATE = { solid: { hx: 0.55, hz: 0.55 }, h: 1.05 };
   for (const a of annexes) {
     const west = a.side === 'west';
@@ -272,11 +272,10 @@ function buildPalace() {
     const put = (kind, u, v, ry = 0, extra = {}) => add({ kind, x: ox + sx * u, z: cz + v, ry: west ? ry : -ry, ...extra });
     put('carpet', 7.5, 0, Math.PI / 2, { len: 15, w: 2.4 });
     put('chandelier', 7, 0);
-    // upper: 술래 탑뷰에선 방 벽을 낮게 잘라 보여 주므로(사용자 12-02) 벽 위쪽에 걸린 창은 1인칭 화면에만 (PalaceBuilder)
-    put('window', 7, -7 + 0.12, 0, { upper: true });
-    put('window', 7, 7 - 0.12, Math.PI, { upper: true });
-    for (const v of [-4.3, 4.3]) put('standard', 0.6, v, Math.PI / 2, { solid: { r: 0.2 } });
-    for (const v of [-6, 6]) put('candelabra', 1.1, v, 0, { solid: { r: 0.3 } });
+    // (창 2개는 2026-12-03 사용자 지시로 뺌)
+    // 탈출문 문틀(GLB)이 바깥벽에서 방 쪽 1.73m · 가운데 ±6m 를 차지한다(EscapeGate.gateFootprint) → 깃발·촛대는 그 앞에 (12-03 사용자: 촛대가 문틀에 파묻힘)
+    for (const v of [-4.6, 4.6]) put('standard', 2.3, v, Math.PI / 2, { solid: { r: 0.2 } });
+    for (const v of [-5.9, 5.9]) put('candelabra', 2.5, v, 0, { solid: { r: 0.3 } });
     if (west) {
       put('armor', 4, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
       put('armor', 10, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
@@ -288,13 +287,12 @@ function buildPalace() {
       put('crate', 5, 3, 0.4, CRATE); // 엄폐물
       put('barrel', 9.5, -3, 0, BAR);
     } else {
-      put('treasure', 3, -5.4, 0.4, { solid: { r: 0.75 }, h: 0.78 });
+      put('treasure', 4.6, -5.6, 0.4, { solid: { r: 0.75 }, h: 0.78 });
       put('treasure', 11.5, 5.4, -0.6, { solid: { r: 0.75 }, h: 0.78 });
-      put('statue', 12.6, -5.6, Math.PI / 2 + 0.6, { solid: { hx: 0.55, hz: 0.55 }, tall: true });
       put('candelabra', 6.5, -6.2, 0, { solid: { r: 0.3 } });
       put('candelabra', 8.5, 6.2, 0, { solid: { r: 0.3 } });
-      put('crate', 2.6, 5.6, 0.3, CRATE);
-      put('barrel', 3.8, 6.0, 0, BAR);
+      put('crate', 4.4, 5.7, 0.3, CRATE);
+      put('barrel', 5.6, 6.0, 0, BAR);
       put('crate', 9, -3, -0.3, CRATE); // 엄폐물
       put('barrel', 5, 3, 0, BAR);
     }
