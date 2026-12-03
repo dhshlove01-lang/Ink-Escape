@@ -108,6 +108,7 @@ export class GameServer {
       case MSG.START:
         if (this.match || this.migration.busy || this.movedTo) return;
         if (id !== this.lobby.ownerId) return this.error(id, say('err.hostOnlyStart'));
+        if (!this.lobby.allReady()) return this.error(id, say('err.notAllReady')); // 모두 READY 여야 시작 (12-03 사용자)
         if (this.migration.begin(id)) return; // 핑 재고 계산 PC 고르기 → 그대로면 HostMigration 이 startMatch
         return this.startMatch(id);
       default:

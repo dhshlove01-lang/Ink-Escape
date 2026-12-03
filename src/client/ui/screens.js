@@ -365,7 +365,7 @@ export class LobbyView {
     } else if (owner) {
       const allReady = readyN === others.length && (others.length > 0 || !!state.aiTagger || bots > 0); // 혼자 + AI 술래·봇이면 바로 시작
       this.actionRow.replaceChildren(
-        el('button', { class: 'btn primary big' + (allReady ? ' glow' : ''), onclick: () => send({ t: MSG.START }) }, allReady ? t('lobby.start') : t('lobby.startWaiting')),
+        el('button', { class: 'btn primary big' + (allReady ? ' glow' : ''), disabled: !allReady, onclick: () => send({ t: MSG.START }) }, allReady ? t('lobby.start') : t('lobby.startWaiting')), // 모두 READY 전엔 못 누름 (12-03)
       );
       this.note.textContent = allReady ? '' : t('lobby.waitReady');
     } else {

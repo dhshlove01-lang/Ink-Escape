@@ -54,6 +54,7 @@ test('방장 규칙이 로비·경기 시작 메시지로 들어온 사람에게
     b.onMessage((m) => log.push(m));
     logs.push({ b, log });
     b.send({ t: 'hello', name: 'P' + i });
+    if (i > 0) b.send({ t: 'ready', ready: true }); // 모두 READY 여야 시작 (12-03)
   }
   await new Promise((r) => setTimeout(r, 20));
   logs[0].b.send({ t: 'role', role: 'tagger' });

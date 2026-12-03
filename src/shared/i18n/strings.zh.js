@@ -267,6 +267,7 @@ export const zh = {
   'err.hostOnlyKick': "只有房主可以移出玩家",
   'err.kicked': "你被房主移出了房间",
   'err.hostOnlyStart': "只有房主可以开始",
+  'err.notAllReady': "所有人都按下 READY 才能开始",
   'err.hostOnlySettings': "只有房主可以更改",
   'err.badRole': "无效的身份",
   'err.taggerTaken': "已经有画师了",

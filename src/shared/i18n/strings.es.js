@@ -267,6 +267,7 @@ export const es = {
   'err.hostOnlyKick': "Solo el anfitrión puede expulsar jugadores",
   'err.kicked': "El anfitrión te expulsó de la sala",
   'err.hostOnlyStart': "Solo el anfitrión puede empezar",
+  'err.notAllReady': "Todos deben estar READY para empezar",
   'err.hostOnlySettings': "Solo el anfitrión puede cambiar esto",
   'err.badRole': "Rol no válido",
   'err.taggerTaken': "Ya hay un cazador",

@@ -123,7 +123,7 @@ export class Lobby {
     return null;
   }
 
-  // 방장을 뺀 모든 참가자가 READY 인가 (시작 버튼 안내용 — 시작은 막지 않는다)
+  // 방장을 뺀 모든 참가자가 READY 인가 — 아니면 시작 못 함 (2026-12-03 사용자 "모든 플레이어가 준비를 눌러야 시작", GameServer MSG.START)
   allReady() {
     return [...this.members.values()].every((m) => m.id === this.ownerId || m.ready);
   }

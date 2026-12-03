@@ -267,6 +267,7 @@ export const ja = {
   'err.hostOnlyKick': "退出させられるのはホストだけです",
   'err.kicked': "ホストによってルームから退出させられました",
   'err.hostOnlyStart': "開始できるのはホストだけです",
+  'err.notAllReady': "全員が READY を押すと開始できます",
   'err.hostOnlySettings': "変更できるのはホストだけです",
   'err.badRole': "無効な役割です",
   'err.taggerTaken': "鬼はもう決まっています",

@@ -33,10 +33,27 @@ async function setup(n) {
     b.onMessage((m) => log.push(m));
     cs.push({ link: b, log });
     b.send({ t: 'hello', name: 'P' + i });
+    if (i > 0) b.send({ t: 'ready', ready: true }); // 방장 말고 모두 READY 여야 시작 (2026-12-03)
   }
   await sleep(10);
   return { srv, cs };
 }
+
+test('시작: 방장 말고 모두 READY 여야 시작 (12-03 사용자)', async () => {
+  const { srv, cs } = await setup(3);
+  cs[2].link.send({ t: 'ready', ready: false });
+  await sleep(10);
+  cs[0].link.send({ t: 'start' });
+  await sleep(20);
+  assert.equal(srv.match, null);
+  assert.ok(cs[0].log.some((m) => m.t === 'err'));
+  cs[2].link.send({ t: 'ready', ready: true });
+  await sleep(10);
+  cs[0].link.send({ t: 'start' });
+  await sleep(20);
+  assert.ok(srv.match);
+  srv.close();
+});
 
 test('역할: 술래는 먼저 누른 한 명만', async () => {
   const { srv, cs } = await setup(3);

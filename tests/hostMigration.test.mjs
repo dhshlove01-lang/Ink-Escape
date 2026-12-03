@@ -98,6 +98,13 @@ test('경기 시작: 핑 좋은 손님으로 계산 PC 를 옮기고, 역할·�
   B.conn.send({ t: MSG.PICK_ROLE, role: 'tagger' });
   const aAnimal = old.lobby.members.get(ids[1]).animal; // 들어올 때 무작위로 받은 토끼 색 (2026-12-01)
   await sleep(10);
+  // 모두 READY 전엔 시작 안 됨 (2026-12-03)
+  H.conn.send({ t: MSG.START });
+  await sleep(40);
+  assert.equal(old.match, null, 'READY 전에는 시작 못 함');
+  assert.equal(old.movedTo, null);
+  for (const c of [A, B]) c.conn.send({ t: MSG.READY, ready: true });
+  await sleep(10);
   H.conn.send({ t: MSG.START });
   await sleep(150);
 
@@ -131,6 +138,8 @@ test('핑 차이가 작으면 옮기지 않고 바로 시작', async () => {
   const B = client(world, 'B', await fakeNet(world, 'B').joinRoom('ROOM2'), fakeNet(world, 'B'));
   await sleep(20);
   for (const id of [...old.lobby.members.keys()].slice(1)) old.lobby.members.get(id).ping = 45;
+  for (const c of [A, B]) c.conn.send({ t: MSG.READY, ready: true });
+  await sleep(10);
   H.conn.send({ t: MSG.START });
   await sleep(80);
   assert.ok(old.match, '예전 호스트가 그대로 시작');
