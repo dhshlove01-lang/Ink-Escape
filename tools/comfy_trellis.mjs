@@ -12,6 +12,7 @@
 //     통과해도 tools/glb_view.html 로 여러 각도·가까이에서 눈으로 한 번 더 본다 (숫자로 못 잡는 텍스처 번짐 등).
 //     --dry      API 그래프만 출력
 //   환경변수 FACES(면 수, 기본 6000 — 크게 보이는 거점·랜드마크만 10000~15000) · TEX(텍스처 크기, 기본 1024) · QUALITY=high(느린 원래 품질)
+//            SEED(아무 수 — 모양이 이상하게 나오면 씨앗을 바꿔 다시 뽑기)
 //
 // 템플릿(UI 형식)을 이 ComfyUI 버전의 /object_info 에 맞춰 API 형식으로 바꾼다:
 //  · 미리보기 노드는 받은 것을 넘기기만 → 출처를 따라 올라감 · 선택(Switch) 노드는 고른 쪽으로 바로 이음
@@ -36,6 +37,7 @@ const oi = await (await fetch(API + '/object_info')).json();
 // 게임 소품에 맞춘 값 (노드 id → { 입력 이름: 값 })
 const FACES = Number(process.env.FACES || 6000); // 2026-11-30 사용자 결정: 기본 6천 (기존 Tripo 소품 ~1만보다 가볍게)
 const TEX = Number(process.env.TEX || 1024);
+const SEED = process.env.SEED ? Number(process.env.SEED) : null; // 다른 결과가 필요할 때만 (기본은 템플릿 고정 씨앗)
 // 빠른 설정이 기본 (2026-11-30 사용자: "너무 퀄 좋게 안 해도 됨, 어차피 최적화 — 앞으로 이 설정으로") —
 // 샘플링 단계 ~40% 줄이고 형태 키우기 1536 → 1024. 게임에선 면·텍스처를 줄여 쓰니 결과 차이가 작고 시간은 크게 준다.
 // 템플릿 원래 품질이 필요할 때만 QUALITY=high.
@@ -100,6 +102,8 @@ function convert(imageName, faces = FACES) {
     }
     for (const i of n.inputs || []) if (i.link != null) inputs[i.name] = source(i.link);
     for (const [k, v] of Object.entries(OVERRIDE[n.id] || {})) if (k in specs) inputs[k] = v;
+    // SEED=<수>: 템플릿 씨앗이 고정이라 같은 그림은 늘 같은 결과 → 모양이 이상하면(예: 손잡이가 둘) 씨앗을 바꿔 다시 (2026-12-03)
+    if (SEED != null && n.type === 'KSampler' && 'seed' in specs) inputs.seed = SEED + n.id;
     if (n.type === 'LoadImage') inputs.image = imageName;
     if (n.type === 'Save3DAdvanced') {
       // 화면용 칸(viewport_state)이 필요한 저장 노드 대신, 파일만 저장하는 SaveGLB

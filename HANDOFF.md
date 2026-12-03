@@ -169,6 +169,7 @@ node tools/sim.mjs --runs 150 --json   # 인원당 300판, JSON 으로 · --acc 
 
 - [ ] **(12-03 진행 중 — 사무실 PC RTX 4060) 3D 7개 TRELLIS** (`docs/ASSET_LISTS.md` "12-03 3D 돌리기 지시문" 표대로, 그림 = Gemini `art/models/<이름>/<이름>.png`). 순서 maze_gate → maze_lever_base → maze_lever_handle → palace_pilaster → palace_sky_window → maze_statue → maze_statue_head. 하나 끝날 때마다 `models.js` prop 한 줄 + 커밋·푸시. **배치(석상)·하늘 창 틀 연결은 클라우드 세션 몫** — 이 PC 는 models.js 한 줄까지.
   - 끝난 것: **maze_gate** (면 10000, 919KB, glb_check 1차 통과, 비율 1 : 높이 0.86 : 두께 0.26 — 6방향 `art/models/maze_gate/glb_views.jpg`; 그림에 없던 주황 자물쇠 장식·갈고리가 앞면 가운데 생김, 깨짐은 아님 → 사용자 확인) · **maze_lever_base** (면 6000, 564KB, 1차 통과, 비율 0.95 : 높이 1 : 0.60, 그림 그대로 — `art/models/maze_lever_base/glb_views.jpg`)
+  - **maze_lever_handle**: 기본 씨앗 결과가 깨짐 검사는 통과했지만 **손잡이·막대가 두 개**로 나옴 → 설치·커밋 안 함. 템플릿 씨앗이 고정이라 `tools/comfy_trellis.mjs` 에 `SEED=<수>` 환경변수 추가(KSampler 씨앗 = SEED + 노드 번호). SEED 1000·2000 으로 다시 뽑는 중(설치 없이 이 PC 임시 폴더) → 하나짜리가 나오면 `node tools/glb_shrink.mjs <원본> assets/models/maze_lever_handle.glb` 로 넣기.
 
 - [x] 횃불이 벽에 사선으로 붙고 불이 끝에 안 붙음(모든 횃불) → `DungeonKit.buildTorch`: 기울기(-0.35) 없애고 뒤판을 벽에 딱(모델 -z 끝 0.2m), 불꽃·빛무리는 모델에서 잰 끝(`TORCH_TIP`)에. 화면 확인 끝(`art/reference/torch_flush.jpg` — 곧게 서서 벽에 딱, 불꽃이 끝에).
 - [x] 구급상자 빛기둥: 하늘 끝까지(60m) + 뿌옇게 → `SupplyCrates`: 원기둥 대신 카메라를 보는 세로 판 2겹(가운데 줄기 1.1m + 번짐 3.6m), 가로 가우스·세로 바닥이 밝은 그림. 화면 확인 끝(`art/reference/crate_beam_soft.jpg` — 1인칭은 천장까지, 탑뷰는 하늘로).
