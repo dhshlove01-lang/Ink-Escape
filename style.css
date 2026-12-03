@@ -1091,3 +1091,10 @@ body.art-btn-allin .spawn-toggle.allin {
 .team-augs { display: flex; flex-wrap: wrap; gap: 2px; }
 .team-augs .aug-chip.small .aug-ico { width: 16px; height: 16px; font-size: 12px; }
 .team-augs .aug-chip { padding: 0; background: none; border: 0; }
+
+/* 술래 미리보기 부위 그림 (2026-12-03 부위 판정, tagger/PartThumb.js) — 도화지는 깨끗하게, 옆 작은 그림 + 한 줄 */
+.tg-preview:has(.part-thumb) { grid-template-columns: 64px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+.part-thumb { width: 64px; height: 64px; border-radius: 8px; background: var(--ink-3); border: 1.5px solid var(--line); }
+.pv-text { display: grid; gap: 3px; min-width: 0; }
+.pv-parts { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 13px; }
+.pv-part { font-family: var(--font-display); }

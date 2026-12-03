@@ -1,3 +1,4 @@
+import { PartThumb, PART_COLORS } from './PartThumb.js';
 import { DrawingStore } from '../state/DrawingStore.js';
 import { PresetStore } from '../state/PresetStore.js';
 import { timeBar } from '../ui/TimeBar.js';
@@ -22,6 +23,9 @@ import { maxWells, startWells, wellSpotProblem } from '../../shared/inkwell.js';
 
 const RECALL_SLOTS = 3;
 const MINI_FPS = 14;
+
+// 미리보기 부위 줄 순서 (몸통은 빼고)
+const PART_ORDER = ['wing', 'head', 'arm', 'leg', 'spike', 'ear'];
 
 export class TaggerView {
   constructor({ parent, session, balance, palette, attributes, judge, sfx }) {
@@ -196,6 +200,7 @@ export class TaggerView {
     this.toolRow = el('div', { class: 'tg-toolrow' }, ...this.brushBtns, this.undoBtn, el('span', { class: 'grow' }), this.cpSwatch, this.cpHex);
 
     this.previewEl = el('div', { class: 'tg-preview' });
+    this.partThumb = new PartThumb(); // 게임이 이해한 부위 (2026-12-03)
     this.slots = el('div', { class: 'tg-slots' });
     this.spawnBtn = el('button', { class: 'spawn-btn', onclick: () => (this.placing ? this.cancelPlace() : this.beginPlace(this.pad.getStrokes(), true)) }, 'SPAWN');
     // 잉크병 놓기 (2026-11-30): 개수 · 비용 · 버튼 → 무대 클릭
@@ -318,15 +323,22 @@ export class TaggerView {
     const info = [];
     if (r.stats) info.push(t('tagger.stats', { hp: r.stats.hp, h: r.stats.height, s: r.stats.speed }));
     if (strokes.length) info.push(t('tagger.inkCost', { n: r.cost }));
+    // 부위 한 줄 — 글자색 = 작은 그림의 부위 색 (범례 겸)
+    const pc = r.traits?.parts;
+    const partSpans = pc ? PART_ORDER.filter((k) => pc[k] > 0).map((k) => el('span', { class: 'pv-part', style: { color: PART_COLORS[k] } }, t('part.' + k, { n: pc[k] }))) : [];
+    if (pc && strokes.length) this.partThumb.draw(r.traits.partMap, this.b.judge.grid);
     let reason = r.ok ? null : tr(r.reason);
     // 아직 안 그렸으면 "그림을 그려 주세요" 한 줄만 칸 가운데에 (2026-12-02 사용자)
     this.previewEl.classList.toggle('empty', !strokes.length);
-    this.previewEl.replaceChildren(
+    const text = el('div', { class: 'pv-text' },
       // (replaceChildren 은 null 을 "null" 글자로 넣으므로 빈 것은 배열 펼치기로 뺀다)
       ...(parts.length ? [el('div', { class: 'chips' }, parts)] : []),
+      ...(strokes.length ? [el('div', { class: 'pv-parts' }, ...(partSpans.length ? partSpans : [el('span', { class: 'pv-part' }, t('part.none'))]))] : []),
       ...(info.length ? [el('div', { class: 'pv-info' }, info.join(' · '))] : []),
       reason ? el('div', { class: 'pv-reason' }, reason) : el('div', { class: 'pv-ok' }, t('tagger.ready', { kind: t('kind.' + (r.kind || 'normal')) })),
     );
+    this.partThumb.canvas.title = t('part.thumbTitle');
+    this.previewEl.replaceChildren(...(strokes.length ? [this.partThumb.canvas] : []), text);
     this.spawnBtn.disabled = !this.placing && (!r.ok || this.waiting);
   }
 
