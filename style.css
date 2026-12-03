@@ -1092,11 +1092,11 @@ body.art-btn-allin .spawn-toggle.allin {
 .team-augs .aug-chip { padding: 0; background: none; border: 0; }
 
 /* 술래 미리보기 부위 그림 (2026-12-03 부위 판정, tagger/PartThumb.js) — 도화지는 깨끗하게, 옆 작은 그림 + 한 줄 */
-.tg-preview:has(.part-thumb) { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 12px; padding: 7px 10px; }
+.tg-preview:has(.part-thumb) { grid-template-columns: 84px fit-content(52%) minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 7px 10px; }
 .part-thumb { width: 84px; height: 84px; border-radius: 8px; background: var(--ink-3); border: 1.5px solid var(--line); }
-/* 수치 네 칸 (2026-12-03 사용자 "비는 부분이 많다") */
-.pv-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-.pv-stat { background: var(--ink-3); border-radius: 7px; padding: 3px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+/* 수치 네 칸 — 한 줄 4칸, 이름 위·숫자 아래. 글 칸은 글 길이만큼(fit-content)이라 글과 수치 사이가 비지 않음 (2026-12-03 사용자 "비는 부분이 많다" 두 번) */
+.pv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.pv-stat { background: var(--ink-3); border-radius: 7px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
 .pv-stat-k { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .pv-stat-v { font-family: var(--font-num); font-size: 17px; color: var(--chalk); font-variant-numeric: tabular-nums; }
 .pv-text { display: grid; gap: 3px; min-width: 0; }
