@@ -172,3 +172,25 @@
 | ☆ | 작은 버튼 아이콘: 조작법·옵션·보급 상자 안내 | (새 키) | 🎮 ⚙ 📦 | 시작 화면, HUD |
 
 2D 로 두는 게 맞는 것(교체 불필요): 총구 불꽃·레드도트·히트마커·크로스헤어(그림 있음)·소환 장판·지우개 폭발.
+
+## 게임 중 공지 그림 (2026-12-03 사용자 "(다) 둘 다" — 공지 띠 배경 4장 + 공지 아이콘 16개)
+
+쓰는 곳: `ui/dom.js Banner` (`banner-info|warn|good|boss`, `style.css .banner*`). 띠는 `border-image` 로 가로로 늘리므로 **가운데는 무늬 없이 고른 색**, 장식은 양 끝에만. 아이콘은 공지 글 앞(이모지 자리). 받으면 AI 가 배경 지우고 띠 webp(가로 1200px)·아이콘 128px webp 로 (`tools/process_augment_art.py` 방식).
+
+**띠 공통**: `Hand-drawn game UI banner ribbon, one wide horizontal strip about 4:1, torn paper tape with zigzag cut ends on the left and right, thick crayon and oil-pastel strokes, slightly rough sketchy edges, the long middle area is plain flat even color with no pattern and no decoration because text goes on top, subtle paper grain, no text, no letters, no symbols, centered, solid pure white background` + 색 한 줄:
+| 종류 | 색 |
+| --- | --- |
+| info (알림) | `dark navy-black paper tape with a thin cream-white crayon rim` |
+| warn (주의) | `warm mustard-orange paper tape with a dark brown crayon rim` |
+| good (좋은 소식) | `fresh mint-green paper tape with a dark green crayon rim` |
+| boss (보스·위험) | `deep crimson-red paper tape with a bright red crayon rim and small black ink splatters only at the two zigzag ends` |
+
+**아이콘 공통** (상태 이상 아이콘과 같은 모양, 4개씩 한 장): `Hand-drawn game UI icons, four separate icons in one row, evenly spaced with wide white gaps between them, each icon is a black rounded-square badge with slightly rough sketchy edges and a thin colored rim, one bold symbol centered in each badge, thick crayon and oil-pastel strokes like a child's notebook doodle but clean and readable, flat bright colors, subtle paper grain, no text, no letters, no numbers, wide 4:1 image, solid pure white background. From left to right:` + 아래 한 줄.
+| 장 | 파일 이름(왼→오) | 기호 문장 |
+| --- | --- | --- |
+| A 흐름 | `ann_start` · `ann_onemin` · `ann_door` · `ann_frenzy` | `1) a waving checkered start flag with a yellow rim, 2) an hourglass with red sand almost run out with an orange rim, 3) a big open wooden door with bright white light pouring out with a green rim, 4) a black ink blob bursting into purple flames with an infinity loop with a purple rim` |
+| B 사람 | `ann_down` · `ann_revive` · `ann_respawn` · `ann_escape` | `1) a cute round animal face with X eyes and dizzy stars with a red rim, 2) a paw holding a glowing pink heart with a plus sign shape with a pink rim, 3) a circular arrow wrapped around a small heart with a cyan rim, 4) a small round animal running out through a glowing doorway with a green rim` |
+| C 보급·성장 | `ann_drop` · `ann_medkit` · `ann_levelup` · `ann_cards` | `1) a first-aid crate hanging from a small parachute with a green rim, 2) an open first-aid kit with a white cross and a heart with a green rim, 3) a big upward arrow with a sparkling star with a yellow rim, 4) three fanned playing cards with a star on the front card with a blue rim` |
+| D 술래·위험 | `ann_boss` · `ann_giant` · `ann_well_erased` · `ann_warn` | `1) a horned demon skull with glowing red eyes with a red rim, 2) a huge monster claw footprint with ink drips with a dark red rim, 3) a black ink bottle being rubbed out by a pink eraser with a purple rim, 4) a triangle warning sign with an exclamation mark shape drawn as a thick bar and dot with an orange rim` |
+
+공지 ↔ 아이콘: 시작(준비 끝)=start · 1분 남음=onemin · 문 열림=door · 최후 발악=frenzy · 쓰러짐/쓰러뜨림=down · 살려줌/부활=revive · 다시 시작=respawn · 탈출=escape · 구급 상자 떨어짐=drop · 구급 상자 +n=medkit · 레벨업=levelup · 증강 카드 왔음=cards · 보스=boss · 초대형=giant · 잉크병 지움=well_erased · 잘못된 자리·경고=warn. 다시 쓰는 것: 잉크병 놓음=`icons/inkwell.webp`, 누가 고른 증강=그 증강 아이콘, 두 번째 심장=`augments/heart.webp`, 소환 예고=몬스터 아이콘(지금처럼).
