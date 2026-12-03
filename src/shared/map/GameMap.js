@@ -30,6 +30,8 @@ export class GameMap {
     this.pillarShot = pillarShot;
     this._pillars = [];
     if (pillarShot) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (cells[y * w + x] === TILE.PILLAR) this._pillars.push({ x: (x + 0.5) * CELL, z: (y + 0.5) * CELL });
+    // 몸도 기둥 모양으로 (2026-12-03 사용자 "보이지 않는 벽을 모양에 맞추기"): 칸(2m) 대신 받침 반지름(맨 아래 층) 원. 길찾기는 칸 그대로(막힘)
+    this._pillarBody = pillarShot ? this._pillars.map((c) => ({ x: c.x, z: c.z, ry: 0, solid: { r: pillarShot[0].r } })) : [];
     this.ramps = this.solids.filter((p) => p.ramp);
     this.openDoor = -1;
     // 레버 문 (2026-12-03 미로): 칸은 바닥(FLOOR)이고, 닫히면 solid() 가 벽으로 본다 → 이동·길찾기·총알·시야가 모두 따라온다
@@ -171,7 +173,14 @@ export class GameMap {
   }
 
   solidAt(x, z) {
-    return this.solid(Math.floor(x / CELL), Math.floor(z / CELL)) || !this.inBounds(x, z);
+    const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+    if (this._pillarAt(cx, cz)) return Math.hypot(x - (cx + 0.5) * CELL, z - (cz + 0.5) * CELL) < this.pillarShot[0].r;
+    return this.solid(cx, cz) || !this.inBounds(x, z);
+  }
+
+  // 기둥 모양을 따로 보는 기둥 칸인가 (pillarShot 이 있는 맵)
+  _pillarAt(cx, cy) {
+    return !!this.pillarShot && this.tile(cx, cy) === TILE.PILLAR;
   }
 
   // 원(플레이어·몬스터)을 벽·둥근 벽·소품 밖으로 밀어낸다.
@@ -185,6 +194,7 @@ export class GameMap {
         const over = p.ramp ? y >= rampHeight(p, x, z) - STEP : p.h !== undefined && y >= p.h - ON_TOP;
         if (!over) ({ x, z } = pushOut(p, x, z, r));
       }
+      for (const p of this._pillarBody) ({ x, z } = pushOut(p, x, z, r));
       const b = this.bounds;
       if (b && !this.inMouth(x, z)) {
         const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz);
@@ -197,7 +207,7 @@ export class GameMap {
       const cy0 = Math.floor((z - r) / CELL), cy1 = Math.floor((z + r) / CELL);
       for (let cy = cy0; cy <= cy1; cy++) {
         for (let cx = cx0; cx <= cx1; cx++) {
-          if (!this.solid(cx, cy)) continue;
+          if (!this.solid(cx, cy) || this._pillarAt(cx, cy)) continue;
           const minX = cx * CELL, maxX = minX + CELL, minZ = cy * CELL, maxZ = minZ + CELL;
           const px = Math.max(minX, Math.min(x, maxX));
           const pz = Math.max(minZ, Math.min(z, maxZ));

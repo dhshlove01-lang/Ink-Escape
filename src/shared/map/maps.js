@@ -1,5 +1,28 @@
 import { GameMap, CELL, TILE } from './GameMap.js';
 
+// 소품 부딪힘 모양 (2026-12-03 사용자 "모든 오브젝트 보이지 않는 벽을 모양에 맞추기" → 답: 모델을 재서 단순 도형으로).
+//  모델(config/models.js 크기)을 ry=0 으로 놓고 몸 높이(발 0.05~1.8m)에 걸치는 부분의 바닥 자취를 소품 좌표로 잰 값.
+//  r = 원(둘레가 고른 것), hx·hz = 상자(네모나거나 한쪽으로 긴 것 — ry 따라 돈다). 다시 재기: tools/measure_props.cjs (모델을 바꾸면 다시 잰다).
+const SOLID = {
+  barrel: { r: 0.53 },                 // 지름 1.06
+  crate: { hx: 0.53, hz: 0.53 },       // 1.05 × 1.06
+  candelabra: { r: 0.45 },             // 팔 끝 0.52, 사이는 0.3 안팎 → 가운데쯤
+  standard: { hx: 0.54, hz: 0.1 },     // 얇은 깃발 천 1.06 × 0.14 (예전 원 r0.2 → 천 옆을 지나감)
+  treasure: { hx: 0.73, hz: 0.78 },    // 네모난 보물 더미 1.44 × 1.54 (예전 원 → 모서리가 비었음)
+  statue: { hx: 0.65, hz: 0.58 },      // 문지기 석상 1.73 × 1.16 — 넓은 건 등 뒤 모서리뿐. 더 넓히면 보스(반지름 1.6)가 왕좌의 방 입구를 못 지나 1.3 (예전 1.1)
+  armor: { hx: 0.58, hz: 0.48 },       // 갑옷 1.16 × 0.94
+  bigstatue: { hx: 2.7, hz: 2.7 },     // 미로 거대 석상 받침 5.4 × 5.4
+  statuehead: { r: 1.5 },              // 쓰러진 머리 1.2~1.7 (한쪽으로 치우침 → 가운데 원)
+  skulls: { r: 1.3 },                  // 1.2~1.4
+  chainpile: { r: 1.1 },               // 1.0~1.2
+  tombstone: { hx: 0.93, hz: 0.6 },    // 1.86 × 1.18
+  coffin: { hx: 1.7, hz: 0.96 },       // 3.4 × 1.92
+  rockpile: { r: 1.9 },                // 울퉁불퉁 1.3~2.6
+  signpost: { r: 0.95 },               // 받침 돌·팻말 0.85~1.15 (예전 r0.55 → 팻말을 뚫음)
+  boneflag: { hx: 0.85, hz: 0.34 },    // 깃발 천 1.7 × 0.7
+  stool: { hx: 0.76, hz: 0.76 },       // 미술실 의자 다리 네 귀 1.5 × 1.5 (예전 원 r0.95 → 다리 사이 옆이 넘쳤음)
+};
+
 // 맵 정의. 새 맵은 builder 하나를 MAPS 에 더하면 된다.
 // 맵 1 "낙서 지하감옥" (3×3 방 구조) · 맵 2 "대마왕의 궁전" (원통 홀) — 지금 경기 맵은 궁전
 
@@ -198,12 +221,12 @@ function buildPalace() {
   // (왕좌 곁 장식 잉크병 6개는 2026-11-30 사용자 지시로 뺌 — 잉크병은 새 "잉크병" 놀이 요소로만 쓴다)
   // 왕좌 곁: 촛대 · 뒤 깃발 (대칭) + 왕좌의 방 북쪽 입구 양옆 깃발 (2026-11-30)
   for (const sx of [-1, 1]) {
-    add({ kind: 'candelabra', x: cx + sx * 3.3, z: throneZ - 0.2, ry: 0, solid: { r: 0.3 } });
-    add({ kind: 'standard', x: cx + sx * 2.6, z: throneZ + 1.4, ry: Math.PI, solid: { r: 0.2 } });
-    add({ kind: 'standard', x: cx + sx * 4.3, z: cz - 16, ry: Math.PI, solid: { r: 0.2 } });
+    add({ kind: 'candelabra', x: cx + sx * 3.3, z: throneZ - 0.2, ry: 0, solid: SOLID.candelabra });
+    add({ kind: 'standard', x: cx + sx * 2.6, z: throneZ + 1.4, ry: Math.PI, solid: SOLID.standard });
+    add({ kind: 'standard', x: cx + sx * 4.3, z: cz - 16, ry: Math.PI, solid: SOLID.standard });
   }
   // 보물 더미는 한쪽에만 (사용자 2026-11-30: 대칭이 필요 없는 건 흩어 놓기)
-  add({ kind: 'treasure', x: cx - 5.3, z: throneZ + 1.9, ry: 0.5, solid: { r: 0.75 }, h: 0.78 });
+  add({ kind: 'treasure', x: cx - 5.3, z: throneZ + 1.9, ry: 0.5, solid: SOLID.treasure, h: 0.78 });
   // 샹들리에 (천장에 매달림 — 높이는 VIEW_H 까지만)
   add({ kind: 'chandelier', x: cx, z: cz - 3 });
   for (const d of [0, 90, 180, 270]) { const w = onWall(d, 10); add({ kind: 'chandelier', x: w.x, z: w.z }); }
@@ -214,8 +237,8 @@ function buildPalace() {
     for (const [kind, along, inset] of list) {
       const w = onWall(deg, inset);
       const x = w.x + tx * along, z = w.z + tz * along;
-      if (kind === 'barrel') add({ kind, x, z, ry: along * 1.3, solid: { r: 0.5 }, h: 1.1 });
-      else if (kind === 'crate') add({ kind, x, z, ry: w.ry + along * 0.2, solid: { hx: 0.55, hz: 0.55 }, h: 1.05 });
+      if (kind === 'barrel') add({ kind, x, z, ry: along * 1.3, solid: SOLID.barrel, h: 1.1 });
+      else if (kind === 'crate') add({ kind, x, z, ry: w.ry + along * 0.2, solid: SOLID.crate, h: 1.05 });
       else add({ kind, x, z, ry: along, solid: { r: 0.3 }, h: 0.6 });
     }
   };
@@ -228,8 +251,8 @@ function buildPalace() {
   // 둘레 가운데쯤 엄폐용 상자 더미
   for (const d of [70, 200, 250, 20]) {
     const w = onWall(d, 7.5);
-    add({ kind: 'crate', x: w.x, z: w.z, ry: w.ry, solid: { hx: 0.55, hz: 0.55 }, h: 1.05 });
-    add({ kind: 'barrel', x: w.x + w.nz * 1.1, z: w.z - w.nx * 1.1, ry: d, solid: { r: 0.5 }, h: 1.1 });
+    add({ kind: 'crate', x: w.x, z: w.z, ry: w.ry, solid: SOLID.crate, h: 1.05 });
+    add({ kind: 'barrel', x: w.x + w.nz * 1.1, z: w.z - w.nx * 1.1, ry: d, solid: SOLID.barrel, h: 1.1 });
   }
 
   // 이야기 소품 (2026-11-30, 사용자 ComfyUI 모델).
@@ -238,7 +261,7 @@ function buildPalace() {
   //  무작위는 고정 씨앗 — 방장·모든 플레이어가 같은 맵을 만든다 (Math.random 쓰면 안 됨). 문·통·상자 무더기·서로를 피한다.
   for (const d of [0, 90, 180, 270]) {
     const w = onWall(d, R - 19.5);
-    add({ kind: 'statue', x: w.x, z: w.z, ry: w.ry + Math.PI, solid: { hx: 0.55, hz: 0.55 }, tall: true });
+    add({ kind: 'statue', x: w.x, z: w.z, ry: w.ry + Math.PI, solid: SOLID.statue, tall: true });
   }
   let seed = 20261130;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -258,14 +281,14 @@ function buildPalace() {
     }
   };
   // 갑옷 2026-12-01 새 모델: 받침대 0.95 × 0.95, 어깨 폭 1.15 → 부딪힘 폭을 어깨에 맞춤
-  scatter('armor', 3, { inset: [1.1, 1.4], gap: 9, solid: { hx: 0.56, hz: 0.5 }, extra: { tall: true } });
-  scatter('candelabra', 4, { inset: [0.9, 2.2], gap: 7, solid: { r: 0.3 } });
-  scatter('treasure', 1, { inset: [1.4, 2.0], gap: 8, solid: { r: 0.75 }, extra: { h: 0.78 } });
+  scatter('armor', 3, { inset: [1.1, 1.4], gap: 9, solid: SOLID.armor, extra: { tall: true } });
+  scatter('candelabra', 4, { inset: [0.9, 2.2], gap: 7, solid: SOLID.candelabra });
+  scatter('treasure', 1, { inset: [1.4, 2.0], gap: 8, solid: SOLID.treasure, extra: { h: 0.78 } });
   scatter('tiles', 4, { inset: [6, 18], gap: 4, extra: { y: -0.03 }, face: false });
 
   // 양옆 네모 방 소품 (2026-12-02 사용자: 오브젝트로 채우기). u = 바깥벽(탈출문)에서 안쪽으로 m (0~14), v = 가운데에서 남북 m (±7 이 벽).
   //  서쪽 = 무기고(갑옷·상자), 동쪽 = 보물 창고(보물·촛대 — 악마 석상은 12-03 사용자 지시로 뺌). 둘 다 샹들리에·문 옆 깃발·카펫(문 → 통로), 가운데 낮은 엄폐물.
-  const BAR = { solid: { r: 0.5 }, h: 1.1 }, CRATE = { solid: { hx: 0.55, hz: 0.55 }, h: 1.05 };
+  const BAR = { solid: SOLID.barrel, h: 1.1 }, CRATE = { solid: SOLID.crate, h: 1.05 };
   for (const a of annexes) {
     const west = a.side === 'west';
     const ox = west ? a.room.x0 : a.room.x1, sx = west ? 1 : -1;
@@ -274,12 +297,12 @@ function buildPalace() {
     put('chandelier', 7, 0);
     // (창 2개는 2026-12-03 사용자 지시로 뺌)
     // 탈출문 문틀(GLB)이 바깥벽에서 방 쪽 1.73m · 가운데 ±6m 를 차지한다(EscapeGate.gateFootprint) → 깃발·촛대는 그 앞에 (12-03 사용자: 촛대가 문틀에 파묻힘)
-    for (const v of [-4.6, 4.6]) put('standard', 2.3, v, Math.PI / 2, { solid: { r: 0.2 } });
-    for (const v of [-5.9, 5.9]) put('candelabra', 2.5, v, 0, { solid: { r: 0.3 } });
+    for (const v of [-4.6, 4.6]) put('standard', 2.3, v, Math.PI / 2, { solid: SOLID.standard });
+    for (const v of [-5.9, 5.9]) put('candelabra', 2.5, v, 0, { solid: SOLID.candelabra });
     if (west) {
-      put('armor', 4, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
-      put('armor', 10, -6.3, 0, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
-      put('armor', 7, 6.3, Math.PI, { solid: { hx: 0.56, hz: 0.5 }, tall: true });
+      put('armor', 4, -6.3, 0, { solid: SOLID.armor, tall: true });
+      put('armor', 10, -6.3, 0, { solid: SOLID.armor, tall: true });
+      put('armor', 7, 6.3, Math.PI, { solid: SOLID.armor, tall: true });
       put('crate', 12.8, 5.8, 0.2, CRATE);
       put('crate', 11.6, 6.0, -0.1, CRATE);
       put('barrel', 12.9, 4.6, 0, BAR);
@@ -287,10 +310,10 @@ function buildPalace() {
       put('crate', 5, 3, 0.4, CRATE); // 엄폐물
       put('barrel', 9.5, -3, 0, BAR);
     } else {
-      put('treasure', 4.6, -5.6, 0.4, { solid: { r: 0.75 }, h: 0.78 });
-      put('treasure', 11.5, 5.4, -0.6, { solid: { r: 0.75 }, h: 0.78 });
-      put('candelabra', 6.5, -6.2, 0, { solid: { r: 0.3 } });
-      put('candelabra', 8.5, 6.2, 0, { solid: { r: 0.3 } });
+      put('treasure', 4.6, -5.6, 0.4, { solid: SOLID.treasure, h: 0.78 });
+      put('treasure', 11.5, 5.4, -0.6, { solid: SOLID.treasure, h: 0.78 });
+      put('candelabra', 6.5, -6.2, 0, { solid: SOLID.candelabra });
+      put('candelabra', 8.5, 6.2, 0, { solid: SOLID.candelabra });
       put('crate', 4.4, 5.7, 0.3, CRATE);
       put('barrel', 5.6, 6.0, 0, BAR);
       put('crate', 9, -3, -0.3, CRATE); // 엄폐물
@@ -447,8 +470,8 @@ function buildMaze() {
   // (장식 잉크병 5개는 2026-11-30 사용자 지시로 뺌 — 잉크병은 새 "잉크병" 놀이 요소로만 쓴다)
   const props = [];
   const prop = (kind, cx, cy, ry, solid, h) => props.push({ kind, x: (cx + 0.5) * CELL, z: (cy + 0.5) * CELL, ry, solid, h });
-  const barrel = (cx, cy) => prop('barrel', cx, cy, (cx * 7 + cy * 3) * 0.4, { r: 0.5 }, 1.1);
-  const crate = (cx, cy) => prop('crate', cx, cy, (cx + cy) * 0.2, { hx: 0.55, hz: 0.55 }, 1.05);
+  const barrel = (cx, cy) => prop('barrel', cx, cy, (cx * 7 + cy * 3) * 0.4, SOLID.barrel, 1.1);
+  const crate = (cx, cy) => prop('crate', cx, cy, (cx + cy) * 0.2, SOLID.crate, 1.05);
   [[6, 7], [44, 7], [46, 7], [5, 29], [45, 33], [51, 33], [6, 43], [25, 43], [44, 50]].forEach(([x, y]) => barrel(x, y));
   // (상자 4개는 2026-12-01 미로 소품이 커지며 겹쳐서 옆 칸으로: 14,9→15,11 · 25,5→24,8 · 10,35→7,36 · 51,39→47,40)
   [[15, 11], [10, 7], [24, 8], [50, 9], [7, 36], [47, 40], [13, 50], [33, 50], [50, 44]].forEach(([x, y]) => crate(x, y));
@@ -468,20 +491,20 @@ function buildMaze() {
   //  해골 2.6×2.6 높이 1.6 · 뼈 4×3.9 납작(0.5, 밟고 지나감) · 관 3.4(로컬 X 가 긴 쪽)×1.9 높이 1.9 · 철창 높이 3.6(매달림)
   //  표지판 높이 3.8 · 사슬 2.4×2.2 높이 0.9(점프로 올라섬) · 묘비 1.9(X)×1.2 높이 2.4 · 초 1.4 · 돌무더기 4×3.5 높이 2.3 · 깃발 높이 5
   const MZ = {
-    skulls: { solid: { r: 1.15 } },
-    chainpile: { solid: { r: 1.05 }, h: 0.94 },
-    tombstone: { solid: { hx: 0.85, hz: 0.5 } },
-    coffin: { solid: { hx: 1.6, hz: 0.85 } },
-    rockpile: { solid: { r: 1.7 } },
-    signpost: { solid: { r: 0.55 } },
-    boneflag: { solid: { r: 0.3 } },
+    skulls: { solid: SOLID.skulls },
+    chainpile: { solid: SOLID.chainpile, h: 0.94 },
+    tombstone: { solid: SOLID.tombstone },
+    coffin: { solid: SOLID.coffin },
+    rockpile: { solid: SOLID.rockpile },
+    signpost: { solid: SOLID.signpost },
+    boneflag: { solid: SOLID.boneflag },
     cage: { hang: 3.6 },
   };
   const put = (kind, cx, cy, ry) => deco(kind, cx, cy, { ...(ry === undefined ? {} : facing(ry)), ...(MZ[kind] || {}) });
   // 랜드마크 (2026-12-03 사용자 "미로맵에 엄청 큰 부서진 석상"): 중앙 홀 가운데 목 부러진 기사 석상(높이 10m, 받침 약 5.6×4.8m — 시야·총알 막음)
   //  + 북동쪽 바닥에 떨어진 머리(3m, 큰 몸 길을 막지 않는 자리 — 서쪽 팔 입구는 막혀서 옮김). 석상이 홀 가운데라 시작 자리(spawn)는 그 남쪽으로 옮김
-  props.push({ kind: 'bigstatue', x: 28.5 * CELL, z: 27.75 * CELL, ry: 0, solid: { hx: 2.8, hz: 2.4 }, tall: true });
-  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, y: -0.35, ry: 0.9, tilt: { x: 0, z: 1.25, h: 1.3 }, solid: { r: 1.35 }, tall: true }); // 옆으로 쓰러져 볼이 바닥에 (12-03 사용자 A안 — PalaceBuilder p.tilt)
+  props.push({ kind: 'bigstatue', x: 28.5 * CELL, z: 27.75 * CELL, ry: 0, solid: SOLID.bigstatue, tall: true });
+  props.push({ kind: 'statuehead', x: 60.3, z: 49.6, y: -0.35, ry: 0.9, tilt: { x: 0, z: 1.25, h: 1.3 }, solid: SOLID.statuehead, tall: true }); // 옆으로 쓰러져 볼이 바닥에 (12-03 사용자 A안 — PalaceBuilder p.tilt)
   // A 북서 감옥: 매달린 철창 2 (부딪힘 없음 — 머리 위) · 사슬 무더기 · 해골 · 뼈
   put('cage', 10, 11);
   put('cage', 12.5, 14);
@@ -620,7 +643,7 @@ function buildArtRoom() {
     // 이젤 2.9 × 3.0, 높이 6.6. 다리 넷 사이(받침대 높이 1.65m 밑)로 지나간다
     easel: { solid: { hx: 1.45, hz: 1.5 }, under: 1.65, parts: [[-1.2, 1.25, { r: 0.3 }], [1.2, 1.25, { r: 0.3 }], [-0.85, -1.25, { r: 0.3 }], [0.85, -1.25, { r: 0.3 }]] },
     // 의자 1.8 × 높이 2.6 (2026-12-01 새 모델). 다리 사이 틈 0.65m < 몸 폭 0.9 → 사용자: "엄폐물만" — 통째로 막고 올라서지도 못함
-    stool: { solid: { r: 0.95 } },
+    stool: { solid: SOLID.stool },
     paintbucket: { solid: { r: 0.88 }, h: 1.58, tall: true },       // 1.8 × 1.58
     canvases: { solid: { hx: 2.4, hz: 1.85 }, h: 3.0, tall: true }, // 4.8 × 3.75, 높이 3.0
     bust: { solid: { hx: 1.5, hz: 1.35 }, tall: true },             // 받침대 위 흉상 5.7

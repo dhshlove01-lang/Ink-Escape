@@ -161,3 +161,19 @@ test('궁전 기둥: 칸 안이라도 기둥 옆 빈 곳은 총알이 지나가�
   const t = m.shotDistance(ox, oy, p.z, 0, -1, 0, 30);
   assert.ok(Math.abs(t - (oy - base.h)) < 1e-6, `받침 윗면: ${t}`);
 });
+
+// 2026-12-03 사용자 "모든 오브젝트 보이지 않는 벽을 모양에 맞추기": 기둥 칸(2m)이 통째로 막던 몸도 기둥 받침 원에서 멈춘다
+test('궁전 기둥: 몸은 칸 가장자리가 아니라 받침 둘레까지 다가갈 수 있다', () => {
+  const m = createMap('palace');
+  const p = m._pillars[0];
+  const r = 0.45, base = m.pillarShot[0].r;
+  // 서쪽에서 기둥 가운데를 향해 걷기 → 받침 겉면(base + r)에서 멈춤 (예전엔 칸 가장자리 1m + r)
+  let x = p.x - 4, z = p.z;
+  for (let i = 0; i < 60; i++) ({ x, z } = m.collideCircle(x + 0.1, z, r));
+  assert.ok(Math.abs(p.x - x - (base + r)) < 0.02, `멈춘 거리 ${(p.x - x).toFixed(3)}`);
+  // 칸 모서리 쪽(기둥에서 비스듬히 1.0m)은 이제 지나갈 수 있는 빈 곳
+  const c = m.collideCircle(p.x - 0.75, p.z - 0.75, 0.2);
+  assert.ok(Math.hypot(c.x - (p.x - 0.75), c.z - (p.z - 0.75)) < 1e-6, '칸 모서리는 안 막음');
+  assert.equal(m.solidAt(p.x - 0.9, p.z - 0.9), false);
+  assert.equal(m.solidAt(p.x, p.z), true);
+});
