@@ -57,7 +57,7 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
   const R = b.r + 1.5;
   const floorTex = tiled(theme.tex.floor, (R * 2) / tile.floor, (R * 2) / tile.floor);
   // 바닥: 윤기 있는 흑요석 대리석. roughness 를 올려 거울처럼 번지는 하이라이트(보라 띠)를 없했다 (2026-11-28: 0.38 → 0.7)
-  const floorMat = floorTex ? new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7, metalness: 0.02 }) : kit.mats.floor;
+  const floorMat = floorTex ? new THREE.MeshStandardMaterial({ map: floorTex, color: theme.floorColor ?? 0xffffff, roughness: 0.7, metalness: 0.02 }) : kit.mats.floor;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 96), floorMat);
   floor.userData.noCast = true; // 바닥은 그림자를 받기만
   floor.rotation.x = -Math.PI / 2;
@@ -77,7 +77,7 @@ export function buildRoundHall(scene, map, theme, kit, ceilingLayer) {
   for (const r of annexRects) {
     const w = r.x1 - r.x0, h = r.z1 - r.z0;
     const ft = tiled(theme.tex.floor, w / tile.floor, h / tile.floor);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ft ? new THREE.MeshStandardMaterial({ map: ft, roughness: 0.7, metalness: 0.02 }) : floorMat);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ft ? new THREE.MeshStandardMaterial({ map: ft, color: theme.floorColor ?? 0xffffff, roughness: 0.7, metalness: 0.02 }) : floorMat);
     f.userData.noCast = true;
     f.rotation.x = -Math.PI / 2;
     f.position.set((r.x0 + r.x1) / 2, -0.004, (r.z0 + r.z1) / 2);

@@ -17,7 +17,9 @@ export const THEMES = {
   // 2026-11-28: docs/art_direction_dark_palace.md — 차가운 밤빛(남색·보라) + 따뜻한 빛 웅덩이로 다크하게
   palace: {
     tex: { wall: 'tex.palace_wall', floor: 'tex.palace_floor', carpet: 'tex.palace_carpet', ceiling: 'tex.palace_ceiling' },
-    tile: { wall: [4.5, 7], floor: 4, carpet: 2.4 }, // 텍스처 한 장의 실제 크기(m): 벽 [가로, 세로], 바닥 한 변, 카펫 길이
+    // 바닥 한 장 4 → 6.5m: 금테 줄이 촘촘해 어지럽던 것 (2026-12-05 맵 다듬기 ⑤)
+    tile: { wall: [4.5, 7], floor: 6.5, carpet: 2.4 }, // 텍스처 한 장의 실제 크기(m): 벽 [가로, 세로], 바닥 한 변, 카펫 길이
+    floorColor: 0x8a8296, // 바닥 텍스처에 곱하는 색 — 금테가 강한 반구광에 하얗게 떠 보여서 낮춤 (⑤). 없으면 흰색(그대로)
     background: 0x06050b,
     fog: { color: 0x1a1330, near: 34, far: 150 }, // 멀수록 푸르게 잠기는 밤 안개 (실내라 옅게)
     hemi: { sky: 0x8794d6, ground: 0x6e4a40, intensity: 6.4 }, // 위는 차가운 밤하늘, 아래는 따뜻한 돌바닥 반사 (형태가 읽히게 — 탑뷰 가독성 위해 5.8→6.4)
