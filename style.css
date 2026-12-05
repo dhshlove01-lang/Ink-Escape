@@ -444,7 +444,7 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 
 /* 미니맵 — 무대 왼쪽 아래 */
 .tg-mini {
-  position: absolute; left: 10px; bottom: 10px; z-index: 4; width: 210px; height: 164px;
+  position: absolute; left: 10px; bottom: 10px; z-index: 4; width: 300px; height: 236px; /* 12-05 ⑩: 210×164 → 크게 */
   border: 2px solid rgba(214,202,240,0.35); border-radius: 8px; overflow: hidden; background: #08060b;
   box-shadow: 0 10px 26px rgba(0,0,0,0.6);
 }
@@ -598,7 +598,7 @@ th { color: var(--muted); font-weight: 500; font-size: 13px; }
 
 @media (max-width: 1100px) {
   .tg-cards { width: 170px; }
-  .tg-mini { width: 170px; height: 132px; }
+  .tg-mini { width: 230px; height: 180px; }
 }
 @media (max-width: 900px) {
   .tagger-view { grid-template-columns: 1fr; grid-template-rows: 46% 54%; }

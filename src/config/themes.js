@@ -12,6 +12,11 @@ export const THEMES = {
     decals: { chalk: [0, 1, 2, 3, 6, 9], red: [0, 1] }, // 로비 벽에 붙일 낙서 (DECALS 번호)
     rune: true, // 바닥 빨간 크레용 원
     banner: true, // 벽에 거는 천
+    // 술래 미니맵 색 (tagger/TopDownMap — 2026-12-05 맵 다듬기 ⑧). 다른 테마에 없는 칸은 이 값을 쓴다.
+    //  void 맵 밖 · floor 바닥 [r,g,b] + floorVar 칸마다 흔들림 · wall 벽 윗면 · wallEdge 바닥에 닿은 벽 테 · wallDeep 바닥에서 먼 두꺼운 벽 속
+    //  pillar 기둥 [밝은, 중간, 어두운] · door 탈출 통로 바닥 · doorFrame 문틀
+    minimap: { void: '#07060b', floor: [44, 40, 50], floorVar: 10, wall: '#5a5470', wallEdge: 'rgba(196,182,230,0.45)', wallDeep: '#3a3548',
+      pillar: ['#9c90b8', '#6a6084', '#443c58'], door: '#0d0a13', doorFrame: 'rgba(150,138,178,0.85)' },
   },
   // 대마왕의 궁전 (2026-11-27): 흑요석 대리석 바닥 + 금장 몰딩 석벽 + 진홍 카펫, Tripo 소품(왕좌·기둥·창·샹들리에)
   // 2026-11-28: docs/art_direction_dark_palace.md — 차가운 밤빛(남색·보라) + 따뜻한 빛 웅덩이로 다크하게
@@ -19,7 +24,7 @@ export const THEMES = {
     tex: { wall: 'tex.palace_wall', floor: 'tex.palace_floor', carpet: 'tex.palace_carpet', ceiling: 'tex.palace_ceiling' },
     // 바닥 한 장 4 → 6.5m: 금테 줄이 촘촘해 어지럽던 것 (2026-12-05 맵 다듬기 ⑤)
     tile: { wall: [4.5, 7], floor: 6.5, carpet: 2.4 }, // 텍스처 한 장의 실제 크기(m): 벽 [가로, 세로], 바닥 한 변, 카펫 길이
-    floorColor: 0x8a8296, // 바닥 텍스처에 곱하는 색 — 금테가 강한 반구광에 하얗게 떠 보여서 낮춤 (⑤). 없으면 흰색(그대로)
+    floorColor: 0xa88a6c, // 바닥 텍스처에 곱하는 색 — 금테가 차가운 반구광에 하얗게 떠 보여서 낮추고 파랑을 빼 금색이 금색으로 (⑤). 없으면 흰색(그대로)
     background: 0x06050b,
     fog: { color: 0x1a1330, near: 34, far: 150 }, // 멀수록 푸르게 잠기는 밤 안개 (실내라 옅게)
     hemi: { sky: 0x8794d6, ground: 0x6e4a40, intensity: 6.4 }, // 위는 차가운 밤하늘, 아래는 따뜻한 돌바닥 반사 (형태가 읽히게 — 탑뷰 가독성 위해 5.8→6.4)
@@ -60,6 +65,9 @@ export const THEMES = {
     },
     lobby: { window: 'palace_window' }, // 대기실 뒷벽 가운데 (banner 자리)
     annexCut: 3.5, // 양옆 네모 방 벽: 술래 화면에선 이 높이(m)까지만 (위는 1인칭 화면에만) — 방 안이 보이고 소환할 수 있게 (2026-12-02 사용자)
+    // 미니맵: 걷는 곳(보랏빛 대리석)이 벽보다 밝게 + 금테 벽 (둥근 벽 바깥은 void 로 — TopDownMap 이 bounds 원 밖을 비움)
+    minimap: { void: '#040308', floor: [70, 54, 92], wall: '#241a30', wallEdge: 'rgba(214,170,70,0.75)', wallDeep: '#1a1324',
+      pillar: ['#d4b46a', '#8a7048', '#45351f'], door: '#0b0710', doorFrame: 'rgba(214,170,70,0.85)' },
   },
   // 어둠의 미로 성채 (2026-11-29, 사용자 사진 IMG_1324): 지하 성채·감옥 미로.
   // 돌벽 + 분필 낙서 + 횃불은 던전 그대로, 문은 궁전 문 GLB 로 통일. 빛만 더 차갑고 어둡게.
@@ -97,6 +105,8 @@ export const THEMES = {
       lever: { y: 1.4, base: 1.0, len: 0.9, out: 0.25, angle: 0.45, modelLean: 0.5, hubLow: 0.3, hubOut: 0.02 },
     },
     arch: null, // 궁전 건축 모듈(서까래·몰딩 패널) 없음
+    minimap: { void: '#06070c', floor: [96, 102, 104], wall: '#2c323a', wallEdge: 'rgba(140,190,110,0.7)', wallDeep: '#20252c',
+      pillar: ['#a8b0bc', '#6c7480', '#40464e'], door: '#0a0d12', doorFrame: 'rgba(170,180,195,0.85)' }, // 밝은 돌 바닥 길 + 어두운 벽 + 이끼 테 (길이 눈에 띄게)
   },
   // 햇살 미술실 (2026-11-30 사용자: 귀염뽀짝·낮 햇살·밝게 — 해피한 느낌은 이 맵만). 임시 맵, 2D·소품은 사용자가 바꿔 끼움.
   // 크림색 물감 벽 + 밝은 나무 마루 + 나무 격자 천장, 따뜻한 햇빛 키 + 밝은 반구광, 어두운 키트 색(걸레받이·외곽선)을 파스텔로.
@@ -127,6 +137,9 @@ export const THEMES = {
     windowLight: { kinds: ['artwindow'], win: { yB: 2.2, yT: 6.1, hw: 2.0 }, color: 0xffdc96, shaftAlpha: [0.12, 0.09], patchAlpha: 0.2, poolAlpha: 0.05 }, // 밝은 방이라 궁전(0.04·0.26)보다 훨씬 세게
     // 벽에 붙인 아이들 낙서 6장 (2026-12-02 사용자, 원본 art/textures/artroom_wall — render/WallArt.js): 방마다 나눠서, 한 변 size m,
     //  가운데 높이 y, 벽을 따라 spacing 간격 후보 중 서로 size×1.6 이상 떨어진 max 장, 창·문·키 큰 소품(avoid·tall)은 피함, ±tilt° 삐뚤게
+    // 미니맵: 3D 탑뷰처럼 밝은 나무 마루 + 남색 벽 윗면 + 크림색 벽 테
+    minimap: { void: '#26304f', floor: [226, 190, 134], floorVar: 8, wall: '#36467a', wallEdge: 'rgba(255,246,226,0.95)', wallDeep: '#2b375f',
+      pillar: ['#fff4e0', '#e0c49a', '#b08a5c'], door: '#7a5638', doorFrame: 'rgba(255,240,215,0.95)' },
     wallArt: { keys: ['art.wall1', 'art.wall2', 'art.wall3', 'art.wall4', 'art.wall5', 'art.wall6'], size: 5, y: 5.4, spacing: 7, max: 16, tilt: 4, avoid: ['artwindow'] },
   },
 };

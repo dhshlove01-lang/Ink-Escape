@@ -6,9 +6,10 @@ import { PSTATE, EV } from '../../shared/protocol.js';
 import { buildCutout } from '../render/PaperCutout.js';
 import { drawAnimalFace, ANIMAL_LOOK } from '../render/AnimalModels.js';
 import { planProps, hash2, rand, litTorches } from '../render/DungeonKit.js';
-import { themeFor } from '../../config/themes.js';
+import { themeFor, THEMES } from '../../config/themes.js';
 import { validSpawnSpot } from './spawnSpot.js';
 import { crateIcon } from '../render/SupplyCrates.js';
+import { drawPropIcon } from './propIcons.js';
 
 // 술래 왼쪽 화면: 맵 탑뷰 실시간 관전 + 소환 위치 고르기.
 // 몬스터는 작은 미니 그림(정면)으로 보인다.
@@ -34,6 +35,7 @@ export class TopDownMap extends Emitter {
     this.props = this.map.props?.length
       ? this.map.props.map((p) => ({ ...p, s: p.s ?? (p.kind === 'barrel' ? 1.4 : 1.25) }))
       : planProps(this.map);
+    this.pal = { ...THEMES.dungeon.minimap, ...themeFor(this.map.id).minimap }; // 맵별 미니맵 색 (빠진 칸은 던전 값)
     this.bg = this.renderBackground();
 
     if (!mini) {
@@ -53,143 +55,74 @@ export class TopDownMap extends Emitter {
     this._off.forEach((f) => f());
   }
 
-  // ---------- 배경: 바닥 석판 · 벽 돌블록 · 기둥 · 문 입구 ----------
+  // ---------- 배경: 바닥 · 벽 · 기둥 · 문 입구 ----------
+  // 2026-12-05 맵 다듬기 ⑧⑩⑪: 작은 미니맵에선 돌블록·석판 무늬가 흐린 잡티가 되어서 평평한 색 + 벽 테로 또렷하게,
+  //  색은 맵 테마(themes.js minimap — 미술실은 밝은 마루), 바닥에서 먼 벽 속은 wallDeep, 둥근 맵(bounds) 밖은 맵 밖(void).
   renderBackground() {
     const m = this.map;
+    const pal = this.pal;
     const c = document.createElement('canvas');
     c.width = m.w * PX;
     c.height = m.h * PX;
     const g = c.getContext('2d');
-    g.fillStyle = '#07060b';
+    g.fillStyle = pal.void;
     g.fillRect(0, 0, c.width, c.height);
-
-    // 1) 바닥: 2m 칸을 2×2 석판으로
-    for (let y = 0; y < m.h; y++) {
-      for (let x = 0; x < m.w; x++) {
-        if (m.tile(x, y) !== TILE.FLOOR) continue;
-        const s = PX / 2;
-        for (let j = 0; j < 2; j++) {
-          for (let i = 0; i < 2; i++) {
-            const v = 40 + hash2(x * 7 + i, y * 13 + j) * 12;
-            g.fillStyle = `rgb(${v + 4},${v},${v + 10})`;
-            g.fillRect(x * PX + i * s, y * PX + j * s, s, s);
-            g.fillStyle = 'rgba(255,255,255,0.035)';
-            g.fillRect(x * PX + i * s, y * PX + j * s, s, 1);
-            g.fillStyle = 'rgba(0,0,0,0.4)';
-            g.fillRect(x * PX + i * s, y * PX + (j + 1) * s - 1, s, 1);
-            g.fillRect(x * PX + (i + 1) * s - 1, y * PX + j * s, 1, s);
-          }
-        }
-        // 이따금 금 간 자국 · 빨간 낙서 자국
-        const h = hash2(x, y);
-        if (h > 0.86) {
-          g.strokeStyle = 'rgba(0,0,0,0.5)';
-          g.lineWidth = 1;
-          g.beginPath();
-          g.moveTo(x * PX + 3, y * PX + PX - 4);
-          g.lineTo(x * PX + PX * 0.45, y * PX + PX * 0.45);
-          g.lineTo(x * PX + PX - 3, y * PX + 3);
-          g.stroke();
-        } else if (h < 0.08) {
-          g.strokeStyle = 'rgba(190,40,55,0.5)';
-          g.lineWidth = 1.4;
-          g.beginPath();
-          g.arc(x * PX + PX / 2, y * PX + PX / 2, 3.4, 0.5, 4.4);
-          g.stroke();
-        }
-      }
-    }
-
-    // 2) 벽 밑 그늘 (바닥 쪽 가장자리에 살짝)
-    for (let y = 0; y < m.h; y++) {
-      for (let x = 0; x < m.w; x++) {
-        if (m.tile(x, y) !== TILE.FLOOR) continue;
-        const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
-          const t = m.tile(x + dx, y + dy);
-          return t === TILE.WALL || t === TILE.PILLAR;
-        });
-        if (!near) continue;
-        const grd = g.createRadialGradient(x * PX + PX / 2, y * PX + PX / 2, 1, x * PX + PX / 2, y * PX + PX / 2, PX * 1.1);
-        grd.addColorStop(0, 'rgba(0,0,0,0)');
-        grd.addColorStop(1, 'rgba(0,0,0,0.4)');
-        g.fillStyle = grd;
-        g.fillRect(x * PX - PX * 0.4, y * PX - PX * 0.4, PX * 1.8, PX * 1.8);
-      }
-    }
-
-    // 3) 벽: 돌블록 쌓기 (밝은 윗면 + 검은 홈)
-    const brick = (bx, by, bw, bh, seed) => {
-      const v = 74 + hash2(seed, seed * 3 + 1) * 26;
-      g.fillStyle = `rgb(${v},${v - 6},${v + 18})`;
-      g.fillRect(bx, by, bw, bh);
-      g.fillStyle = 'rgba(214,202,240,0.22)';
-      g.fillRect(bx, by, bw, 1);
-      g.fillRect(bx, by, 1, bh);
-      g.fillStyle = 'rgba(0,0,0,0.55)';
-      g.fillRect(bx, by + bh - 1, bw, 1);
-      g.fillRect(bx + bw - 1, by, 1, bh);
-      // 돌 결
-      g.fillStyle = 'rgba(0,0,0,0.16)';
-      g.fillRect(bx + 2, by + bh * 0.5, bw - 4, 1);
+    const isWall = (x, y) => { const t = m.tile(x, y); return t === TILE.WALL || t === TILE.PILLAR; };
+    const near = (x, y) => { // 바닥(걷는 곳)과 8방향으로 붙은 칸인가
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!isWall(x + dx, y + dy)) return true;
+      return false;
     };
+    const b = m.bounds;
+    const outside = (x, y) => b?.r && Math.hypot((x + 0.5) * CELL - b.x, (y + 0.5) * CELL - b.z) > b.r + CELL;
+
+    // 1) 바닥: 칸마다 살짝 다른 밝기
+    const [fr, fg, fb] = pal.floor, fv = pal.floorVar ?? 10;
     for (let y = 0; y < m.h; y++) {
       for (let x = 0; x < m.w; x++) {
-        const t = m.tile(x, y);
-        if (t !== TILE.WALL && t !== TILE.PILLAR) continue;
-        if (t === TILE.PILLAR) continue;
-        const off = y % 2 ? PX / 4 : 0;
-        g.save();
-        g.beginPath();
-        g.rect(x * PX, y * PX, PX, PX);
-        g.clip();
-        for (let j = 0; j < 2; j++) {
-          for (let i = -1; i < 3; i++) {
-            brick(x * PX + i * (PX / 2) + off, y * PX + j * (PX / 2), PX / 2, PX / 2, x * 31 + y * 17 + i * 3 + j * 7);
-          }
-        }
-        g.restore();
+        if (isWall(x, y)) continue;
+        const k = (hash2(x * 7, y * 13) - 0.5) * fv;
+        g.fillStyle = `rgb(${fr + k | 0},${fg + k | 0},${fb + k | 0})`;
+        g.fillRect(x * PX, y * PX, PX, PX);
       }
     }
-    // 벽이 바닥과 맞닿는 면을 밝게 (벽 두께가 살아 보이게)
+    // 2) 벽: 바닥 옆 벽은 wall, 먼 벽 속은 wallDeep, 둥근 맵 바깥은 칠하지 않음(void)
     for (let y = 0; y < m.h; y++) {
       for (let x = 0; x < m.w; x++) {
         if (m.tile(x, y) !== TILE.WALL) continue;
-        const edges = [
-          [0, 1, 0, 0, PX, 2],    // 위? (dy=+1 이면 아래쪽 벽면)
-          [0, -1, 0, PX - 2, PX, 2],
-          [1, 0, 0, 0, 2, PX],
-          [-1, 0, PX - 2, 0, 2, PX],
-        ];
-        for (const [dx, dy, ox, oy, w2, h2] of edges) {
-          const nt = m.tile(x + dx, y + dy);
-          if (nt !== TILE.FLOOR) continue;
-          g.fillStyle = 'rgba(196,182,230,0.16)';
-          g.fillRect(x * PX + ox, y * PX + oy, w2, h2);
-        }
+        const n = near(x, y);
+        if (!n && outside(x, y)) continue;
+        g.fillStyle = n ? pal.wall : pal.wallDeep;
+        g.fillRect(x * PX, y * PX, PX, PX);
+      }
+    }
+    // 벽이 바닥과 맞닿는 면에 테 (벽 모양이 또렷하게)
+    g.fillStyle = pal.wallEdge;
+    const E = 3;
+    for (let y = 0; y < m.h; y++) {
+      for (let x = 0; x < m.w; x++) {
+        if (m.tile(x, y) !== TILE.WALL) continue;
+        if (!isWall(x, y + 1)) g.fillRect(x * PX, (y + 1) * PX - E, PX, E);
+        if (!isWall(x, y - 1)) g.fillRect(x * PX, y * PX, PX, E);
+        if (!isWall(x + 1, y)) g.fillRect((x + 1) * PX - E, y * PX, E, PX);
+        if (!isWall(x - 1, y)) g.fillRect(x * PX, y * PX, E, PX);
       }
     }
 
-    // 4) 기둥: 위에서 본 네모 기둥 머리
+    // 3) 기둥: 위에서 본 네모 기둥 머리
     for (let y = 0; y < m.h; y++) {
       for (let x = 0; x < m.w; x++) {
         if (m.tile(x, y) !== TILE.PILLAR) continue;
         const cx = x * PX + PX / 2, cy = y * PX + PX / 2;
         const r = PX * 0.42;
-        g.fillStyle = 'rgba(0,0,0,0.55)';
-        g.fillRect(cx - r + 2, cy - r + 2, r * 2, r * 2);
         const grd = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-        grd.addColorStop(0, '#9c90b8');
-        grd.addColorStop(0.55, '#6a6084');
-        grd.addColorStop(1, '#443c58');
+        grd.addColorStop(0, pal.pillar[0]);
+        grd.addColorStop(0.55, pal.pillar[1]);
+        grd.addColorStop(1, pal.pillar[2]);
         g.fillStyle = grd;
         g.fillRect(cx - r, cy - r, r * 2, r * 2);
-        g.strokeStyle = 'rgba(10,8,16,0.95)';
+        g.strokeStyle = 'rgba(10,8,16,0.9)';
         g.lineWidth = 1.6;
         g.strokeRect(cx - r, cy - r, r * 2, r * 2);
-        // 머리 판 (한 단 넓은 사각형)
-        g.strokeStyle = 'rgba(206,194,236,0.35)';
-        g.lineWidth = 1;
-        g.strokeRect(cx - r * 0.62, cy - r * 0.62, r * 1.24, r * 1.24);
       }
     }
 
@@ -201,7 +134,7 @@ export class TopDownMap extends Emitter {
       const y0 = Math.min(...ys) * PX, y1 = (Math.max(...ys) + 1) * PX;
       const horizontal = d.dir.z !== 0;
       // 통로 바닥
-      g.fillStyle = '#0d0a13';
+      g.fillStyle = pal.door;
       g.fillRect(x0, y0, x1 - x0, y1 - y0);
       // 통로 안쪽 어둠 그라데이션
       const grd = horizontal
@@ -213,16 +146,14 @@ export class TopDownMap extends Emitter {
       g.fillRect(x0, y0, x1 - x0, y1 - y0);
       // 문틀 (열린 쪽에 밝은 석재 테)
       const t = 5;
-      g.fillStyle = 'rgba(150,138,178,0.85)';
+      g.fillStyle = pal.doorFrame;
       if (horizontal) {
         const fy = d.dir.z < 0 ? y1 - t : y0;
         g.fillRect(x0 - t, fy, x1 - x0 + t * 2, t);
-        g.fillStyle = 'rgba(96,88,120,0.9)';
         g.fillRect(x0 - t, fy + (d.dir.z < 0 ? -t : t), x1 - x0 + t * 2, t);
       } else {
         const fx = d.dir.x < 0 ? x1 - t : x0;
         g.fillRect(fx, y0 - t, t, y1 - y0 + t * 2);
-        g.fillStyle = 'rgba(96,88,120,0.9)';
         g.fillRect(fx + (d.dir.x < 0 ? -t : t), y0 - t, t, y1 - y0 + t * 2);
       }
       return { x0, y0, x1, y1, horizontal, d };
@@ -335,6 +266,7 @@ export class TopDownMap extends Emitter {
 
   drawProps(g, u) {
     for (const p of this.props) {
+      if (drawPropIcon(g, p, u)) continue; // 맵 데이터 소품: 종류별 아이콘 표 (propIcons.js)
       if (p.kind === 'barrel') {
         g.fillStyle = '#2b1b11';
         g.beginPath();
@@ -589,7 +521,7 @@ export class TopDownMap extends Emitter {
     const { scale, ox, oy, dpr } = this.view;
     const W = this.canvas.width, H = this.canvas.height;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#07060b';
+    g.fillStyle = this.pal.void;
     g.fillRect(0, 0, W, H);
     g.setTransform(scale, 0, 0, scale, ox, oy);
     g.imageSmoothingEnabled = true;
